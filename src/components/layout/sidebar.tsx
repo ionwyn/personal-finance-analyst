@@ -2,30 +2,21 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import clsx from "clsx";
-import {
-  ArrowLeftRight,
-  CalendarClock,
-  CalendarDays,
-  Calculator,
-  CandlestickChart,
-  ChevronLeft,
-  ChevronRight,
-  LayoutGrid,
-  LogOut,
-  Network,
-  PieChart,
-  Settings,
-  Sparkles,
-  Target,
-  TrendingUp,
-  Wallet,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, LogOut } from "lucide-react";
 
 import { useMounted } from "@/lib/use-mounted";
 
+import {
+  TOGGLE_SIDEBAR_EVENT,
+  goHint,
+  navEntriesFor,
+  type NavEntry,
+  type NavSectionLabel,
+} from "./nav-items";
+import { useGoShortcuts } from "./use-go-shortcuts";
 import styles from "./app-shell.module.scss";
 
 const COLLAPSED_KEY = "sidebar-collapsed";
@@ -55,7 +46,6 @@ type NavSection = {
 
 export function Sidebar({ mode, user }: { mode: "private" | "demo"; user?: SidebarUser }) {
   const pathname = usePathname() ?? "/";
-  const router = useRouter();
   const mounted = useMounted();
   // Lazily read the stored preference so a returning user's choice is known on
   // the client without an extra render. It is only *applied* once mounted (via
@@ -72,138 +62,40 @@ export function Sidebar({ mode, user }: { mode: "private" | "demo"; user?: Sideb
     localStorage.setItem(COLLAPSED_KEY, collapsed ? "1" : "0");
   }, [mounted, collapsed]);
 
-  const workspace: NavItem[] = [
-    {
-      key: "dashboard",
-      label: "Dashboard",
-      href: "/app?home=1",
-      icon: <LayoutGrid size={ICON_SIZE} />,
-      kbd: "⌘0",
-    },
-    {
-      key: "assistant",
-      label: "Assistant",
-      href: "/app/assistant",
-      icon: <Sparkles size={ICON_SIZE} />,
-      kbd: "⌘1",
-    },
-    {
-      key: "calendar",
-      label: "Calendar",
-      href: "/app/calendar",
-      icon: <CalendarDays size={ICON_SIZE} />,
-      kbd: "⌘9",
-    },
-  ];
-
-  const banking: NavItem[] = [
-    {
-      key: "accounts",
-      label: "Accounts",
-      href: "/app/accounts",
-      icon: <Wallet size={ICON_SIZE} />,
-      kbd: "⌘2",
-    },
-    {
-      key: "transactions",
-      label: "Transactions",
-      href: "/app/transactions",
-      icon: <ArrowLeftRight size={ICON_SIZE} />,
-      kbd: "⌘3",
-    },
-    {
-      key: "spending-insight",
-      label: "Spending Insight",
-      href: "/app/spending-insight",
-      icon: <PieChart size={ICON_SIZE} />,
-      kbd: "⌘4",
-    },
-    {
-      key: "cycles",
-      label: "Pay Cycles",
-      href: "/app/cycles",
-      icon: <CalendarClock size={ICON_SIZE} />,
-      kbd: "⌘5",
-    },
-    {
-      key: "budgets",
-      label: "Budgets & Goals",
-      href: "/app/budgets",
-      icon: <Target size={ICON_SIZE} />,
-      kbd: "⌘6",
-    },
-    {
-      key: "calculator",
-      label: "Calculator",
-      href: "/app/calculator",
-      icon: <Calculator size={ICON_SIZE} />,
-    },
-  ];
-
-  const investing: NavItem[] = [
-    {
-      key: "portfolio",
-      label: "Portfolio",
-      href: "/app/portfolio",
-      icon: <TrendingUp size={ICON_SIZE} />,
-      kbd: "⌘7",
-    },
-    {
-      key: "markets",
-      label: "Markets",
-      href: "/app/markets",
-      icon: <CandlestickChart size={ICON_SIZE} />,
-      kbd: "⌘8",
-    },
-    {
-      key: "supply-chain",
-      label: "Supply Chain",
-      href: "/app/supply-chain",
-      icon: <Network size={ICON_SIZE} />,
-    },
-  ];
-
-  const sections: NavSection[] = [
-    { label: "Workspace", items: workspace },
-    { label: "Banking", items: banking },
-    { label: "Investing", items: investing },
-  ];
-
-  const secondary: NavItem[] =
-    mode === "private"
-      ? [
-          {
-            key: "settings",
-            label: "Settings",
-            href: "/app/settings",
-            icon: <Settings size={ICON_SIZE} />,
-          },
-        ]
-      : [{ key: "signin", label: "Sign in", href: "/signin", icon: <LogOut size={ICON_SIZE} /> }];
-
   useEffect(() => {
-    const map: Record<string, string> = {
-      "1": "/app?home=1",
-      "2": "/app/accounts",
-      "3": "/app/transactions",
-      "4": "/app/spending-insight",
-      "5": "/app/portfolio",
-      "6": "/app/markets",
-      "7": "/app/cycles",
-      "8": "/app/budgets",
-      "9": "/app/calendar",
+    const toggle = () => setCollapsed((c) => !c);
+    window.addEventListener(TOGGLE_SIDEBAR_EVENT, toggle);
+    return () => window.removeEventListener(TOGGLE_SIDEBAR_EVENT, toggle);
+  }, []);
+
+  useGoShortcuts(mode);
+
+  const toItem = (entry: NavEntry): NavItem => {
+    const Icon = entry.icon;
+    return {
+      key: entry.key,
+      label: entry.label,
+      href: entry.href,
+      icon: <Icon size={ICON_SIZE} />,
+      kbd: goHint(entry),
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (!(e.metaKey || e.ctrlKey)) return;
-      const target = map[e.key];
-      if (!target) return;
-      if (["INPUT", "TEXTAREA"].includes((e.target as HTMLElement | null)?.tagName ?? "")) return;
-      e.preventDefault();
-      router.push(target as never);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [router, mode]);
+  };
+
+  const entries = navEntriesFor(mode);
+  const itemsIn = (section: NavSectionLabel) =>
+    entries.filter((e) => e.section === section).map(toItem);
+
+  const sections: NavSection[] = (["Workspace", "Banking", "Investing"] as const).map((label) => ({
+    label,
+    items: itemsIn(label),
+  }));
+
+  const secondary: NavItem[] = [
+    ...itemsIn("Other"),
+    ...(mode === "demo"
+      ? [{ key: "signin", label: "Sign in", href: "/signin", icon: <LogOut size={ICON_SIZE} /> }]
+      : []),
+  ];
 
   const isActive = (href: string) => {
     const path = href.split("?")[0];
@@ -259,7 +151,7 @@ export function Sidebar({ mode, user }: { mode: "private" | "demo"; user?: Sideb
 
         <div className={styles.navSpacer} />
 
-        <div className={styles.navSection}>{mode === "private" ? "Other" : "Auth"}</div>
+        <div className={styles.navSection}>Other</div>
         {secondary.map(renderItem)}
       </nav>
 

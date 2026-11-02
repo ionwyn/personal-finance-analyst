@@ -24,20 +24,10 @@ import { PayCycleSection } from "./pay-cycle-section";
 import { RecurringExpensesSection } from "./recurring-expenses-section";
 import { SavingsDestinationsSection } from "./savings-destinations-section";
 import { SettlementPatternsSection } from "./settlement-patterns-section";
+import { SETTINGS_SECTIONS, type SectionId } from "./sections";
 import styles from "./settings.module.scss";
 
-const SECTIONS = [
-  { id: "pay-cycle", num: "01", label: "Pay Cycle" },
-  { id: "categories", num: "02", label: "Categories & Rules" },
-  { id: "connections", num: "03", label: "Connections & Sync" },
-  { id: "budgets", num: "04", label: "Budgets & Goals" },
-  { id: "calendar", num: "05", label: "Calendar" },
-  { id: "display", num: "06", label: "Display & Preferences" },
-  { id: "app-offline", num: "07", label: "App & Offline" },
-  { id: "data", num: "08", label: "Data & Account" },
-] as const;
-
-export type SectionId = (typeof SECTIONS)[number]["id"];
+export type { SectionId };
 
 const META: Record<SectionId, { title: string; sub: string }> = {
   "pay-cycle": {
@@ -116,7 +106,7 @@ export function SettingsShell({
           <div className={styles.railSub}>{tenantLabel}</div>
         </div>
         <nav className={styles.railNav}>
-          {SECTIONS.map((s) => (
+          {SETTINGS_SECTIONS.map((s) => (
             <button
               key={s.id}
               type="button"

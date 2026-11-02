@@ -5,6 +5,7 @@ import {
   type SectionId,
   type SettingsConnections,
 } from "@/components/features/settings/settings-shell";
+import { SETTINGS_SECTION_IDS } from "@/components/features/settings/sections";
 import { getCalendarSettings } from "@/lib/calendar/get-calendar-settings";
 import { getDashboardData } from "@/lib/analytics";
 import { getSettingsData } from "@/lib/cycles/getSettings";
@@ -13,17 +14,6 @@ import { getSyncRuns } from "@/lib/settings/getSyncRuns";
 import { getUserTenant } from "@/lib/tenant";
 
 export const dynamic = "force-dynamic";
-
-const SECTION_IDS: SectionId[] = [
-  "pay-cycle",
-  "categories",
-  "connections",
-  "budgets",
-  "calendar",
-  "display",
-  "app-offline",
-  "data",
-];
 
 export default async function SettingsPage({
   searchParams,
@@ -69,7 +59,7 @@ export default async function SettingsPage({
   };
 
   const sp = await searchParams;
-  const initialSection: SectionId = SECTION_IDS.includes(sp.s as SectionId)
+  const initialSection: SectionId = SETTINGS_SECTION_IDS.includes(sp.s as SectionId)
     ? (sp.s as SectionId)
     : "pay-cycle";
 

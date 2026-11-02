@@ -2,10 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Command, Moon, Sun } from "lucide-react";
+import { Moon, Search, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 
+import { useModKeyLabel } from "@/lib/platform";
 import { useMounted } from "@/lib/use-mounted";
+
+import { OPEN_PALETTE_EVENT } from "./nav-items";
 import styles from "./app-shell.module.scss";
 
 const ROUTE_LABELS: Record<string, [string, string]> = {
@@ -16,6 +19,8 @@ const ROUTE_LABELS: Record<string, [string, string]> = {
   "/app/markets": ["Workspace", "Markets"],
   "/app/calendar": ["Workspace", "Calendar"],
   "/app/settings": ["Workspace", "Settings"],
+  "/app/sync": ["Workspace", "Sync Health"],
+  "/app/search": ["Workspace", "Search"],
   "/demo": ["Public", "Demo (read-only)"],
 };
 
@@ -32,6 +37,7 @@ export function Topbar({ mode, dbSize }: { mode: "private" | "demo"; dbSize?: st
   const [time, setTime] = useState<string>("");
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = useMounted();
+  const modKey = useModKeyLabel();
 
   useEffect(() => {
     const tick = () => {
@@ -83,8 +89,16 @@ export function Topbar({ mode, dbSize }: { mode: "private" | "demo"; dbSize?: st
           <Sun size={13} />
         </button>
       )}
-      <button className={styles.topbarBtn} type="button" aria-label="Command palette">
-        <Command size={11} />K
+      <button
+        className={styles.topbarBtn}
+        type="button"
+        aria-label="Open command palette"
+        aria-keyshortcuts={modKey === "⌘" ? "Meta+K" : "Control+K"}
+        title="Search and commands"
+        onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}
+      >
+        <Search size={11} />
+        {modKey ? <span>{modKey === "⌘" ? "⌘K" : "Ctrl K"}</span> : null}
       </button>
     </header>
   );

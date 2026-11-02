@@ -1,6 +1,7 @@
 import type { Session } from "next-auth";
 
 import { AppShell, type AppShellMode } from "@/components/layout/app-shell";
+import type { SyncTargets } from "@/lib/sync/health";
 
 /**
  * AppShell pre-wired from a NextAuth session. Demo tenants render without a
@@ -12,11 +13,13 @@ export function SessionAppShell({
   session,
   isDemo,
   topbarMeta,
+  syncTargets,
   children,
 }: {
   session: Session | null;
   isDemo: boolean;
   topbarMeta?: { dbSize?: string };
+  syncTargets?: SyncTargets;
   children: React.ReactNode;
 }) {
   const mode: AppShellMode = isDemo ? "demo" : "private";
@@ -24,6 +27,7 @@ export function SessionAppShell({
     <AppShell
       mode={mode}
       topbarMeta={topbarMeta}
+      syncTargets={isDemo ? undefined : syncTargets}
       user={
         isDemo
           ? undefined

@@ -1,6 +1,8 @@
 import { Sidebar, type SidebarUser } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
 import { MobileNav, MobileTopbar } from "@/components/layout/mobile-nav";
+import { CommandPalette } from "@/components/layout/command-palette";
+import type { SyncTargets } from "@/lib/sync/health";
 
 import styles from "./app-shell.module.scss";
 
@@ -11,11 +13,13 @@ export function AppShell({
   mode,
   user,
   topbarMeta,
+  syncTargets,
 }: {
   children: React.ReactNode;
   mode: AppShellMode;
   user?: SidebarUser;
   topbarMeta?: { dbSize?: string };
+  syncTargets?: SyncTargets;
 }) {
   return (
     <div className={styles.app}>
@@ -26,6 +30,7 @@ export function AppShell({
         <MobileNav mode={mode} />
         <div className={styles.content}>{children}</div>
       </main>
+      <CommandPalette mode={mode} syncTargets={syncTargets} />
     </div>
   );
 }
