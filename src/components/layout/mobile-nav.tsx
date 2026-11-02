@@ -13,6 +13,7 @@ import {
   LogOut,
   Moon,
   PieChart,
+  Search,
   Settings,
   Sun,
   Target,
@@ -74,6 +75,7 @@ const ROUTE_TITLES: Array<[string, string]> = [
   ["/app/budgets", "Budgets"],
   ["/app/calculator", "Calculator"],
   ["/app/settings", "Settings"],
+  ["/app/search", "Search"],
   ["/demo", "Demo"],
   ["/app", "Overview"],
 ];
@@ -107,6 +109,10 @@ export function MobileTopbar({ mode }: { mode: "private" | "demo" }) {
         <span className={styles.mStatusDot} />
         <span className={styles.mStatusTxt}>{mode === "demo" ? "DEMO" : "OK"}</span>
       </span>
+      {/* No command palette on mobile — search goes straight to the results page. */}
+      <Link className={styles.mIconBtn} href="/app/search" aria-label="Search">
+        <Search size={14} />
+      </Link>
       {mounted ? (
         <button
           className={styles.mIconBtn}

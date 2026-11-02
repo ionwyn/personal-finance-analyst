@@ -1,0 +1,86 @@
+@use "breakpoints" as *;
+
+.form {
+  margin: 4px 0 16px;
+}
+
+.input {
+  width: 100%;
+  max-width: 560px;
+  height: 36px;
+  font-size: 13px;
+
+  @include respond-to("sm") {
+    max-width: none;
+    height: 40px;
+    font-size: 16px; // prevents iOS zoom-on-focus
+  }
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rowLink {
+  color: inherit;
+
+  &:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+.tag {
+  margin-left: 8px;
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: var(--text-4);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.emptyRow {
+  text-align: center;
+  padding: 40px;
+  color: var(--text-4);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.hideSm {
+  @include respond-to("sm") {
+    display: none;
+  }
+}
+
+.showSm {
+  display: none;
+
+  @include respond-to("sm") {
+    display: inline;
+  }
+}
+
+// The global mobile table layout stacks every `td.num` into the value slot;
+// drop the merchant's count under its name instead. Extra element selectors
+// out-rank `table.table:has(td.t-merchant) td.num` in _mobile.scss.
+@include respond-to("sm") {
+  table:global(.table).merchantTable tbody tr td.countCell {
+    grid-area: sub;
+    justify-self: start;
+    font-size: 11.5px;
+    font-weight: 400;
+    color: var(--text-4);
+  }
+  table:global(.table).merchantTable tbody tr td.lastSeenCell {
+    display: none;
+  }
+}
