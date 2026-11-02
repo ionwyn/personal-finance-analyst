@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { Panel } from "@/components/ui";
 import { ItemActions } from "@/components/actions/item-actions";
 import { SnapTradeConnectionActions } from "@/components/actions/snaptrade-actions";
@@ -208,7 +210,15 @@ export function ConnectionsSection({
         </Panel>
       ) : null}
 
-      <Panel title="Recent sync runs" meta="LAST 20" flush>
+      <Panel
+        title="Recent sync runs"
+        actions={
+          <Link href="/app/sync" className={styles.healthLink}>
+            LAST 20 · VIEW SYNC HEALTH →
+          </Link>
+        }
+        flush
+      >
         {syncRuns.length === 0 ? (
           <div style={{ padding: 16, fontSize: 12, color: "var(--text-3)" }}>No sync runs yet.</div>
         ) : (

@@ -75,6 +75,7 @@ const ROUTE_TITLES: Array<[string, string]> = [
   ["/app/budgets", "Budgets"],
   ["/app/calculator", "Calculator"],
   ["/app/settings", "Settings"],
+  ["/app/sync", "Sync Health"],
   ["/app/search", "Search"],
   ["/demo", "Demo"],
   ["/app", "Overview"],

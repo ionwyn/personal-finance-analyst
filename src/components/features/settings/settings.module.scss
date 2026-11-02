@@ -748,3 +748,13 @@
     flex-wrap: wrap;
   }
 }
+
+.healthLink {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--text-3);
+
+  &:hover {
+    color: var(--accent);
+  }
+}
