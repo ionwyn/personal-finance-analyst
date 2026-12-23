@@ -1,5 +1,6 @@
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import type { NextAuthOptions } from "next-auth";
+import type { Adapter, AdapterAccount } from "next-auth/adapters";
 import GitHubProvider from "next-auth/providers/github";
 
 import { optionalCsv } from "@/lib/env";
@@ -44,8 +45,28 @@ async function getAllowedGithubEmail(input: {
   );
 }
 
+/**
+ * GitHub's token is needed once, inside `signIn`, to read verified emails. The
+ * default adapter would then keep it in the database in plain text for good, so
+ * only the fields that identify the account are stored.
+ */
+function adapterWithoutProviderTokens(): Adapter {
+  const base = PrismaAdapter(prisma) as Adapter;
+  return {
+    ...base,
+    linkAccount: (account: AdapterAccount) =>
+      base.linkAccount!({
+        userId: account.userId,
+        type: account.type,
+        provider: account.provider,
+        providerAccountId: account.providerAccountId,
+        scope: account.scope,
+      } as AdapterAccount),
+  };
+}
+
 export const authOptions: NextAuthOptions = {
-  adapter: PrismaAdapter(prisma),
+  adapter: adapterWithoutProviderTokens(),
   session: {
     strategy: "database",
   },
