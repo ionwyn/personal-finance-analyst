@@ -5,21 +5,19 @@ import { Download, KeyRound, Unlink } from "lucide-react";
 import { useState } from "react";
 
 import { Panel, SegmentedControl } from "@/components/ui";
+import { requestApi } from "@/lib/client-api";
+import { track } from "@/lib/telemetry/client";
 
-import { INPUT_STYLE } from "./settings-form";
+import { ErrorLine, INPUT_STYLE } from "./settings-form";
 import styles from "./settings.module.scss";
 import { UsageAnalyticsPanel } from "./usage-analytics-panel";
 
 /*
- * Phase 3 — Data & Account (UI scaffold, from the TD Personal Finance design).
+ * Data & Account.
  *
- * Wired: the existing CSV transaction export (period → /api/transactions/export).
- * Everything else is an intentional UI preview — not wired yet:
- *   - non-CSV formats + the holdings/categories/backup datasets,
- *   - Security (token-encryption rotation, sessions),
- *   - Danger zone (unlink-all, purge tenant).
- * The token-encryption copy is kept truthful (AES-256-GCM via a single env key;
- * rotation status is still not tracked in the database, so no "rotated 47d ago" claim is shown.
+ * Wired: transaction CSV, JSON export of holdings / rules / everything, sign out
+ * everywhere, and usage analytics. Still previews: XLSX and OFX, token-key
+ * rotation (offline script), and the danger zone.
  */
 
 type Period = "30D" | "90D" | "ytd" | "12M" | "all";
@@ -27,7 +25,11 @@ type Format = "csv" | "json" | "xlsx" | "ofx";
 
 function rangeFor(period: Period): { from: string; to: string } {
   const today = new Date();
-  const iso = (d: Date) => d.toISOString().split("T")[0];
+  // Local calendar fields: toISOString() would roll evenings over to tomorrow.
+  const iso = (d: Date) =>
+    [d.getFullYear(), d.getMonth() + 1, d.getDate()]
+      .map((n) => String(n).padStart(2, "0"))
+      .join("-");
   const from = new Date(today);
   switch (period) {
     case "30D":
@@ -54,25 +56,21 @@ const DATASETS = [
     id: "transactions",
     name: "Transactions",
     desc: "Every transaction with categorization, account, and metadata.",
-    size: "CSV",
   },
   {
     id: "holdings",
     name: "Holdings & positions",
     desc: "All investment positions, average cost, and P&L history.",
-    size: "soon",
   },
   {
     id: "rules",
     name: "Categories & rules",
     desc: "Savings destinations, settlement patterns, and income sources.",
-    size: "soon",
   },
   {
     id: "backup",
     name: "Full tenant backup",
     desc: "Everything above plus balances, goals, budgets, and preferences.",
-    size: "soon",
   },
 ] as const;
 
@@ -89,8 +87,30 @@ export function DataSection({
   const [format, setFormat] = useState<Format>("csv");
   const [confirm, setConfirm] = useState("");
 
+  const [signingOut, setSigningOut] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
   const { from, to } = rangeFor(period);
-  const csvHref = `/api/transactions/export?from=${from}&to=${to}`;
+
+  /** Where a dataset downloads from in the chosen format, or null if it can't. */
+  function exportHref(dataset: (typeof DATASETS)[number]["id"]): string | null {
+    if (dataset === "transactions") {
+      return format === "csv" ? `/api/transactions/export?from=${from}&to=${to}` : null;
+    }
+    return format === "json" ? `/api/settings/backup?dataset=${dataset}` : null;
+  }
+
+  async function signOutEverywhere() {
+    setSigningOut(true);
+    setError(null);
+    try {
+      await requestApi("/api/settings/sessions", { method: "DELETE" });
+      window.location.assign("/signin");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't sign out. Try again.");
+      setSigningOut(false);
+    }
+  }
 
   return (
     <div className={styles.stack}>
@@ -124,7 +144,9 @@ export function DataSection({
         <div className={styles.row}>
           <div className={styles.rowLabel}>
             <div className={styles.rowTitle}>Format</div>
-            <div className={styles.rowDesc}>CSV is available today; JSON/XLSX/OFX are planned.</div>
+            <div className={styles.rowDesc}>
+              Transactions export as CSV; everything else as JSON. XLSX and OFX are planned.
+            </div>
           </div>
           <div className={styles.rowControl}>
             <SegmentedControl<Format>
@@ -143,23 +165,34 @@ export function DataSection({
 
         <div className={styles.exportGrid} style={{ marginTop: 12 }}>
           {DATASETS.map((d) => {
-            const ready = d.id === "transactions" && format === "csv";
+            const href = exportHref(d.id);
+            const note =
+              d.id === "transactions"
+                ? "Choose CSV"
+                : format === "xlsx" || format === "ofx"
+                  ? "Not available yet"
+                  : "Choose JSON";
             return (
               <div key={d.id} className={styles.exportCard}>
                 <div>
                   <div className={styles.exportName}>{d.name}</div>
                   <div className={styles.exportDesc}>{d.desc}</div>
                   <div className={styles.exportSize}>
-                    {ready ? `${from} → ${to}` : "Not available yet"}
+                    {!href ? note : d.id === "transactions" ? `${from} → ${to}` : "All time"}
                   </div>
                 </div>
-                {ready ? (
-                  <a className="btn btn-sm" href={csvHref} download>
+                {href ? (
+                  <a
+                    className="btn btn-sm"
+                    href={href}
+                    download
+                    onClick={() => track("export_downloaded", { dataset: d.id })}
+                  >
                     <Download size={11} />
                     Export
                   </a>
                 ) : (
-                  <button className="btn btn-sm" type="button" disabled title="Not available yet">
+                  <button className="btn btn-sm" type="button" disabled title={note}>
                     <Download size={11} />
                     Export
                   </button>
@@ -170,7 +203,7 @@ export function DataSection({
         </div>
       </Panel>
 
-      <Panel title="Security" meta="PREVIEW · NOT WIRED">
+      <Panel title="Security">
         <div className={styles.row}>
           <div className={styles.rowLabel}>
             <div className={styles.rowTitle}>Token encryption</div>
@@ -198,15 +231,22 @@ export function DataSection({
           <div className={styles.rowLabel}>
             <div className={styles.rowTitle}>Sessions</div>
             <div className={styles.rowDesc}>
-              Active sessions across devices. Signing out everywhere invalidates all sessions.
+              Ends your session on every device, including this one. Your data and bank connections
+              stay as they are.
             </div>
           </div>
           <div className={styles.rowControl}>
-            <button className="btn btn-sm" type="button" disabled title="Not available yet">
-              Sign out all
+            <button
+              className="btn btn-sm"
+              type="button"
+              disabled={isDemo || signingOut}
+              onClick={signOutEverywhere}
+            >
+              {signingOut ? "Signing out…" : "Sign out all"}
             </button>
           </div>
         </div>
+        <ErrorLine error={error} />
       </Panel>
 
       <UsageAnalyticsPanel initialEnabled={usageAnalytics} isDemo={isDemo} />

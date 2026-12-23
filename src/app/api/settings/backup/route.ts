@@ -1,0 +1,30 @@
+import { NextResponse } from "next/server";
+
+import { toISODate } from "@/lib/calendar/dates";
+import { requireUserTenant } from "@/lib/http";
+import { rateLimitRequest } from "@/lib/rate-limit";
+import { BACKUP_DATASETS, buildBackup } from "@/lib/settings/backup";
+import { appToday } from "@/lib/app-day";
+
+export const dynamic = "force-dynamic";
+
+export async function GET(request: Request) {
+  const limited = rateLimitRequest(request, { keyPrefix: "backup", limit: 10, windowMs: 60_000 });
+  if (limited) return limited;
+
+  const auth = await requireUserTenant();
+  if ("error" in auth) return auth.error;
+
+  const requested = new URL(request.url).searchParams.get("dataset") ?? "backup";
+  const dataset = BACKUP_DATASETS.find((name) => name === requested);
+  if (!dataset) return NextResponse.json({ error: "Unknown dataset" }, { status: 400 });
+
+  const body = JSON.stringify(await buildBackup(auth.tenant.id, dataset), null, 2);
+  return new Response(body, {
+    headers: {
+      "Cache-Control": "private, no-store",
+      "Content-Disposition": `attachment; filename="finance-${dataset}-${toISODate(appToday())}.json"`,
+      "Content-Type": "application/json; charset=utf-8",
+    },
+  });
+}
