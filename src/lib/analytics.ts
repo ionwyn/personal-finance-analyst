@@ -7,7 +7,7 @@ import {
   startOfUtcMonth,
   trailingMonthKeys,
 } from "@/lib/app-day";
-import { addUtcDays, addUtcMonths } from "@/lib/calendar/dates";
+import { addUtcDays, addUtcMonths, toISODate } from "@/lib/calendar/dates";
 import { prisma } from "@/lib/prisma";
 import {
   CATEGORY_COLORS,
@@ -18,10 +18,10 @@ import {
   numberValue,
 } from "@/lib/analytics/dashboard-helpers";
 import {
-  buildBalanceByDay,
-  buildBalanceHistory,
   buildBalanceSpark,
+  buildNetWorthHistory,
   computeBalanceDelta,
+  type InvestmentHistory,
 } from "@/lib/analytics/balance";
 import {
   mapAccountSummary,
@@ -110,6 +110,7 @@ function emptyDashboardData(slug: string, investments: InvestmentDashboardData) 
     categorySpend7d: [] as CategorySpend[],
     merchantSpend: [] as MerchantSpend[],
     balanceHistory: [] as BalancePoint[],
+    investmentsHeldFlat: false,
     investments,
     ...monthLabels(appToday()),
   };
@@ -137,6 +138,34 @@ function buildDateWindows(today: Date) {
     currentMonthEnd: lastInstantBefore(addUtcMonths(currentMonthStart, 1)),
     prevMonthStart: addUtcMonths(currentMonthStart, -1),
     prevMonthEnd: lastInstantBefore(currentMonthStart),
+  };
+}
+
+/**
+ * Daily portfolio values from the reconstructed performance series. Used only
+ * when that reconstruction agrees with the brokerage's own total; otherwise the
+ * chart would jump on its last day.
+ */
+async function loadInvestmentHistory(tenantId: string, since: Date): Promise<InvestmentHistory> {
+  const summary = await prisma.portfolioPerformanceSummary.findFirst({
+    where: { tenantId, terminalReconciled: true },
+    orderBy: { asOf: "desc" },
+    select: {
+      inceptionDate: true,
+      points: {
+        where: { valueCad: { not: null }, date: { gte: addUtcDays(since, -10) } },
+        orderBy: { date: "asc" },
+        select: { date: true, valueCad: true },
+      },
+    },
+  });
+  if (!summary?.points.length) return null;
+  return {
+    inceptionDate: summary.inceptionDate ? toISODate(summary.inceptionDate) : null,
+    points: summary.points.map((p) => ({
+      date: toISODate(p.date),
+      value: numberValue(p.valueCad),
+    })),
   };
 }
 
@@ -210,33 +239,34 @@ async function loadDashboardData(tenantSlug: string) {
   const today = appToday();
   const windows = buildDateWindows(today);
 
-  const [investments, snapTradeConnections, transactions, balanceSnapshots] = await Promise.all([
-    getInvestmentDashboardData(tenant.id),
-    prisma.snapTradeConnection.findMany({
-      where: { tenantId: tenant.id, disabled: false },
-      select: { brokerageName: true },
-    }),
-    prisma.plaidTransaction.findMany({
-      where: {
-        tenantId: tenant.id,
-        removed: false,
-        date: { gte: windows.sixMonthsAgo },
-        account: { is: { tracked: true } },
-      },
-      orderBy: { date: "desc" },
-      select: DASHBOARD_TX_SELECT,
-    }),
-    prisma.balanceSnapshot.findMany({
-      where: {
-        tenantId: tenant.id,
-        capturedAt: { gte: windows.sixMonthsAgo },
-        account: { is: { tracked: true } },
-      },
-      include: { account: true },
-      omit: { raw: true },
-      orderBy: { capturedAt: "asc" },
-    }),
-  ]);
+  const [investments, snapTradeConnections, transactions, balanceSnapshots, investmentHistory] =
+    await Promise.all([
+      getInvestmentDashboardData(tenant.id),
+      prisma.snapTradeConnection.findMany({
+        where: { tenantId: tenant.id, disabled: false },
+        select: { brokerageName: true },
+      }),
+      prisma.plaidTransaction.findMany({
+        where: {
+          tenantId: tenant.id,
+          removed: false,
+          date: { gte: windows.sixMonthsAgo },
+          account: { is: { tracked: true } },
+        },
+        orderBy: { date: "desc" },
+        select: DASHBOARD_TX_SELECT,
+      }),
+      prisma.balanceSnapshot.findMany({
+        where: {
+          tenantId: tenant.id,
+          capturedAt: { gte: windows.sixMonthsAgo },
+          account: { is: { tracked: true } },
+        },
+        select: { accountId: true, capturedAt: true, currentBalance: true },
+        orderBy: { capturedAt: "asc" },
+      }),
+      loadInvestmentHistory(tenant.id, windows.sixMonthsAgo),
+    ]);
 
   const duplicateAccountIds = findDuplicatePlaidAccountIds(
     tenant.plaidItems,
@@ -260,8 +290,13 @@ async function loadDashboardData(tenantSlug: string) {
 
   const agg = aggregateTransactions(transactions, windows);
 
-  const balanceByDay = buildBalanceByDay(balanceSnapshots);
-  const balanceHistory = buildBalanceHistory(balanceByDay, investments.summary.portfolioCAD);
+  const { history: balanceHistory, investmentsHeldFlat } = buildNetWorthHistory({
+    snapshots: balanceSnapshots,
+    accountTypes: new Map(tenant.plaidAccounts.map((a) => [a.id, a.type])),
+    investments: investmentHistory,
+    currentInvestmentValue: investments.summary.portfolioCAD,
+    today,
+  });
 
   const { totalAssets, totalLiabilities, currentBalance } = computeNetTotals(
     tenant.plaidAccounts.filter((a) => a.tracked)
@@ -273,12 +308,7 @@ async function loadDashboardData(tenantSlug: string) {
   const cashflowSpark = monthlySeries.map((m) => (m?.income ?? 0) - (m?.spending ?? 0));
   const balanceSparkSeries = buildBalanceSpark(balanceHistory);
 
-  const balanceDelta = computeBalanceDelta(
-    balanceHistory,
-    balanceByDay,
-    investments.summary.portfolioCAD,
-    today
-  );
+  const balanceDelta = computeBalanceDelta(balanceHistory, today);
 
   const categorySpend = buildCategorySpend(agg.categoryMap);
   const categorySpend30d = buildCategorySpend(agg.categoryMap30);
@@ -357,6 +387,7 @@ async function loadDashboardData(tenantSlug: string) {
     categorySpend7d,
     merchantSpend,
     balanceHistory,
+    investmentsHeldFlat,
     investments,
     ...monthLabels(today),
   };

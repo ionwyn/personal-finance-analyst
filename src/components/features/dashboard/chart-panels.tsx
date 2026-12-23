@@ -1,6 +1,6 @@
 import { BalanceChart, CashflowChart } from "@/components/shared/charts";
 import { EmptyPanelMessage } from "@/components/ui";
-import { formatMoney, formatMonthDay } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 
 import chartStyles from "@/components/shared/charts.module.scss";
 import type { DashboardData } from "./types";
@@ -37,10 +37,13 @@ export function NetWorthPanel({ data }: { data: DashboardData }) {
       <div className="panel-head">
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <div className="panel-title">Net worth · 6M</div>
-          {data.investments.summary.lastSync ? (
-            <span className={chartStyles.chartAnno}>
+          {data.investmentsHeldFlat ? (
+            <span
+              className={chartStyles.chartAnno}
+              title="There's no investment history for these dates yet, so today's value is used for all of them."
+            >
               <i className={chartStyles.annoDot} />
-              Investments added {formatMonthDay(data.investments.summary.lastSync)}
+              Investments shown at today&rsquo;s value
             </span>
           ) : null}
         </div>
