@@ -181,6 +181,7 @@ POSTHOG_KEY=""                   # Also send usage events to PostHog
 - **Planning** (`/app/plan`): a 30–90 day chequing forecast with a "can I afford it?" check, a debt
   payoff comparison, and a long-term projection. Everything is an estimate from your own data, and
   each page lists what it assumed.
+- **Monthly Recap** (`/app/recap`): a spending calendar, no-spend days and streaks, and what changed.
 - **For you** (dashboard): possible double charges, price increases, budgets running hot, a low
   balance ahead, failing connections, and good news. Hidden items stay hidden.
 
