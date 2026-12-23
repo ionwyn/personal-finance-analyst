@@ -14,14 +14,34 @@ import { resolveSessionTenant } from "@/lib/tenant";
 
 export const dynamic = "force-dynamic";
 
+const MAX_QUESTION_CHARS = 2000;
+/** Enough of an earlier answer for the model to follow the conversation. */
+const MAX_REMEMBERED_ANSWER_CHARS = 3000;
+
 const bodySchema = z.object({
   messages: z
     .array(
-      z.object({
-        role: z.enum(["user", "assistant"]),
-        content: z.string().min(1).max(2000),
-        evidence: z.string().max(20000).optional(),
-      })
+      z.discriminatedUnion("role", [
+        z.object({
+          role: z.literal("user"),
+          content: z.string().min(1).max(MAX_QUESTION_CHARS),
+        }),
+        z.object({
+          role: z.literal("assistant"),
+          // Answers with tables run long. Trim them; rejecting one would make
+          // every later question in the conversation fail.
+          content: z
+            .string()
+            .min(1)
+            .max(100_000)
+            .transform((text) => text.slice(0, MAX_REMEMBERED_ANSWER_CHARS)),
+          evidence: z
+            .string()
+            .max(100_000)
+            .transform((text) => text.slice(0, 20_000))
+            .optional(),
+        }),
+      ])
     )
     .min(1)
     .max(20),
