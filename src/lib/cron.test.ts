@@ -2,13 +2,20 @@ import { describe, expect, it } from "vitest";
 
 import { isCronAuthorized } from "@/lib/cron";
 
-describe("cron authorization", () => {
-  it("rejects missing secrets", () => {
-    expect(isCronAuthorized(new Headers({ authorization: "Bearer test" }), "")).toBe(false);
+const secret = "s3cret-value";
+
+describe("isCronAuthorized", () => {
+  it("accepts either header form", () => {
+    expect(isCronAuthorized(new Headers({ authorization: `Bearer ${secret}` }), secret)).toBe(true);
+    expect(isCronAuthorized(new Headers({ "x-cron-secret": secret }), secret)).toBe(true);
   });
 
-  it("accepts bearer or x-cron-secret matches", () => {
-    expect(isCronAuthorized(new Headers({ authorization: "Bearer test" }), "test")).toBe(true);
-    expect(isCronAuthorized(new Headers({ "x-cron-secret": "test" }), "test")).toBe(true);
+  it("rejects wrong, partial, missing and unconfigured secrets", () => {
+    expect(isCronAuthorized(new Headers({ "x-cron-secret": "s3cret" }), secret)).toBe(false);
+    expect(isCronAuthorized(new Headers(), secret)).toBe(false);
+    expect(isCronAuthorized(new Headers({ authorization: "Bearer " }), "")).toBe(false);
+    expect(isCronAuthorized(new Headers({ authorization: "Bearer undefined" }), undefined)).toBe(
+      false
+    );
   });
 });
