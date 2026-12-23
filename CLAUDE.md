@@ -209,6 +209,7 @@ CRON_SECRET=                   # Bearer token for cron endpoint
 VALAFI_API_KEY=                # Vala-Fi supply-chain API (optional; free tier)
 OLLAMA_BASE_URL=               # Local Ollama server (default http://localhost:11434)
 OLLAMA_MODEL=                  # Assistant model (default qwen2.5:7b)
+OLLAMA_NUM_CTX=                # Tokens the local model reads at once (default 8192)
 APP_TIMEZONE=                  # What "today" means; set it on Vercel, which runs on UTC
 BACKUP_PASSPHRASE=             # Encrypts npm run db:backup
 OTEL_EXPORTER_OTLP_ENDPOINT=   # Turns on tracing (docker compose --profile observability)

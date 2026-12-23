@@ -29,6 +29,8 @@ import {
   fetchPeriodComparison,
   fetchScopedTransactions,
   fetchTopAggregates,
+  PERIODS,
+  PLAN_INTENTS,
   planSchema,
   serializeAggregateRows,
   serializePeriodComparison,
@@ -56,6 +58,32 @@ export type AssistantTurnResult = {
     planValid: boolean;
     evidenceKind?: string;
   };
+};
+
+/**
+ * The plan's shape, for Ollama to enforce while the model writes it. Kept to
+ * plain types so any version can follow it; planSchema does the real checking.
+ */
+const OLLAMA_PLAN_SCHEMA = {
+  type: "object",
+  required: ["intent"],
+  properties: {
+    intent: { type: "string", enum: [...PLAN_INTENTS] },
+    filters: {
+      type: "object",
+      properties: {
+        q: { type: "string" },
+        category: { type: "string" },
+        period: { type: "string", enum: [...PERIODS] },
+        from: { type: "string" },
+        to: { type: "string" },
+        bucket: { type: "string", enum: ["spending", "income"] },
+        amountMin: { type: "number" },
+        amountMax: { type: "number" },
+        targetAmount: { type: "number" },
+      },
+    },
+  },
 };
 
 async function fetchEvidenceForPlan(input: {
@@ -207,7 +235,7 @@ export async function createAssistantTurn(input: {
     planRaw =
       model === "openai"
         ? await chatOpenAIJSON(planMessages)
-        : await chatJSON(planMessages, { model: factModel });
+        : await chatJSON(planMessages, { model: factModel, schema: OLLAMA_PLAN_SCHEMA });
     logger.info({ planRaw }, "assistant plan raw output");
 
     const parsed = planSchema.safeParse(JSON.parse(planRaw));

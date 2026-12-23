@@ -1,4 +1,4 @@
-import { getOllamaBaseUrl, getOllamaModel } from "@/lib/env";
+import { getOllamaBaseUrl, getOllamaContextTokens, getOllamaModel } from "@/lib/env";
 
 // ─── Thin Ollama client ────────────────────────────────────────────────────
 // Talks to the local Ollama server's /api/chat endpoint. Used by the assistant
@@ -22,11 +22,21 @@ export class OllamaUnavailableError extends Error {
   }
 }
 
+/** Loading a model takes far longer than answering, so keep it warm between questions. */
+const KEEP_ALIVE = "30m";
+
 type ChatOptions = {
   temperature?: number;
   /** Override the Ollama model for this call. Defaults to getOllamaModel(). */
   model?: string;
+  /** JSON schema the reply must follow (chatJSON only). */
+  schema?: Record<string, unknown>;
 };
+
+function modelOptions(temperature: number) {
+  // The same size on every call: a different one makes Ollama reload the model.
+  return { temperature, num_ctx: getOllamaContextTokens() };
+}
 
 async function postChat(body: unknown, signal?: AbortSignal): Promise<Response> {
   let res: Response;
@@ -48,20 +58,26 @@ async function postChat(body: unknown, signal?: AbortSignal): Promise<Response> 
 }
 
 /**
- * Single non-streaming completion constrained to JSON output (Ollama
- * `format: "json"`). Returns the raw assistant content string (expected JSON).
+ * Single non-streaming completion constrained to JSON, or to `schema` if given.
+ * Returns the raw assistant content string (expected JSON).
  */
 export async function chatJSON(
   messages: ChatMessage[],
   options: ChatOptions = {}
 ): Promise<string> {
-  const res = await postChat({
-    model: options.model ?? getOllamaModel(),
-    messages,
-    stream: false,
-    format: "json",
-    options: { temperature: options.temperature ?? 0 },
-  });
+  const request = (format: unknown) =>
+    postChat({
+      model: options.model ?? getOllamaModel(),
+      messages,
+      stream: false,
+      format,
+      keep_alive: KEEP_ALIVE,
+      options: modelOptions(options.temperature ?? 0),
+    });
+  // Ollama before 0.5 knows "json" but not schemas, and answers with an error.
+  const res = options.schema
+    ? await request(options.schema).catch(() => request("json"))
+    : await request("json");
   const data = (await res.json()) as { message?: { content?: string } };
   return data.message?.content ?? "";
 }
@@ -78,7 +94,8 @@ export async function streamChatText(
     model: options.model ?? getOllamaModel(),
     messages,
     stream: true,
-    options: { temperature: options.temperature ?? 0.3 },
+    keep_alive: KEEP_ALIVE,
+    options: modelOptions(options.temperature ?? 0.3),
   });
 
   const body = res.body;
@@ -138,7 +155,8 @@ export async function streamChatWithThinking(
     model: options.model ?? getOllamaModel(),
     messages,
     stream: true,
-    options: { temperature: options.temperature ?? 0.5 },
+    keep_alive: KEEP_ALIVE,
+    options: modelOptions(options.temperature ?? 0.5),
   });
 
   const body = res.body;

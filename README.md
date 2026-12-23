@@ -170,6 +170,7 @@ Optional:
 APP_TIMEZONE="America/Toronto"   # What "today" means. Set it on Vercel, which runs on UTC.
 TWELVEDATA_API_KEY=""
 METRICS_TOKEN=""
+OLLAMA_NUM_CTX="8192"            # How much the local model reads at once
 BACKUP_PASSPHRASE=""             # Needed for npm run db:backup
 OTEL_EXPORTER_OTLP_ENDPOINT=""   # Turns on tracing
 OTEL_TRACES_SAMPLER_ARG="1"

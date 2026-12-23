@@ -91,6 +91,16 @@ export function getOllamaModel(): string {
 }
 
 /**
+ * How many tokens Ollama reads at once. Its own default can be as low as 4096,
+ * and it drops the start of a longer prompt without an error, which here means
+ * losing the user's figures. Higher values use more memory.
+ */
+export function getOllamaContextTokens() {
+  const value = Number(process.env.OLLAMA_NUM_CTX);
+  return Number.isInteger(value) && value >= 2048 ? value : 8192;
+}
+
+/**
  * Fact-mode model: fast, grounded answers. Defaults to a lighter model in dev
  * (llama3.2:3b) and a stronger one in prod (qwen2.5:7b).
  */
