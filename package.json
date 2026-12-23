@@ -3,6 +3,10 @@
   "version": "1.0.0",
   "description": "Local-first personal finance analytics with Plaid, Postgres, and Next.js.",
   "private": true,
+  "sideEffects": [
+    "**/*.scss",
+    "**/*.css"
+  ],
   "scripts": {
     "predev": "node scripts/prepare-assistant-config.mjs && prisma generate",
     "dev": "next dev",
