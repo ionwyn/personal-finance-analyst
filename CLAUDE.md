@@ -275,6 +275,8 @@ never invents: the server is the source of truth.
   balance), `pay-schedule.ts`, `debt.ts`, `longterm.ts` (seeded simulation, today's dollars),
   `health.ts`. `getPlanData.ts` loads the inputs. Card purchases count on the day they're made, and
   the current card balance as one payment.
+- `lib/insights/rules.ts` — the dashboard's "For you" rules, pure and tested. `key` must stay the
+  same while the news is the same, or a dismissal won't stick.
 
 ## Dates and Money Rules
 

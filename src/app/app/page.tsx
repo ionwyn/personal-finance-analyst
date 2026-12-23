@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
 import { DashboardView } from "@/components/features/dashboard/dashboard-view";
+import { ForYou, ForYouFallback } from "@/components/features/insights/for-you";
 import { getDashboardData } from "@/lib/analytics";
 import { prisma } from "@/lib/prisma";
 import { getSessionTenant } from "@/lib/session";
@@ -13,7 +15,7 @@ export default async function AppPage({
 }: {
   searchParams: Promise<{ home?: string }>;
 }) {
-  const { session, tenantSlug, isDemo } = await getSessionTenant();
+  const { session, tenantId, tenantSlug, isDemo } = await getSessionTenant();
 
   // Honor the user's default landing page (Settings → Display). `?home=1`
   // (the sidebar Dashboard link) bypasses it so the dashboard stays reachable.
@@ -29,5 +31,17 @@ export default async function AppPage({
 
   const data = await getDashboardData(tenantSlug);
 
-  return <DashboardView data={data} mode={isDemo ? "demo" : "private"} />;
+  return (
+    <DashboardView
+      data={data}
+      mode={isDemo ? "demo" : "private"}
+      feed={
+        tenantId ? (
+          <Suspense fallback={<ForYouFallback />}>
+            <ForYou tenantId={tenantId} canDismiss={!isDemo} />
+          </Suspense>
+        ) : null
+      }
+    />
+  );
 }
