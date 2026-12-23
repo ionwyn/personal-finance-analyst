@@ -46,7 +46,7 @@ import type {
 } from "@/lib/analytics/types";
 import { getInvestmentDashboardData } from "@/lib/investments/analytics";
 import type { InvestmentDashboardData } from "@/lib/investments/types";
-import { categorizeForSpending } from "@/lib/spending/classify";
+import { bucketWhere, categorizeForSpending, isFilterableBucket } from "@/lib/spending/classify";
 
 export type {
   AccountSummary,
@@ -346,7 +346,9 @@ export async function getDashboardData(tenantSlug: string) {
   };
 }
 
-export async function getTransactionsForTenant(input: {
+export const TRANSACTIONS_PAGE_SIZE = 250;
+
+export type TransactionQuery = {
   tenantSlug: string;
   q?: string;
   from?: string;
@@ -357,49 +359,109 @@ export async function getTransactionsForTenant(input: {
   pending?: string;
   amountMin?: string;
   amountMax?: string;
-}) {
-  const tenant = await prisma.tenant.findUnique({ where: { slug: input.tenantSlug } });
-  if (!tenant) return { rows: [], total: 0 };
+};
 
-  const where: Prisma.PlaidTransactionWhereInput = {
-    tenantId: tenant.id,
-    removed: false,
-  };
+function parseAmount(value: string | undefined): number | null {
+  const parsed = value ? Number.parseFloat(value) : Number.NaN;
+  return Number.isFinite(parsed) ? Math.abs(parsed) : null;
+}
+
+/** Amount filters match the size of a transaction, whichever way money moved. */
+function amountCondition(
+  min: number | null,
+  max: number | null
+): Prisma.PlaidTransactionWhereInput {
+  if (min === null && max === null) return {};
+  const debit = { amount: { gte: min ?? 0, ...(max !== null ? { lte: max } : {}) } };
+  const credit = { amount: { lte: -(min ?? 0), ...(max !== null ? { gte: -max } : {}) } };
+  return { OR: [debit, credit] };
+}
+
+/**
+ * Every filter runs in the database. Filtering a capped page in memory would
+ * quietly miss matches older than the cap and miscount the total.
+ */
+function transactionWhere(
+  tenantId: string,
+  input: TransactionQuery
+): Prisma.PlaidTransactionWhereInput {
+  const conditions: Prisma.PlaidTransactionWhereInput[] = [
+    amountCondition(parseAmount(input.amountMin), parseAmount(input.amountMax)),
+  ];
 
   if (input.q) {
-    where.OR = [
-      { name: { contains: input.q, mode: "insensitive" } },
-      { merchantName: { contains: input.q, mode: "insensitive" } },
-      { categoryPrimary: { contains: input.q, mode: "insensitive" } },
-    ];
+    const contains = { contains: input.q, mode: "insensitive" } as const;
+    conditions.push({
+      OR: [{ name: contains }, { merchantName: contains }, { categoryPrimary: contains }],
+    });
+  }
+  if (input.bucket) {
+    // An unknown bucket matches nothing rather than silently matching everything.
+    conditions.push(isFilterableBucket(input.bucket) ? bucketWhere(input.bucket) : { id: "" });
+  }
+  if (input.category) {
+    conditions.push({
+      categoryPrimary: input.category === "Uncategorized" ? null : input.category,
+    });
   }
 
-  if (input.from || input.to) {
-    where.date = {
-      gte: input.from ? new Date(`${input.from}T00:00:00.000Z`) : undefined,
-      lte: input.to ? new Date(`${input.to}T23:59:59.999Z`) : undefined,
-    };
-  }
-
-  if (input.category) where.categoryPrimary = input.category;
-
-  where.account = {
-    is: { tracked: true, ...(input.account ? { name: input.account } : {}) },
+  return {
+    tenantId,
+    removed: false,
+    account: { is: { tracked: true, ...(input.account ? { name: input.account } : {}) } },
+    ...(input.pending === "true" ? { pending: true } : {}),
+    ...(input.pending === "false" ? { pending: false } : {}),
+    ...(input.from || input.to
+      ? {
+          date: {
+            gte: input.from ? new Date(`${input.from}T00:00:00.000Z`) : undefined,
+            lte: input.to ? new Date(`${input.to}T23:59:59.999Z`) : undefined,
+          },
+        }
+      : {}),
+    AND: conditions,
   };
+}
 
-  if (input.pending === "true") where.pending = true;
-  if (input.pending === "false") where.pending = false;
+const EMPTY_TRANSACTION_TOTALS = { sumAmount: 0, income: 0, spend: 0, excludedCount: 0 };
 
-  const [transactions, total] = await Promise.all([
-    prisma.plaidTransaction.findMany({
-      where,
-      orderBy: { date: "desc" },
-      include: { account: true },
-      omit: { raw: true },
-      take: 500,
+export async function getTransactionsForTenant(input: TransactionQuery & { page?: number }) {
+  const tenant = await prisma.tenant.findUnique({ where: { slug: input.tenantSlug } });
+  if (!tenant) return { rows: [], total: 0, page: 1, pageCount: 1, ...EMPTY_TRANSACTION_TOTALS };
+
+  const where = transactionWhere(tenant.id, input);
+  const inBucket = (bucket: Parameters<typeof bucketWhere>[0]) => ({
+    AND: [where, bucketWhere(bucket)],
+  });
+
+  // Totals cover the whole filtered set, not just the page being shown.
+  const [matched, spendAgg, incomeAgg, excludedCount] = await Promise.all([
+    prisma.plaidTransaction.aggregate({ where, _count: { _all: true }, _sum: { amount: true } }),
+    prisma.plaidTransaction.aggregate({ where: inBucket("spending"), _sum: { amount: true } }),
+    prisma.plaidTransaction.aggregate({ where: inBucket("income"), _sum: { amount: true } }),
+    prisma.plaidTransaction.count({
+      where: {
+        AND: [
+          where,
+          { OR: [bucketWhere("transfer"), bucketWhere("settlement"), bucketWhere("savings")] },
+        ],
+      },
     }),
-    prisma.plaidTransaction.count({ where }),
   ]);
+
+  const total = matched._count._all;
+  const pageCount = Math.max(1, Math.ceil(total / TRANSACTIONS_PAGE_SIZE));
+  const page = Math.min(Math.max(1, Math.trunc(input.page ?? 1) || 1), pageCount);
+
+  const transactions = await prisma.plaidTransaction.findMany({
+    where,
+    // `id` breaks ties so a row can't appear on two pages or on neither.
+    orderBy: [{ date: "desc" }, { id: "desc" }],
+    include: { account: { select: { name: true } } },
+    omit: { raw: true },
+    skip: (page - 1) * TRANSACTIONS_PAGE_SIZE,
+    take: TRANSACTIONS_PAGE_SIZE,
+  });
 
   const rows = transactions.map((t) => {
     const cat = t.categoryPrimary ?? "Uncategorized";
@@ -420,16 +482,14 @@ export async function getTransactionsForTenant(input: {
     };
   });
 
-  const amountMin = input.amountMin ? parseFloat(input.amountMin) : null;
-  const amountMax = input.amountMax ? parseFloat(input.amountMax) : null;
-
-  const filtered = rows.filter((r) => {
-    if (input.bucket && r.bucket !== input.bucket) return false;
-    const abs = Math.abs(r.amount);
-    if (amountMin !== null && !isNaN(amountMin) && abs < amountMin) return false;
-    if (amountMax !== null && !isNaN(amountMax) && abs > amountMax) return false;
-    return true;
-  });
-
-  return { rows: filtered, total };
+  return {
+    rows,
+    total,
+    page,
+    pageCount,
+    sumAmount: numberValue(matched._sum.amount),
+    income: Math.abs(numberValue(incomeAgg._sum.amount)),
+    spend: numberValue(spendAgg._sum.amount),
+    excludedCount,
+  };
 }

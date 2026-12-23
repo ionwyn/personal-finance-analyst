@@ -277,6 +277,7 @@ describe("assistant eval evidence packets", () => {
           bucket: "spending",
         },
       ],
+      sumAmount: 879.49,
       total: 1,
     } as never);
 

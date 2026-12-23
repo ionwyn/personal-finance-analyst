@@ -188,6 +188,7 @@ npm run typecheck    # TypeScript type check
 npm test             # Vitest unit tests
 npm run lint         # ESLint
 npm run build        # Production build
+npm run test:db      # Integration tests; needs TEST_DATABASE_URL
 ```
 
 ## Environment Variables

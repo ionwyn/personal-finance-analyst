@@ -185,6 +185,7 @@ npm run format:check     # Prettier check
 npm run typecheck        # TypeScript check
 npm test                 # Vitest test suite
 npm run test:watch       # Vitest watch mode
+npm run test:db          # Money totals against a real database (set TEST_DATABASE_URL)
 ```
 
 Database:

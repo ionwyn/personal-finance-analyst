@@ -21,6 +21,7 @@
     "eval:assistant-live:budget": "LOG_LEVEL=silent tsx scripts/eval-assistant-live.ts --budget-only",
     "eval:assistant-live:cycle": "LOG_LEVEL=silent tsx scripts/eval-assistant-live.ts --cycle-only",
     "test:watch": "vitest",
+    "test:db": "vitest run integration",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",

@@ -2,7 +2,9 @@ import {
   ExportCsvButton,
   TransactionsToolbar,
 } from "@/components/features/transactions/transactions-toolbar";
-import { getTransactionsForTenant } from "@/lib/analytics";
+import Link from "next/link";
+
+import { getTransactionsForTenant, TRANSACTIONS_PAGE_SIZE } from "@/lib/analytics";
 import { appToday } from "@/lib/app-day";
 import { addUtcDays, toISODate } from "@/lib/calendar/dates";
 import { formatMoney, formatPlaidDate } from "@/lib/format";
@@ -21,6 +23,7 @@ type Props = {
     pending?: string;
     amountMin?: string;
     amountMax?: string;
+    page?: string;
   }>;
 };
 
@@ -35,7 +38,15 @@ export default async function TransactionsPage({ searchParams }: Props) {
   const from = params.from ?? defaultFrom;
   const to = params.to ?? defaultTo;
 
-  const { rows: transactions, total: totalCount } = await getTransactionsForTenant({
+  const {
+    rows: transactions,
+    total: totalCount,
+    page,
+    pageCount,
+    income,
+    spend,
+    excludedCount,
+  } = await getTransactionsForTenant({
     tenantSlug: slug,
     q: params.q,
     from,
@@ -46,18 +57,11 @@ export default async function TransactionsPage({ searchParams }: Props) {
     pending: params.pending,
     amountMin: params.amountMin,
     amountMax: params.amountMax,
+    page: Number(params.page) || 1,
   });
 
-  const income = transactions
-    .filter((t) => t.bucket === "income")
-    .reduce((s, t) => s + Math.abs(t.amount), 0);
-  const spend = transactions
-    .filter((t) => t.bucket === "spending")
-    .reduce((s, t) => s + t.amount, 0);
-  const transfersCount = transactions.filter(
-    (t) => t.bucket === "transfer" || t.bucket === "settlement" || t.bucket === "savings"
-  ).length;
   const net = income - spend;
+  const firstRow = (page - 1) * TRANSACTIONS_PAGE_SIZE + 1;
 
   const categoryOptions = uniqueSorted(transactions.map((t) => t.category));
   const accountOptions = uniqueSorted(transactions.map((t) => t.account));
@@ -67,8 +71,8 @@ export default async function TransactionsPage({ searchParams }: Props) {
   }
 
   const subLine = [
-    `${transactions.length} OF ${totalCount} ROWS`,
-    transfersCount > 0 ? `${transfersCount} EXCLUDED` : null,
+    `${totalCount} ROWS`,
+    excludedCount > 0 ? `${excludedCount} EXCLUDED` : null,
     rangeLabel(from, to),
   ]
     .filter(Boolean)
@@ -89,7 +93,7 @@ export default async function TransactionsPage({ searchParams }: Props) {
       <div className="summary-bar">
         <div className="cell">
           <div className="lbl">Rows</div>
-          <div className="val">{transactions.length}</div>
+          <div className="val">{totalCount.toLocaleString("en-CA")}</div>
         </div>
         <div className="cell">
           <div className="lbl">Income</div>
@@ -146,7 +150,7 @@ export default async function TransactionsPage({ searchParams }: Props) {
                   t.bucket === "transfer" || t.bucket === "settlement" || t.bucket === "savings";
                 return (
                   <tr key={t.id} style={excluded ? { opacity: 0.6 } : undefined}>
-                    <td className="t-date">{formatPlaidDate(t.authorizedDate)}</td>
+                    <td className="t-date">{formatPlaidDate(t.authorizedDate ?? t.date)}</td>
                     <td className="t-merchant">
                       {t.name}
                       {t.pending ? (
@@ -218,11 +222,53 @@ export default async function TransactionsPage({ searchParams }: Props) {
 
       <div className="foot-note">
         <span>
-          Showing {transactions.length} of {totalCount} · sorted by date desc
+          {totalCount === 0
+            ? "No rows"
+            : `${firstRow}–${firstRow + transactions.length - 1} of ${totalCount} · newest first`}
         </span>
-        <span>↑↓ navigate · ⏎ open · / search</span>
+        {pageCount > 1 ? (
+          <nav aria-label="Transaction pages" style={{ display: "inline-flex", gap: 8 }}>
+            <PageLink page={page - 1} disabled={page <= 1} params={params}>
+              Newer
+            </PageLink>
+            <span>
+              Page {page} of {pageCount}
+            </span>
+            <PageLink page={page + 1} disabled={page >= pageCount} params={params}>
+              Older
+            </PageLink>
+          </nav>
+        ) : null}
       </div>
     </>
+  );
+}
+
+function PageLink({
+  page,
+  disabled,
+  params,
+  children,
+}: {
+  page: number;
+  disabled: boolean;
+  params: Record<string, string | undefined>;
+  children: string;
+}) {
+  if (disabled) {
+    return (
+      <span className="btn btn-sm" aria-disabled="true" style={{ opacity: 0.4 }}>
+        {children}
+      </span>
+    );
+  }
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) if (value) query.set(key, value);
+  query.set("page", String(page));
+  return (
+    <Link className="btn btn-sm" href={`/app/transactions?${query.toString()}` as never}>
+      {children}
+    </Link>
   );
 }
 
