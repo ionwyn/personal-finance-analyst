@@ -162,6 +162,8 @@ npm run token-key:rotate -- --execute
 The rotation script re-encrypts `PlaidItem.accessTokenEncrypted` rows in Postgres and prints a new
 `SNAPTRADE_USER_SECRET_ENCRYPTED="..."` value to paste into `.env`. It never prints plaintext tokens.
 
+`ADMIN_EMAILS` is required: with an empty list, nobody can sign in.
+
 Optional:
 
 ```env

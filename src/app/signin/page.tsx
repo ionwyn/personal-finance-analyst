@@ -8,7 +8,16 @@ import { getDeploymentMode } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
-export default async function SignInPage() {
+const ERROR_MESSAGES: Record<string, string> = {
+  "no-allowlist": "Nobody can sign in until ADMIN_EMAILS lists at least one email address.",
+  AccessDenied: "That GitHub account isn't on this workspace's allowlist.",
+};
+
+export default async function SignInPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
   const session = await getServerSession(authOptions);
   if (session) redirect("/app");
 
@@ -16,6 +25,10 @@ export default async function SignInPage() {
   // sign in to, so point visitors straight at the demo workspace.
   if (getDeploymentMode() === "demo") redirect("/app");
 
+  const { error } = await searchParams;
+  const errorMessage = error
+    ? (ERROR_MESSAGES[error] ?? "Sign-in didn't complete. Please try again.")
+    : null;
   const configured = Boolean(process.env.GITHUB_ID && process.env.GITHUB_SECRET);
 
   return (
@@ -28,9 +41,14 @@ export default async function SignInPage() {
         <p className="eyebrow">Private workspace</p>
         <h1>Sign in to your finance workspace</h1>
         <p>
-          GitHub OAuth is used for the private app. Set <code>ADMIN_EMAILS</code> to limit access to
-          specific identities before deploying.
+          This is a private workspace. Only the GitHub accounts listed in <code>ADMIN_EMAILS</code>{" "}
+          can open it.
         </p>
+        {errorMessage ? (
+          <p className="form-error" role="alert">
+            {errorMessage}
+          </p>
+        ) : null}
         {configured ? (
           <AuthButton />
         ) : (
