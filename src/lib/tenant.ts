@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { Session } from "next-auth";
 import { TenantKind } from "@prisma/client";
 
@@ -38,7 +39,8 @@ export async function ensurePersonalTenantForUser(userId: string) {
   return tenant;
 }
 
-export async function getUserTenant(userId: string) {
+/** Cached per request: the session callback and the page both need it. */
+export const getUserTenant = cache(async (userId: string) => {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     include: { tenant: true },
@@ -47,7 +49,7 @@ export async function getUserTenant(userId: string) {
   if (!user) return null;
   if (user.tenant) return user.tenant;
   return ensurePersonalTenantForUser(user.id);
-}
+});
 
 export async function resolveSessionTenant(session: Session | null): Promise<{
   tenantSlug: string;

@@ -1,4 +1,4 @@
-import { Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 
 import { utcMonthKey } from "@/lib/app-day";
 import { colorForCategory, monthLabel, numberValue } from "@/lib/analytics/dashboard-helpers";
@@ -6,11 +6,25 @@ import { isLikelySubscription } from "@/lib/analytics/subscriptions";
 import type { MonthlyCashflow, TransactionSummary } from "@/lib/analytics/types";
 import { categorizeForSpending } from "@/lib/spending/classify";
 
-// `raw` (the full Plaid response JSON) is omitted: it is by far the widest
-// column on the table and nothing in the dashboard aggregation reads it.
+// Only what the dashboard reads. In particular `raw` (the full Plaid response) is
+// by far the widest column on the table and nothing here needs it.
+export const DASHBOARD_TX_SELECT = {
+  id: true,
+  name: true,
+  merchantName: true,
+  amount: true,
+  date: true,
+  categoryPrimary: true,
+  categoryDetailed: true,
+  txnType: true,
+  pending: true,
+  removed: true,
+  supersededById: true,
+  account: { select: { name: true } },
+} satisfies Prisma.PlaidTransactionSelect;
+
 export type TxWithAccount = Prisma.PlaidTransactionGetPayload<{
-  include: { account: true };
-  omit: { raw: true };
+  select: typeof DASHBOARD_TX_SELECT;
 }>;
 
 type DateWindows = {
