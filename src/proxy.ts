@@ -59,6 +59,17 @@ function generateNonce(): string {
   return btoa(binary);
 }
 
+/**
+ * Second line of defence behind the per-route origin checks: browsers label
+ * requests started by another site, and none of those should change anything.
+ * Webhooks and cron calls come from servers, which don't send this header.
+ */
+function rejectCrossSiteWrite(request: NextRequest) {
+  if (request.method === "GET" || request.method === "HEAD") return null;
+  if (request.headers.get("sec-fetch-site") !== "cross-site") return null;
+  return NextResponse.json({ error: "Cross-site request blocked" }, { status: 403 });
+}
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -71,7 +82,7 @@ export function proxy(request: NextRequest) {
       limit: GLOBAL_API_LIMIT,
       windowMs: GLOBAL_API_WINDOW_MS,
     });
-    return limited ?? NextResponse.next();
+    return limited ?? rejectCrossSiteWrite(request) ?? NextResponse.next();
   }
 
   const nonce = generateNonce();
