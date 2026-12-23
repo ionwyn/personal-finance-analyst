@@ -287,6 +287,7 @@ Core tenant-scoped tables include:
 - `Tenant`, `User`, `Account`, `Session` for tenancy and auth
 - `PlaidItem`, `PlaidAccount`, `PlaidTransaction`, `BalanceSnapshot`, `SyncRun`
 - `SnapTradeConnection`, `SnapTradeAccount`, `SnapTradePosition`, `SnapTradeCashBalance`, `SnapTradeSyncRun`
+- `Debt`, `FinancialPlan`, `InsightDismissal`, `UsageEvent`
 - `PayCycle`, `RecurringExpense`, `SavingsDestination`, `SettlementPattern`, `UserSettings`
 
 Plaid access tokens and optional SnapTrade user secrets are encrypted with AES-256-GCM.
