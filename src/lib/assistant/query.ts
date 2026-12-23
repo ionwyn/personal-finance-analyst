@@ -509,7 +509,10 @@ async function fetchMatchingTransactionsForAggregation(
       amount: r.amount,
       category: r.category,
       rawCategory: r.rawCategory,
-      normalizedAmount: r.normalizedAmount,
+      // A refund is a negative amount inside spending. Adding its absolute value
+      // would raise the category total instead of lowering it.
+      normalizedAmount:
+        r.bucket === "spending" ? Math.round(r.amount * 100) / 100 : r.normalizedAmount,
     }));
 
   return { rows, resolvedCategory: args.resolvedCategory };
