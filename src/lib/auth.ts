@@ -3,6 +3,7 @@ import type { NextAuthOptions } from "next-auth";
 import GitHubProvider from "next-auth/providers/github";
 
 import { optionalCsv } from "@/lib/env";
+import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { ensurePersonalTenantForUser, getUserTenant } from "@/lib/tenant";
 
@@ -65,7 +66,12 @@ export const authOptions: NextAuthOptions = {
   callbacks: {
     async signIn({ user, account }) {
       const allowedEmails = optionalCsv("ADMIN_EMAILS");
-      if (allowedEmails.length === 0) return true;
+      if (allowedEmails.length === 0) {
+        // Every signed-in user shares the personal workspace, so an empty
+        // allowlist must mean "nobody", not "any GitHub account".
+        logger.error("sign-in refused: ADMIN_EMAILS is empty");
+        return "/signin?error=no-allowlist";
+      }
 
       const allowedEmail = await getAllowedGithubEmail({
         profileEmail: user.email,
