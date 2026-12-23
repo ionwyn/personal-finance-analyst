@@ -412,7 +412,7 @@ export async function fetchScopedTransactions(
 ): Promise<ScopedResult> {
   const args = await resolveFilterArgs(tenantSlug, filters, now);
 
-  const { rows } = await getTransactionsForTenant({
+  const { rows, total, sumAmount } = await getTransactionsForTenant({
     tenantSlug,
     q: args.q,
     category: args.category,
@@ -423,13 +423,8 @@ export async function fetchScopedTransactions(
     amountMax: filters.amountMax == null ? undefined : String(filters.amountMax),
   });
 
-  // Sum and count over the full MATCHED set — i.e. rows that passed every filter
-  // (getTransactionsForTenant applies amount/bucket filters in memory and caps at
-  // 500). We deliberately do NOT use its `total`, which is a DB count taken before
-  // the amount/bucket filter and would overstate the match for "over $X" queries.
-  const sumAmount = Math.round(rows.reduce((s, r) => s + r.amount, 0) * 100) / 100;
-  const total = rows.length;
-
+  // `total` and `sumAmount` are database aggregates over every matching row, so
+  // they stay right even when there are more matches than one page of rows.
   const capped = rows.slice(0, MAX_ROWS).map((r) => ({
     date: r.date.slice(0, 10),
     name: r.name,
@@ -440,8 +435,8 @@ export async function fetchScopedTransactions(
   return {
     rows: capped,
     total,
-    truncated: rows.length > MAX_ROWS,
-    sumAmount,
+    truncated: total > capped.length,
+    sumAmount: Math.round(sumAmount * 100) / 100,
     resolvedCategory: args.resolvedCategory,
   };
 }

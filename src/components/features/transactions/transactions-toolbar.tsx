@@ -61,6 +61,8 @@ export function TransactionsToolbar({
 
   function pushParams(next: Record<string, string | null>) {
     const params = new URLSearchParams(searchParams?.toString() ?? "");
+    // Changing a filter changes what page 3 means, so start over.
+    params.delete("page");
     for (const [k, v] of Object.entries(next)) {
       if (v == null || v === "") params.delete(k);
       else params.set(k, v);

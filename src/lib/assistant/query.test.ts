@@ -196,13 +196,15 @@ describe("fetchScopedTransactions", () => {
   });
 
   it("hard-caps rows at MAX_ROWS and projects to a minimal shape", async () => {
-    mockGet.mockResolvedValue({ rows: fakeRows(120), total: 120 } as never);
+    mockGet.mockResolvedValue({ rows: fakeRows(120), total: 320, sumAmount: 51360 } as never);
 
     const result = await fetchScopedTransactions("personal", { bucket: "spending" });
 
     expect(result.rows).toHaveLength(MAX_ROWS);
     expect(result.truncated).toBe(true);
-    expect(result.total).toBe(120);
+    // More rows matched than one page returned: count and sum still cover them all.
+    expect(result.total).toBe(320);
+    expect(result.sumAmount).toBe(51360);
     // Only the four allowed fields are exposed.
     expect(Object.keys(result.rows[0]).sort()).toEqual(["amount", "category", "date", "name"]);
     // Dates are trimmed to YYYY-MM-DD.
@@ -210,7 +212,7 @@ describe("fetchScopedTransactions", () => {
   });
 
   it("maps numeric amount bounds to the underlying string API", async () => {
-    mockGet.mockResolvedValue({ rows: fakeRows(2), total: 2 } as never);
+    mockGet.mockResolvedValue({ rows: fakeRows(2), total: 2, sumAmount: 3 } as never);
 
     await fetchScopedTransactions("personal", { amountMin: 50, amountMax: 200 });
 
@@ -220,7 +222,7 @@ describe("fetchScopedTransactions", () => {
   });
 
   it("resolves a named period into the date window passed to the query", async () => {
-    mockGet.mockResolvedValue({ rows: fakeRows(1), total: 1 } as never);
+    mockGet.mockResolvedValue({ rows: fakeRows(1), total: 1, sumAmount: 1 } as never);
 
     await fetchScopedTransactions(
       "personal",
@@ -234,7 +236,7 @@ describe("fetchScopedTransactions", () => {
   });
 
   it("lets an explicit from/to override the period", async () => {
-    mockGet.mockResolvedValue({ rows: fakeRows(1), total: 1 } as never);
+    mockGet.mockResolvedValue({ rows: fakeRows(1), total: 1, sumAmount: 1 } as never);
 
     await fetchScopedTransactions(
       "personal",
@@ -247,26 +249,8 @@ describe("fetchScopedTransactions", () => {
     );
   });
 
-  it("counts and sums only the rows that passed every filter, not the DB total", async () => {
-    // getTransactionsForTenant applies amount/bucket filters in memory; its `total`
-    // is a pre-filter DB count and must not leak into the assistant's reported count.
-    mockGet.mockResolvedValue({
-      rows: [
-        { ...fakeRows(1)[0], amount: 642.65 },
-        { ...fakeRows(1)[0], amount: 250 },
-      ],
-      total: 347,
-    } as never);
-
-    const result = await fetchScopedTransactions("personal", { amountMin: 200 });
-
-    expect(result.total).toBe(2);
-    expect(result.sumAmount).toBe(892.65);
-    expect(serializeRows(result)).not.toContain("347");
-  });
-
   it("drops blank string filters the model sometimes emits", async () => {
-    mockGet.mockResolvedValue({ rows: fakeRows(1), total: 1 } as never);
+    mockGet.mockResolvedValue({ rows: fakeRows(1), total: 1, sumAmount: 1 } as never);
 
     await fetchScopedTransactions("personal", { q: "  ", from: "" });
 
