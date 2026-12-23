@@ -31,6 +31,8 @@
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
     "db:seed": "tsx prisma/seed.ts",
+    "db:backup": "tsx scripts/db-backup.ts backup",
+    "db:restore": "tsx scripts/db-backup.ts restore",
     "dev:db": "docker compose up -d postgres",
     "sync:plaid": "tsx scripts/sync-plaid.ts",
     "import:ws-export": "tsx scripts/import-ws-export.ts",

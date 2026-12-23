@@ -170,6 +170,7 @@ Optional:
 APP_TIMEZONE="America/Toronto"   # What "today" means. Set it on Vercel, which runs on UTC.
 TWELVEDATA_API_KEY=""
 METRICS_TOKEN=""
+BACKUP_PASSPHRASE=""             # Needed for npm run db:backup
 OTEL_EXPORTER_OTLP_ENDPOINT=""   # Turns on tracing
 OTEL_TRACES_SAMPLER_ARG="1"
 POSTHOG_KEY=""                   # Also send usage events to PostHog
@@ -190,6 +191,17 @@ tokens are removed before anything leaves the app. Log lines carry the matching 
 
 Usage analytics (which pages and features get used, and page speed) go to your own `UsageEvent`
 table for 180 days. View, clear or turn them off in Settings → Data.
+
+## Backups
+
+```bash
+npm run db:backup
+npm run db:restore -- backups/<file> postgresql://user:pass@localhost:5432/new_empty_db
+```
+
+Backups are encrypted with `BACKUP_PASSPHRASE` and test-opened before they count as done. Restoring
+only works into an empty database, so it can't overwrite your data. Also keep a copy of `.env`:
+linked bank tokens inside a backup need the same `TOKEN_ENCRYPTION_KEY`.
 
 ## Main Commands
 
@@ -216,6 +228,8 @@ npm run db:deploy        # Apply existing migrations
 npm run db:generate      # Generate Prisma client
 npm run db:studio        # Open Prisma Studio
 npm run db:seed          # Seed mock demo data
+npm run db:backup        # Encrypted backup into ./backups
+npm run db:restore       # Restore a backup into an empty database
 ```
 
 Operational scripts:
