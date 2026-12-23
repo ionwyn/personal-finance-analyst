@@ -4,10 +4,22 @@ import { z } from "zod";
 
 import { OllamaUnavailableError } from "@/lib/assistant/ollama";
 import { OpenAIUnavailableError } from "@/lib/assistant/openai";
-import { createAssistantTurn } from "@/lib/assistant/pipeline";
+import {
+  type AssistantMode,
+  type AssistantModel,
+  type AssistantTurnResult,
+  createAssistantTurn,
+} from "@/lib/assistant/pipeline";
+import {
+  AssistantStreamParser,
+  encodeFrame,
+  EVIDENCE_SEP,
+  TRAILER_SEP,
+} from "@/lib/assistant/stream-protocol";
 import { authOptions } from "@/lib/auth";
 import { parseJson } from "@/lib/http";
 import { setLogContext, withRequestLogging } from "@/lib/logger";
+import { recordAssistantPhase } from "@/lib/metrics";
 import { validateRequestOrigin } from "@/lib/origin";
 import { rateLimitRequest } from "@/lib/rate-limit";
 import { resolveSessionTenant } from "@/lib/tenant";
@@ -50,27 +62,46 @@ const bodySchema = z.object({
   webSearch: z.boolean().default(false),
 });
 
-const EVIDENCE_SEP = "\x04";
-
-function withEvidenceMetadata(
-  stream: ReadableStream<Uint8Array>,
-  evidence: string | undefined
+/**
+ * Wrap the model's text with what the page needs around it: the evidence first,
+ * and once the answer is complete, how its figures checked out.
+ */
+function withFrames(
+  turn: AssistantTurnResult,
+  mode: AssistantMode,
+  backend: AssistantModel,
+  startedAt: number
 ): ReadableStream<Uint8Array> {
-  if (!evidence) return stream;
-
-  const reader = stream.getReader();
+  const reader = turn.stream.getReader();
   const encoder = new TextEncoder();
-  const frame = `${EVIDENCE_SEP}${Buffer.from(JSON.stringify({ evidence }), "utf8").toString("base64")}\n`;
+  const decoder = new TextDecoder();
+  const parser = new AssistantStreamParser(mode);
+  const record = (phase: "first_token" | "total") =>
+    recordAssistantPhase({
+      phase,
+      backend,
+      durationSeconds: (performance.now() - startedAt) / 1000,
+    });
 
   return new ReadableStream<Uint8Array>({
     async start(controller) {
-      controller.enqueue(encoder.encode(frame));
+      if (turn.evidence) {
+        controller.enqueue(encoder.encode(encodeFrame(EVIDENCE_SEP, { evidence: turn.evidence })));
+      }
       try {
+        let first = true;
         for (;;) {
           const { done, value } = await reader.read();
           if (done) break;
+          if (first) record("first_token");
+          first = false;
+          parser.push(decoder.decode(value, { stream: true }));
           controller.enqueue(value);
         }
+        if (parser.content.trim()) {
+          controller.enqueue(encoder.encode(encodeFrame(TRAILER_SEP, turn.review(parser.content))));
+        }
+        record("total");
         controller.close();
       } catch (error) {
         controller.error(error);
@@ -113,6 +144,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "No user message" }, { status: 400 });
     }
 
+    const startedAt = performance.now();
     try {
       const result = await createAssistantTurn({
         tenantId,
@@ -122,7 +154,7 @@ export async function POST(request: Request) {
         model,
         webSearch,
       });
-      return new Response(withEvidenceMetadata(result.stream, result.evidence), {
+      return new Response(withFrames(result, mode, model, startedAt), {
         headers: {
           "Content-Type": "text/plain; charset=utf-8",
           "Cache-Control": "no-store",

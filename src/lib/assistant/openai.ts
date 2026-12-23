@@ -10,8 +10,9 @@ import {
   type OpenAIReasoningEffort,
 } from "@/lib/env";
 
-import { ANSWER_SEP, THINK_SEP, type ChatMessage } from "./ollama";
+import type { ChatMessage } from "./ollama";
 import { PLAN_INTENTS, plannerFiltersSchema } from "./query";
+import { ANSWER_SEP, THINK_SEP } from "./stream-protocol";
 
 export class OpenAIUnavailableError extends Error {
   constructor(message = "OpenAI assistant model is unavailable", cause?: unknown) {

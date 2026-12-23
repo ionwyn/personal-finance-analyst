@@ -12,8 +12,11 @@ import {
   fetchRecurringSpendStatus,
   serializeRecurringSpendStatus,
 } from "@/lib/assistant/recurring";
+import { whatsNext } from "@/lib/assistant/follow-ups";
+import { checkFigures } from "@/lib/assistant/grounding";
 import { fetchCashForecast, fetchCheckup, fetchDebtPayoff } from "@/lib/assistant/planning";
 import { fetchSavingsGoalStatus, serializeSavingsGoalStatus } from "@/lib/assistant/savings";
+import type { AnswerTrailer } from "@/lib/assistant/stream-protocol";
 import {
   chatJSON,
   type ChatMessage,
@@ -57,6 +60,8 @@ export type AssistantChatMessage = {
 export type AssistantTurnResult = {
   stream: ReadableStream<Uint8Array>;
   evidence: string | undefined;
+  /** Check a finished answer against the data it was given. */
+  review: (answer: string) => AnswerTrailer;
   diagnostics: {
     planRaw?: string;
     plan?: AssistantPlan;
@@ -337,6 +342,17 @@ export async function createAssistantTurn(input: {
   return {
     stream,
     evidence,
+    review: (answer) => ({
+      ...whatsNext(evidenceKind),
+      // Figures from the web are supposed to be new, so there's nothing to check.
+      check: webSearch
+        ? undefined
+        : checkFigures(answer, [
+            block,
+            evidence ?? "",
+            ...input.history.filter((m) => m.role === "user").map((m) => m.content),
+          ]),
+    }),
     diagnostics: {
       planRaw,
       plan,
