@@ -209,6 +209,7 @@ VALAFI_API_KEY=                # Vala-Fi supply-chain API (optional; free tier)
 OLLAMA_BASE_URL=               # Local Ollama server (default http://localhost:11434)
 OLLAMA_MODEL=                  # Assistant model (default qwen2.5:7b)
 APP_TIMEZONE=                  # What "today" means; set it on Vercel, which runs on UTC
+OTEL_EXPORTER_OTLP_ENDPOINT=   # Turns on tracing (docker compose --profile observability)
 OPENAI_API_KEY=                # Optional OpenAI assistant backend
 OPENAI_MODEL=                  # Optional OpenAI model (default gpt-5.4-nano)
 OPENAI_REASONING_EFFORT=       # none|minimal|low|medium|high|xhigh (default low)
@@ -271,6 +272,11 @@ never invents: the server is the source of truth.
   UTC midnights, so month and day maths use UTC.
 - What counts as spending or income is decided in `lib/spending/classify.ts`, in both its
   in-memory and SQL forms. `finance-totals.integration.test.ts` keeps them equal.
+
+## Telemetry
+
+- Tracing: `src/instrumentation.ts` and `lib/telemetry/`. Use `withSpan()`; attributes hold kinds
+  and counts only, never amounts, merchants or text.
 
 ## Development Notes
 

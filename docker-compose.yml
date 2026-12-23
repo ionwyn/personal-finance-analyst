@@ -17,5 +17,21 @@ services:
       timeout: 5s
       retries: 10
 
+  # Optional: traces, metrics and dashboards on your own machine, for free.
+  #   docker compose --profile observability up -d
+  #   OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 npm run dev
+  # Then open http://localhost:3001 (Explore → Tempo).
+  observability:
+    image: grafana/otel-lgtm:latest
+    container_name: td-finance-observability
+    profiles: ["observability"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:3000"
+      - "127.0.0.1:4318:4318"
+    volumes:
+      - observability-data:/data
+
 volumes:
+  observability-data:
   postgres-data:

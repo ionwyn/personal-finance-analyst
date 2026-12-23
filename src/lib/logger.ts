@@ -3,6 +3,9 @@ import { randomUUID } from "node:crypto";
 
 import pino from "pino";
 
+import { recordHttpRequest } from "@/lib/metrics";
+import { traceFields } from "@/lib/telemetry/span";
+
 type LogContext = {
   requestId?: string;
   route?: string;
@@ -56,7 +59,7 @@ export const logger = pino({
     censor: "[redacted]",
   },
   mixin() {
-    return logContext.getStore() ?? {};
+    return { ...logContext.getStore(), ...traceFields() };
   },
 });
 
@@ -116,15 +119,28 @@ export async function withRequestLogging<T>(
 
     try {
       const response = await callback();
+      const status = response instanceof Response ? response.status : undefined;
+      recordHttpRequest({
+        route: context.route,
+        method: request?.method,
+        status: status ?? 200,
+        durationSeconds: elapsedMs(startedAt) / 1000,
+      });
       logger.info(
         {
           duration: elapsedMs(startedAt),
-          status: response instanceof Response ? response.status : undefined,
+          status,
         },
         "request completed"
       );
       return response;
     } catch (error) {
+      recordHttpRequest({
+        route: context.route,
+        method: request?.method,
+        status: 500,
+        durationSeconds: elapsedMs(startedAt) / 1000,
+      });
       logger.error(
         {
           duration: elapsedMs(startedAt),

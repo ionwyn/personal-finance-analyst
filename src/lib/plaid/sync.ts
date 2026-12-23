@@ -2,6 +2,7 @@ import { PlaidItemStatus, Prisma, SyncRunStatus, SyncSource, TenantKind } from "
 import type { RemovedTransaction, Transaction } from "plaid";
 
 import { prisma } from "@/lib/prisma";
+import { withSpan } from "@/lib/telemetry/span";
 import { decryptToken } from "@/lib/security/token-crypto";
 import { getPlaidClient } from "@/lib/plaid/client";
 import { fetchAndCacheInstitutionLogo } from "@/lib/plaid/institution";
@@ -210,7 +211,10 @@ export async function syncPlaidItem(itemId: string, source: SyncSource) {
       tenantId: item.tenantId,
       syncSource: normalizeSyncSource(source),
     },
-    async () => syncPlaidItemWithContext(item, source)
+    async () =>
+      withSpan("plaid.sync", { "sync.source": normalizeSyncSource(source) }, () =>
+        syncPlaidItemWithContext(item, source)
+      )
   );
 }
 

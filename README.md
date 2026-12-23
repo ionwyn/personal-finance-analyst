@@ -170,7 +170,22 @@ Optional:
 APP_TIMEZONE="America/Toronto"   # What "today" means. Set it on Vercel, which runs on UTC.
 TWELVEDATA_API_KEY=""
 METRICS_TOKEN=""
+OTEL_EXPORTER_OTLP_ENDPOINT=""   # Turns on tracing
+OTEL_TRACES_SAMPLER_ARG="1"
 ```
+
+## Observability
+
+Everything here is free and runs on your machine:
+
+```bash
+docker compose --profile observability up -d
+OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 npm run dev
+```
+
+Open `http://localhost:3001` and choose Explore → Tempo. Traces cover page loads, API routes,
+database queries, syncs, and each step of an assistant answer. Amounts, merchants, search text and
+tokens are removed before anything leaves the app. Log lines carry the matching `trace_id`.
 
 ## Main Commands
 
