@@ -12,6 +12,7 @@ import {
   fetchRecurringSpendStatus,
   serializeRecurringSpendStatus,
 } from "@/lib/assistant/recurring";
+import { fetchCashForecast, fetchCheckup, fetchDebtPayoff } from "@/lib/assistant/planning";
 import { fetchSavingsGoalStatus, serializeSavingsGoalStatus } from "@/lib/assistant/savings";
 import {
   chatJSON,
@@ -211,6 +212,27 @@ async function fetchEvidenceForPlan(input: {
     return {
       evidence: serializeSavingsAdvice(result, input.currency),
       evidenceKind: "savings_advice",
+    };
+  }
+
+  if (input.plan.intent === "cash_forecast") {
+    return {
+      evidence: await fetchCashForecast(input.tenantId, filters, input.currency),
+      evidenceKind: "cash_forecast",
+    };
+  }
+
+  if (input.plan.intent === "debt_payoff") {
+    return {
+      evidence: await fetchDebtPayoff(input.tenantId, filters, input.currency),
+      evidenceKind: "debt_payoff",
+    };
+  }
+
+  if (input.plan.intent === "money_checkup") {
+    return {
+      evidence: await fetchCheckup(input.tenantId, input.currency),
+      evidenceKind: "money_checkup",
     };
   }
 

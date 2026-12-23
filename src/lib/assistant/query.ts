@@ -122,6 +122,9 @@ export const PLAN_INTENTS = [
   "account_status",
   "investment_exposure",
   "savings_advice",
+  "cash_forecast",
+  "debt_payoff",
+  "money_checkup",
   "prove_previous_answer",
 ] as const;
 export type PlanIntent = (typeof PLAN_INTENTS)[number];
