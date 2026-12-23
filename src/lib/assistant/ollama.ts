@@ -1,3 +1,4 @@
+import { ANSWER_SEP, THINK_SEP } from "@/lib/assistant/stream-protocol";
 import { getOllamaBaseUrl, getOllamaContextTokens, getOllamaModel } from "@/lib/env";
 
 // ─── Thin Ollama client ────────────────────────────────────────────────────
@@ -6,12 +7,6 @@ import { getOllamaBaseUrl, getOllamaContextTokens, getOllamaModel } from "@/lib/
 // narration step. No data ever leaves the machine.
 
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
-
-// Stream framing for reasoning mode: thinking tokens are prefixed with THINK_SEP,
-// answer tokens with ANSWER_SEP. These C0 control bytes never appear in normal
-// UTF-8 prose, so the client can split a single text stream into two channels.
-export const THINK_SEP = "\x02";
-export const ANSWER_SEP = "\x03";
 
 /** Thrown when the local Ollama server can't be reached. Route maps this to 503. */
 export class OllamaUnavailableError extends Error {

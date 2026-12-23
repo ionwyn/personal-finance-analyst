@@ -2,15 +2,20 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowUpRight,
   Check,
   ChevronRight,
   Copy,
+  CircleCheck,
   RotateCw,
   Send,
   Sparkles,
   ThumbsDown,
   ThumbsUp,
+  TriangleAlert,
 } from "lucide-react";
+import type { Route } from "next";
+import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import clsx from "clsx";
@@ -18,6 +23,11 @@ import type { ElementContent, Root, RootContent } from "hast";
 
 import { PageHeader, SegmentedControl } from "@/components/ui";
 import { REASONING_STARTER_PROMPTS, STARTER_PROMPTS } from "@/lib/assistant/prompt";
+import {
+  type AnswerTrailer,
+  AssistantStreamParser,
+  type FigureCheck,
+} from "@/lib/assistant/stream-protocol";
 import { track } from "@/lib/telemetry/client";
 
 import styles from "./assistant-view.module.scss";
@@ -32,26 +42,11 @@ type Msg = {
   content: string;
   thinking?: string;
   evidence?: string;
+  trailer?: AnswerTrailer;
   feedback?: Feedback;
 };
 
-// Stream sentinels mirrored from lib/assistant/ollama.ts: thinking tokens are
-// prefixed with \x02, answer tokens with \x03. Only used in reasoning mode.
-const THINK_SEP = "\x02";
-const ANSWER_SEP = "\x03";
-const EVIDENCE_SEP = "\x04";
 const OPENAI_MODEL_LABEL = "Cloud";
-
-function decodeEvidenceFrame(encoded: string): string | undefined {
-  try {
-    const binary = atob(encoded);
-    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
-    const data = JSON.parse(new TextDecoder().decode(bytes)) as { evidence?: string };
-    return data.evidence;
-  } catch {
-    return undefined;
-  }
-}
 
 function formatElapsed(seconds: number): string {
   const m = Math.floor(seconds / 60);
@@ -225,6 +220,68 @@ function EvidenceBlock({ text }: { text: string }) {
 }
 
 /**
+ * Whether the figures in the answer appear in the data it was given. A model can
+ * still use a real number wrongly, so this says what was checked and no more.
+ */
+function FigureCheckNote({ check }: { check: FigureCheck }) {
+  const { matched, unmatched } = check;
+  if (unmatched.length > 0) {
+    const listed = unmatched.slice(0, 4).join(", ");
+    const more = unmatched.length > 4 ? ` and ${unmatched.length - 4} more` : "";
+    return (
+      <div className={styles.check} data-ok="false">
+        <TriangleAlert size={13} aria-hidden="true" />
+        <span>
+          Not found in your data: {listed}
+          {more}. The AI may have worked {unmatched.length === 1 ? "it" : "them"} out itself, so
+          double-check before relying on {unmatched.length === 1 ? "it" : "them"}.
+        </span>
+      </div>
+    );
+  }
+  if (matched === 0) return null;
+  return (
+    <div className={styles.check} data-ok="true">
+      <CircleCheck size={13} aria-hidden="true" />
+      <span>
+        {matched === 1 ? "The figure here comes" : `All ${matched} figures here come`} from your
+        data.
+      </span>
+    </div>
+  );
+}
+
+/** Where the answer came from and what to ask next, under the latest reply. */
+function WhatsNext({
+  trailer,
+  onAsk,
+}: {
+  trailer: AnswerTrailer;
+  onAsk: (question: string) => void;
+}) {
+  return (
+    <div className={styles.next}>
+      {trailer.followUps.map((question) => (
+        <button
+          key={question}
+          type="button"
+          className={styles.starter}
+          onClick={() => onAsk(question)}
+        >
+          {question}
+        </button>
+      ))}
+      {trailer.source ? (
+        <Link href={trailer.source.href as Route} className={styles.sourceLink}>
+          Open {trailer.source.label}
+          <ArrowUpRight size={12} aria-hidden="true" />
+        </Link>
+      ) : null}
+    </div>
+  );
+}
+
+/**
  * Copy / regenerate / feedback controls shown beneath a finished answer.
  * Regenerate is offered only on the latest turn. Feedback is stored on the
  * message (client-side only for now) so the thumb selection is reflected.
@@ -366,72 +423,22 @@ export function AssistantView() {
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
-      let contentAcc = "";
-      let thinkingAcc = "";
-      let evidenceAcc: string | undefined;
-      let evidenceBuffer = "";
-      let waitingForEvidenceFrame = true;
-      // Reasoning streams interleave thinking (\x02) and answer (\x03) spans;
-      // DeepSeek emits thinking first, so default the cursor to "thinking".
-      let target: "thinking" | "answer" = "thinking";
+      const parser = new AssistantStreamParser(mode);
+      const showProgress = () => {
+        const { content, thinking, evidence, trailer } = parser;
+        setMessages((m) => [
+          ...m.slice(0, -1),
+          { role: "assistant", content, thinking: thinking || undefined, evidence, trailer },
+        ]);
+        scrollToEnd();
+      };
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
-        let chunk = decoder.decode(value, { stream: true });
-
-        if (waitingForEvidenceFrame) {
-          const combined = evidenceBuffer + chunk;
-          if (combined.startsWith(EVIDENCE_SEP)) {
-            const end = combined.indexOf("\n");
-            if (end === -1) {
-              evidenceBuffer = combined;
-              continue;
-            }
-            evidenceAcc = decodeEvidenceFrame(combined.slice(1, end));
-            evidenceBuffer = "";
-            waitingForEvidenceFrame = false;
-            chunk = combined.slice(end + 1);
-          } else {
-            evidenceBuffer = "";
-            waitingForEvidenceFrame = false;
-            chunk = combined;
-          }
-        }
-
-        if (mode === "reasoning") {
-          let i = 0;
-          while (i < chunk.length) {
-            const tIdx = chunk.indexOf(THINK_SEP, i);
-            const aIdx = chunk.indexOf(ANSWER_SEP, i);
-            const next = Math.min(tIdx === -1 ? Infinity : tIdx, aIdx === -1 ? Infinity : aIdx);
-            if (next === Infinity) {
-              if (target === "thinking") thinkingAcc += chunk.slice(i);
-              else contentAcc += chunk.slice(i);
-              break;
-            }
-            const before = chunk.slice(i, next);
-            if (target === "thinking") thinkingAcc += before;
-            else contentAcc += before;
-            target = chunk[next] === THINK_SEP ? "thinking" : "answer";
-            i = next + 1;
-          }
-        } else {
-          contentAcc += chunk;
-        }
-
-        setMessages((m) => {
-          const copy = [...m];
-          copy[copy.length - 1] = {
-            role: "assistant",
-            content: contentAcc,
-            thinking: thinkingAcc || undefined,
-            evidence: evidenceAcc,
-          };
-          return copy;
-        });
-        scrollToEnd();
+        parser.push(decoder.decode(value, { stream: true }));
+        showProgress();
       }
-      if (!contentAcc) {
+      if (!parser.content) {
         // No answer text arrived. Substitute a fallback so the message never
         // carries empty content into history (which the server rejects on the
         // next turn). Keep any thinking so the user can still see what happened.
@@ -439,13 +446,13 @@ export function AssistantView() {
           const copy = [...m];
           copy[copy.length - 1] = {
             role: "assistant",
-            content: thinkingAcc
+            content: parser.thinking
               ? "(The model produced only reasoning, no answer. Try again, or switch to Fact mode.)"
               : model === "openai"
                 ? "(No response. Is the OpenAI model configured?)"
                 : "(No response. Is the local model running?)",
-            thinking: thinkingAcc || undefined,
-            evidence: evidenceAcc,
+            thinking: parser.thinking || undefined,
+            evidence: parser.evidence,
           };
           return copy;
         });
@@ -592,6 +599,9 @@ export function AssistantView() {
                       )}
                     </div>
                   ) : null}
+                  {m.trailer?.check && !isActive ? (
+                    <FigureCheckNote check={m.trailer.check} />
+                  ) : null}
                   {m.role === "assistant" && m.evidence && m.content ? (
                     <EvidenceBlock text={m.evidence} />
                   ) : null}
@@ -603,6 +613,9 @@ export function AssistantView() {
                       onRegenerate={regenerate}
                       onFeedback={(value) => recordFeedback(i, value)}
                     />
+                  ) : null}
+                  {m.trailer && i === messages.length - 1 && !busy ? (
+                    <WhatsNext trailer={m.trailer} onAsk={(question) => void send(question)} />
                   ) : null}
                 </div>
               );

@@ -279,6 +279,9 @@ never invents: the server is the source of truth.
 - `lib/insights/rules.ts` — the dashboard's "For you" rules, pure and tested. `key` must stay the
   same while the news is the same, or a dismissal won't stick.
 - `lib/recap/recap.ts` — the monthly recap. Confirmed bills don't break a no-spend day.
+- Assistant intents `cash_forecast`, `debt_payoff` and `money_checkup` reuse the same functions
+  (`lib/assistant/planning.ts`). `lib/assistant/grounding.ts` checks every figure in an answer
+  against the data the model was given; `stream-protocol.ts` defines the stream both sides read.
 
 ## Dates and Money Rules
 
