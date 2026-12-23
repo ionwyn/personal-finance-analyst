@@ -4,11 +4,7 @@
 // the tenant's current preferences. Powers the Calendar settings section.
 
 import { CALENDAR_SOURCES } from "@/lib/calendar/sources/registry";
-import {
-  CALENDAR_CATEGORIES,
-  CATEGORY_META,
-  type CalendarCategory,
-} from "@/lib/calendar/types";
+import { CALENDAR_CATEGORIES, CATEGORY_META, type CalendarCategory } from "@/lib/calendar/types";
 import { getCalendarWindow } from "@/lib/calendar/window";
 import { prisma } from "@/lib/prisma";
 

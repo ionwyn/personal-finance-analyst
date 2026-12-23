@@ -44,15 +44,21 @@ vi.mock("@/lib/assistant/query", () => ({
   serializeAggregateRows: serializeAggregateRowsMock,
 }));
 
-import { fetchSavingsAdvice, serializeSavingsAdvice, type SavingsAdviceResult } from "@/lib/assistant/advice";
+import {
+  fetchSavingsAdvice,
+  serializeSavingsAdvice,
+  type SavingsAdviceResult,
+} from "@/lib/assistant/advice";
 
-function cycleStatus(overrides: {
-  safeToSweepAmount?: number;
-  discretionaryRemaining?: number;
-  discretionaryDailyRoom?: number;
-  daysRemaining?: number;
-  endDate?: string;
-} = {}): CycleStatusResult {
+function cycleStatus(
+  overrides: {
+    safeToSweepAmount?: number;
+    discretionaryRemaining?: number;
+    discretionaryDailyRoom?: number;
+    daysRemaining?: number;
+    endDate?: string;
+  } = {}
+): CycleStatusResult {
   const {
     safeToSweepAmount = 300,
     discretionaryRemaining = 200,
@@ -259,7 +265,12 @@ describe("fetchSavingsAdvice feasibility", () => {
     const result = await fetchSavingsAdvice("tenant-1", "tenant-1", { targetAmount: 500 }, now);
 
     expect(result.feasibility).toEqual(
-      expect.objectContaining({ projectedAvailable: 250, gap: 250, feasible: false, requiredDailyCut: 25 })
+      expect.objectContaining({
+        projectedAvailable: 250,
+        gap: 250,
+        feasible: false,
+        requiredDailyCut: 25,
+      })
     );
   });
 
@@ -348,7 +359,9 @@ describe("serializeSavingsAdvice", () => {
 
   it("states an unavailable feasibility verdict plainly instead of omitting it", () => {
     const block = serializeSavingsAdvice(
-      adviceResult({ feasibility: { targetAmount: 500, unavailable: true, reason: "no pay cycle is configured" } })
+      adviceResult({
+        feasibility: { targetAmount: 500, unavailable: true, reason: "no pay cycle is configured" },
+      })
     );
 
     expect(block).toContain("FEASIBILITY: cannot be assessed for a target of CAD 500");

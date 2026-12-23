@@ -30,7 +30,13 @@ export type InvestmentExposureResult = {
   allocationByType: { name: string; value: number; pct: number }[];
   allocationByCurrency: { name: string; value: number; pct: number }[];
   sectorExposure: { name: string; value: number; pct: number; pnl: number | null }[];
-  accountExposure: { name: string; institution: string; value: number; pct: number; tracked: boolean }[];
+  accountExposure: {
+    name: string;
+    institution: string;
+    value: number;
+    pct: number;
+    tracked: boolean;
+  }[];
 };
 
 function round(value: number) {
@@ -49,9 +55,7 @@ function sumTop(rows: { weightPct: number }[], count: number) {
   return round(rows.slice(0, count).reduce((sum, row) => sum + row.weightPct, 0));
 }
 
-export async function fetchInvestmentExposure(
-  tenantId: string
-): Promise<InvestmentExposureResult> {
+export async function fetchInvestmentExposure(tenantId: string): Promise<InvestmentExposureResult> {
   const data = await getInvestmentDashboardData(tenantId);
   const portfolioValue = round(data.summary.portfolioCAD);
   const holdingsValue = round(data.holdings.reduce((sum, holding) => sum + holding.mvCAD, 0));

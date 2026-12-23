@@ -1,6 +1,5 @@
 const EMAIL_RE = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
-const PHONE_RE =
-  /(?<!\d)(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{3}\)?[\s.-]?)\d{3}[\s.-]?\d{4}\b(?!\d)/g;
+const PHONE_RE = /(?<!\d)(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{3}\)?[\s.-]?)\d{3}[\s.-]?\d{4}\b(?!\d)/g;
 const LONG_NUMBER_RE = /\b(?:\d[\s-]?){9,}\b/g;
 const SECRET_LINE_RE =
   /\b(api[_\s-]?key|access[_\s-]?token|refresh[_\s-]?token|secret|password|tenant[_\s-]?id|account[_\s-]?id|item[_\s-]?id|connection[_\s-]?id)\b\s*[:=]\s*[^\n,;]+/gi;

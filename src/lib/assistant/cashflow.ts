@@ -102,7 +102,8 @@ export async function fetchCashflowRunway(input: {
         dueDate: iso(item.dueDate),
       }))
       .sort((a, b) => {
-        if (a.dueDate && b.dueDate && a.dueDate !== b.dueDate) return a.dueDate.localeCompare(b.dueDate);
+        if (a.dueDate && b.dueDate && a.dueDate !== b.dueDate)
+          return a.dueDate.localeCompare(b.dueDate);
         if (a.dueDate && !b.dueDate) return -1;
         if (!a.dueDate && b.dueDate) return 1;
         return b.accrualPerCycle - a.accrualPerCycle || a.name.localeCompare(b.name);

@@ -1,7 +1,15 @@
 import { format } from "date-fns";
 
-import { fetchBudgetStatus, serializeBudgetStatus, type BudgetStatusResult } from "@/lib/assistant/budget";
-import { fetchCycleStatus, serializeCycleStatus, type CycleStatusResult } from "@/lib/assistant/cycle";
+import {
+  fetchBudgetStatus,
+  serializeBudgetStatus,
+  type BudgetStatusResult,
+} from "@/lib/assistant/budget";
+import {
+  fetchCycleStatus,
+  serializeCycleStatus,
+  type CycleStatusResult,
+} from "@/lib/assistant/cycle";
 import {
   fetchPeriodComparison,
   fetchTopAggregates,
@@ -76,7 +84,10 @@ function money(n: number, currency: string): string {
  * what's already safely sweepable today with the discretionary room not yet
  * spent-or-saved this cycle, so an ask early in the cycle isn't understated.
  */
-function computeFeasibility(targetAmount: number, cycle: CycleStatusResult): SavingsAdviceFeasibility {
+function computeFeasibility(
+  targetAmount: number,
+  cycle: CycleStatusResult
+): SavingsAdviceFeasibility {
   if (!cycle) {
     return { targetAmount, unavailable: true, reason: "no pay cycle is configured" };
   }
