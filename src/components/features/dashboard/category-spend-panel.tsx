@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { CategoryDonut } from "@/components/shared/charts";
+import { CategoryDonut } from "@/components/shared/lazy-charts";
 import { formatMoney } from "@/lib/format";
 import { SegmentedControl } from "@/components/ui";
 import type { CategorySpend } from "@/lib/analytics";

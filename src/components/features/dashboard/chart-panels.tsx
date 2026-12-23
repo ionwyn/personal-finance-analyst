@@ -1,4 +1,4 @@
-import { BalanceChart, CashflowChart } from "@/components/shared/charts";
+import { BalanceChart, CashflowChart } from "@/components/shared/lazy-charts";
 import { EmptyPanelMessage } from "@/components/ui";
 import { formatMoney } from "@/lib/format";
 

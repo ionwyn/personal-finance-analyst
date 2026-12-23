@@ -14,7 +14,9 @@ import dynamic from "next/dynamic";
 import { Loader2, Plus } from "lucide-react";
 import type { PlaidLinkOnSuccess } from "react-plaid-link";
 
-import { Button } from "@/components/ui";
+// Not from the "ui" index: this is mounted on every page, and the index would bring the
+// date picker and its calendars along.
+import { Button } from "@/components/ui/button";
 
 // react-plaid-link only loads once a link token is requested (on click).
 const PlaidLinkLauncher = dynamic(
