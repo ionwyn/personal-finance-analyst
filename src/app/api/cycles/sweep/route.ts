@@ -9,6 +9,7 @@ import { validateRequestOrigin } from "@/lib/origin";
 import { prisma } from "@/lib/prisma";
 import { ensureCycleForDate } from "@/lib/cycles/generate";
 import { TX_SOURCE_MANUAL_SWEEP } from "@/lib/cycles/types";
+import { appToday } from "@/lib/app-day";
 
 const sweepSchema = z.object({
   amount: z.number().positive(),
@@ -30,8 +31,8 @@ export async function POST(request: Request) {
   if ("error" in parsed) return parsed.error;
   const { data: body } = parsed;
 
-  const now = new Date();
-  const cycle = await ensureCycleForDate(auth.tenant.id, now);
+  const today = appToday();
+  const cycle = await ensureCycleForDate(auth.tenant.id, today);
 
   const depositoryAccount = await prisma.plaidAccount.findFirst({
     where: { tenantId: auth.tenant.id, type: "depository", tracked: true },
@@ -46,7 +47,6 @@ export async function POST(request: Request) {
   }
 
   const syntheticId = `manual_sweep_${randomBytes(8).toString("hex")}`;
-  const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 
   const result = await prisma.$transaction(async (tx) => {
     const manualTx = await tx.plaidTransaction.create({
@@ -102,7 +102,7 @@ export async function PATCH(request: Request) {
   if ("error" in parsed) return parsed.error;
   const { data: body } = parsed;
 
-  const cycle = await ensureCycleForDate(auth.tenant.id, new Date());
+  const cycle = await ensureCycleForDate(auth.tenant.id, appToday());
   await prisma.payCycle.update({
     where: { id: cycle.id },
     data: {

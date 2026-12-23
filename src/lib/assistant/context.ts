@@ -1,5 +1,6 @@
 import { format } from "date-fns";
 
+import { appTodayLocal } from "@/lib/app-day";
 import { getDashboardData } from "@/lib/analytics";
 import { formatCategoryName } from "@/lib/spending/category";
 import { getSpendingInsight } from "@/lib/spending/getSpendingInsight";
@@ -72,7 +73,7 @@ export async function buildFinancialFacts(input: {
   tenantId: string;
   tenantSlug: string;
 }): Promise<FinancialFacts> {
-  const now = new Date();
+  const now = appTodayLocal();
   const [dash, ytd] = await Promise.all([
     getDashboardData(input.tenantSlug),
     getSpendingInsight(input.tenantId, "YTD"),

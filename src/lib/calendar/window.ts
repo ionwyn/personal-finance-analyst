@@ -3,6 +3,7 @@
 // forward. This bounds both the external-API fetch surface and the months a
 // user can navigate to. The window is a product constant, not user-configurable.
 
+import { appToday } from "@/lib/app-day";
 import {
   addUtcMonths,
   lastDayOfMonth,
@@ -31,7 +32,7 @@ function endOfMonth(date: Date): Date {
 
 /** The inclusive fetch window: full first month (now − back) through full last
  *  month (now + forward), as YYYY-MM-DD. */
-export function getCalendarWindow(now: Date = new Date()): CalendarRange {
+export function getCalendarWindow(now: Date = appToday()): CalendarRange {
   const start = startOfMonth(addUtcMonths(startOfUtcDay(now), -CALENDAR_BACK_MONTHS));
   const end = endOfMonth(addUtcMonths(startOfUtcDay(now), CALENDAR_FORWARD_MONTHS));
   return { start: toISODate(start), end: toISODate(end) };
@@ -39,7 +40,7 @@ export function getCalendarWindow(now: Date = new Date()): CalendarRange {
 
 /** The navigable month bounds (first-of-month YYYY-MM strings) so the client can
  *  disable prev/next at the edges of the window. */
-export function getNavigableMonths(now: Date = new Date()): {
+export function getNavigableMonths(now: Date = appToday()): {
   min: string; // YYYY-MM
   max: string; // YYYY-MM
   current: string; // YYYY-MM

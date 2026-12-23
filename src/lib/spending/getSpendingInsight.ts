@@ -1,6 +1,13 @@
-import { format, startOfMonth, startOfYear, subMonths, subYears } from "date-fns";
 import type { Prisma } from "@prisma/client";
 
+import {
+  appToday,
+  endExclusive,
+  formatUtcDay,
+  startOfUtcMonth,
+  startOfUtcYear,
+} from "@/lib/app-day";
+import { addUtcMonths } from "@/lib/calendar/dates";
 import { prisma } from "@/lib/prisma";
 import { formatCategoryName } from "@/lib/spending/category";
 import { hashColor } from "@/lib/spending/color";
@@ -45,32 +52,30 @@ function num(value: Prisma.Decimal | number | null | undefined): number {
   return typeof value === "number" ? value : Number(value.toString());
 }
 
-function computeRanges(period: Period, now: Date) {
+// Range ends are exclusive, so each one is the day after the last day included.
+function computeRanges(period: Period, today: Date) {
+  const month = (day: Date) => formatUtcDay(day, { month: "long", year: "numeric" });
+
   if (period === "MTD") {
-    const rangeStart = startOfMonth(now);
-    const rangeEnd = now;
-    const prevRangeStart = startOfMonth(subMonths(now, 1));
-    const prevRangeEnd = subMonths(now, 1);
+    const samePointLastMonth = addUtcMonths(today, -1);
     return {
-      rangeStart,
-      rangeEnd,
-      prevRangeStart,
-      prevRangeEnd,
-      periodLabel: format(now, "MMMM yyyy"),
-      prevPeriodLabel: format(subMonths(now, 1), "MMMM yyyy"),
+      rangeStart: startOfUtcMonth(today),
+      rangeEnd: endExclusive(today),
+      prevRangeStart: startOfUtcMonth(samePointLastMonth),
+      prevRangeEnd: endExclusive(samePointLastMonth),
+      periodLabel: month(today),
+      prevPeriodLabel: month(samePointLastMonth),
     };
   }
-  const rangeStart = startOfYear(now);
-  const rangeEnd = now;
-  const prevRangeStart = startOfYear(subYears(now, 1));
-  const prevRangeEnd = subYears(now, 1);
+
+  const samePointLastYear = addUtcMonths(today, -12);
   return {
-    rangeStart,
-    rangeEnd,
-    prevRangeStart,
-    prevRangeEnd,
-    periodLabel: `${format(now, "yyyy")} YTD`,
-    prevPeriodLabel: `${format(subYears(now, 1), "yyyy")} YTD (to ${format(prevRangeEnd, "MMM d")})`,
+    rangeStart: startOfUtcYear(today),
+    rangeEnd: endExclusive(today),
+    prevRangeStart: startOfUtcYear(samePointLastYear),
+    prevRangeEnd: endExclusive(samePointLastYear),
+    periodLabel: `${today.getUTCFullYear()} YTD`,
+    prevPeriodLabel: `${samePointLastYear.getUTCFullYear()} YTD (to ${formatUtcDay(samePointLastYear, { month: "short", day: "numeric" })})`,
   };
 }
 
@@ -113,10 +118,10 @@ async function incomeTotal(tenantId: string, gte: Date, lt: Date) {
 
 export async function getSpendingInsight(
   tenantId: string,
-  period: Period
+  period: Period,
+  today: Date = appToday()
 ): Promise<SpendingInsightData> {
-  const now = new Date();
-  const ranges = computeRanges(period, now);
+  const ranges = computeRanges(period, today);
 
   const [currentPrimary, prevPrimary, currentDetailed, prevDetailed, totalIncome, prevTotalIncome] =
     await Promise.all([

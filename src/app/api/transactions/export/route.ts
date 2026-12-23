@@ -1,22 +1,17 @@
 import { getServerSession } from "next-auth";
 
 import { authOptions } from "@/lib/auth";
+import { addUtcDays, toISODate } from "@/lib/calendar/dates";
 import { getDeploymentMode } from "@/lib/env";
 import { getTransactionExportRows, transactionRowsToCsv } from "@/lib/transaction-export";
 import { resolveSessionTenant } from "@/lib/tenant";
+import { appToday } from "@/lib/app-day";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-function defaultDateRange() {
-  const today = new Date();
-  const from = new Date(today);
-  from.setDate(from.getDate() - 29);
-
-  return {
-    from: from.toISOString().split("T")[0],
-    to: today.toISOString().split("T")[0],
-  };
+function defaultDateRange(today: Date) {
+  return { from: toISODate(addUtcDays(today, -29)), to: toISODate(today) };
 }
 
 function filterValue(params: URLSearchParams, key: string) {
@@ -34,7 +29,8 @@ export async function GET(request: Request) {
 
   const { tenantSlug } = await resolveSessionTenant(session);
   const params = new URL(request.url).searchParams;
-  const defaults = defaultDateRange();
+  const today = appToday();
+  const defaults = defaultDateRange(today);
 
   const rows = await getTransactionExportRows({
     tenantSlug,
@@ -49,12 +45,10 @@ export async function GET(request: Request) {
     amountMax: filterValue(params, "amountMax"),
   });
 
-  const today = new Date().toISOString().split("T")[0];
-
   return new Response(transactionRowsToCsv(rows), {
     headers: {
       "Cache-Control": "private, no-store",
-      "Content-Disposition": `attachment; filename="transactions-${today}.csv"`,
+      "Content-Disposition": `attachment; filename="transactions-${toISODate(today)}.csv"`,
       "Content-Type": "text/csv; charset=utf-8",
     },
   });

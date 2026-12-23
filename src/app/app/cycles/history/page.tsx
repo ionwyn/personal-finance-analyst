@@ -4,6 +4,7 @@ import { closeOverdueCycles } from "@/lib/cycles/close";
 import { getCycleHistory } from "@/lib/cycles/getCycleHistory";
 import { formatMoney, formatUtcDate } from "@/lib/format";
 import { getSessionTenant } from "@/lib/session";
+import { appToday } from "@/lib/app-day";
 
 export const dynamic = "force-dynamic";
 
@@ -23,9 +24,9 @@ export default async function CycleHistoryPage() {
     );
   }
 
-  await closeOverdueCycles(tenantId);
+  const now = appToday();
+  await closeOverdueCycles(tenantId, now);
   const rows = await getCycleHistory(tenantId, 36);
-  const now = new Date();
 
   return (
     <>

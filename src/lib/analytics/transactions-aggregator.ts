@@ -1,11 +1,7 @@
 import { Prisma } from "@prisma/client";
 
-import {
-  colorForCategory,
-  monthKey,
-  monthLabel,
-  numberValue,
-} from "@/lib/analytics/dashboard-helpers";
+import { utcMonthKey } from "@/lib/app-day";
+import { colorForCategory, monthLabel, numberValue } from "@/lib/analytics/dashboard-helpers";
 import { isLikelySubscription } from "@/lib/analytics/subscriptions";
 import type { MonthlyCashflow, TransactionSummary } from "@/lib/analytics/types";
 import { categorizeForSpending } from "@/lib/spending/classify";
@@ -80,7 +76,7 @@ export function aggregateTransactions(
     const incomeValue = isIncome ? Math.abs(amount) : 0;
     const spendValue = isSpending ? amount : 0;
 
-    const cashflow = agg.monthlyMap.get(monthKey(t.date));
+    const cashflow = agg.monthlyMap.get(utcMonthKey(t.date));
     if (cashflow) {
       cashflow.income += incomeValue;
       cashflow.spending += spendValue;

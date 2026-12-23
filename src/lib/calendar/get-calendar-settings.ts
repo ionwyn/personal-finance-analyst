@@ -3,6 +3,7 @@
 // app-owned sources; fixed event-types for rule/config sources) and overlays
 // the tenant's current preferences. Powers the Calendar settings section.
 
+import { appToday } from "@/lib/app-day";
 import { CALENDAR_SOURCES } from "@/lib/calendar/sources/registry";
 import { CALENDAR_CATEGORIES, CATEGORY_META, type CalendarCategory } from "@/lib/calendar/types";
 import { getCalendarWindow } from "@/lib/calendar/window";
@@ -21,7 +22,7 @@ export type CalendarSettingsData = {
 
 export async function getCalendarSettings(
   tenantId: string,
-  now: Date = new Date()
+  now: Date = appToday()
 ): Promise<CalendarSettingsData> {
   const prefs = await prisma.calendarPreference.findUnique({ where: { tenantId } });
   const disabled = new Set(prefs?.disabledCategories ?? []);

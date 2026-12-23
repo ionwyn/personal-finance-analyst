@@ -1,5 +1,6 @@
 import { format } from "date-fns";
 
+import { appTodayLocal } from "@/lib/app-day";
 import { getBudgetGoalData, type GoalProgress } from "@/lib/budgets/getBudgetGoalData";
 import type { ScopedFilters } from "@/lib/assistant/query";
 
@@ -74,7 +75,7 @@ function paceNeededMonthly(goal: GoalProgress, now: Date): number | null {
 export async function fetchSavingsGoalStatus(
   tenantId: string,
   filters: ScopedFilters = {},
-  now: Date = new Date()
+  now: Date = appTodayLocal()
 ): Promise<SavingsGoalStatusResult> {
   const data = await getBudgetGoalData(tenantId, now);
   const scope = normalizeScope(filters);

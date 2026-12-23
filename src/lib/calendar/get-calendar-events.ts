@@ -14,6 +14,7 @@ import {
   type CalendarRange,
 } from "@/lib/calendar/types";
 import { getCalendarWindow, getNavigableMonths } from "@/lib/calendar/window";
+import { appToday } from "@/lib/app-day";
 import { prisma } from "@/lib/prisma";
 
 export type CalendarData = {
@@ -31,7 +32,7 @@ export type CalendarData = {
 
 export async function getCalendarEvents(
   tenantId: string,
-  now: Date = new Date()
+  now: Date = appToday()
 ): Promise<CalendarData> {
   const window = getCalendarWindow(now);
   const navigable = getNavigableMonths(now);

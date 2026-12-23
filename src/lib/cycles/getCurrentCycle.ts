@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 
+import { appToday } from "@/lib/app-day";
 import { prisma } from "@/lib/prisma";
 import { closeOverdueCycles } from "@/lib/cycles/close";
 import { computeSafeToSweep, type SafeToSweepResult } from "@/lib/cycles/safeToSweep";
@@ -106,7 +107,7 @@ export function dayOfMonthInCycle(
 
 export async function getCurrentCycleData(
   tenantId: string,
-  now: Date = new Date()
+  now: Date = appToday()
 ): Promise<CurrentCycleData | null> {
   await closeOverdueCycles(tenantId, now);
 

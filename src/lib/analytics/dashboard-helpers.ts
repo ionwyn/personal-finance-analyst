@@ -1,5 +1,5 @@
-import { format, startOfMonth } from "date-fns";
-import { Prisma } from "@prisma/client";
+import { format } from "date-fns";
+import type { Prisma } from "@prisma/client";
 
 export const CATEGORY_COLORS = [
   "var(--cat-1)",
@@ -15,10 +15,6 @@ export const CATEGORY_COLORS = [
 export function numberValue(value: Prisma.Decimal | number | null | undefined) {
   if (value == null) return 0;
   return typeof value === "number" ? value : value.toNumber();
-}
-
-export function monthKey(date: Date) {
-  return format(startOfMonth(date), "yyyy-MM");
 }
 
 export function monthLabel(key: string) {

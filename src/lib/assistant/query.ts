@@ -13,6 +13,7 @@ import {
 import type { Prisma } from "@prisma/client";
 import { z } from "zod";
 
+import { appTodayLocal } from "@/lib/app-day";
 import { getTransactionsForTenant } from "@/lib/analytics";
 import { numberValue } from "@/lib/analytics/dashboard-helpers";
 import { prisma } from "@/lib/prisma";
@@ -292,7 +293,7 @@ function previousAdjacentWindow(from: string, to: string): { from: string; to: s
 
 export function resolveComparisonWindow(
   filters: ScopedFilters,
-  now: Date = new Date()
+  now: Date = appTodayLocal()
 ): ComparisonWindow {
   const period = filters.period ?? "this_month";
   const periodRange = resolvePeriod(period, now);
@@ -407,7 +408,7 @@ export async function resolveCategory(tenantSlug: string, term: string): Promise
 export async function fetchScopedTransactions(
   tenantSlug: string,
   filters: ScopedFilters,
-  now: Date = new Date()
+  now: Date = appTodayLocal()
 ): Promise<ScopedResult> {
   const args = await resolveFilterArgs(tenantSlug, filters, now);
 
@@ -528,7 +529,7 @@ export async function fetchTopAggregates(
   filters: ScopedFilters,
   kind: AggregateKind,
   limit = 5,
-  now: Date = new Date()
+  now: Date = appTodayLocal()
 ): Promise<AggregateResult> {
   const scopedFilters = { ...filters, bucket: filters.bucket ?? "spending" };
   const { rows, resolvedCategory } = await fetchMatchingTransactionsForAggregation(
@@ -649,7 +650,7 @@ function buildComparisonDrivers(
 export async function fetchPeriodComparison(
   tenantSlug: string,
   filters: ScopedFilters,
-  now: Date = new Date()
+  now: Date = appTodayLocal()
 ): Promise<PeriodComparisonResult> {
   const scopedFilters = { ...filters, bucket: filters.bucket ?? "spending" };
   const window = resolveComparisonWindow(scopedFilters, now);

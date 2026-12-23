@@ -1,5 +1,6 @@
 import { format } from "date-fns";
 
+import { appTodayLocal } from "@/lib/app-day";
 import {
   fetchBudgetStatus,
   serializeBudgetStatus,
@@ -113,7 +114,7 @@ export async function fetchSavingsAdvice(
   tenantId: string,
   tenantSlug: string,
   filters: ScopedFilters = {},
-  now: Date = new Date()
+  now: Date = appTodayLocal()
 ): Promise<SavingsAdviceResult> {
   const period: Period = filters.period ?? "last_30_days";
   const aggregateFilters: ScopedFilters = { ...filters, bucket: "spending", period };
