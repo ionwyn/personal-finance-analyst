@@ -172,6 +172,7 @@ TWELVEDATA_API_KEY=""
 METRICS_TOKEN=""
 OTEL_EXPORTER_OTLP_ENDPOINT=""   # Turns on tracing
 OTEL_TRACES_SAMPLER_ARG="1"
+POSTHOG_KEY=""                   # Also send usage events to PostHog
 ```
 
 ## Observability
@@ -186,6 +187,9 @@ OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 npm run dev
 Open `http://localhost:3001` and choose Explore → Tempo. Traces cover page loads, API routes,
 database queries, syncs, and each step of an assistant answer. Amounts, merchants, search text and
 tokens are removed before anything leaves the app. Log lines carry the matching `trace_id`.
+
+Usage analytics (which pages and features get used, and page speed) go to your own `UsageEvent`
+table for 180 days. View, clear or turn them off in Settings → Data.
 
 ## Main Commands
 

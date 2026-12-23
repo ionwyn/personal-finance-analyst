@@ -20,6 +20,7 @@ import { formatMoney, formatPlaidDate } from "@/lib/format";
 import { isModShortcut, useModKeyLabel } from "@/lib/platform";
 import { MIN_QUERY_LENGTH, searchResultsHref, type GlobalSearchResult } from "@/lib/search/shared";
 import type { SyncTargets } from "@/lib/sync/health";
+import { track } from "@/lib/telemetry/client";
 
 import { OPEN_PALETTE_EVENT, TOGGLE_SIDEBAR_EVENT, goHint, navEntriesFor } from "./nav-items";
 import styles from "./command-palette.module.scss";
@@ -74,6 +75,7 @@ export function CommandPalette({
     if (!window.matchMedia(DESKTOP_QUERY).matches) return;
     setSyncStatus(null);
     setOpen(true);
+    track("palette_opened", {});
   }, []);
 
   const close = useCallback(() => {

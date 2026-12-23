@@ -16,7 +16,7 @@ export default function PrivacyPage() {
         <h1>Privacy Policy</h1>
         <div className={styles.meta}>
           <span>
-            Effective <strong>16 May 2026</strong>
+            Effective <strong>22 December 2026</strong>
           </span>
           <span>
             Last updated <strong>16 May 2026</strong>
@@ -200,6 +200,14 @@ export default function PrivacyPage() {
           We use a single essential session cookie to keep you signed in after authentication. We do
           not use advertising or third-party tracking cookies, and we do not run analytics that
           profile your activity across other sites.
+        </p>
+        <p>
+          To learn which features are useful and how fast pages load, the app records page visits, a
+          short list of actions such as &ldquo;planning tab changed&rdquo;, and load times. These
+          records never include amounts, merchants, account names, holdings, search text, or
+          anything you ask the assistant. They are kept in the same database as the rest of your
+          workspace for 180 days. You can see them, delete them, or turn them off under Settings
+          &rarr; Data.
         </p>
       </section>
 

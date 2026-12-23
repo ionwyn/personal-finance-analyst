@@ -31,6 +31,7 @@ const bodySchema = z.object({
   budgetWarnPct: z.number().int().min(0).max(200).optional(),
   budgetAlarmPct: z.number().int().min(0).max(200).optional(),
   budgetRollForward: z.boolean().optional(),
+  usageAnalytics: z.boolean().optional(),
 });
 
 function parseDateOnly(value: string | null | undefined): Date | null | undefined {
@@ -76,6 +77,8 @@ export async function PATCH(request: Request) {
   if (body.budgetWarnPct !== undefined) updateData.budgetWarnPct = body.budgetWarnPct;
   if (body.budgetAlarmPct !== undefined) updateData.budgetAlarmPct = body.budgetAlarmPct;
   if (body.budgetRollForward !== undefined) updateData.budgetRollForward = body.budgetRollForward;
+
+  if (body.usageAnalytics !== undefined) updateData.usageAnalytics = body.usageAnalytics;
 
   const settings = await prisma.userSettings.update({
     where: { tenantId: auth.tenant.id },

@@ -18,6 +18,7 @@ import type { ElementContent, Root, RootContent } from "hast";
 
 import { PageHeader, SegmentedControl } from "@/components/ui";
 import { REASONING_STARTER_PROMPTS, STARTER_PROMPTS } from "@/lib/assistant/prompt";
+import { track } from "@/lib/telemetry/client";
 
 import styles from "./assistant-view.module.scss";
 
@@ -464,6 +465,7 @@ export function AssistantView() {
     const history: Msg[] = [...messages, { role: "user", content: trimmed }];
     setMessages(history);
     setInput("");
+    track("assistant_asked", { mode, model });
     await streamAssistant(history);
   }
 
@@ -479,9 +481,12 @@ export function AssistantView() {
     void streamAssistant(history);
   }
 
-  // Toggle a thumbs rating on a message. Client-side only for now — there's no
-  // feedback store yet; the selection just reflects in the UI.
+  // Toggle a thumbs rating. Only the rating and which model answered are kept,
+  // never the question or the answer (see lib/telemetry/events.ts).
   function recordFeedback(index: number, value: Feedback) {
+    if (messages[index]?.feedback !== value) {
+      track("assistant_rated", { rating: value, mode, model });
+    }
     setMessages((m) =>
       m.map((msg, i) =>
         i === index ? { ...msg, feedback: msg.feedback === value ? undefined : value } : msg
