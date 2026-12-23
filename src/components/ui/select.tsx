@@ -15,6 +15,8 @@ export type FilterSelectProps = {
   options: string[];
   /** Optional per-option colour dot, keyed by option. */
   dotMap?: Record<string, string>;
+  /** How to show an option, when that differs from its value. */
+  labelFor?: (option: string) => string;
   onChange: (value: string | null) => void;
 };
 
@@ -23,7 +25,14 @@ export type FilterSelectProps = {
  * dashed filter-pill look, with keyboard navigation, typeahead, and a
  * clear affordance when a value is set.
  */
-export function FilterSelect({ label, value, options, dotMap, onChange }: FilterSelectProps) {
+export function FilterSelect({
+  label,
+  value,
+  options,
+  dotMap,
+  labelFor = (option) => option,
+  onChange,
+}: FilterSelectProps) {
   return (
     <Select
       aria-label={label}
@@ -37,7 +46,7 @@ export function FilterSelect({ label, value, options, dotMap, onChange }: Filter
           {value ? (
             <>
               <span className={styles.colon}>:</span>
-              <span className={styles.value}>{value}</span>
+              <span className={styles.value}>{labelFor(value)}</span>
             </>
           ) : null}
         </Button>
@@ -59,11 +68,16 @@ export function FilterSelect({ label, value, options, dotMap, onChange }: Filter
           renderEmptyState={() => <div className={styles.empty}>No options</div>}
         >
           {options.map((option) => (
-            <ListBoxItem key={option} id={option} textValue={option} className={styles.item}>
+            <ListBoxItem
+              key={option}
+              id={option}
+              textValue={labelFor(option)}
+              className={styles.item}
+            >
               {dotMap?.[option] ? (
                 <i className={styles.dot} style={{ background: dotMap[option] }} />
               ) : null}
-              {option}
+              {labelFor(option)}
             </ListBoxItem>
           ))}
         </ListBox>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
 import { formatMoney, formatPlaidDate } from "@/lib/format";
+import { formatCategoryName } from "@/lib/spending/category";
 
 import type { DashboardData } from "./types";
 
@@ -46,7 +47,7 @@ export function RecentTransactionsPanel({
                 <td>
                   <span className="chip">
                     <i className="sw" style={{ background: t.categoryColor }} />
-                    {t.category}
+                    {formatCategoryName(t.category)}
                   </span>
                 </td>
                 <td className="num" style={{ color: t.amount < 0 ? "var(--pos)" : "var(--neg)" }}>
