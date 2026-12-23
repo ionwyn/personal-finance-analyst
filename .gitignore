@@ -3,6 +3,7 @@
 .next
 coverage
 node_modules
+/backups
 dist
 *.tsbuildinfo
 prisma/dev.db

@@ -189,6 +189,7 @@ npm test             # Vitest unit tests
 npm run lint         # ESLint
 npm run build        # Production build (also applies migrations to DATABASE_URL)
 npm run test:db      # Integration tests; needs TEST_DATABASE_URL
+npm run db:backup    # Encrypted backup; needs BACKUP_PASSPHRASE
 ```
 
 ## Environment Variables
@@ -209,6 +210,7 @@ VALAFI_API_KEY=                # Vala-Fi supply-chain API (optional; free tier)
 OLLAMA_BASE_URL=               # Local Ollama server (default http://localhost:11434)
 OLLAMA_MODEL=                  # Assistant model (default qwen2.5:7b)
 APP_TIMEZONE=                  # What "today" means; set it on Vercel, which runs on UTC
+BACKUP_PASSPHRASE=             # Encrypts npm run db:backup
 OTEL_EXPORTER_OTLP_ENDPOINT=   # Turns on tracing (docker compose --profile observability)
 POSTHOG_KEY=                   # Optional: also send usage events to PostHog
 OPENAI_API_KEY=                # Optional OpenAI assistant backend
