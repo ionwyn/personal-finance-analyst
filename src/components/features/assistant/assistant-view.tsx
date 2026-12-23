@@ -22,7 +22,6 @@ import clsx from "clsx";
 import type { ElementContent, Root, RootContent } from "hast";
 
 import { PageHeader, SegmentedControl } from "@/components/ui";
-import { REASONING_STARTER_PROMPTS, STARTER_PROMPTS } from "@/lib/assistant/prompt";
 import {
   type AnswerTrailer,
   AssistantStreamParser,
@@ -357,7 +356,17 @@ function MessageActions({
   );
 }
 
-export function AssistantView() {
+/**
+ * Starters arrive as props rather than an import: they live in the same config
+ * file as the system prompts, which would otherwise ship to the browser too.
+ */
+export function AssistantView({
+  starterPrompts,
+  reasoningStarterPrompts,
+}: {
+  starterPrompts: string[];
+  reasoningStarterPrompts: string[];
+}) {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -502,7 +511,7 @@ export function AssistantView() {
   }
 
   const empty = messages.length === 0;
-  const starters = mode === "reasoning" ? REASONING_STARTER_PROMPTS : STARTER_PROMPTS;
+  const starters = mode === "reasoning" ? reasoningStarterPrompts : starterPrompts;
   const subtitle =
     model === "openai"
       ? "Ask about your money. OpenAI mode sends redacted context and selected evidence to the API."
