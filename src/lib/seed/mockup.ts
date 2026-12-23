@@ -113,7 +113,7 @@ export async function seedMockupDemo() {
       tenantId: tenant.id,
       payFrequencyDays: 14,
       lastPaycheckDate,
-      defaultFixedSavings: 200000,
+      defaultFixedSavings: 500,
     },
   });
 
@@ -177,6 +177,7 @@ export async function seedMockupDemo() {
         name: "TD Visa",
         availableBalance: 23160,
         currentBalance: -1840,
+        limit: 25000,
         officialName: "TD Visa Credit Card",
       },
     }),
@@ -1700,6 +1701,7 @@ export async function seedMockupDemo() {
         frequency: "monthly",
         nextDueDate: dueDay(1),
         accrualPerCycle: 1250,
+        confirmed: true,
       },
       {
         tenantId: tenant.id,
@@ -1709,6 +1711,7 @@ export async function seedMockupDemo() {
         frequency: "monthly",
         nextDueDate: dueDay(15),
         accrualPerCycle: 1000,
+        confirmed: true,
       },
       {
         tenantId: tenant.id,
@@ -1718,6 +1721,7 @@ export async function seedMockupDemo() {
         frequency: "monthly",
         nextDueDate: dueDay(10),
         accrualPerCycle: 60,
+        confirmed: true,
       },
     ],
   });
