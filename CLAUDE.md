@@ -187,7 +187,7 @@ npm run secrets      # Generate NEXTAUTH_SECRET, TOKEN_ENCRYPTION_KEY, CRON_SECR
 npm run typecheck    # TypeScript type check
 npm test             # Vitest unit tests
 npm run lint         # ESLint
-npm run build        # Production build
+npm run build        # Production build (also applies migrations to DATABASE_URL)
 npm run test:db      # Integration tests; needs TEST_DATABASE_URL
 ```
 
