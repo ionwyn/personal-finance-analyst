@@ -9,7 +9,7 @@ import { addUtcDays, toISODate } from "@/lib/calendar/dates";
 import { formatMoney, formatPlaidDate } from "@/lib/format";
 import { getSessionTenant } from "@/lib/session";
 import { formatCategoryName } from "@/lib/spending/category";
-import { appToday } from "@/lib/app-day";
+import { visitorToday } from "@/lib/visitor-zone";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +32,7 @@ export default async function TransactionsPage({ searchParams }: Props) {
   const { tenantSlug: slug } = await getSessionTenant();
   const params = await searchParams;
 
-  const today = appToday();
+  const today = await visitorToday();
   const defaultTo = toISODate(today);
   const defaultFrom = toISODate(addUtcDays(today, -29));
 

@@ -4,6 +4,7 @@ import { PLAN_TABS } from "@/components/features/plan/plan-tabs";
 import { PlanView } from "@/components/features/plan/plan-view";
 import { getPlanData } from "@/lib/planning/getPlanData";
 import { getSessionTenant } from "@/lib/session";
+import { inVisitorZone } from "@/lib/visitor-zone";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Planning" };
@@ -23,7 +24,7 @@ export default async function PlanPage({
     );
   }
 
-  const data = await getPlanData(tenantId);
+  const data = await inVisitorZone(() => getPlanData(tenantId));
   const initialTab = PLAN_TABS.find((known) => known === tab) ?? "forecast";
 
   return <PlanView data={data} initialTab={initialTab} canSave={!isDemo} />;

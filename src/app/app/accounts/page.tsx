@@ -15,6 +15,7 @@ import { getDashboardData } from "@/lib/analytics";
 import { institutionKeyMatches, normalizeInstitutionName } from "@/lib/analytics/duplicates";
 import { formatMoney, formatRelativeTime, formatYearMonth } from "@/lib/format";
 import { getSessionTenant } from "@/lib/session";
+import { inVisitorZone } from "@/lib/visitor-zone";
 
 import styles from "./accounts.module.scss";
 
@@ -22,7 +23,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AccountsPage() {
   const { tenantSlug, isDemo } = await getSessionTenant();
-  const data = await getDashboardData(tenantSlug);
+  const data = await inVisitorZone(() => getDashboardData(tenantSlug));
   const institutions = data.institutions;
   const accountCount = institutions.reduce((s, i) => s + i.accounts.length, 0);
 
