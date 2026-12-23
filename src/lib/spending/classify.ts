@@ -53,41 +53,114 @@ export const isRealSpending = (t: ClassifiableTxn) => categorizeForSpending(t) =
 
 export const isRealIncome = (t: ClassifiableTxn) => categorizeForSpending(t) === "income";
 
-/**
- * Composable Prisma where-partial that narrows to "real spending" — txnType
- * `expense` excluding internal transfers, CC/loan payments, and savings moves.
- * Spread into any query: `{ ...SPENDING_FILTER, tenantId, cycleId }`.
- */
-export const SPENDING_FILTER: Prisma.PlaidTransactionWhereInput = {
+// ─── The same rules as Prisma filters ───────────────────────────────────────
+// These must select exactly the rows `categorizeForSpending` puts in a bucket;
+// otherwise the dashboard (which classifies in memory) and the pages that
+// aggregate in SQL disagree about the same month. The integration tests check the
+// two against each other.
+//
+// Null handling is explicit on purpose. In SQL, `NOT (category IN (…))` is NULL
+// when the category is NULL, so a plain `NOT` filter silently drops every
+// uncategorized transaction.
+
+const EXPLICIT_TYPES = ["income", "savings", "settlement", "transfer"];
+
+function nullOrNotIn(field: "categoryPrimary" | "categoryDetailed", values: string[]) {
+  return { OR: [{ [field]: null }, { [field]: { notIn: values } }] };
+}
+
+/** Rows that count toward any total: live, and on an account the user tracks. */
+const COUNTED = {
   removed: false,
   supersededById: null,
-  txnType: "expense",
-  NOT: {
+  account: { is: { tracked: true } },
+} satisfies Prisma.PlaidTransactionWhereInput;
+
+const BY_CATEGORY = { txnType: { notIn: EXPLICIT_TYPES } };
+
+const BUCKET_CONDITIONS: Record<
+  Exclude<SpendingBucket, "ignore">,
+  Prisma.PlaidTransactionWhereInput
+> = {
+  spending: {
+    ...BY_CATEGORY,
+    AND: [
+      nullOrNotIn("categoryPrimary", [...TRANSFER_PRIMARIES, "INCOME", "LOAN_PAYMENTS"]),
+      nullOrNotIn("categoryDetailed", [...SETTLEMENT_DETAILED, ...SAVINGS_DETAILED]),
+    ],
+  },
+  income: {
     OR: [
-      { categoryPrimary: { in: [...TRANSFER_PRIMARIES] } },
-      { categoryPrimary: "INCOME" },
-      { categoryPrimary: "LOAN_PAYMENTS" },
+      { txnType: "income" },
       {
-        categoryDetailed: {
-          in: [...SETTLEMENT_DETAILED, ...SAVINGS_DETAILED],
-        },
+        ...BY_CATEGORY,
+        categoryPrimary: "INCOME",
+        AND: [nullOrNotIn("categoryDetailed", [...SETTLEMENT_DETAILED, ...SAVINGS_DETAILED])],
+      },
+    ],
+  },
+  transfer: {
+    OR: [
+      { txnType: "transfer" },
+      { ...BY_CATEGORY, categoryPrimary: { in: [...TRANSFER_PRIMARIES] } },
+    ],
+  },
+  settlement: {
+    OR: [
+      { txnType: "settlement" },
+      {
+        ...BY_CATEGORY,
+        AND: [
+          nullOrNotIn("categoryPrimary", [...TRANSFER_PRIMARIES]),
+          {
+            OR: [
+              { categoryDetailed: { in: [...SETTLEMENT_DETAILED] } },
+              {
+                categoryPrimary: "LOAN_PAYMENTS",
+                AND: [nullOrNotIn("categoryDetailed", [...SAVINGS_DETAILED])],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  savings: {
+    OR: [
+      { txnType: "savings" },
+      {
+        ...BY_CATEGORY,
+        AND: [nullOrNotIn("categoryPrimary", [...TRANSFER_PRIMARIES])],
+        categoryDetailed: { in: [...SAVINGS_DETAILED] },
       },
     ],
   },
 };
 
+export function isFilterableBucket(
+  value: string | null | undefined
+): value is Exclude<SpendingBucket, "ignore"> {
+  return value != null && Object.hasOwn(BUCKET_CONDITIONS, value);
+}
+
+/** Prisma filter for one bucket, excluding removed and untracked rows. */
+export function bucketWhere(
+  bucket: Exclude<SpendingBucket, "ignore">
+): Prisma.PlaidTransactionWhereInput {
+  return { ...COUNTED, ...BUCKET_CONDITIONS[bucket] };
+}
+
 /**
- * Composable Prisma where-partial that narrows to "real income" — credits
- * (negative amounts) excluding internal account transfers in.
+ * Composable Prisma where-partial that narrows to "real spending".
+ * Spread into any query: `{ ...SPENDING_FILTER, tenantId, cycleId }`.
  */
-export const INCOME_FILTER: Prisma.PlaidTransactionWhereInput = {
-  removed: false,
-  supersededById: null,
-  amount: { lt: 0 },
-  NOT: {
-    OR: [{ categoryPrimary: "TRANSFER_IN" }, { categoryDetailed: "TRANSFER_IN_ACCOUNT_TRANSFER" }],
-  },
-};
+export const SPENDING_FILTER: Prisma.PlaidTransactionWhereInput = bucketWhere("spending");
+
+/**
+ * Composable Prisma where-partial that narrows to "real income". Refunds and
+ * card-payment credits are negative amounts too, but they are not income.
+ */
+export const INCOME_FILTER: Prisma.PlaidTransactionWhereInput = bucketWhere("income");
 
 export function spendingWhere(
   tenantId: string,

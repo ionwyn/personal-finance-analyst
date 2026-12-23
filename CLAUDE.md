@@ -268,6 +268,8 @@ never invents: the server is the source of truth.
 
 - "Today" comes from `lib/app-day.ts` (`APP_TIMEZONE`), never `new Date()`. Transaction dates are
   UTC midnights, so month and day maths use UTC.
+- What counts as spending or income is decided in `lib/spending/classify.ts`, in both its
+  in-memory and SQL forms. `finance-totals.integration.test.ts` keeps them equal.
 
 ## Development Notes
 
