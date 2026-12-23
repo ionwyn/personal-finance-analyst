@@ -33,6 +33,7 @@ import {
   aggregateTransactions,
   buildCategorySpend,
   buildMerchantSpend,
+  DASHBOARD_TX_SELECT,
 } from "@/lib/analytics/transactions-aggregator";
 import type {
   AccountSummary,
@@ -177,7 +178,22 @@ function buildInsights(input: {
   };
 }
 
-export async function getDashboardData(tenantSlug: string) {
+const inFlight = new Map<string, Promise<DashboardData>>();
+export type DashboardData = Awaited<ReturnType<typeof loadDashboardData>>;
+
+/**
+ * Everything the dashboard shows. Concurrent callers for the same tenant share
+ * one load: a single assistant question needs these numbers more than once.
+ */
+export function getDashboardData(tenantSlug: string): Promise<DashboardData> {
+  const pending = inFlight.get(tenantSlug);
+  if (pending) return pending;
+  const load = loadDashboardData(tenantSlug).finally(() => inFlight.delete(tenantSlug));
+  inFlight.set(tenantSlug, load);
+  return load;
+}
+
+async function loadDashboardData(tenantSlug: string) {
   const tenant = await prisma.tenant.findUnique({
     where: { slug: tenantSlug },
     include: {
@@ -189,32 +205,43 @@ export async function getDashboardData(tenantSlug: string) {
     },
   });
 
-  const investments = await getInvestmentDashboardData(tenant?.id);
-  if (!tenant) return emptyDashboardData(tenantSlug, investments);
+  if (!tenant) return emptyDashboardData(tenantSlug, await getInvestmentDashboardData(undefined));
 
   const today = appToday();
   const windows = buildDateWindows(today);
 
-  const snapTradeConnections = await prisma.snapTradeConnection.findMany({
-    where: { tenantId: tenant.id, disabled: false },
-    select: { brokerageName: true },
-  });
+  const [investments, snapTradeConnections, transactions, balanceSnapshots] = await Promise.all([
+    getInvestmentDashboardData(tenant.id),
+    prisma.snapTradeConnection.findMany({
+      where: { tenantId: tenant.id, disabled: false },
+      select: { brokerageName: true },
+    }),
+    prisma.plaidTransaction.findMany({
+      where: {
+        tenantId: tenant.id,
+        removed: false,
+        date: { gte: windows.sixMonthsAgo },
+        account: { is: { tracked: true } },
+      },
+      orderBy: { date: "desc" },
+      select: DASHBOARD_TX_SELECT,
+    }),
+    prisma.balanceSnapshot.findMany({
+      where: {
+        tenantId: tenant.id,
+        capturedAt: { gte: windows.sixMonthsAgo },
+        account: { is: { tracked: true } },
+      },
+      include: { account: true },
+      omit: { raw: true },
+      orderBy: { capturedAt: "asc" },
+    }),
+  ]);
+
   const duplicateAccountIds = findDuplicatePlaidAccountIds(
     tenant.plaidItems,
     snapTradeConnections.map((c) => c.brokerageName)
   );
-
-  const transactions = await prisma.plaidTransaction.findMany({
-    where: {
-      tenantId: tenant.id,
-      removed: false,
-      date: { gte: windows.sixMonthsAgo },
-      account: { is: { tracked: true } },
-    },
-    orderBy: { date: "desc" },
-    include: { account: true },
-    omit: { raw: true },
-  });
 
   const recentTransactions: TransactionSummary[] = transactions.slice(0, 10).map((t) => {
     const cat = t.categoryPrimary ?? "Uncategorized";
@@ -232,17 +259,6 @@ export async function getDashboardData(tenantSlug: string) {
   });
 
   const agg = aggregateTransactions(transactions, windows);
-
-  const balanceSnapshots = await prisma.balanceSnapshot.findMany({
-    where: {
-      tenantId: tenant.id,
-      capturedAt: { gte: windows.sixMonthsAgo },
-      account: { is: { tracked: true } },
-    },
-    include: { account: true },
-    omit: { raw: true },
-    orderBy: { capturedAt: "asc" },
-  });
 
   const balanceByDay = buildBalanceByDay(balanceSnapshots);
   const balanceHistory = buildBalanceHistory(balanceByDay, investments.summary.portfolioCAD);
