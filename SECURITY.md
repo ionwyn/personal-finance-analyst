@@ -30,6 +30,6 @@ This project integrates with financial-data providers and stores linked-account 
 
 ## Dependency And Code Security
 
-CI runs type checks, lint, tests, a production build and `npm audit` on every pull request (`.github/workflows/ci.yml`), and CodeQL scans the code weekly and on every change (`.github/workflows/codeql.yml`).
+CI runs type checks, lint, tests, a production build and `npm audit` on every pull request (`.github/workflows/ci.yml`), and GitHub's built-in CodeQL scan checks the code for security mistakes.
 
 Dependabot is configured for npm and GitHub Actions updates in `.github/dependabot.yml`. Review dependency updates with extra care when they affect authentication, encryption, Prisma, Plaid, SnapTrade, or server-side request handling.
