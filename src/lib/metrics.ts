@@ -183,6 +183,38 @@ const syncRunsTotal = metrics.counter(
   ["provider", "source", "status"]
 );
 
+const httpRequestDurationSeconds = metrics.histogram(
+  "td_finance_http_request_duration_seconds",
+  "API route duration in seconds by route, method, and status class.",
+  ["route", "method", "status"]
+);
+
+const serverErrorsTotal = metrics.counter(
+  "td_finance_server_errors_total",
+  "Unhandled server errors by route pattern and type.",
+  ["route", "type"]
+);
+
+export function recordHttpRequest(input: {
+  route?: string;
+  method?: string;
+  status: number;
+  durationSeconds: number;
+}) {
+  httpRequestDurationSeconds.observe(
+    {
+      route: input.route ?? "unknown",
+      method: input.method ?? "unknown",
+      status: `${Math.floor(input.status / 100)}xx`,
+    },
+    input.durationSeconds
+  );
+}
+
+export function recordServerError(input: { route: string; type: string }) {
+  serverErrorsTotal.inc(input);
+}
+
 export function recordHealthCheck(input: {
   check: "live" | "ready";
   durationSeconds: number;

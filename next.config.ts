@@ -8,6 +8,8 @@ const isPrivate = process.env.DEPLOYMENT_MODE !== "demo";
 
 const nextConfig: NextConfig = {
   typedRoutes: true,
+  // Loaded by instrumentation.ts; bundling it would break its module hooks.
+  serverExternalPackages: ["@prisma/instrumentation", "@opentelemetry/instrumentation"],
   sassOptions: {
     loadPaths: ["src/styles"],
   },

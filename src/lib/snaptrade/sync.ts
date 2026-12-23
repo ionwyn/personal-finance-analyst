@@ -2,6 +2,7 @@ import { Prisma, SnapTradeConnectionStatus, SyncRunStatus, SyncSource } from "@p
 import type { Account, Balance, BrokerageAuthorization, Position } from "snaptrade-typescript-sdk";
 
 import { prisma } from "@/lib/prisma";
+import { withSpan } from "@/lib/telemetry/span";
 import { getFxRate } from "@/lib/fx/rates";
 import { syncActivitiesForAccount } from "@/lib/snaptrade/activities";
 import { canonicalizeSnapTradeActivities } from "@/lib/investments/ledger-sync";
@@ -511,7 +512,10 @@ export async function syncSnapTradeTenant(
       tenantId,
       syncSource: normalizeSyncSource(source),
     },
-    async () => syncSnapTradeTenantWithContext(tenantId, source)
+    async () =>
+      withSpan("snaptrade.sync", { "sync.source": normalizeSyncSource(source) }, () =>
+        syncSnapTradeTenantWithContext(tenantId, source)
+      )
   );
 }
 
