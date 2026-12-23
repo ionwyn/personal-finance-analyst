@@ -176,6 +176,14 @@ OTEL_TRACES_SAMPLER_ARG="1"
 POSTHOG_KEY=""                   # Also send usage events to PostHog
 ```
 
+## Planning, Recap and "For you"
+
+- **Planning** (`/app/plan`): a 30–90 day chequing forecast with a "can I afford it?" check, a debt
+  payoff comparison, and a long-term projection. Everything is an estimate from your own data, and
+  each page lists what it assumed.
+
+The forecast is only as good as its inputs: set your payday and confirm your regular bills first.
+
 ## Observability
 
 Everything here is free and runs on your machine:
