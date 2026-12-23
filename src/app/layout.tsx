@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { Figtree, Manrope, IBM_Plex_Sans_Condensed } from "next/font/google";
 import { headers } from "next/headers";
-import { SpeedInsights } from "@vercel/speed-insights/next";
-import { Analytics } from "@vercel/analytics/next";
 
 import { Providers } from "@/components/providers";
+import { VercelInsights } from "@/components/vercel-insights";
 import "@/app/globals.scss";
 
 const geistSans = Figtree({
@@ -42,8 +41,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     >
       <body>
         <Providers nonce={nonce}>{children}</Providers>
-        <SpeedInsights />
-        <Analytics />
+        {/* The scripts only exist on Vercel; elsewhere they would just 404. */}
+        {process.env.VERCEL ? <VercelInsights /> : null}
       </body>
     </html>
   );
