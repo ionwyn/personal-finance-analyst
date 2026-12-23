@@ -269,6 +269,13 @@ never invents: the server is the source of truth.
   Ollama + DB (`npm run eval:assistant-live`, or budget-only via
   `npm run eval:assistant-live:budget`).
 
+## Planning, Insights and Recap
+
+- `lib/planning/` — pure maths used by both server and browser: `forecast.ts` (daily chequing
+  balance), `pay-schedule.ts`, `debt.ts`, `longterm.ts` (seeded simulation, today's dollars),
+  `health.ts`. `getPlanData.ts` loads the inputs. Card purchases count on the day they're made, and
+  the current card balance as one payment.
+
 ## Dates and Money Rules
 
 - "Today" comes from `lib/app-day.ts` (`APP_TIMEZONE`), never `new Date()`. Transaction dates are
