@@ -63,6 +63,10 @@
   align-items: center;
   gap: 8px;
 }
+// Keep the text clear of the sparkline in the corner; long text wraps instead.
+.kpi:has(.kpi-spark) .kpi-meta {
+  padding-right: 68px;
+}
 .kpi-meta .delta {
   display: inline-flex;
   align-items: center;

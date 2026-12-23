@@ -1,5 +1,3 @@
-import { Download } from "lucide-react";
-
 import { CategorySpendPanel } from "@/components/features/dashboard/category-spend-panel";
 import { OfflineSnapshotWriter } from "@/components/pwa/offline-snapshot-writer";
 import styles from "./dashboard-view.module.scss";
@@ -12,7 +10,7 @@ import type { DashboardData, DashboardMode } from "@/components/features/dashboa
 import { InvestmentsCard } from "@/components/features/dashboard/investments-card";
 import { SupplyChainRiskPanel } from "@/components/features/dashboard/supply-chain-risk-panel";
 import { PlaidLinkButton } from "@/components/actions/plaid-link-button";
-import { Button, PageHeader } from "@/components/ui";
+import { PageHeader } from "@/components/ui";
 import { SyncAllButton } from "@/components/actions/sync-all-button";
 import { formatRelativeTime } from "@/lib/format";
 
@@ -69,9 +67,6 @@ export function DashboardView({ data, mode }: { data: DashboardData; mode: Dashb
                 hasSnaptrade={data.investments.summary.connectionCount > 0}
               />
             ) : null}
-            <Button disabled title="Coming soon" icon={<Download size={12} />}>
-              Export
-            </Button>
             {!isDemo ? <PlaidLinkButton compact /> : null}
           </>
         }
