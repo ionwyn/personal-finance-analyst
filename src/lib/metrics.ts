@@ -195,6 +195,13 @@ const serverErrorsTotal = metrics.counter(
   ["route", "type"]
 );
 
+const assistantPhaseSeconds = metrics.histogram(
+  "td_finance_assistant_phase_duration_seconds",
+  "Assistant latency by phase (plan, evidence, first_token, total) and model backend.",
+  ["phase", "backend"],
+  [0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 40, 60, 120]
+);
+
 export function recordHttpRequest(input: {
   route?: string;
   method?: string;
@@ -213,6 +220,17 @@ export function recordHttpRequest(input: {
 
 export function recordServerError(input: { route: string; type: string }) {
   serverErrorsTotal.inc(input);
+}
+
+export function recordAssistantPhase(input: {
+  phase: "plan" | "evidence" | "first_token" | "total";
+  backend: string;
+  durationSeconds: number;
+}) {
+  assistantPhaseSeconds.observe(
+    { phase: input.phase, backend: input.backend },
+    input.durationSeconds
+  );
 }
 
 export function recordHealthCheck(input: {
