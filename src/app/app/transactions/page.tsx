@@ -5,10 +5,11 @@ import {
 import Link from "next/link";
 
 import { getTransactionsForTenant, TRANSACTIONS_PAGE_SIZE } from "@/lib/analytics";
-import { appToday } from "@/lib/app-day";
 import { addUtcDays, toISODate } from "@/lib/calendar/dates";
 import { formatMoney, formatPlaidDate } from "@/lib/format";
 import { getSessionTenant } from "@/lib/session";
+import { formatCategoryName } from "@/lib/spending/category";
+import { appToday } from "@/lib/app-day";
 
 export const dynamic = "force-dynamic";
 
@@ -187,7 +188,7 @@ export default async function TransactionsPage({ searchParams }: Props) {
                     <td>
                       <span className="chip">
                         <i className="sw" style={{ background: t.categoryColor }} />
-                        {t.category}
+                        {formatCategoryName(t.category)}
                       </span>
                     </td>
                     <td

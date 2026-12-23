@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ChevronDown, ChevronUp, Download, Filter, Search } from "lucide-react";
 
 import { Button, DateRangePicker, FilterSelect } from "@/components/ui";
+import { formatCategoryName } from "@/lib/spending/category";
 
 const BUCKET_OPTIONS = ["spending", "income", "transfer", "savings", "settlement"];
 const PENDING_OPTIONS = ["pending", "posted"];
@@ -123,6 +124,7 @@ export function TransactionsToolbar({
         value={category}
         options={categoryOptions}
         dotMap={categoryColors}
+        labelFor={formatCategoryName}
         onChange={(v) => {
           setCategory(v);
           pushParams({ category: v });
