@@ -277,6 +277,7 @@ never invents: the server is the source of truth.
   the current card balance as one payment.
 - `lib/insights/rules.ts` — the dashboard's "For you" rules, pure and tested. `key` must stay the
   same while the news is the same, or a dismissal won't stick.
+- `lib/recap/recap.ts` — the monthly recap. Confirmed bills don't break a no-spend day.
 
 ## Dates and Money Rules
 
