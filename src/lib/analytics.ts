@@ -1,6 +1,13 @@
-import { endOfMonth, format, startOfMonth, subDays, subMonths } from "date-fns";
-import { Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 
+import {
+  appToday,
+  daysInUtcMonth,
+  formatUtcDay,
+  startOfUtcMonth,
+  trailingMonthKeys,
+} from "@/lib/app-day";
+import { addUtcDays, addUtcMonths } from "@/lib/calendar/dates";
 import { prisma } from "@/lib/prisma";
 import {
   CATEGORY_COLORS,
@@ -8,7 +15,6 @@ import {
   delta,
   hash,
   isLiabilityType,
-  monthKey,
   numberValue,
 } from "@/lib/analytics/dashboard-helpers";
 import {
@@ -104,26 +110,32 @@ function emptyDashboardData(slug: string, investments: InvestmentDashboardData) 
     merchantSpend: [] as MerchantSpend[],
     balanceHistory: [] as BalancePoint[],
     investments,
-    currentMonthLabel: format(new Date(), "MMM"),
-    previousMonthLabel: format(subMonths(new Date(), 1), "MMM"),
+    ...monthLabels(appToday()),
   };
 }
 
-function buildDateWindows(now: Date) {
-  const monthKeys: string[] = [];
-  for (let i = 5; i >= 0; i -= 1) {
-    monthKeys.push(monthKey(subMonths(now, i)));
-  }
+function monthLabels(today: Date) {
+  const label = (day: Date) => formatUtcDay(day, { month: "short" });
   return {
-    monthKeys,
-    sixMonthsAgo: startOfMonth(subMonths(now, 5)),
-    ninetyDaysAgo: subDays(now, 90),
-    thirtyDaysAgo: subDays(now, 30),
-    sevenDaysAgo: subDays(now, 7),
-    currentMonthStart: startOfMonth(now),
-    currentMonthEnd: endOfMonth(now),
-    prevMonthStart: startOfMonth(subMonths(now, 1)),
-    prevMonthEnd: endOfMonth(subMonths(now, 1)),
+    currentMonthLabel: label(today),
+    previousMonthLabel: label(addUtcMonths(startOfUtcMonth(today), -1)),
+  };
+}
+
+// Transaction dates are UTC calendar days, so every window is too (see app-day.ts).
+function buildDateWindows(today: Date) {
+  const currentMonthStart = startOfUtcMonth(today);
+  const lastInstantBefore = (day: Date) => new Date(day.getTime() - 1);
+  return {
+    monthKeys: trailingMonthKeys(today, 6),
+    sixMonthsAgo: addUtcMonths(currentMonthStart, -5),
+    ninetyDaysAgo: addUtcDays(today, -90),
+    thirtyDaysAgo: addUtcDays(today, -30),
+    sevenDaysAgo: addUtcDays(today, -7),
+    currentMonthStart,
+    currentMonthEnd: lastInstantBefore(addUtcMonths(currentMonthStart, 1)),
+    prevMonthStart: addUtcMonths(currentMonthStart, -1),
+    prevMonthEnd: lastInstantBefore(currentMonthStart),
   };
 }
 
@@ -140,14 +152,14 @@ function computeNetTotals(
 }
 
 function buildInsights(input: {
-  now: Date;
+  today: Date;
   monthlySpend: number;
   monthlyIncome: number;
   monthExpenseCount: number;
   subscriptionMerchants: Map<string, number>;
 }) {
-  const dayOfMonth = input.now.getDate();
-  const daysInMonth = endOfMonth(input.now).getDate();
+  const dayOfMonth = input.today.getUTCDate();
+  const daysInMonth = daysInUtcMonth(input.today);
   const daysRemaining = Math.max(0, daysInMonth - dayOfMonth);
   const subscriptionsTotal = [...input.subscriptionMerchants.values()].reduce((s, v) => s + v, 0);
   return {
@@ -180,8 +192,8 @@ export async function getDashboardData(tenantSlug: string) {
   const investments = await getInvestmentDashboardData(tenant?.id);
   if (!tenant) return emptyDashboardData(tenantSlug, investments);
 
-  const now = new Date();
-  const windows = buildDateWindows(now);
+  const today = appToday();
+  const windows = buildDateWindows(today);
 
   const snapTradeConnections = await prisma.snapTradeConnection.findMany({
     where: { tenantId: tenant.id, disabled: false },
@@ -249,7 +261,7 @@ export async function getDashboardData(tenantSlug: string) {
     balanceHistory,
     balanceByDay,
     investments.summary.portfolioCAD,
-    now
+    today
   );
 
   const categorySpend = buildCategorySpend(agg.categoryMap);
@@ -267,7 +279,7 @@ export async function getDashboardData(tenantSlug: string) {
   );
 
   const insights = buildInsights({
-    now,
+    today,
     monthlySpend: agg.monthlySpend,
     monthlyIncome: agg.monthlyIncome,
     monthExpenseCount: agg.monthExpenseCount,
@@ -330,8 +342,7 @@ export async function getDashboardData(tenantSlug: string) {
     merchantSpend,
     balanceHistory,
     investments,
-    currentMonthLabel: format(now, "MMM"),
-    previousMonthLabel: format(subMonths(now, 1), "MMM"),
+    ...monthLabels(today),
   };
 }
 

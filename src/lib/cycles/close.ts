@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 
+import { appToday } from "@/lib/app-day";
 import { prisma } from "@/lib/prisma";
 import { recomputeCycleTotals } from "@/lib/cycles/recomputeTotals";
 import { computeCycleReservation } from "@/lib/cycles/reservation";
@@ -92,7 +93,7 @@ async function getUnsettledAccruals(
 const RECHECK_WINDOW_DAYS = 35;
 
 /**
- * Close any cycles that ended before `now`, computing carryover as:
+ * Close any cycles that ended before the calendar day `now`, computing carryover as:
  *
  *   carryover = chequing_balance_at_cycle_end
  *             − cc_balance_at_cycle_end
@@ -106,7 +107,7 @@ const RECHECK_WINDOW_DAYS = 35;
  */
 export async function closeOverdueCycles(
   tenantId: string,
-  now: Date = new Date()
+  now: Date = appToday()
 ): Promise<number> {
   const recheckCutoff = new Date(now.getTime() - RECHECK_WINDOW_DAYS * DAY_MS);
   const overdue = await prisma.payCycle.findMany({

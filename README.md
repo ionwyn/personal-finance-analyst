@@ -167,6 +167,7 @@ The rotation script re-encrypts `PlaidItem.accessTokenEncrypted` rows in Postgre
 Optional:
 
 ```env
+APP_TIMEZONE="America/Toronto"   # What "today" means. Set it on Vercel, which runs on UTC.
 TWELVEDATA_API_KEY=""
 METRICS_TOKEN=""
 ```

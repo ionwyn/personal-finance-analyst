@@ -3,6 +3,8 @@ import {
   TransactionsToolbar,
 } from "@/components/features/transactions/transactions-toolbar";
 import { getTransactionsForTenant } from "@/lib/analytics";
+import { appToday } from "@/lib/app-day";
+import { addUtcDays, toISODate } from "@/lib/calendar/dates";
 import { formatMoney, formatPlaidDate } from "@/lib/format";
 import { getSessionTenant } from "@/lib/session";
 
@@ -26,11 +28,9 @@ export default async function TransactionsPage({ searchParams }: Props) {
   const { tenantSlug: slug } = await getSessionTenant();
   const params = await searchParams;
 
-  const today = new Date();
-  const defaultTo = today.toISOString().split("T")[0];
-  const thirtyDaysAgo = new Date(today);
-  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 29);
-  const defaultFrom = thirtyDaysAgo.toISOString().split("T")[0];
+  const today = appToday();
+  const defaultTo = toISODate(today);
+  const defaultFrom = toISODate(addUtcDays(today, -29));
 
   const from = params.from ?? defaultFrom;
   const to = params.to ?? defaultTo;

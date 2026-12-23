@@ -1,6 +1,7 @@
-import { format, startOfMonth, subMonths } from "date-fns";
 import type { Prisma } from "@prisma/client";
 
+import { appToday, endExclusive, formatUtcDay, startOfUtcMonth } from "@/lib/app-day";
+import { addUtcMonths } from "@/lib/calendar/dates";
 import { prisma } from "@/lib/prisma";
 import { formatCategoryName } from "@/lib/spending/category";
 import { spendingWhere } from "@/lib/spending/classify";
@@ -68,7 +69,9 @@ export async function getBudgetGoalData(
   tenantId: string,
   now: Date = new Date()
 ): Promise<BudgetGoalData> {
-  const monthStart = startOfMonth(now);
+  const today = appToday(now);
+  const monthStart = startOfUtcMonth(today);
+  const through = endExclusive(today);
 
   const [settings, budgets, goals, spendRows, recentSpendRows, savingsTxns, destinations] =
     await Promise.all([
@@ -89,13 +92,13 @@ export async function getBudgetGoalData(
       }),
       prisma.plaidTransaction.groupBy({
         by: ["categoryPrimary"],
-        where: spendingWhere(tenantId, monthStart, now),
+        where: spendingWhere(tenantId, monthStart, through),
         _sum: { amount: true },
       }),
       // Categories the tenant has spent in over the last 6 months — for the add picker.
       prisma.plaidTransaction.groupBy({
         by: ["categoryPrimary"],
-        where: spendingWhere(tenantId, subMonths(now, 6), now),
+        where: spendingWhere(tenantId, addUtcMonths(today, -6), through),
         _sum: { amount: true },
       }),
       prisma.plaidTransaction.findMany({
@@ -182,7 +185,7 @@ export async function getBudgetGoalData(
     .map((raw) => ({ raw, label: formatCategoryName(raw) }));
 
   return {
-    monthLabel: format(now, "MMMM yyyy"),
+    monthLabel: formatUtcDay(today, { month: "long", year: "numeric" }),
     warnPct,
     alarmPct,
     rollForward,

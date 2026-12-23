@@ -207,6 +207,7 @@ CRON_SECRET=                   # Bearer token for cron endpoint
 VALAFI_API_KEY=                # Vala-Fi supply-chain API (optional; free tier)
 OLLAMA_BASE_URL=               # Local Ollama server (default http://localhost:11434)
 OLLAMA_MODEL=                  # Assistant model (default qwen2.5:7b)
+APP_TIMEZONE=                  # What "today" means; set it on Vercel, which runs on UTC
 OPENAI_API_KEY=                # Optional OpenAI assistant backend
 OPENAI_MODEL=                  # Optional OpenAI model (default gpt-5.4-nano)
 OPENAI_REASONING_EFFORT=       # none|minimal|low|medium|high|xhigh (default low)
@@ -262,6 +263,11 @@ never invents: the server is the source of truth.
 - `scripts/eval-assistant-live.ts` — opt-in live eval runner against local
   Ollama + DB (`npm run eval:assistant-live`, or budget-only via
   `npm run eval:assistant-live:budget`).
+
+## Dates and Money Rules
+
+- "Today" comes from `lib/app-day.ts` (`APP_TIMEZONE`), never `new Date()`. Transaction dates are
+  UTC midnights, so month and day maths use UTC.
 
 ## Development Notes
 

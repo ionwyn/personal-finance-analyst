@@ -1,3 +1,4 @@
+import { appToday } from "@/lib/app-day";
 import { format } from "date-fns";
 import type { Prisma } from "@prisma/client";
 
@@ -127,7 +128,7 @@ function sortCommittedItems(data: CurrentCycleData): CycleStatusCommittedItem[] 
 
 export async function fetchCycleStatus(
   tenantId: string,
-  now: Date = new Date()
+  now: Date = appToday()
 ): Promise<CycleStatusResult> {
   const data = await getCurrentCycleData(tenantId, now);
   if (!data) return null;

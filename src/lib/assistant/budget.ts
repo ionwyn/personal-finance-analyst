@@ -1,5 +1,6 @@
 import { differenceInCalendarDays, endOfMonth, format, startOfMonth } from "date-fns";
 
+import { appTodayLocal } from "@/lib/app-day";
 import { getBudgetGoalData, type BudgetProgress } from "@/lib/budgets/getBudgetGoalData";
 import type { ScopedFilters } from "@/lib/assistant/query";
 
@@ -154,7 +155,7 @@ function buildRow(
 export async function fetchBudgetStatus(
   tenantId: string,
   filters: ScopedFilters = {},
-  now: Date = new Date()
+  now: Date = appTodayLocal()
 ): Promise<BudgetStatusResult> {
   const data = await getBudgetGoalData(tenantId, now);
   const monthStart = startOfMonth(now);

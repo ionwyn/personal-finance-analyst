@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 
+import { appTodayLocal } from "@/lib/app-day";
 import { resolvePeriod, type ScopedFilters } from "@/lib/assistant/query";
 import { prisma } from "@/lib/prisma";
 import { categorizeForSpending } from "@/lib/spending/classify";
@@ -109,7 +110,7 @@ export async function fetchAccountStatus(input: {
   now?: Date;
 }): Promise<AccountStatusResult> {
   const filters = input.filters ?? {};
-  const now = input.now ?? new Date();
+  const now = input.now ?? appTodayLocal();
   const scope = normalizeScope(filters);
   const period = resolveAccountPeriod(filters, now);
 
