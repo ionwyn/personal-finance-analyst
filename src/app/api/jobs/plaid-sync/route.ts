@@ -3,10 +3,11 @@ import { NextResponse } from "next/server";
 
 import { isCronAuthorized } from "@/lib/cron";
 import { getDeploymentMode } from "@/lib/env";
-import { withRequestLogging } from "@/lib/logger";
+import { logger, safeError, withRequestLogging } from "@/lib/logger";
 import { recordSyncJob, recordSyncRunStatuses } from "@/lib/metrics";
 import { syncAllPlaidItems } from "@/lib/plaid/sync";
 import { rateLimitRequest } from "@/lib/rate-limit";
+import { pruneUsage } from "@/lib/telemetry/usage";
 
 export async function POST(request: Request) {
   // The demo deployment shares this repo (and its vercel.json crons) but has no
@@ -45,6 +46,11 @@ export async function POST(request: Request) {
           result,
           source: SyncSource.SCHEDULED,
         });
+
+        // Housekeeping rides along with the daily job; it must never fail it.
+        await pruneUsage().catch((error) =>
+          logger.warn({ error: safeError(error) }, "usage pruning failed")
+        );
 
         return NextResponse.json({
           ok: true,

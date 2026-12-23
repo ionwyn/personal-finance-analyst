@@ -181,7 +181,13 @@ export function SettingsShell({
         {active === "calendar" ? <CalendarSettingsSection data={calendarSettings} /> : null}
         {active === "display" ? <DisplaySection settings={data.settings} /> : null}
         {active === "app-offline" ? <AppOfflineSection /> : null}
-        {active === "data" ? <DataSection tenantLabel={tenantLabel} isDemo={isDemo} /> : null}
+        {active === "data" ? (
+          <DataSection
+            tenantLabel={tenantLabel}
+            isDemo={isDemo}
+            usageAnalytics={data.settings.usageAnalytics}
+          />
+        ) : null}
       </section>
     </div>
   );

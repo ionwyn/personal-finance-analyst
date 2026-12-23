@@ -8,6 +8,7 @@ import { Panel, SegmentedControl } from "@/components/ui";
 
 import { INPUT_STYLE } from "./settings-form";
 import styles from "./settings.module.scss";
+import { UsageAnalyticsPanel } from "./usage-analytics-panel";
 
 /*
  * Phase 3 — Data & Account (UI scaffold, from the TD Personal Finance design).
@@ -75,7 +76,15 @@ const DATASETS = [
   },
 ] as const;
 
-export function DataSection({ tenantLabel, isDemo }: { tenantLabel: string; isDemo: boolean }) {
+export function DataSection({
+  tenantLabel,
+  isDemo,
+  usageAnalytics,
+}: {
+  tenantLabel: string;
+  isDemo: boolean;
+  usageAnalytics: boolean;
+}) {
   const [period, setPeriod] = useState<Period>("ytd");
   const [format, setFormat] = useState<Format>("csv");
   const [confirm, setConfirm] = useState("");
@@ -199,6 +208,8 @@ export function DataSection({ tenantLabel, isDemo }: { tenantLabel: string; isDe
           </div>
         </div>
       </Panel>
+
+      <UsageAnalyticsPanel initialEnabled={usageAnalytics} isDemo={isDemo} />
 
       <div className={styles.dangerZone}>
         <div className={styles.dangerHead}>

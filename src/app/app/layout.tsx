@@ -2,9 +2,11 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { SessionAppShell } from "@/components/layout/session-app-shell";
+import { UsageTracker } from "@/components/usage-tracker";
 import { getDeploymentMode } from "@/lib/env";
 import { getSessionTenant } from "@/lib/session";
 import { getSyncTargets } from "@/lib/sync/health";
+import { isUsageAnalyticsEnabled } from "@/lib/telemetry/usage";
 
 // The shell (sidebar + topbar) lives here so it stays mounted across navigation
 // within /app — only the page content swaps, letting each route's `loading.tsx`
@@ -22,10 +24,14 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   }
 
   // Feeds the command palette's "Sync all"; the demo shell never offers it.
-  const syncTargets = !isDemo && tenantId ? await getSyncTargets(tenantId) : undefined;
+  const [syncTargets, trackUsage] =
+    !isDemo && tenantId
+      ? await Promise.all([getSyncTargets(tenantId), isUsageAnalyticsEnabled(tenantId)])
+      : [undefined, false];
 
   return (
     <SessionAppShell session={session} isDemo={isDemo} syncTargets={syncTargets}>
+      {trackUsage ? <UsageTracker /> : null}
       {children}
     </SessionAppShell>
   );

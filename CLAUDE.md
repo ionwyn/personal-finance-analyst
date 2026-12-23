@@ -210,6 +210,7 @@ OLLAMA_BASE_URL=               # Local Ollama server (default http://localhost:1
 OLLAMA_MODEL=                  # Assistant model (default qwen2.5:7b)
 APP_TIMEZONE=                  # What "today" means; set it on Vercel, which runs on UTC
 OTEL_EXPORTER_OTLP_ENDPOINT=   # Turns on tracing (docker compose --profile observability)
+POSTHOG_KEY=                   # Optional: also send usage events to PostHog
 OPENAI_API_KEY=                # Optional OpenAI assistant backend
 OPENAI_MODEL=                  # Optional OpenAI model (default gpt-5.4-nano)
 OPENAI_REASONING_EFFORT=       # none|minimal|low|medium|high|xhigh (default low)
@@ -277,6 +278,7 @@ never invents: the server is the source of truth.
 
 - Tracing: `src/instrumentation.ts` and `lib/telemetry/`. Use `withSpan()`; attributes hold kinds
   and counts only, never amounts, merchants or text.
+- Usage events must be declared in `lib/telemetry/events.ts`; the server rejects anything else.
 
 ## Development Notes
 
