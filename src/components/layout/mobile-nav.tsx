@@ -1,92 +1,17 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import clsx from "clsx";
-import {
-  ArrowLeftRight,
-  CalendarClock,
-  Calculator,
-  CandlestickChart,
-  LayoutGrid,
-  LogOut,
-  Moon,
-  PieChart,
-  Search,
-  Settings,
-  Sun,
-  Target,
-  TrendingUp,
-  Wallet,
-} from "lucide-react";
+import { LogOut, Moon, Search, Sun } from "lucide-react";
 
 import { useMounted } from "@/lib/use-mounted";
+import { pageLabelsFor, phoneTabsFor } from "./nav-items";
 import styles from "./app-shell.module.scss";
 
-type MobileNavItem = {
-  key: string;
-  label: string;
-  href: string;
-  icon: React.ReactNode;
-};
-
 const ICON = 18;
-
-const PRIMARY: MobileNavItem[] = [
-  { key: "dashboard", label: "Home", href: "/app?home=1", icon: <LayoutGrid size={ICON} /> },
-  { key: "accounts", label: "Accounts", href: "/app/accounts", icon: <Wallet size={ICON} /> },
-  {
-    key: "transactions",
-    label: "Tx",
-    href: "/app/transactions",
-    icon: <ArrowLeftRight size={ICON} />,
-  },
-  {
-    key: "spending-insight",
-    label: "Insight",
-    href: "/app/spending-insight",
-    icon: <PieChart size={ICON} />,
-  },
-  {
-    key: "portfolio",
-    label: "Folio",
-    href: "/app/portfolio",
-    icon: <TrendingUp size={ICON} />,
-  },
-  {
-    key: "markets",
-    label: "Mkts",
-    href: "/app/markets",
-    icon: <CandlestickChart size={ICON} />,
-  },
-  { key: "cycles", label: "Pay", href: "/app/cycles", icon: <CalendarClock size={ICON} /> },
-  { key: "budgets", label: "Budgets", href: "/app/budgets", icon: <Target size={ICON} /> },
-  { key: "calculator", label: "Calc", href: "/app/calculator", icon: <Calculator size={ICON} /> },
-];
-
-const ROUTE_TITLES: Array<[string, string]> = [
-  ["/app/accounts", "Accounts"],
-  ["/app/transactions", "Transactions"],
-  ["/app/spending-insight", "Insight"],
-  ["/app/portfolio", "Portfolio"],
-  ["/app/markets", "Markets"],
-  ["/app/cycles", "Pay Cycle"],
-  ["/app/budgets", "Budgets"],
-  ["/app/calculator", "Calculator"],
-  ["/app/settings", "Settings"],
-  ["/app/sync", "Sync Health"],
-  ["/app/search", "Search"],
-  ["/demo", "Demo"],
-  ["/app", "Overview"],
-];
-
-function titleFor(pathname: string): string {
-  for (const [prefix, title] of ROUTE_TITLES) {
-    if (pathname === prefix || pathname.startsWith(prefix + "/")) return title;
-  }
-  return "Overview";
-}
 
 function isActive(pathname: string, href: string): boolean {
   const path = href.split("?")[0];
@@ -98,7 +23,7 @@ export function MobileTopbar({ mode }: { mode: "private" | "demo" }) {
   const pathname = usePathname() ?? "/";
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = useMounted();
-  const title = titleFor(pathname);
+  const [, title] = pageLabelsFor(pathname);
 
   return (
     <header className={styles.mTopbar}>
@@ -134,34 +59,35 @@ export function MobileTopbar({ mode }: { mode: "private" | "demo" }) {
 
 export function MobileNav({ mode }: { mode: "private" | "demo" }) {
   const pathname = usePathname() ?? "/";
+  const nav = useRef<HTMLElement>(null);
 
-  const items: MobileNavItem[] =
-    mode === "private"
-      ? [
-          ...PRIMARY,
-          {
-            key: "settings",
-            label: "Settings",
-            href: "/app/settings",
-            icon: <Settings size={ICON} />,
-          },
-        ]
-      : [
-          ...PRIMARY,
-          { key: "signin", label: "Sign in", href: "/signin", icon: <LogOut size={ICON} /> },
-        ];
+  // The row scrolls sideways, so bring the open page's tab into view.
+  useEffect(() => {
+    const row = nav.current;
+    const tab = row?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (row && tab) row.scrollLeft = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
+  }, [pathname]);
+
+  const tabs = [
+    ...phoneTabsFor(mode),
+    ...(mode === "demo"
+      ? [{ key: "signin", label: "Sign in", href: "/signin", icon: LogOut }]
+      : []),
+  ];
 
   return (
-    <nav className={styles.mTabs} aria-label="Primary">
-      {items.map((item) => (
+    <nav ref={nav} className={styles.mTabs} aria-label="Primary">
+      {tabs.map(({ key, label, href, icon: Icon }) => (
         <Link
-          key={item.key}
-          href={item.href as never}
-          className={clsx(styles.mTab, isActive(pathname, item.href) && styles.on)}
-          aria-current={isActive(pathname, item.href) ? "page" : undefined}
+          key={key}
+          href={href as never}
+          className={clsx(styles.mTab, isActive(pathname, href) && styles.on)}
+          aria-current={isActive(pathname, href) ? "page" : undefined}
         >
-          <span className={styles.mTabIc}>{item.icon}</span>
-          <span className={styles.mTabLbl}>{item.label}</span>
+          <span className={styles.mTabIc}>
+            <Icon size={ICON} />
+          </span>
+          <span className={styles.mTabLbl}>{label}</span>
         </Link>
       ))}
     </nav>
