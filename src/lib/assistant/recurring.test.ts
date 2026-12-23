@@ -10,7 +10,10 @@ vi.mock("@/lib/prisma", () => ({
   prisma: prismaMock,
 }));
 
-import { fetchRecurringSpendStatus, serializeRecurringSpendStatus } from "@/lib/assistant/recurring";
+import {
+  fetchRecurringSpendStatus,
+  serializeRecurringSpendStatus,
+} from "@/lib/assistant/recurring";
 
 function dec(value: number) {
   return new Prisma.Decimal(value);

@@ -241,7 +241,8 @@ export function serializeCycleStatus(result: CycleStatusResult, currency = "CAD"
   if (result.topCategories.length > 0) {
     lines.push("", "PAY-CYCLE SPENDING CATEGORIES:");
     for (const row of result.topCategories) {
-      const delta = row.delta == null ? "no previous-cycle delta" : `delta ${signedMoney(row.delta, currency)}`;
+      const delta =
+        row.delta == null ? "no previous-cycle delta" : `delta ${signedMoney(row.delta, currency)}`;
       lines.push(
         `- ${row.category}: ${money(row.amount, currency)}; ${pct(row.pct)} of cycle spending; ${delta}`
       );

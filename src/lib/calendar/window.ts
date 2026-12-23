@@ -3,7 +3,13 @@
 // forward. This bounds both the external-API fetch surface and the months a
 // user can navigate to. The window is a product constant, not user-configurable.
 
-import { addUtcMonths, lastDayOfMonth, startOfUtcDay, toISODate, utcDate } from "@/lib/calendar/dates";
+import {
+  addUtcMonths,
+  lastDayOfMonth,
+  startOfUtcDay,
+  toISODate,
+  utcDate,
+} from "@/lib/calendar/dates";
 import type { CalendarRange } from "@/lib/calendar/types";
 
 export const CALENDAR_BACK_MONTHS = 3;

@@ -602,32 +602,32 @@ model BrokerLedgerCoverage {
 }
 
 model PortfolioPerformanceSummary {
-  id                         String   @id @default(cuid())
+  id                         String    @id @default(cuid())
   tenantId                   String
-  asOf                       DateTime @db.Date
+  asOf                       DateTime  @db.Date
   inceptionDate              DateTime? @db.Date
   terminalDate               DateTime? @db.Date
-  terminalValueCad           Decimal? @db.Decimal(24, 10)
-  terminalSecuritiesValueCad Decimal? @db.Decimal(24, 10)
-  terminalCashCad            Decimal? @db.Decimal(24, 10)
-  syncedValueCad             Decimal  @db.Decimal(24, 10)
-  syncedSecuritiesValueCad   Decimal  @db.Decimal(24, 10)
-  syncedCashCad              Decimal  @db.Decimal(24, 10)
-  terminalDifferenceCad      Decimal? @db.Decimal(24, 10)
-  terminalDifferencePct      Decimal? @db.Decimal(18, 10)
-  cashDifferenceCad          Decimal? @db.Decimal(24, 10)
+  terminalValueCad           Decimal?  @db.Decimal(24, 10)
+  terminalSecuritiesValueCad Decimal?  @db.Decimal(24, 10)
+  terminalCashCad            Decimal?  @db.Decimal(24, 10)
+  syncedValueCad             Decimal   @db.Decimal(24, 10)
+  syncedSecuritiesValueCad   Decimal   @db.Decimal(24, 10)
+  syncedCashCad              Decimal   @db.Decimal(24, 10)
+  terminalDifferenceCad      Decimal?  @db.Decimal(24, 10)
+  terminalDifferencePct      Decimal?  @db.Decimal(18, 10)
+  cashDifferenceCad          Decimal?  @db.Decimal(24, 10)
   terminalReconciled         Boolean
   resolvedSymbols            Int
   lifetimeSymbols            Int
   fxSource                   String
-  twr3M                      Decimal? @db.Decimal(18, 10)
-  twr6M                      Decimal? @db.Decimal(18, 10)
-  twr1Y                      Decimal? @db.Decimal(18, 10)
-  twrAll                     Decimal? @db.Decimal(18, 10)
-  mwr                        Decimal? @db.Decimal(18, 10)
+  twr3M                      Decimal?  @db.Decimal(18, 10)
+  twr6M                      Decimal?  @db.Decimal(18, 10)
+  twr1Y                      Decimal?  @db.Decimal(18, 10)
+  twrAll                     Decimal?  @db.Decimal(18, 10)
+  mwr                        Decimal?  @db.Decimal(18, 10)
   coverageIssues             Json
-  generatedAt                DateTime @default(now())
-  updatedAt                  DateTime @updatedAt
+  generatedAt                DateTime  @default(now())
+  updatedAt                  DateTime  @updatedAt
 
   tenant Tenant                      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   points PortfolioPerformancePoint[]
@@ -780,27 +780,27 @@ model RecurringExpense {
 // linked RecurringExpense rows (Plan C). Rows are global to the item but tenant-scoped
 // for query safety. `raw` preserves the original Plaid stream (mirrors PlaidTransaction).
 model PlaidRecurringStream {
-  id                String   @id @default(cuid())
+  id                String    @id @default(cuid())
   tenantId          String
   itemId            String
   accountId         String?
-  streamId          String   @unique
+  streamId          String    @unique
   direction         String // outflow | inflow
   merchantName      String?
   description       String?
   frequencyRaw      String // Plaid enum: WEEKLY | BIWEEKLY | SEMI_MONTHLY | MONTHLY | ANNUALLY | UNKNOWN
   frequency         String? // mapped local frequency; null when unmappable (UNKNOWN)
-  averageAmount     Decimal  @db.Decimal(18, 2)
-  lastAmount        Decimal  @db.Decimal(18, 2)
+  averageAmount     Decimal   @db.Decimal(18, 2)
+  lastAmount        Decimal   @db.Decimal(18, 2)
   lastDate          DateTime?
   predictedNextDate DateTime?
   isActive          Boolean
   status            String // Plaid enum: MATURE | EARLY_DETECTION | TOMBSTONED | UNKNOWN
-  isUserModified    Boolean  @default(false)
+  isUserModified    Boolean   @default(false)
   raw               Json
-  fetchedAt         DateTime @default(now())
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  fetchedAt         DateTime  @default(now())
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 
   tenant Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   item   PlaidItem @relation(fields: [itemId], references: [id], onDelete: Cascade)

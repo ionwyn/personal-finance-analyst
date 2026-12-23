@@ -62,10 +62,11 @@ export async function getCalendarEvents(
     counts[event.category] += 1;
   }
 
-  const confirmedThrough = activeSources
-    .map((s) => s.confirmedThrough)
-    .filter((d): d is string => Boolean(d))
-    .sort()[0] ?? null;
+  const confirmedThrough =
+    activeSources
+      .map((s) => s.confirmedThrough)
+      .filter((d): d is string => Boolean(d))
+      .sort()[0] ?? null;
 
   return {
     window,
