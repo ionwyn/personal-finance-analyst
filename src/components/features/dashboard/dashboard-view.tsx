@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { CategorySpendPanel } from "@/components/features/dashboard/category-spend-panel";
 import { OfflineSnapshotWriter } from "@/components/pwa/offline-snapshot-writer";
 import styles from "./dashboard-view.module.scss";
@@ -14,7 +16,16 @@ import { PageHeader } from "@/components/ui";
 import { SyncAllButton } from "@/components/actions/sync-all-button";
 import { formatRelativeTime } from "@/lib/format";
 
-export function DashboardView({ data, mode }: { data: DashboardData; mode: DashboardMode }) {
+export function DashboardView({
+  data,
+  mode,
+  feed,
+}: {
+  data: DashboardData;
+  mode: DashboardMode;
+  /** The "For you" list, streamed in by the page. */
+  feed?: ReactNode;
+}) {
   const isDemo = mode === "demo";
   const totals = data.totals;
   const lastSyncAt = data.plaidItems
@@ -73,6 +84,8 @@ export function DashboardView({ data, mode }: { data: DashboardData; mode: Dashb
       />
 
       <DashboardKpiStrip data={data} />
+
+      {feed}
 
       <div className={styles.dashGrid}>
         <div className={styles.col}>
