@@ -1,8 +1,11 @@
-import { startOfMonth } from "date-fns";
 import type { Prisma } from "@prisma/client";
 
+import { appToday, startOfUtcMonth } from "@/lib/app-day";
+import { addUtcDays } from "@/lib/calendar/dates";
+import { occurrencesInRange } from "@/lib/cycles/reservation";
 import { prisma } from "@/lib/prisma";
 import { formatCategoryName } from "@/lib/spending/category";
+import { spendingWhere } from "@/lib/spending/classify";
 
 import type { CalculationVariable } from "./types";
 
@@ -38,9 +41,9 @@ export async function getCalculatorData(
   tenantId: string,
   now: Date = new Date()
 ): Promise<CalculatorData> {
-  const monthStart = startOfMonth(now);
-  const upcomingEnd = new Date(now);
-  upcomingEnd.setDate(upcomingEnd.getDate() + 30);
+  const today = appToday(now);
+  const monthStart = startOfUtcMonth(today);
+  const upcomingEnd = addUtcDays(today, 30);
 
   const [accounts, recurringExpenses, spending] = await Promise.all([
     prisma.plaidAccount.findMany({
@@ -55,14 +58,7 @@ export async function getCalculatorData(
     }),
     prisma.plaidTransaction.groupBy({
       by: ["categoryPrimary"],
-      where: {
-        tenantId,
-        txnType: "expense",
-        amount: { gt: 0 },
-        date: { gte: monthStart, lte: now },
-        removed: false,
-        supersededById: null,
-      },
+      where: spendingWhere(tenantId, monthStart, addUtcDays(today, 1)),
       _sum: { amount: true },
     }),
   ]);
@@ -79,11 +75,13 @@ export async function getCalculatorData(
     (total, bill) => total + monthlyEquivalent(number(bill.amount), bill.frequency),
     0
   );
-  const billsNext30 = recurringExpenses
-    .filter(
-      (bill) => bill.nextDueDate && bill.nextDueDate >= now && bill.nextDueDate <= upcomingEnd
-    )
-    .reduce((total, bill) => total + number(bill.amount), 0);
+  // Count every occurrence: a weekly bill is due four or five times in 30 days,
+  // and a stored due date that has passed still recurs.
+  const billsNext30 = recurringExpenses.reduce(
+    (total, bill) =>
+      total + number(bill.amount) * occurrencesInRange(bill, today, upcomingEnd).length,
+    0
+  );
 
   const variables: CalculationVariable[] = [
     {
