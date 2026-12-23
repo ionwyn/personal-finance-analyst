@@ -38,7 +38,11 @@ import {
   type AssistantPlan,
 } from "@/lib/assistant/query";
 import { getOllamaModelFact, getOllamaModelReasoning } from "@/lib/env";
+import { appToday } from "@/lib/app-day";
+import { toISODate } from "@/lib/calendar/dates";
 import { logger, safeError } from "@/lib/logger";
+import { recordAssistantPhase } from "@/lib/metrics";
+import { withSpan } from "@/lib/telemetry/span";
 
 export type AssistantMode = "fact" | "reasoning";
 export type AssistantModel = "local" | "openai";
@@ -85,6 +89,23 @@ const OLLAMA_PLAN_SCHEMA = {
     },
   },
 };
+
+async function timed<T>(
+  phase: "plan" | "evidence",
+  backend: AssistantModel,
+  work: () => Promise<T>
+): Promise<T> {
+  const start = performance.now();
+  try {
+    return await withSpan(`assistant.${phase}`, { "assistant.backend": backend }, work);
+  } finally {
+    recordAssistantPhase({
+      phase,
+      backend,
+      durationSeconds: (performance.now() - start) / 1000,
+    });
+  }
+}
 
 async function fetchEvidenceForPlan(input: {
   tenantId: string;
@@ -217,10 +238,12 @@ export async function createAssistantTurn(input: {
     throw new Error("No user message");
   }
 
-  const { facts, block } = await buildFinancialContext({
-    tenantId: input.tenantId,
-    tenantSlug: input.tenantSlug,
-  });
+  // The facts don't depend on the plan, so load them while the model writes it.
+  const contextReady = withSpan("assistant.context", {}, () =>
+    buildFinancialContext({ tenantId: input.tenantId, tenantSlug: input.tenantSlug })
+  );
+  // Awaited below; this only stops an early failure from counting as unhandled.
+  contextReady.catch(() => {});
 
   let evidence: string | undefined;
   let evidenceKind: string | undefined;
@@ -229,35 +252,47 @@ export async function createAssistantTurn(input: {
 
   try {
     const planMessages: ChatMessage[] = [
-      { role: "system", content: buildPlanPrompt(facts.asOf) },
+      { role: "system", content: buildPlanPrompt(toISODate(appToday())) },
       { role: "user", content: lastUser.content },
     ];
-    planRaw =
+    planRaw = await timed("plan", model, () =>
       model === "openai"
-        ? await chatOpenAIJSON(planMessages)
-        : await chatJSON(planMessages, { model: factModel, schema: OLLAMA_PLAN_SCHEMA });
-    logger.info({ planRaw }, "assistant plan raw output");
+        ? chatOpenAIJSON(planMessages)
+        : chatJSON(planMessages, { model: factModel, schema: OLLAMA_PLAN_SCHEMA })
+    );
 
     const parsed = planSchema.safeParse(JSON.parse(planRaw));
     if (parsed.success) {
-      plan = parsed.data;
-      const fetched = await fetchEvidenceForPlan({
-        tenantId: input.tenantId,
-        tenantSlug: input.tenantSlug,
-        currency: facts.currency,
-        plan,
-        priorEvidence,
-      });
+      const chosen = parsed.data;
+      plan = chosen;
+      const { facts } = await contextReady;
+      const fetched = await timed("evidence", model, () =>
+        fetchEvidenceForPlan({
+          tenantId: input.tenantId,
+          tenantSlug: input.tenantSlug,
+          currency: facts.currency,
+          plan: chosen,
+          priorEvidence,
+        })
+      );
       evidence = fetched.evidence;
       evidenceKind = fetched.evidenceKind;
-      logger.info({ plan, evidenceKind }, "assistant evidence resolved");
+      // Which filters, not their values: those can name merchants and amounts.
+      logger.info(
+        { intent: chosen.intent, filters: Object.keys(chosen.filters ?? {}), evidenceKind },
+        "assistant evidence resolved"
+      );
     } else {
-      logger.warn({ planRaw, issues: parsed.error.issues }, "assistant plan validation failed");
+      logger.warn(
+        { issues: parsed.error.issues.map((issue) => issue.code) },
+        "assistant plan validation failed"
+      );
     }
   } catch (error) {
     logger.warn({ error: safeError(error) }, "assistant plan step failed");
   }
 
+  const { block } = await contextReady;
   const systemPrompt =
     input.mode === "reasoning"
       ? buildReasoningNarrationPrompt(block, evidence, evidenceKind)
