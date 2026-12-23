@@ -36,7 +36,7 @@ export function formatMoney(value: number, opts: { sign?: boolean; ccy?: boolean
     maximumFractionDigits: 2,
   });
   const prefix = sign ? (value > 0 ? "+" : value < 0 ? "−" : "") : value < 0 ? "−" : "";
-  return `${ccy ? "$" : ""}${prefix}${str}`;
+  return `${prefix}${ccy ? "$" : ""}${str}`;
 }
 
 export function formatPercent(value: number, opts: { sign?: boolean; digits?: number } = {}) {
@@ -47,8 +47,9 @@ export function formatPercent(value: number, opts: { sign?: boolean; digits?: nu
 
 export function formatCompactMoney(value: number) {
   const abs = Math.abs(value);
-  if (abs >= 1000) return `$${(value / 1000).toFixed(1)}k`;
-  return `$${value.toFixed(0)}`;
+  const sign = value < 0 ? "−" : "";
+  if (abs >= 1000) return `${sign}$${(abs / 1000).toFixed(1)}k`;
+  return `${sign}$${abs.toFixed(0)}`;
 }
 
 export function formatMonthDay(value: Date | string) {
