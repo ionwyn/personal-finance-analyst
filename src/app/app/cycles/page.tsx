@@ -2,6 +2,7 @@ import { CycleView } from "@/components/features/cycles/cycle-view";
 import { getCurrentCycleData } from "@/lib/cycles/getCurrentCycle";
 import { getRecurringCandidates } from "@/lib/cycles/recurring-candidates";
 import { getSessionTenant } from "@/lib/session";
+import { inVisitorZone } from "@/lib/visitor-zone";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ export default async function CyclesPage() {
   }
 
   const [data, discoveryCandidates] = await Promise.all([
-    getCurrentCycleData(tenantId),
+    inVisitorZone(() => getCurrentCycleData(tenantId)),
     getRecurringCandidates(tenantId),
   ]);
 

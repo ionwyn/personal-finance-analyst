@@ -5,7 +5,7 @@ import { addUtcDays, toISODate } from "@/lib/calendar/dates";
 import { getDeploymentMode } from "@/lib/env";
 import { getTransactionExportRows, transactionRowsToCsv } from "@/lib/transaction-export";
 import { resolveSessionTenant } from "@/lib/tenant";
-import { appToday } from "@/lib/app-day";
+import { visitorToday } from "@/lib/visitor-zone";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -29,7 +29,7 @@ export async function GET(request: Request) {
 
   const { tenantSlug } = await resolveSessionTenant(session);
   const params = new URL(request.url).searchParams;
-  const today = appToday();
+  const today = await visitorToday();
   const defaults = defaultDateRange(today);
 
   const rows = await getTransactionExportRows({

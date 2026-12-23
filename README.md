@@ -167,7 +167,7 @@ The rotation script re-encrypts `PlaidItem.accessTokenEncrypted` rows in Postgre
 Optional:
 
 ```env
-APP_TIMEZONE="America/Toronto"   # What "today" means. Set it on Vercel, which runs on UTC.
+APP_TIMEZONE="America/Vancouver" # For scheduled syncs only; pages use the visitor's timezone.
 TWELVEDATA_API_KEY=""
 METRICS_TOKEN=""
 OLLAMA_NUM_CTX="8192"            # How much the local model reads at once

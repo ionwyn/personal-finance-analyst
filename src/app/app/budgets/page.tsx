@@ -1,6 +1,7 @@
 import { BudgetsView } from "@/components/features/budgets/budgets-view";
 import { getBudgetGoalData } from "@/lib/budgets/getBudgetGoalData";
 import { getSessionTenant } from "@/lib/session";
+import { inVisitorZone } from "@/lib/visitor-zone";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,7 @@ export default async function BudgetsPage() {
     );
   }
 
-  const data = await getBudgetGoalData(tenantId);
+  const data = await inVisitorZone(() => getBudgetGoalData(tenantId));
 
   return <BudgetsView data={data} />;
 }

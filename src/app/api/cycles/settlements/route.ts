@@ -8,7 +8,7 @@ import { ensureCycleForDate } from "@/lib/cycles/generate";
 import { nextOccurrenceOnOrAfter, startOfUtcDay } from "@/lib/cycles/reservation";
 import type { Frequency } from "@/lib/cycles/types";
 import { SPENDING_FILTER } from "@/lib/spending/classify";
-import { appToday } from "@/lib/app-day";
+import { visitorToday } from "@/lib/visitor-zone";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const CANDIDATE_WINDOW_DAYS = 7;
@@ -48,7 +48,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Recurring expense not found" }, { status: 404 });
   }
 
-  const cycle = await ensureCycleForDate(auth.tenant.id, appToday());
+  const cycle = await ensureCycleForDate(auth.tenant.id, await visitorToday());
   const cycleStart = startOfUtcDay(cycle.startDate);
   const cycleEnd = startOfUtcDay(cycle.endDate);
 
@@ -133,7 +133,7 @@ export async function POST(request: Request) {
     }
   }
 
-  const cycle = await ensureCycleForDate(auth.tenant.id, appToday());
+  const cycle = await ensureCycleForDate(auth.tenant.id, await visitorToday());
 
   const settlement = await prisma.committedSettlement.upsert({
     where: { recurringExpenseId_cycleId: { recurringExpenseId, cycleId: cycle.id } },
@@ -168,7 +168,7 @@ export async function DELETE(request: Request) {
   const parsed = await parseJson(request, unsettleSchema);
   if ("error" in parsed) return parsed.error;
 
-  const cycle = await ensureCycleForDate(auth.tenant.id, appToday());
+  const cycle = await ensureCycleForDate(auth.tenant.id, await visitorToday());
 
   await prisma.committedSettlement.deleteMany({
     where: {

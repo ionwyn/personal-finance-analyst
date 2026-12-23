@@ -9,20 +9,32 @@
 
 import { addUtcDays, addUtcMonths, toISODate, utcDate } from "@/lib/calendar/dates";
 
+export function isTimeZone(value: string | null | undefined): value is string {
+  if (!value) return false;
+  try {
+    new Intl.DateTimeFormat("en-CA", { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+let visitorZone: () => string | undefined = () => undefined;
+
+/** Filled in by visitor-zone.ts. This file also runs in the browser, which can't load that one. */
+export function setVisitorZoneSource(source: () => string | undefined) {
+  visitorZone = source;
+}
+
 /**
- * The timezone that decides when a day starts. Set `APP_TIMEZONE` (IANA name) on
- * hosts whose clock is UTC, such as Vercel; locally the system zone is right.
+ * The timezone that decides when a day starts: the visitor's own while answering
+ * their request (see visitor-zone.ts). Work nobody is waiting on, such as a scheduled
+ * sync, uses `APP_TIMEZONE`, and then the machine's timezone.
  */
 export function appTimeZone(): string | undefined {
   const configured = process.env.APP_TIMEZONE?.trim();
-  if (!configured) return undefined;
-  try {
-    new Intl.DateTimeFormat("en-CA", { timeZone: configured });
-    return configured;
-  } catch {
-    // A typo in the env var should not take every page down.
-    return undefined;
-  }
+  // A typo in the env var should not take every page down.
+  return visitorZone() ?? (isTimeZone(configured) ? configured : undefined);
 }
 
 /** YYYY-MM-DD of an instant, as seen on the user's calendar. */

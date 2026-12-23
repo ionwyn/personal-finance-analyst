@@ -197,9 +197,10 @@ export default function PrivacyPage() {
           <span className={styles.idx}>09</span> Sessions and cookies
         </h2>
         <p>
-          We use a single essential session cookie to keep you signed in after authentication. We do
-          not use advertising or third-party tracking cookies, and we do not run analytics that
-          profile your activity across other sites.
+          We use an essential session cookie to keep you signed in after authentication, and a
+          second cookie that holds your browser&rsquo;s timezone, so that &ldquo;today&rdquo; is
+          today where you are. We do not use advertising or third-party tracking cookies, and we do
+          not run analytics that profile your activity across other sites.
         </p>
         <p>
           To learn which features are useful and how fast pages load, the app records page visits, a

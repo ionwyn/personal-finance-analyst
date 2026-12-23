@@ -1,6 +1,7 @@
 import { SpendingInsightView } from "@/components/features/spending-insight/spending-insight-view";
 import { getSpendingInsight } from "@/lib/spending/getSpendingInsight";
 import { getSessionTenant } from "@/lib/session";
+import { inVisitorZone } from "@/lib/visitor-zone";
 
 export const dynamic = "force-dynamic";
 
@@ -15,10 +16,9 @@ export default async function SpendingInsightPage() {
     );
   }
 
-  const [mtd, ytd] = await Promise.all([
-    getSpendingInsight(tenantId, "MTD"),
-    getSpendingInsight(tenantId, "YTD"),
-  ]);
+  const [mtd, ytd] = await inVisitorZone(() =>
+    Promise.all([getSpendingInsight(tenantId, "MTD"), getSpendingInsight(tenantId, "YTD")])
+  );
 
   return <SpendingInsightView mtd={mtd} ytd={ytd} />;
 }

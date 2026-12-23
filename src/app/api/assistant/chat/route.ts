@@ -23,6 +23,7 @@ import { recordAssistantPhase } from "@/lib/metrics";
 import { validateRequestOrigin } from "@/lib/origin";
 import { rateLimitRequest } from "@/lib/rate-limit";
 import { resolveSessionTenant } from "@/lib/tenant";
+import { inVisitorZone } from "@/lib/visitor-zone";
 
 export const dynamic = "force-dynamic";
 
@@ -146,14 +147,9 @@ export async function POST(request: Request) {
 
     const startedAt = performance.now();
     try {
-      const result = await createAssistantTurn({
-        tenantId,
-        tenantSlug,
-        history,
-        mode,
-        model,
-        webSearch,
-      });
+      const result = await inVisitorZone(() =>
+        createAssistantTurn({ tenantId, tenantSlug, history, mode, model, webSearch })
+      );
       return new Response(withFrames(result, mode, model, startedAt), {
         headers: {
           "Content-Type": "text/plain; charset=utf-8",

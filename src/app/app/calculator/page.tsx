@@ -1,6 +1,7 @@
 import { CalculatorView } from "@/components/features/calculator/calculator-view";
 import { getCalculatorData } from "@/lib/calculator/getCalculatorData";
 import { getSessionTenant } from "@/lib/session";
+import { inVisitorZone } from "@/lib/visitor-zone";
 
 export const dynamic = "force-dynamic";
 
@@ -15,5 +16,5 @@ export default async function CalculatorPage() {
     );
   }
 
-  return <CalculatorView data={await getCalculatorData(tenantId)} />;
+  return <CalculatorView data={await inVisitorZone(() => getCalculatorData(tenantId))} />;
 }

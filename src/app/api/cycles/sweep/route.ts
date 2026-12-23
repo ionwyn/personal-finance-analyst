@@ -9,7 +9,7 @@ import { validateRequestOrigin } from "@/lib/origin";
 import { prisma } from "@/lib/prisma";
 import { ensureCycleForDate } from "@/lib/cycles/generate";
 import { TX_SOURCE_MANUAL_SWEEP } from "@/lib/cycles/types";
-import { appToday } from "@/lib/app-day";
+import { visitorToday } from "@/lib/visitor-zone";
 
 const sweepSchema = z.object({
   amount: z.number().positive(),
@@ -31,7 +31,7 @@ export async function POST(request: Request) {
   if ("error" in parsed) return parsed.error;
   const { data: body } = parsed;
 
-  const today = appToday();
+  const today = await visitorToday();
   const cycle = await ensureCycleForDate(auth.tenant.id, today);
 
   const depositoryAccount = await prisma.plaidAccount.findFirst({
@@ -102,7 +102,7 @@ export async function PATCH(request: Request) {
   if ("error" in parsed) return parsed.error;
   const { data: body } = parsed;
 
-  const cycle = await ensureCycleForDate(auth.tenant.id, appToday());
+  const cycle = await ensureCycleForDate(auth.tenant.id, await visitorToday());
   await prisma.payCycle.update({
     where: { id: cycle.id },
     data: {

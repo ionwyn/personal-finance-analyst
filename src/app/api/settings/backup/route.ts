@@ -4,7 +4,7 @@ import { toISODate } from "@/lib/calendar/dates";
 import { requireUserTenant } from "@/lib/http";
 import { rateLimitRequest } from "@/lib/rate-limit";
 import { BACKUP_DATASETS, buildBackup } from "@/lib/settings/backup";
-import { appToday } from "@/lib/app-day";
+import { visitorToday } from "@/lib/visitor-zone";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +23,7 @@ export async function GET(request: Request) {
   return new Response(body, {
     headers: {
       "Cache-Control": "private, no-store",
-      "Content-Disposition": `attachment; filename="finance-${dataset}-${toISODate(appToday())}.json"`,
+      "Content-Disposition": `attachment; filename="finance-${dataset}-${toISODate(await visitorToday())}.json"`,
       "Content-Type": "application/json; charset=utf-8",
     },
   });

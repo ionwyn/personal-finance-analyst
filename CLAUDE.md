@@ -210,7 +210,7 @@ VALAFI_API_KEY=                # Vala-Fi supply-chain API (optional; free tier)
 OLLAMA_BASE_URL=               # Local Ollama server (default http://localhost:11434)
 OLLAMA_MODEL=                  # Assistant model (default qwen2.5:7b)
 OLLAMA_NUM_CTX=                # Tokens the local model reads at once (default 8192)
-APP_TIMEZONE=                  # What "today" means; set it on Vercel, which runs on UTC
+APP_TIMEZONE=                  # Timezone for scheduled work; pages use the visitor's own
 BACKUP_PASSPHRASE=             # Encrypts npm run db:backup
 OTEL_EXPORTER_OTLP_ENDPOINT=   # Turns on tracing (docker compose --profile observability)
 POSTHOG_KEY=                   # Optional: also send usage events to PostHog
@@ -285,8 +285,10 @@ never invents: the server is the source of truth.
 
 ## Dates and Money Rules
 
-- "Today" comes from `lib/app-day.ts` (`APP_TIMEZONE`), never `new Date()`. Transaction dates are
-  UTC midnights, so month and day maths use UTC.
+- "Today" comes from `lib/app-day.ts`, never `new Date()`. Pages and routes load dated data inside
+  `inVisitorZone()` (`lib/visitor-zone.ts`), which uses the browser's timezone from the `tz` cookie;
+  scheduled work falls back to `APP_TIMEZONE`. Transaction dates are UTC midnights, so month and day
+  maths use UTC.
 - What counts as spending or income is decided in `lib/spending/classify.ts`, in both its
   in-memory and SQL forms. `finance-totals.integration.test.ts` keeps them equal.
 

@@ -212,13 +212,15 @@ export type DashboardData = Awaited<ReturnType<typeof loadDashboardData>>;
 
 /**
  * Everything the dashboard shows. Concurrent callers for the same tenant share
- * one load: a single assistant question needs these numbers more than once.
+ * one load: a single assistant question needs these numbers more than once. The day is
+ * part of the key because two people in different timezones can be on different days.
  */
 export function getDashboardData(tenantSlug: string): Promise<DashboardData> {
-  const pending = inFlight.get(tenantSlug);
+  const key = `${tenantSlug}:${toISODate(appToday())}`;
+  const pending = inFlight.get(key);
   if (pending) return pending;
-  const load = loadDashboardData(tenantSlug).finally(() => inFlight.delete(tenantSlug));
-  inFlight.set(tenantSlug, load);
+  const load = loadDashboardData(tenantSlug).finally(() => inFlight.delete(key));
+  inFlight.set(key, load);
   return load;
 }
 

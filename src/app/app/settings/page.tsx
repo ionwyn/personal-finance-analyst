@@ -12,6 +12,7 @@ import { getSettingsData } from "@/lib/cycles/getSettings";
 import { getSession } from "@/lib/session";
 import { getSyncRuns } from "@/lib/settings/getSyncRuns";
 import { getUserTenant } from "@/lib/tenant";
+import { inVisitorZone } from "@/lib/visitor-zone";
 
 export const dynamic = "force-dynamic";
 
@@ -28,8 +29,8 @@ export default async function SettingsPage({
 
   const [data, calendarSettings, dashboard, syncRuns] = await Promise.all([
     getSettingsData(tenant.id),
-    getCalendarSettings(tenant.id),
-    getDashboardData(tenant.slug),
+    inVisitorZone(() => getCalendarSettings(tenant.id)),
+    inVisitorZone(() => getDashboardData(tenant.slug)),
     getSyncRuns(tenant.id),
   ]);
 
