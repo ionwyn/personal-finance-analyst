@@ -1,9 +1,9 @@
 import {
   Activity,
   ArrowLeftRight,
+  Calculator,
   CalendarClock,
   CalendarDays,
-  Calculator,
   CandlestickChart,
   LayoutGrid,
   Network,
@@ -156,6 +156,54 @@ export const NAV_ENTRIES: NavEntry[] = [
 
 export function navEntriesFor(mode: "private" | "demo") {
   return NAV_ENTRIES.filter((e) => mode === "private" || !e.privateOnly);
+}
+
+// Every page in the navigation names itself; these are the ones that aren't there.
+const PAGE_LABELS: Record<string, [string, string]> = {
+  ...Object.fromEntries(
+    NAV_ENTRIES.map((entry): [string, [string, string]] => [
+      entry.href.split("?")[0],
+      ["Workspace", entry.label],
+    ])
+  ),
+  "/app/search": ["Workspace", "Search"],
+  "/demo": ["Public", "Demo (read-only)"],
+};
+
+/** The section and name of the page at a path, including its sub-pages. */
+export function pageLabelsFor(pathname: string): [string, string] {
+  if (PAGE_LABELS[pathname]) return PAGE_LABELS[pathname];
+  for (const key of Object.keys(PAGE_LABELS).sort((a, b) => b.length - a.length)) {
+    if (pathname.startsWith(key + "/")) return PAGE_LABELS[key];
+  }
+  return ["Workspace", "Dashboard"];
+}
+
+// Phones: most-used first, with names short enough for a tab. A page missing here
+// still shows up, at the end and under its full name.
+const PHONE_TABS: [key: string, label: string][] = [
+  ["dashboard", "Home"],
+  ["accounts", "Accounts"],
+  ["transactions", "Tx"],
+  ["spending-insight", "Insight"],
+  ["portfolio", "Folio"],
+  ["assistant", "Ask"],
+  ["markets", "Mkts"],
+  ["cycles", "Pay"],
+  ["budgets", "Budgets"],
+  ["calendar", "Calendar"],
+  ["calculator", "Calc"],
+  ["supply-chain", "Chain"],
+  ["sync", "Sync"],
+];
+
+export function phoneTabsFor(mode: "private" | "demo") {
+  const order = new Map(PHONE_TABS.map(([key], index) => [key, index]));
+  const labels = new Map(PHONE_TABS);
+  const place = (entry: NavEntry) => order.get(entry.key) ?? PHONE_TABS.length;
+  return navEntriesFor(mode)
+    .sort((a, b) => place(a) - place(b))
+    .map((entry) => ({ ...entry, label: labels.get(entry.key) ?? entry.label }));
 }
 
 /** Display form of a G-sequence, e.g. "G T". */

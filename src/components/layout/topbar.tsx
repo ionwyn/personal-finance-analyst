@@ -8,29 +8,8 @@ import { useTheme } from "next-themes";
 import { useModKeyLabel } from "@/lib/platform";
 import { useMounted } from "@/lib/use-mounted";
 
-import { OPEN_PALETTE_EVENT } from "./nav-items";
+import { OPEN_PALETTE_EVENT, pageLabelsFor } from "./nav-items";
 import styles from "./app-shell.module.scss";
-
-const ROUTE_LABELS: Record<string, [string, string]> = {
-  "/app": ["Workspace", "Dashboard"],
-  "/app/accounts": ["Workspace", "Accounts"],
-  "/app/transactions": ["Workspace", "Transactions"],
-  "/app/portfolio": ["Workspace", "Portfolio"],
-  "/app/markets": ["Workspace", "Markets"],
-  "/app/calendar": ["Workspace", "Calendar"],
-  "/app/settings": ["Workspace", "Settings"],
-  "/app/sync": ["Workspace", "Sync Health"],
-  "/app/search": ["Workspace", "Search"],
-  "/demo": ["Public", "Demo (read-only)"],
-};
-
-function labelsFor(pathname: string): [string, string] {
-  if (ROUTE_LABELS[pathname]) return ROUTE_LABELS[pathname];
-  for (const key of Object.keys(ROUTE_LABELS).sort((a, b) => b.length - a.length)) {
-    if (pathname.startsWith(key + "/")) return ROUTE_LABELS[key];
-  }
-  return ["Workspace", "Dashboard"];
-}
 
 export function Topbar({ mode, dbSize }: { mode: "private" | "demo"; dbSize?: string }) {
   const pathname = usePathname() ?? "/";
@@ -57,7 +36,7 @@ export function Topbar({ mode, dbSize }: { mode: "private" | "demo"; dbSize?: st
     return () => window.clearInterval(id);
   }, []);
 
-  const [section, page] = labelsFor(pathname);
+  const [section, page] = pageLabelsFor(pathname);
 
   return (
     <header className={styles.topbar}>
