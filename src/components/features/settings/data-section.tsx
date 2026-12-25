@@ -74,15 +74,7 @@ const DATASETS = [
   },
 ] as const;
 
-export function DataSection({
-  tenantLabel,
-  isDemo,
-  usageAnalytics,
-}: {
-  tenantLabel: string;
-  isDemo: boolean;
-  usageAnalytics: boolean;
-}) {
+export function DataSection({ tenantLabel, isDemo }: { tenantLabel: string; isDemo: boolean }) {
   const [period, setPeriod] = useState<Period>("ytd");
   const [format, setFormat] = useState<Format>("csv");
   const [confirm, setConfirm] = useState("");
@@ -251,7 +243,9 @@ export function DataSection({
         <ErrorLine error={error} />
       </Panel>
 
-      <UsageAnalyticsPanel initialEnabled={usageAnalytics} isDemo={isDemo} />
+      <div id="usage-tracking" className={styles.anchor}>
+        <UsageAnalyticsPanel />
+      </div>
 
       <div className={styles.dangerZone}>
         <div className={styles.dangerHead}>

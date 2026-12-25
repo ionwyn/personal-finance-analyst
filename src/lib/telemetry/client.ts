@@ -18,31 +18,46 @@ function currentSession() {
   return sessionId;
 }
 
+export const isTrackingEnabled = () => enabled;
+
+/** Turning it off also drops whatever was waiting to be sent. */
 export function setTrackingEnabled(next: boolean) {
   enabled = next;
-  if (!next) queue = [];
+  if (!next) dropQueue();
+}
+
+export function dropQueue() {
+  queue = [];
 }
 
 export function track<N extends UsageEventName>(name: N, props: UsageEventProps[N]) {
   if (!enabled) return;
   queue.push({ name, props, path: normalizePath(window.location.pathname) });
   if (queue.length >= MAX_BATCH) flush();
-  else timer ??= setTimeout(flush, FLUSH_AFTER_MS);
+  else timer ??= setTimeout(() => flush(), FLUSH_AFTER_MS);
 }
 
-/** Fire and forget. Losing a usage event must never affect what the user is doing. */
-export function flush() {
+/**
+ * Fire and forget. Losing a usage event must never affect what the user is doing.
+ * `leaving` is for a page that's about to go away, where no answer can be read.
+ */
+export function flush(leaving = false) {
   if (timer) clearTimeout(timer);
   timer = null;
   if (queue.length === 0) return;
   const body = JSON.stringify({ sessionId: currentSession(), events: queue.splice(0, MAX_BATCH) });
-  const sent = navigator.sendBeacon?.(ENDPOINT, new Blob([body], { type: "application/json" }));
-  if (!sent) {
-    void fetch(ENDPOINT, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body,
-      keepalive: true,
-    }).catch(() => undefined);
+  if (leaving && navigator.sendBeacon?.(ENDPOINT, new Blob([body], { type: "application/json" }))) {
+    return;
   }
+  fetch(ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body,
+    keepalive: true,
+  })
+    .then((response) => {
+      // They turned it off on another device.
+      if (response.status === 403) setTrackingEnabled(false);
+    })
+    .catch(() => undefined);
 }

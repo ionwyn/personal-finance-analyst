@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 
 import { PlaidLinkButton } from "@/components/actions/plaid-link-button";
 import { SyncAllButton } from "@/components/actions/sync-all-button";
@@ -24,7 +24,7 @@ import { PayCycleSection } from "./pay-cycle-section";
 import { RecurringExpensesSection } from "./recurring-expenses-section";
 import { SavingsDestinationsSection } from "./savings-destinations-section";
 import { SettlementPatternsSection } from "./settlement-patterns-section";
-import { SETTINGS_SECTIONS, type SectionId } from "./sections";
+import { SETTINGS_SECTIONS, SETTINGS_SECTION_IDS, type SectionId } from "./sections";
 import styles from "./settings.module.scss";
 
 export type { SectionId };
@@ -78,7 +78,6 @@ export function SettingsShell({
   webhookPath,
   tenantLabel,
   isDemo,
-  initialSection,
 }: {
   data: SettingsData;
   calendarSettings: CalendarSettingsData;
@@ -87,15 +86,13 @@ export function SettingsShell({
   webhookPath: string;
   tenantLabel: string;
   isDemo: boolean;
-  initialSection: SectionId;
 }) {
-  const [active, setActive] = useState<SectionId>(initialSection);
+  // The address decides, so links to another section work while this page is open.
+  const requested = useSearchParams().get("s");
+  const active = SETTINGS_SECTION_IDS.find((id) => id === requested) ?? "pay-cycle";
 
   function go(id: SectionId) {
-    setActive(id);
-    if (typeof window !== "undefined") {
-      window.history.replaceState(null, "", `/app/settings?s=${id}`);
-    }
+    window.history.replaceState(null, "", `/app/settings?s=${id}`);
   }
 
   return (
@@ -181,13 +178,7 @@ export function SettingsShell({
         {active === "calendar" ? <CalendarSettingsSection data={calendarSettings} /> : null}
         {active === "display" ? <DisplaySection settings={data.settings} /> : null}
         {active === "app-offline" ? <AppOfflineSection /> : null}
-        {active === "data" ? (
-          <DataSection
-            tenantLabel={tenantLabel}
-            isDemo={isDemo}
-            usageAnalytics={data.settings.usageAnalytics}
-          />
-        ) : null}
+        {active === "data" ? <DataSection tenantLabel={tenantLabel} isDemo={isDemo} /> : null}
       </section>
     </div>
   );

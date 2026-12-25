@@ -127,17 +127,20 @@ scripts/
 
 ## Database Models
 
-| Model              | Purpose                                                        |
-| ------------------ | -------------------------------------------------------------- |
-| `Tenant`           | PERSONAL or DEMO; all data is tenant-scoped                    |
-| `User`             | NextAuth user; belongs to one Tenant                           |
-| `AccessGrant`      | Someone allowed to sign in, with a role (Admin → Team)         |
-| `AccessAudit`      | Every change to who has access; only added to                  |
-| `PlaidItem`        | A linked bank connection (encrypted access token, sync cursor) |
-| `PlaidAccount`     | An individual account under a PlaidItem                        |
-| `PlaidTransaction` | Transaction record; soft-deleted via `removed=true`            |
-| `BalanceSnapshot`  | Point-in-time balance capture (immutable)                      |
-| `SyncRun`          | Audit log: source, status, counts, errors                      |
+| Model                 | Purpose                                                        |
+| --------------------- | -------------------------------------------------------------- |
+| `Tenant`              | PERSONAL or DEMO; all data is tenant-scoped                    |
+| `User`                | NextAuth user; belongs to one Tenant                           |
+| `AccessGrant`         | Someone allowed to sign in, with a role (Admin → Team)         |
+| `AccessAudit`         | Every change to who has access; only added to                  |
+| `PlaidItem`           | A linked bank connection (encrypted access token, sync cursor) |
+| `PlaidAccount`        | An individual account under a PlaidItem                        |
+| `PlaidTransaction`    | Transaction record; soft-deleted via `removed=true`            |
+| `BalanceSnapshot`     | Point-in-time balance capture (immutable)                      |
+| `SyncRun`             | Audit log: source, status, counts, errors                      |
+| `UsageEvent`          | Usage records, under a random `actorId`                        |
+| `TelemetryIdentity`   | Whether a person agreed to tracking, and their `actorId`       |
+| `TelemetryConsentLog` | Every tracking decision; only added to                         |
 
 ## Key Behaviours
 
@@ -222,7 +225,7 @@ OLLAMA_NUM_CTX=                # Tokens the local model reads at once (default 8
 APP_TIMEZONE=                  # Timezone for scheduled work; pages use the visitor's own
 BACKUP_PASSPHRASE=             # Encrypts npm run db:backup
 OTEL_EXPORTER_OTLP_ENDPOINT=   # Turns on tracing (docker compose --profile observability)
-POSTHOG_KEY=                   # Optional: also send usage events to PostHog
+POSTHOG_KEY=                   # Optional: also send usage events to PostHog (only from people who agreed)
 OPENAI_API_KEY=                # Optional OpenAI assistant backend
 OPENAI_MODEL=                  # Optional OpenAI model (default gpt-5.4-nano)
 OPENAI_REASONING_EFFORT=       # none|minimal|low|medium|high|xhigh (default low)
@@ -305,7 +308,11 @@ never invents: the server is the source of truth.
 
 - Tracing: `src/instrumentation.ts` and `lib/telemetry/`. Use `withSpan()`; attributes hold kinds
   and counts only, never amounts, merchants or text.
-- Usage events must be declared in `lib/telemetry/events.ts`; the server rejects anything else.
+- Usage tracking is off until a person agrees (`lib/telemetry/consent.ts`), per person and not per tenant.
+  Only save events under an id from `getActorId()`. Anything that collects or sends usage, third-party
+  scripts included, is mounted inside `TelemetryProvider`, never in the root layout
+- Usage events must be declared in `lib/telemetry/events.ts`, with the wording people see before agreeing;
+  the server rejects anything else. Recording or sharing something new means raising `POLICY_VERSION`
 
 ## User Guides
 

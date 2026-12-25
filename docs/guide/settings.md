@@ -18,7 +18,7 @@ Settings are available in your own private workspace, not on the demo.
 | Calendar              | Which calendar sources show                                                   |
 | Display & Preferences | Theme and default page                                                        |
 | App & Offline         | Installing the app and saving offline copies                                  |
-| Data & Account        | Export, sign out everywhere, and usage analytics                              |
+| Data & Account        | Export, sign out everywhere, and usage tracking (off unless you turn it on)   |
 
 ## Not working yet
 

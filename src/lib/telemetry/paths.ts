@@ -21,6 +21,7 @@ const KNOWN_SEGMENTS = new Set([
   "chat",
   "company",
   "connections",
+  "consent",
   "contact",
   "contribution",
   "cycles",

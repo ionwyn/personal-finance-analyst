@@ -4,7 +4,7 @@ category: Your data
 order: 5
 summary: What is stored, what leaves the app and what it can never do.
 routes:
-covers: src/lib/security/, src/lib/telemetry/, src/proxy.ts, src/lib/auth.ts, src/lib/tenant.ts, src/lib/access/, src/app/admin/, src/app/(legal)/
+covers: src/lib/security/, src/lib/telemetry/, src/components/telemetry/, src/app/api/telemetry/, src/proxy.ts, src/lib/auth.ts, src/lib/tenant.ts, src/lib/access/, src/app/admin/, src/app/(legal)/
 ---
 
 ## What the app can't do
@@ -34,9 +34,25 @@ Removing someone signs them out straight away, but keeps their workspace's data.
 
 The services listed in [Where data comes from](data-sources) receive what they need to answer. The assistant sends nothing out unless you choose the cloud model.
 
-## Usage analytics
+## Usage tracking
 
-The app records which features are used and how fast pages load, in its own database, to guide improvements. It doesn't record amounts, merchants or what you type, and you can turn it off under **Settings → Data & Account**. The person running the app can also send a copy to PostHog.
+The app can record how you use it, to help improve it. **It's off until you turn it on.** Each person decides for themselves, even when two people share a workspace.
+
+You're asked once, at the top of the page. To change your mind, go to **Settings → Data & Account → Usage tracking**. There you can also:
+
+- See exactly what's recorded, and who receives it
+- Download your records, along with each choice you made
+- Delete them
+
+**What it records:** the kind of page you open, how fast it loads, and a short list of actions such as "opened a dashboard tip of the kind _low balance_". It never records amounts, merchants, holdings, account names or anything you type. Your records carry a random ID, not your name or email.
+
+**Where it goes:** the app's own database, for 180 days. On Vercel, which hosts the app, Vercel's page view and speed tools receive page types too. The person running the app can also send a copy to PostHog.
+
+**Turning it off** stops it at once in every tab of the browser you're using. A tab open on another device stops the next time it tries to send something.
+
+**Deleting** removes your records and gives you a new random ID. Copies already sent to Vercel or PostHog stay there, but nothing links them to you any more. Records from before December 2026 were kept for the whole workspace, so deleting removes those for everyone who shares it.
+
+If the app starts to record something new, tracking stops until you agree again. Pages you can open without signing in, and the demo, don't record anything.
 
 ## Taking your data with you
 

@@ -1,5 +1,3 @@
-import { createHash } from "node:crypto";
-
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
@@ -44,19 +42,23 @@ describe("PostHog forwarding", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("sends route shapes and a salted id, never the tenant id", async () => {
+  it("sends route shapes and the random id, nothing else about the person", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response("{}"));
     vi.stubGlobal("fetch", fetchMock);
     vi.stubEnv("POSTHOG_KEY", "phc_test");
-    vi.stubEnv("NEXTAUTH_SECRET", "salt");
-    await forwardToPostHog("tenant-1", {
+    await forwardToPostHog("actor-1", {
       sessionId,
       events: [{ name: "page_view", path: "/app/portfolio/SHOP.TO?x=1", props: {} }],
     });
     const body = String(fetchMock.mock.calls[0][1].body);
     expect(body).toContain("/app/portfolio/[id]");
-    expect(body).toContain(createHash("sha256").update("salt:tenant-1").digest("hex").slice(0, 32));
-    expect(body).not.toContain("tenant-1");
+    expect(JSON.parse(body).batch[0].properties).toEqual({
+      distinct_id: "actor-1",
+      $session_id: sessionId,
+      $pathname: "/app/portfolio/[id]",
+      $process_person_profile: false,
+      $geoip_disable: true,
+    });
     expect(body).not.toContain("SHOP");
   });
 
