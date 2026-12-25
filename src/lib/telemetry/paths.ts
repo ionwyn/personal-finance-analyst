@@ -25,6 +25,7 @@ const KNOWN_SEGMENTS = new Set([
   "cycles",
   "debts",
   "demo",
+  "demo-seed",
   "discovery",
   "docs",
   "exchange-public-token",

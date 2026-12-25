@@ -20,3 +20,5 @@ Each bank and brokerage with its status, last sync and success rate over 14 days
 ## Automatic syncing
 
 A scheduled job syncs banks and brokerages once a day. Plaid can also tell the app when new transactions are ready.
+
+The public demo syncs nothing. Its made-up data is rebuilt once a day instead, so the dates stay current.
