@@ -1,9 +1,14 @@
+// Runs only when TEST_DATABASE_URL points at a disposable, migrated database.
 import { randomUUID } from "node:crypto";
 
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const databaseUrl = process.env.TEST_DATABASE_URL;
-if (databaseUrl) process.env.DATABASE_URL = databaseUrl;
+// Hoisted, so that it happens before the database client is imported.
+const databaseUrl = vi.hoisted(() => {
+  const url = process.env.TEST_DATABASE_URL;
+  if (url) process.env.DATABASE_URL = url;
+  return url;
+});
 
 import { prisma } from "@/lib/prisma";
 import { eraseUsage, getActorId, setConsent } from "@/lib/telemetry/consent";
@@ -12,7 +17,7 @@ import { verifyRequest } from "@/lib/telemetry/contract/signing";
 import { drainToPlatform, forwardSoon, PlatformUnavailable } from "@/lib/telemetry/platform";
 import { recordUsage, type UsageRecord } from "@/lib/telemetry/usage";
 
-const domain = "platform.test";
+const domain = `platform-${randomUUID().slice(0, 8)}.test`;
 const KEY = "test-gateway-key";
 
 type Request = { path: string; body: { events?: { actor: string }[]; actors?: string[] } };

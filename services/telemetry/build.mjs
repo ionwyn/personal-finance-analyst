@@ -16,6 +16,6 @@ await build({
   sourcemap: "linked",
   // Some libraries still call require(), which an ES module doesn't have.
   banner: {
-    js: 'import { createRequire } from "node:module"; const require = createRequire(import.meta.url);',
+    js: 'import { createRequire as makeRequire } from "node:module"; const require = makeRequire(import.meta.url);',
   },
 });
