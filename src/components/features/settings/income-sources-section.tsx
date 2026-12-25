@@ -6,6 +6,7 @@ import { Trash2 } from "lucide-react";
 
 import { Button, IconButton, Panel } from "@/components/ui";
 import type { SettingsData } from "@/lib/cycles/getSettings";
+import { formSubmitted } from "@/lib/telemetry/capture";
 
 import { ErrorLine, INPUT_STYLE, LABEL_STYLE, postJSON } from "./settings-form";
 import styles from "./settings.module.scss";
@@ -28,6 +29,7 @@ export function IncomeSourcesSection({ sources }: { sources: SettingsData["incom
         label: draft.label.trim(),
         matchPattern: draft.matchPattern.trim(),
       });
+      formSubmitted("income");
       setDraft({ label: "", matchPattern: "" });
       router.refresh();
     } catch (e) {
@@ -89,7 +91,7 @@ export function IncomeSourcesSection({ sources }: { sources: SettingsData["incom
         </table>
       )}
 
-      <div className={`${styles.addRow} ${styles.addRowIncome}`}>
+      <div className={`${styles.addRow} ${styles.addRowIncome}`} data-form="income">
         <label style={LABEL_STYLE}>
           Label
           <input

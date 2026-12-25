@@ -1,81 +1,73 @@
 import { createHash } from "node:crypto";
 
 import { Prisma } from "@prisma/client";
-import { z } from "zod";
 
 import { logger, safeError } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import {
+  type Device,
   USAGE_RETENTION_DAYS,
   type UsageEventName,
   WEB_VITALS,
   type WebVitalName,
-} from "@/lib/telemetry/events";
-import { normalizePath } from "@/lib/telemetry/paths";
+} from "@/lib/telemetry/contract/events";
+import { normalizePath } from "@/lib/telemetry/contract/paths";
+import { type BrowserBatch, browserEventSchema, occurredAt } from "@/lib/telemetry/contract/schema";
 
-const mode = z.enum(["fact", "reasoning"]);
-const model = z.enum(["local", "openai"]);
-/** A short machine name such as "low_balance". Free text doesn't fit. */
-const kind = z.string().regex(/^[a-z][a-z0-9_-]{0,39}$/);
-
-const PROPS: Record<UsageEventName, z.ZodType> = {
-  page_view: z.strictObject({}),
-  web_vital: z.strictObject({ metric: z.enum(WEB_VITALS), value: z.number().min(0).max(600_000) }),
-  palette_opened: z.strictObject({}),
-  assistant_asked: z.strictObject({ mode, model }),
-  assistant_rated: z.strictObject({ rating: z.enum(["up", "down"]), mode, model }),
-  insight_opened: z.strictObject({ kind }),
-  insight_dismissed: z.strictObject({ kind }),
-  plan_changed: z.strictObject({ section: z.enum(["forecast", "debt", "future"]) }),
-  export_downloaded: z.strictObject({ dataset: kind }),
+/** An event the server has checked and is ready to store or pass on. */
+export type UsageRecord = {
+  id: string;
+  version: number;
+  seq: number;
+  occurredAt: Date;
+  sessionId: string;
+  device: Device;
+  name: UsageEventName;
+  path: string;
+  props: Record<string, string | number>;
 };
 
-export const usageBatchSchema = z.object({
-  sessionId: z.uuid(),
-  events: z
-    .array(
-      z
-        .object({
-          name: z.enum(Object.keys(PROPS) as [UsageEventName, ...UsageEventName[]]),
-          path: z.string().max(200),
-          props: z.unknown(),
-        })
-        .refine((event) => PROPS[event.name].safeParse(event.props).success, "Unexpected props")
-    )
-    .min(1)
-    .max(50),
-});
-
-export type UsageBatch = z.infer<typeof usageBatchSchema>;
-
 /**
- * The browser's id for a tab outlives "Delete", so on its own it could tie new events
- * to copies of old ones held elsewhere. Mixed with the person's id, which "Delete"
- * replaces, it can't.
+ * The browser's id for a session outlives "Delete", so on its own it could tie new
+ * events to copies of old ones held elsewhere. Mixed with the person's id, which
+ * "Delete" replaces, it can't.
  */
-export function withPrivateSession(actorId: string, batch: UsageBatch): UsageBatch {
-  const sessionId = createHash("sha256")
-    .update(`${actorId}:${batch.sessionId}`)
-    .digest("hex")
-    .slice(0, 32);
-  return { ...batch, sessionId };
+function privateSession(actorId: string, session: string) {
+  return createHash("sha256").update(`${actorId}:${session}`).digest("hex").slice(0, 32);
+}
+
+/** Checks what a browser sent. Events that break the contract are left out and counted. */
+export function readBatch(actorId: string, batch: BrowserBatch, receivedAt: number) {
+  const records = batch.events.flatMap((sent): UsageRecord[] => {
+    const { data: event } = browserEventSchema.safeParse(sent);
+    if (!event) return [];
+    return [
+      {
+        id: event.id,
+        version: batch.v,
+        seq: event.seq,
+        occurredAt: occurredAt(event, batch.sentAt, receivedAt),
+        sessionId: privateSession(actorId, event.session),
+        device: batch.device,
+        name: event.name,
+        // The browser already normalizes, but the browser isn't trusted.
+        path: normalizePath(event.path),
+        props: event.props,
+      },
+    ];
+  });
+  return { records, rejected: batch.events.length - records.length };
 }
 
 /** Who a batch belongs to. `actorId` comes from `getActorId`, never from the browser. */
 export type UsageOwner = { tenantId: string; actorId: string };
 
-export async function recordUsage({ tenantId, actorId }: UsageOwner, batch: UsageBatch) {
+/** Stores each event once, however often it is sent. False when the person is gone. */
+export async function recordUsage(owner: UsageOwner, records: UsageRecord[]) {
   try {
     await prisma.usageEvent.createMany({
-      data: batch.events.map((event) => ({
-        tenantId,
-        actorId,
-        name: event.name,
-        // The browser already normalizes, but the browser isn't trusted.
-        path: normalizePath(event.path),
-        props: event.props as Prisma.InputJsonValue,
-        sessionId: batch.sessionId,
-      })),
+      data: records.map((record) => ({ ...owner, ...record })),
+      skipDuplicates: true,
     });
     return true;
   } catch (error) {
@@ -113,12 +105,11 @@ export function getUsageRecipients(): UsageRecipients {
  * on the server, so PostHog never sees the visitor's IP address or browser, and
  * the person appears only as their random id.
  */
-export async function forwardToPostHog(actorId: string, batch: UsageBatch) {
+export async function forwardToPostHog(actorId: string, records: UsageRecord[]) {
   const apiKey = process.env.POSTHOG_KEY;
   if (!apiKey) return;
 
   const host = (process.env.POSTHOG_HOST || "https://us.i.posthog.com").replace(/\/$/, "");
-  const timestamp = new Date().toISOString();
 
   try {
     const response = await fetch(`${host}/batch/`, {
@@ -126,14 +117,17 @@ export async function forwardToPostHog(actorId: string, batch: UsageBatch) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         api_key: apiKey,
-        batch: batch.events.map((event) => ({
-          event: event.name === "page_view" ? "$pageview" : event.name,
-          timestamp,
+        batch: records.map((record) => ({
+          // PostHog also stores an event once per id.
+          uuid: record.id,
+          event: record.name === "page_view" ? "$pageview" : record.name,
+          timestamp: record.occurredAt.toISOString(),
           properties: {
-            ...(event.props as object),
+            ...record.props,
             distinct_id: actorId,
-            $session_id: batch.sessionId,
-            $pathname: normalizePath(event.path),
+            $session_id: record.sessionId,
+            $pathname: record.path,
+            $device_type: record.device,
             $process_person_profile: false,
             $geoip_disable: true,
           },
@@ -168,7 +162,7 @@ export async function getUsageSummary(
 ): Promise<UsageSummary> {
   const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
   const own = { actor: { userId } };
-  const where = { ...own, createdAt: { gte: since } };
+  const where = { ...own, occurredAt: { gte: since } };
 
   const [totalEvents, olderWorkspaceEvents, pages, vitals, asked, ratings] = await Promise.all([
     prisma.usageEvent.count({ where: own }),
@@ -186,7 +180,7 @@ export async function getUsageSummary(
              count(*) AS samples
       FROM "UsageEvent"
       JOIN "TelemetryIdentity" USING ("actorId")
-      WHERE "userId" = ${userId} AND "UsageEvent"."createdAt" >= ${since} AND name = 'web_vital'
+      WHERE "userId" = ${userId} AND "occurredAt" >= ${since} AND name = 'web_vital'
       GROUP BY 1`,
     prisma.usageEvent.count({ where: { ...where, name: "assistant_asked" } }),
     prisma.usageEvent.findMany({

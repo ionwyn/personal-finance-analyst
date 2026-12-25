@@ -7,6 +7,7 @@ import { Check, Pencil, Plus, Trash2, X } from "lucide-react";
 
 import { Button, DateRangePicker, IconButton, PageHeader, Panel } from "@/components/ui";
 import { formatCurrency } from "@/lib/format";
+import { formSubmitted } from "@/lib/telemetry/capture";
 import type { BudgetGoalData, BudgetProgress, GoalProgress } from "@/lib/budgets/getBudgetGoalData";
 
 import styles from "./budgets.module.scss";
@@ -96,7 +97,7 @@ function CapRow({
           {b.status === "warn" ? (
             <span className={`${styles.badge} ${styles.badgeWarn}`}>Warn</span>
           ) : null}
-          <IconButton label="Remove budget" onClick={onRemove}>
+          <IconButton label="Remove budget" data-track="budget.remove" onClick={onRemove}>
             <Trash2 size={11} />
           </IconButton>
         </div>
@@ -142,7 +143,7 @@ function GoalCard({
           <div className={styles.goalDest}>{g.destinationLabel ?? "manual — not auto-tracked"}</div>
         </div>
         <div className={styles.goalActions}>
-          <IconButton label="Edit goal" onClick={onEdit}>
+          <IconButton label="Edit goal" data-track="goal.edit" onClick={onEdit}>
             <Pencil size={11} />
           </IconButton>
           <IconButton label="Delete goal" onClick={onRemove}>
@@ -201,6 +202,7 @@ export function BudgetsView({ data }: { data: BudgetGoalData }) {
         categoryPrimary: newCat,
         amount: Number(newCap),
       });
+      formSubmitted("budget");
       setNewCat("");
       setNewCap("");
     });
@@ -227,6 +229,7 @@ export function BudgetsView({ data }: { data: BudgetGoalData }) {
       } else {
         await api("/api/settings/savings-goals", "POST", payload);
       }
+      formSubmitted("goal");
       setGoal(null);
     });
   }
@@ -246,6 +249,7 @@ export function BudgetsView({ data }: { data: BudgetGoalData }) {
       <div className={styles.grid2}>
         <Panel
           title="Category caps"
+          widget="budgets.caps"
           meta={`${data.budgets.length} BUDGETED · PER MONTH`}
           bodyStyle={{ padding: 0 }}
         >
@@ -269,7 +273,7 @@ export function BudgetsView({ data }: { data: BudgetGoalData }) {
               ))}
             </div>
           )}
-          <div className={styles.addRow}>
+          <div className={styles.addRow} data-form="budget">
             <label className={styles.field}>
               Category
               <select
@@ -306,6 +310,7 @@ export function BudgetsView({ data }: { data: BudgetGoalData }) {
             <Button
               variant="primary"
               size="sm"
+              data-track="budget.add"
               onClick={addBudget}
               disabled={busy}
               icon={<Plus size={11} />}
@@ -317,10 +322,12 @@ export function BudgetsView({ data }: { data: BudgetGoalData }) {
 
         <Panel
           title="Savings goals"
+          widget="budgets.goals"
           meta={`${data.goals.length} ACTIVE`}
           actions={
             <Button
               size="sm"
+              data-track={goal ? undefined : "goal.new"}
               onClick={() => setGoal(goal ? null : { ...emptyGoal })}
               icon={goal ? <X size={11} /> : <Plus size={11} />}
             >
@@ -360,7 +367,7 @@ export function BudgetsView({ data }: { data: BudgetGoalData }) {
           )}
 
           {goal ? (
-            <div className={styles.goalForm}>
+            <div className={styles.goalForm} data-form="goal">
               <div className={styles.goalFormRow}>
                 <label className={styles.field} style={{ flex: "2 1 200px" }}>
                   Name

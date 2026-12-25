@@ -123,6 +123,7 @@ export function PlaidLinkButton({ compact = false }: { compact?: boolean }) {
     <>
       <Button
         variant="primary"
+        data-track="account.link"
         onClick={() => void link.startLink(buttonId)}
         disabled={link.loading}
         icon={link.loading ? <Loader2 size={12} className="spin" /> : <Plus size={12} />}

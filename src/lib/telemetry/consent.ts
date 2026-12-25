@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { TelemetryIdentity } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
-import { POLICY_VERSION } from "@/lib/telemetry/events";
+import { POLICY_VERSION } from "@/lib/telemetry/contract/events";
 
 // ─── Permission to record usage ─────────────────────────────────────────────
 // Off until a person says yes. Every write of a usage event goes through
@@ -91,7 +91,16 @@ export async function eraseUsage(userId: string, tenantId: string): Promise<numb
 
 /** Everything held about how this person uses the app, for them to download. */
 export async function exportUsage(userId: string, tenantId: string) {
-  const event = { name: true, path: true, props: true, sessionId: true, createdAt: true } as const;
+  const event = {
+    id: true,
+    name: true,
+    path: true,
+    props: true,
+    occurredAt: true,
+    device: true,
+    sessionId: true,
+    seq: true,
+  } as const;
   const [identity, decisions, olderWorkspaceEvents] = await Promise.all([
     prisma.telemetryIdentity.findUnique({
       where: { userId },
@@ -99,7 +108,7 @@ export async function exportUsage(userId: string, tenantId: string) {
         actorId: true,
         enabled: true,
         policyVersion: true,
-        events: { select: event, orderBy: { createdAt: "asc" } },
+        events: { select: event, orderBy: [{ occurredAt: "asc" }, { seq: "asc" }] },
       },
     }),
     prisma.telemetryConsentLog.findMany({
@@ -110,13 +119,13 @@ export async function exportUsage(userId: string, tenantId: string) {
     prisma.usageEvent.findMany({
       where: { tenantId, actorId: null },
       select: event,
-      orderBy: { createdAt: "asc" },
+      orderBy: { occurredAt: "asc" },
     }),
   ]);
   const { events = [], ...you } = identity ?? {};
   return {
     format: "usage-export",
-    version: 1,
+    version: 2,
     exportedAt: new Date(),
     you: identity ? you : null,
     decisions,

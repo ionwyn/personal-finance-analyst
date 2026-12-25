@@ -13,7 +13,7 @@ export function InvestmentsCard({ data }: { data: InvestmentDashboardData }) {
   const fracPart = (summary.portfolioCAD % 1).toFixed(2).slice(1);
 
   return (
-    <div className="panel">
+    <div className="panel" data-widget="dashboard.investments">
       <div className="panel-head">
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <i

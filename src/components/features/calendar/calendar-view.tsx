@@ -141,6 +141,7 @@ export function CalendarView({ data }: { data: CalendarData }) {
                     isToday && "cal-cell-today",
                     selectedDate === cell.iso && "cal-cell-sel"
                   )}
+                  data-track="calendar.day"
                   onClick={() => setSelectedDate(cell.iso)}
                 >
                   <span className="cal-daynum">{cell.day}</span>

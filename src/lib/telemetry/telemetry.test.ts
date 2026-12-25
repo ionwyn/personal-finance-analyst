@@ -8,7 +8,7 @@ import {
 } from "@opentelemetry/sdk-trace";
 import { describe, expect, it } from "vitest";
 
-import { normalizePath } from "@/lib/telemetry/paths";
+import { normalizePath } from "@/lib/telemetry/contract/paths";
 import { scrubText } from "@/lib/telemetry/scrub";
 import { ScrubbingExporter } from "@/lib/telemetry/tracing.node";
 

@@ -454,6 +454,7 @@ function SettlePicker({
               key={m}
               type="button"
               className="btn btn-sm"
+              data-track="cycle.mark-paid"
               onClick={() => onMarkPaid(m)}
               disabled={busy}
               style={{ fontSize: 11, textTransform: "capitalize" }}

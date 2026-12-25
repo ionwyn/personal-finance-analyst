@@ -44,7 +44,14 @@ You're asked once, at the top of the page. To change your mind, go to **Settings
 - Download your records, along with each choice you made
 - Delete them
 
-**What it records:** the kind of page you open, how fast it loads, and a short list of actions such as "opened a dashboard tip of the kind _low balance_". It never records amounts, merchants, holdings, account names or anything you type. Your records carry a random ID, not your name or email.
+**What it records:**
+
+- **Pages:** the kind of page you open, how long you actively use it, roughly how far you scroll, and how fast it loads.
+- **Features:** which buttons and panels you use or see, such as "Add a category cap", and whether you finish a form or leave it.
+- **Problems:** errors, and clicks where nothing happens.
+- **Device:** whether you're on a phone, a tablet or a computer.
+
+It never records amounts, merchants, holdings, account names or anything you type, and it never records your screen. Your records carry a random ID, not your name or email. Nothing is saved on your device: closing the tab forgets anything that hasn't been sent.
 
 **Where it goes:** the app's own database, for 180 days. On Vercel, which hosts the app, Vercel's page view and speed tools receive page types too. The person running the app can also send a copy to PostHog.
 

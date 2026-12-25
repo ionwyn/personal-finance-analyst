@@ -1054,22 +1054,30 @@ model InsightDismissal {
 // search text are never recorded.
 
 model UsageEvent {
-  id        String   @id @default(cuid())
-  tenantId  String
+  // Made in the browser, so an event sent twice is stored once.
+  id         String   @id @default(cuid())
+  tenantId   String
   // Null only on events from before tracking became opt-in, when they were
   // recorded for the whole workspace and can't be tied to a person.
-  actorId   String?
-  name      String
-  path      String?
-  props     Json?
-  sessionId String
-  createdAt DateTime @default(now())
+  actorId    String?
+  name       String
+  path       String?
+  props      Json?
+  sessionId  String
+  // Shape of the event: 1 had none of the four fields below.
+  version    Int      @default(1)
+  // Order within the session.
+  seq        Int?
+  // When it happened, by the server's clock. createdAt is when it arrived.
+  occurredAt DateTime @default(now())
+  device     String?
+  createdAt  DateTime @default(now())
 
   tenant Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   actor  TelemetryIdentity? @relation(fields: [actorId], references: [actorId], onDelete: Cascade)
 
   @@index([tenantId, createdAt])
-  @@index([actorId, createdAt])
+  @@index([actorId, occurredAt])
 }
 
 // Whether one person agreed to usage tracking. No row means they were never

@@ -311,8 +311,12 @@ never invents: the server is the source of truth.
 - Usage tracking is off until a person agrees (`lib/telemetry/consent.ts`), per person and not per tenant.
   Only save events under an id from `getActorId()`. Anything that collects or sends usage, third-party
   scripts included, is mounted inside `TelemetryProvider`, never in the root layout
-- Usage events must be declared in `lib/telemetry/events.ts`, with the wording people see before agreeing;
+- Usage events must be declared in `lib/telemetry/contract/`, with the wording people see before agreeing;
   the server rejects anything else. Recording or sharing something new means raising `POLICY_VERSION`
+- New buttons, panels and forms: add an id to `contract/registry.ts` and label the element with `data-track`,
+  `data-widget` (or `<Panel widget>`) or `data-form`, plus `formSubmitted()` once saved. `registry.test.ts`
+  fails if the two don't match. `data-silent` marks a button that works without changing the page
+- `contract/` is shared with `services/telemetry`, so it imports only zod and its own files
 
 ## User Guides
 

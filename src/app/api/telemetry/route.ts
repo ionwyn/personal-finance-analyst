@@ -1,16 +1,17 @@
 import { after, NextResponse } from "next/server";
 
 import { parseJson, requireUserTenant } from "@/lib/http";
+import { logger } from "@/lib/logger";
 import { validateRequestOrigin } from "@/lib/origin";
 import { rateLimitRequest } from "@/lib/rate-limit";
 import { eraseUsage, getActorId } from "@/lib/telemetry/consent";
+import { browserBatchSchema } from "@/lib/telemetry/contract/schema";
 import {
   forwardToPostHog,
   getUsageSummary,
   isPostHogConfigured,
+  readBatch,
   recordUsage,
-  usageBatchSchema,
-  withPrivateSession,
 } from "@/lib/telemetry/usage";
 
 export async function POST(request: Request) {
@@ -32,14 +33,18 @@ export async function POST(request: Request) {
   const actorId = await getActorId(auth.session.user!.id);
   if (!actorId) return NextResponse.json({ error: "Usage tracking is off" }, { status: 403 });
 
-  const parsed = await parseJson(request, usageBatchSchema);
+  const receivedAt = Date.now();
+  const parsed = await parseJson(request, browserBatchSchema);
   if ("error" in parsed) return parsed.error;
 
-  const batch = withPrivateSession(actorId, parsed.data);
-  const saved = await recordUsage({ tenantId: auth.tenant.id, actorId }, batch);
-  if (saved && isPostHogConfigured()) after(() => forwardToPostHog(actorId, batch));
+  const { records, rejected } = readBatch(actorId, parsed.data, receivedAt);
+  if (rejected > 0) logger.warn({ rejected }, "usage events broke the contract");
+  if (records.length > 0) {
+    const saved = await recordUsage({ tenantId: auth.tenant.id, actorId }, records);
+    if (saved && isPostHogConfigured()) after(() => forwardToPostHog(actorId, records));
+  }
 
-  return new NextResponse(null, { status: 204 });
+  return NextResponse.json({ accepted: records.length, rejected });
 }
 
 export async function GET() {

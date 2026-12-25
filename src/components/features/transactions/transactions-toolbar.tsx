@@ -149,6 +149,7 @@ export function TransactionsToolbar({
           color: extraFilterCount > 0 ? "var(--accent)" : "var(--text-3)",
           fontWeight: extraFilterCount > 0 ? 600 : undefined,
         }}
+        data-track={showMore ? undefined : "transactions.filter"}
         onClick={() => setShowMore((v) => !v)}
       >
         More filters
@@ -279,6 +280,8 @@ export function ExportCsvButton({ from, to }: { from: string; to: string }) {
     <Button
       icon={<Download size={12} />}
       title="Export filtered transactions as CSV"
+      data-track="transactions.export"
+      data-silent
       onClick={exportCsv}
     >
       Export CSV

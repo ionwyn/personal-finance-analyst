@@ -1,4 +1,4 @@
-import { normalizePath } from "@/lib/telemetry/paths";
+import { normalizePath } from "@/lib/telemetry/contract/paths";
 
 // ─── What may leave the process in a trace ──────────────────────────────────
 // Next.js and Prisma attach URLs to spans on their own. Ours would include

@@ -32,6 +32,7 @@ export function SnapTradeLinkButton({ compact = false }: { compact?: boolean }) 
     <>
       <Button
         variant="primary"
+        data-track="brokerage.link"
         onClick={start}
         disabled={busy}
         icon={busy ? <Loader2 size={12} className="spin" /> : <Plus size={12} />}
@@ -67,6 +68,7 @@ export function SnapTradeSyncButton({ compact = false }: { compact?: boolean }) 
   return (
     <>
       <Button
+        data-track="brokerage.sync"
         onClick={sync}
         disabled={busy}
         icon={<RefreshCw size={compact ? 11 : 12} className={busy ? "spin" : undefined} />}
@@ -110,6 +112,7 @@ export function SnapTradeConnectionActions({ connectionId }: { connectionId: str
     <>
       <Button
         size="sm"
+        data-track="brokerage.sync"
         onClick={() => run("sync")}
         disabled={Boolean(busyAction)}
         icon={<RefreshCw size={11} className={busyAction === "sync" ? "spin" : undefined} />}
