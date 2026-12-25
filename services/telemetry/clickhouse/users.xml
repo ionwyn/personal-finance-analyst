@@ -1,0 +1,34 @@
+<clickhouse>
+    <profiles>
+        <default>
+            <max_threads>2</max_threads>
+            <max_memory_usage>800000000</max_memory_usage>
+        </default>
+        <!-- What the dashboards use: it can read, and only for a few seconds. -->
+        <reader>
+            <readonly>1</readonly>
+            <max_threads>2</max_threads>
+            <max_memory_usage>600000000</max_memory_usage>
+            <max_execution_time>15</max_execution_time>
+        </reader>
+    </profiles>
+    <users>
+        <default remove="remove"/>
+        <writer>
+            <password from_env="CLICKHOUSE_WRITER_PASSWORD"/>
+            <networks><ip>::/0</ip></networks>
+            <profile>default</profile>
+            <quota>default</quota>
+        </writer>
+        <reader>
+            <password from_env="CLICKHOUSE_READER_PASSWORD"/>
+            <networks><ip>::/0</ip></networks>
+            <profile>reader</profile>
+            <quota>default</quota>
+            <grants>
+                <query>GRANT SELECT ON bi_live.*</query>
+                <query>GRANT SELECT ON bi_sim.*</query>
+            </grants>
+        </reader>
+    </users>
+</clickhouse>

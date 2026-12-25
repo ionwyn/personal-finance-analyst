@@ -174,6 +174,8 @@ BACKUP_PASSPHRASE=""             # Needed for npm run db:backup
 OTEL_EXPORTER_OTLP_ENDPOINT=""   # Turns on tracing
 OTEL_TRACES_SAMPLER_ARG="1"
 POSTHOG_KEY=""                   # Also send usage events to PostHog
+TELEMETRY_GATEWAY_URL=""         # Also send usage events to services/telemetry
+TELEMETRY_GATEWAY_KEY=""         # Made by npm run telemetry:up
 ```
 
 ## Observability
@@ -195,6 +197,11 @@ Speed Insights and PostHog. Events go to `UsageEvent` for 180 days under a rando
 `TelemetryIdentity` links that to a person, and "Delete" replaces it. When you record something new, or
 share it with someone new, raise `POLICY_VERSION` in `src/lib/telemetry/contract/events.ts`: everyone is then
 asked again.
+
+**The event platform** in `services/telemetry` is optional. It queues those events in Redpanda, which speaks Kafka's
+protocol, and stores them in ClickHouse, so that questions about millions of them stay quick. It needs about 3 GB of
+memory while it runs. `npm run telemetry:up` starts it, and its [README](services/telemetry/README.md) explains the
+rest. Without it, events simply stay in Postgres.
 
 ## Backups
 
@@ -303,6 +310,7 @@ Core tenant-scoped tables include:
 - `SnapTradeConnection`, `SnapTradeAccount`, `SnapTradePosition`, `SnapTradeCashBalance`, `SnapTradeSyncRun`
 - `Debt`, `FinancialPlan`, `InsightDismissal`
 - `UsageEvent`, `TelemetryIdentity`, `TelemetryConsentLog` for usage tracking and who agreed to it
+- `TelemetryErasure` for deletions the event platform still has to carry out
 - `PayCycle`, `RecurringExpense`, `SavingsDestination`, `SettlementPattern`, `UserSettings`
 
 Plaid access tokens and optional SnapTrade user secrets are encrypted with AES-256-GCM.
@@ -313,7 +321,7 @@ Legacy payloads use `TOKEN_ENCRYPTION_KEY`; keyed payloads use `TOKEN_ENCRYPTION
 
 - The demo seed uses local mock data, not a live Plaid sandbox item.
 - Plaid transaction amounts follow Plaid convention: positive values are outflows, negative values are inflows.
-- Private users are assigned to the shared `personal` tenant.
+- People in `ADMIN_EMAILS` share the `personal` tenant. Everyone added in Admin → Team gets their own.
 - Unauthenticated users resolve to the `demo` tenant when it exists.
 - Pay-cycle classification runs during Plaid sync and can be backfilled with `npm run backfill:cycles`.
 - Production must not run with `PLAID_VERIFY_WEBHOOKS=false`.

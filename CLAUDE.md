@@ -141,6 +141,7 @@ scripts/
 | `UsageEvent`          | Usage records, under a random `actorId`                        |
 | `TelemetryIdentity`   | Whether a person agreed to tracking, and their `actorId`       |
 | `TelemetryConsentLog` | Every tracking decision; only added to                         |
+| `TelemetryErasure`    | Old `actorId`s the event platform still has to delete          |
 
 ## Key Behaviours
 
@@ -201,6 +202,9 @@ npm run lint         # ESLint
 npm run build        # Production build (also applies migrations to DATABASE_URL)
 npm run test:db      # Integration tests; needs TEST_DATABASE_URL
 npm run db:backup    # Encrypted backup; needs BACKUP_PASSPHRASE
+npm run telemetry:up        # Start the event platform (Docker, about 3 GB); telemetry:down stops it
+npm run telemetry:simulate  # Fill it with made-up people
+npm run telemetry:drain     # Send it the events waiting in DATABASE_URL
 ```
 
 ## Environment Variables
@@ -226,6 +230,8 @@ APP_TIMEZONE=                  # Timezone for scheduled work; pages use the visi
 BACKUP_PASSPHRASE=             # Encrypts npm run db:backup
 OTEL_EXPORTER_OTLP_ENDPOINT=   # Turns on tracing (docker compose --profile observability)
 POSTHOG_KEY=                   # Optional: also send usage events to PostHog (only from people who agreed)
+TELEMETRY_GATEWAY_URL=         # Optional: event platform (services/telemetry)
+TELEMETRY_GATEWAY_KEY=         # Made by npm run telemetry:up
 OPENAI_API_KEY=                # Optional OpenAI assistant backend
 OPENAI_MODEL=                  # Optional OpenAI model (default gpt-5.4-nano)
 OPENAI_REASONING_EFFORT=       # none|minimal|low|medium|high|xhigh (default low)
@@ -317,6 +323,10 @@ never invents: the server is the source of truth.
   `data-widget` (or `<Panel widget>`) or `data-form`, plus `formSubmitted()` once saved. `registry.test.ts`
   fails if the two don't match. `data-silent` marks a button that works without changing the page
 - `contract/` is shared with `services/telemetry`, so it imports only zod and its own files
+- Events are saved in Postgres first. `lib/telemetry/platform.ts` passes them on to the event platform and marks
+  them with `forwardedAt`; they wait while it's off
+- `services/telemetry` is a separate package with its own `node_modules`, tests and CI job. Gateway → Redpanda →
+  sink → ClickHouse, plus a simulator whose planted numbers (`src/simulator/world.ts`) the dashboards should find
 
 ## User Guides
 

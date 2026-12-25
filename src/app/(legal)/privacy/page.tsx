@@ -222,10 +222,12 @@ export default function PrivacyPage() {
         </p>
         <p>
           If you agreed to usage tracking, those records are kept in the same database as your
-          workspace for 180 days. Under Settings &rarr; Data &amp; Account you can see them,
-          download them, delete them, or turn tracking off at any time. Deleting also replaces your
-          random identifier, so copies already held by an analytics provider can no longer be
-          matched to you. If we start to record something new, tracking stops until you agree again.
+          workspace, and in our own analytics system where one is running, for 180 days. Under
+          Settings &rarr; Data &amp; Account you can see them, download them, delete them, or turn
+          tracking off at any time. Deleting covers both places, although daily totals that identify
+          nobody are kept. It also replaces your random identifier, so copies already held by an
+          analytics provider can no longer be matched to you. If we start to record something new,
+          tracking stops until you agree again.
         </p>
       </section>
 

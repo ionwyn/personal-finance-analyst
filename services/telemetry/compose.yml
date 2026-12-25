@@ -1,0 +1,107 @@
+# The event platform: collect, queue, store. Nothing here starts by itself, and every
+# part has a memory and CPU limit. See README.md in this folder.
+name: finance-telemetry
+
+x-service: &service
+  image: finance-telemetry
+  build:
+    context: ../..
+    dockerfile: services/telemetry/Dockerfile
+  # Comes back after a crash, but not when Docker starts.
+  restart: on-failure:10
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  # Holds events until they are stored. Speaks Kafka's protocol.
+  redpanda:
+    image: redpandadata/redpanda:v26.3.2
+    command:
+      - redpanda
+      - start
+      - --mode=dev-container
+      - --smp=1
+      - --memory=512M
+      - --reserve-memory=0M
+      - --kafka-addr=internal://0.0.0.0:9092
+      - --advertise-kafka-addr=internal://redpanda:9092
+      - --default-log-level=warn
+    volumes: ["redpanda-data:/var/lib/redpanda/data"]
+    mem_limit: 768m
+    cpus: 1
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health --exit-when-healthy"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+  # Stores events and answers questions about them.
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.8-alpine
+    environment:
+      CLICKHOUSE_SKIP_USER_SETUP: "1"
+      CLICKHOUSE_WRITER_PASSWORD: ${CLICKHOUSE_WRITER_PASSWORD:?run npm run telemetry:up}
+      CLICKHOUSE_READER_PASSWORD: ${CLICKHOUSE_READER_PASSWORD:?run npm run telemetry:up}
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./clickhouse/server.xml:/etc/clickhouse-server/config.d/telemetry.xml:ro
+      - ./clickhouse/users.xml:/etc/clickhouse-server/users.d/telemetry.xml:ro
+    ulimits:
+      nofile: { soft: 65536, hard: 65536 }
+    mem_limit: 1536m
+    cpus: 2
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8123/ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Makes the topics and tables, then stops.
+  setup:
+    <<: *service
+    command: ["node", "dist/setup.mjs"]
+    restart: "no"
+    environment: &stores
+      KAFKA_BROKERS: redpanda:9092
+      CLICKHOUSE_URL: http://clickhouse:8123
+      CLICKHOUSE_WRITER_PASSWORD: ${CLICKHOUSE_WRITER_PASSWORD:?}
+    mem_limit: 256m
+    cpus: 0.5
+    depends_on:
+      redpanda: { condition: service_healthy }
+      clickhouse: { condition: service_healthy }
+
+  # The only part anything outside can reach.
+  gateway:
+    <<: *service
+    command: ["node", "dist/gateway.mjs"]
+    environment:
+      <<: *stores
+      CLICKHOUSE_READER_PASSWORD: ${CLICKHOUSE_READER_PASSWORD:?}
+      TELEMETRY_GATEWAY_KEY: ${TELEMETRY_GATEWAY_KEY:?run npm run telemetry:up}
+      TELEMETRY_SIMULATOR_KEY: ${TELEMETRY_SIMULATOR_KEY:-}
+    ports: ["127.0.0.1:${TELEMETRY_PORT:-8088}:8088"]
+    mem_limit: 384m
+    cpus: 1
+    depends_on:
+      setup: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8088/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # Moves events from the queue into ClickHouse.
+  sink:
+    <<: *service
+    command: ["node", "dist/sink.mjs"]
+    environment: *stores
+    mem_limit: 384m
+    cpus: 1
+    depends_on:
+      setup: { condition: service_completed_successfully }
+
+volumes:
+  redpanda-data:
+  clickhouse-data:

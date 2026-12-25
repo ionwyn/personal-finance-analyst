@@ -82,7 +82,10 @@ export async function recordUsage(owner: UsageOwner, records: UsageRecord[]) {
 /** Deletes usage events past their retention period. Called by the daily cron. */
 export async function pruneUsage(now: Date = new Date()) {
   const cutoff = new Date(now.getTime() - USAGE_RETENTION_DAYS * 24 * 60 * 60 * 1000);
-  const { count } = await prisma.usageEvent.deleteMany({ where: { createdAt: { lt: cutoff } } });
+  const older = { createdAt: { lt: cutoff } };
+  const { count } = await prisma.usageEvent.deleteMany({ where: older });
+  // The event platform has dropped those people's events by now as well.
+  await prisma.telemetryErasure.deleteMany({ where: older });
   return count;
 }
 

@@ -6,6 +6,7 @@ import { validateRequestOrigin } from "@/lib/origin";
 import { rateLimitRequest } from "@/lib/rate-limit";
 import { eraseUsage, getActorId } from "@/lib/telemetry/consent";
 import { browserBatchSchema } from "@/lib/telemetry/contract/schema";
+import { forwardSoon, isPlatformConfigured } from "@/lib/telemetry/platform";
 import {
   forwardToPostHog,
   getUsageSummary,
@@ -41,7 +42,9 @@ export async function POST(request: Request) {
   if (rejected > 0) logger.warn({ rejected }, "usage events broke the contract");
   if (records.length > 0) {
     const saved = await recordUsage({ tenantId: auth.tenant.id, actorId }, records);
-    if (saved && isPostHogConfigured()) after(() => forwardToPostHog(actorId, records));
+    if (saved && (isPlatformConfigured() || isPostHogConfigured())) {
+      after(() => Promise.all([forwardSoon(), forwardToPostHog(actorId, records)]));
+    }
   }
 
   return NextResponse.json({ accepted: records.length, rejected });
@@ -61,7 +64,7 @@ export async function DELETE(request: Request) {
   const auth = await requireUserTenant();
   if ("error" in auth) return auth.error;
 
-  return NextResponse.json({
-    deleted: await eraseUsage(auth.session.user!.id, auth.tenant.id),
-  });
+  const deleted = await eraseUsage(auth.session.user!.id, auth.tenant.id);
+  if (isPlatformConfigured()) after(() => forwardSoon());
+  return NextResponse.json({ deleted });
 }

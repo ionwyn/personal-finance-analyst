@@ -99,8 +99,7 @@ export function UsageAnalyticsPanel() {
           <div className={styles.rowTitle}>Record how I use the app</div>
           <div className={styles.rowDesc}>
             Off unless you turn it on, and only for you, even if you share this workspace.{" "}
-            {describeRecipients(recipients)} Deleted from the database after {USAGE_RETENTION_DAYS}{" "}
-            days.
+            {describeRecipients(recipients)} Deleted there after {USAGE_RETENTION_DAYS} days.
           </div>
         </div>
         <div className={styles.rowControl}>
