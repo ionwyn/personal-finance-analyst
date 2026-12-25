@@ -9,6 +9,7 @@ export type AssistantEvalCase = {
     | "transactions"
     | "top_merchants"
     | "top_categories"
+    | "category_history"
     | "period_comparison"
     | "budget_status"
     | "cycle_status"
@@ -72,6 +73,18 @@ export const assistantEvalCases = [
     },
     evidenceKind: "top_categories",
     groundingMustMention: ["TOP CATEGORIES", "server-computed totals"],
+  },
+  {
+    id: "category-history-six-month-average",
+    prompt: "What do I spend per category on average over the past 6 months?",
+    description:
+      "Category averages require server-computed category history, including zero-spend months.",
+    expectedPlan: {
+      intent: "category_history",
+      filters: { period: "last_6_months", bucket: "spending" },
+    },
+    evidenceKind: "category_history",
+    groundingMustMention: ["CATEGORY HISTORY", "monthly averages"],
   },
   {
     id: "merchant-breakdown-followup",

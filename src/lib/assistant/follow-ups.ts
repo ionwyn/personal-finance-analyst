@@ -21,6 +21,10 @@ const BY_EVIDENCE: Record<string, Next> = {
     followUps: ["What changed from last month?", "Am I over budget?"],
     source: { label: "Spending Insight", href: "/app/spending-insight" },
   },
+  category_history: {
+    followUps: ["What changed from last month?", "Where can I cut back?"],
+    source: { label: "Spending Insight", href: "/app/spending-insight" },
+  },
   period_comparison: {
     followUps: ["Where can I cut back?", "Am I over budget?"],
     source: { label: "Monthly Recap", href: "/app/recap" },

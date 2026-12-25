@@ -43,6 +43,7 @@ export const PERIODS = [
   "last_month",
   "last_30_days",
   "last_90_days",
+  "last_6_months",
   "this_year",
   "all_time",
 ] as const;
@@ -62,6 +63,11 @@ export function resolvePeriod(period: Period, now: Date): { from?: string; to?: 
       return { from: iso(subDays(now, 30)), to: iso(now) };
     case "last_90_days":
       return { from: iso(subDays(now, 90)), to: iso(now) };
+    case "last_6_months":
+      // Six calendar months including the current month-to-date. Starting at
+      // the first of the month makes the resulting monthly average comparable
+      // even when the user asks partway through a month.
+      return { from: iso(startOfMonth(subMonths(now, 5))), to: iso(now) };
     case "this_year":
       return { from: iso(startOfYear(now)), to: iso(now) };
     case "all_time":
@@ -112,6 +118,7 @@ export const PLAN_INTENTS = [
   "transaction_list",
   "top_merchants",
   "top_categories",
+  "category_history",
   "merchant_breakdown",
   "period_comparison",
   "budget_status",
@@ -221,6 +228,34 @@ export type AggregateRow = {
 export type AggregateResult = {
   kind: AggregateKind;
   rows: AggregateRow[];
+  totalGroups: number;
+  totalTransactions: number;
+  sumAmount: number;
+  resolvedCategory: string | null;
+  truncated: boolean;
+};
+
+export const MAX_CATEGORY_HISTORY_ROWS = 30;
+
+export type CategoryHistoryMonth = {
+  key: string;
+  label: string;
+  amount: number;
+};
+
+export type CategoryHistoryRow = {
+  category: string;
+  total: number;
+  averageMonthly: number;
+  count: number;
+  months: CategoryHistoryMonth[];
+};
+
+export type CategoryHistoryResult = {
+  from: string;
+  to: string;
+  monthCount: number;
+  rows: CategoryHistoryRow[];
   totalGroups: number;
   totalTransactions: number;
   sumAmount: number;
@@ -576,6 +611,106 @@ export async function fetchTopAggregates(
   };
 }
 
+function resolveCategoryHistoryRange(
+  filters: ScopedFilters,
+  now: Date
+): { from: string; to: string } {
+  const fallback = resolvePeriod("last_6_months", now);
+  const periodRange = filters.period ? resolvePeriod(filters.period, now) : fallback;
+  let from = clean(filters.from) ?? periodRange.from ?? fallback.from!;
+  let to = clean(filters.to) ?? periodRange.to ?? fallback.to!;
+
+  if (isBefore(parseIsoDate(to), parseIsoDate(from))) {
+    [from, to] = [to, from];
+  }
+  return { from, to };
+}
+
+function categoryHistoryMonths(from: string, to: string): CategoryHistoryMonth[] {
+  const first = startOfMonth(parseIsoDate(from));
+  const last = startOfMonth(parseIsoDate(to));
+  const months: CategoryHistoryMonth[] = [];
+
+  for (let cursor = first; cursor <= last; cursor = subMonths(cursor, -1)) {
+    months.push({
+      key: format(cursor, "yyyy-MM"),
+      label: format(cursor, "MMM yyyy"),
+      amount: 0,
+    });
+  }
+  return months;
+}
+
+/**
+ * Compute a complete, month-by-month category history on the server. This is
+ * intentionally separate from `fetchTopAggregates`: a ranking answers "what
+ * are my top categories?", while this supplies the history and denominator
+ * needed for "what do I spend per category on average?".
+ */
+export async function fetchCategoryHistory(
+  tenantSlug: string,
+  filters: ScopedFilters,
+  now: Date = appTodayLocal()
+): Promise<CategoryHistoryResult> {
+  const range = resolveCategoryHistoryRange(filters, now);
+  const scopedFilters = {
+    ...filters,
+    bucket: filters.bucket ?? "spending",
+    period: undefined,
+    from: range.from,
+    to: range.to,
+  };
+  const { rows, resolvedCategory } = await fetchMatchingTransactionsForAggregation(
+    tenantSlug,
+    scopedFilters,
+    now
+  );
+  const months = categoryHistoryMonths(range.from, range.to);
+  const monthIndex = new Map(months.map((month, index) => [month.key, index]));
+  const groups = new Map<string, { total: number; count: number; amounts: number[] }>();
+
+  for (const row of rows) {
+    const group = groups.get(row.category) ?? {
+      total: 0,
+      count: 0,
+      amounts: Array.from({ length: months.length }, () => 0),
+    };
+    group.total += row.normalizedAmount;
+    group.count += 1;
+    const index = monthIndex.get(row.date.slice(0, 7));
+    if (index != null) group.amounts[index] += row.normalizedAmount;
+    groups.set(row.category, group);
+  }
+
+  const aggregateRows = [...groups.entries()]
+    .map(([category, group]) => {
+      const total = roundCurrency(group.total);
+      return {
+        category,
+        total,
+        averageMonthly: roundCurrency(total / months.length),
+        count: group.count,
+        months: months.map((month, index) => ({
+          ...month,
+          amount: roundCurrency(group.amounts[index]),
+        })),
+      };
+    })
+    .sort((a, b) => b.total - a.total || a.category.localeCompare(b.category));
+
+  return {
+    from: range.from,
+    to: range.to,
+    monthCount: months.length,
+    rows: aggregateRows.slice(0, MAX_CATEGORY_HISTORY_ROWS),
+    totalGroups: aggregateRows.length,
+    totalTransactions: rows.length,
+    sumAmount: roundCurrency(rows.reduce((sum, row) => sum + row.normalizedAmount, 0)),
+    resolvedCategory,
+    truncated: aggregateRows.length > MAX_CATEGORY_HISTORY_ROWS,
+  };
+}
+
 function roundCurrency(n: number): number {
   return Math.round(n * 100) / 100;
 }
@@ -784,6 +919,38 @@ export function serializeAggregateRows(result: AggregateResult, currency = "CAD"
         `  - source row: ${source.date} | ${source.name} | ${currency} ${source.amount.toLocaleString("en-CA")} | ${source.category}`
       );
     }
+  }
+
+  return lines.join("\n");
+}
+
+/** Serialise all requested category totals and their server-computed monthly averages. */
+export function serializeCategoryHistory(result: CategoryHistoryResult, currency = "CAD"): string {
+  const label = result.resolvedCategory
+    ? `category ${formatCategoryName(result.resolvedCategory)}`
+    : "all spending categories";
+
+  if (result.rows.length === 0) {
+    return `CATEGORY HISTORY: none found for ${label} from ${result.from} to ${result.to}.`;
+  }
+
+  const lines = [
+    `CATEGORY HISTORY for ${label} — server-computed totals from ${result.from} to ${result.to} ` +
+      `(${result.monthCount} calendar month${result.monthCount === 1 ? "" : "s"}; showing ${result.rows.length} of ${result.totalGroups}${result.truncated ? ", truncated" : ""}; ` +
+      `${result.totalTransactions} matching transactions; combined total = ${currency} ${result.sumAmount.toLocaleString("en-CA")}):`,
+  ];
+
+  for (const row of result.rows) {
+    lines.push(
+      `- ${row.category}: total ${currency} ${row.total.toLocaleString("en-CA")}; ` +
+        `average ${currency} ${row.averageMonthly.toLocaleString("en-CA")}/month across ${result.monthCount} calendar months; ` +
+        `${row.count} transaction${row.count === 1 ? "" : "s"}`
+    );
+    lines.push(
+      `  - monthly: ${row.months
+        .map((month) => `${month.label} ${currency} ${month.amount.toLocaleString("en-CA")}`)
+        .join(" | ")}`
+    );
   }
 
   return lines.join("\n");

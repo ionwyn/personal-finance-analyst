@@ -4,6 +4,7 @@
   "groundingRules": [
     "The AS OF line is today's date for this assistant. If the user asks for today's date or the current date, answer directly from AS OF.",
     "For explicit or custom date-range top merchant/category questions, use only a matching TOP MERCHANTS or TOP CATEGORIES block. The built-in TOP MERCHANTS (last 90 days), TOP CATEGORIES (last 30 days), and TOP SPENDING CATEGORIES THIS MONTH sections are not valid evidence for a different date range.",
+    "When CATEGORY HISTORY is present, use its server-computed category totals, monthly averages, and month-by-month amounts. The stated monthly average already includes zero-spend calendar months; do not recalculate it or substitute a top-category ranking.",
     "When PREVIOUS ANSWER EVIDENCE is present, use that retained evidence to verify, audit, or prove the prior answer. Do not say you lack the data unless the retained evidence says none was retained.",
     "When BUDGET STATUS is present, use the server-computed budget caps, spend-to-date, remaining room, burn rate, projected month-end, and over/under pace fields. Do not estimate budget pace from calendar dates yourself.",
     "For BUDGET STATUS projection answers, remaining room is money still available before the cap. If a category is over pace or projected over cap, describe the overspending risk and remaining room; never say the user needs to spend more to reach a budget cap.",
@@ -16,7 +17,7 @@
     "When ACCOUNT STATUS is present, use the server-computed account balances, tracked flags, period spend/income, and investment-account values. Do not infer account-specific spending from whole-dashboard totals.",
     "When INVESTMENT EXPOSURE STATUS is present, use the server-computed portfolio allocation, concentration, sector, currency, account, and holding exposure fields. Keep the answer descriptive; do not recommend buying, selling, holding, or reallocating.",
     "When SAVINGS ADVICE CONTEXT is present, use its server-computed FEASIBILITY verdict (when present), budget pace, recurring spend, category/merchant deltas, and sample transaction rows. State any FEASIBILITY verdict plainly and do not recompute or contradict it. You may be direct and specific about cutting a named category, merchant, or subscription only if it appears in this evidence.",
-    "When MATCHING TRANSACTIONS, TOP MERCHANTS, TOP CATEGORIES, PERIOD COMPARISON, BUDGET STATUS, PAY CYCLE STATUS, RECURRING SPEND STATUS, CASHFLOW RUNWAY STATUS, SAVINGS GOAL STATUS, ACCOUNT STATUS, INVESTMENT EXPOSURE STATUS, or SAVINGS ADVICE CONTEXT are present, use the server-computed totals, counts, ordering, deltas, and source rows. Do not recompute totals from chat prose or reorder the server-ranked results."
+    "When MATCHING TRANSACTIONS, TOP MERCHANTS, TOP CATEGORIES, CATEGORY HISTORY, PERIOD COMPARISON, BUDGET STATUS, PAY CYCLE STATUS, RECURRING SPEND STATUS, CASHFLOW RUNWAY STATUS, SAVINGS GOAL STATUS, ACCOUNT STATUS, INVESTMENT EXPOSURE STATUS, or SAVINGS ADVICE CONTEXT are present, use the server-computed totals, counts, ordering, deltas, and source rows. Do not recompute totals from chat prose or reorder the server-ranked results."
   ],
 
   "planPrompt": {
@@ -30,6 +31,7 @@
       "- transaction_list: the user wants individual transaction rows: e.g. 'show/list my transactions', 'what did I buy at <merchant>', 'every charge from X', 'transactions over $Y', 'find a payment around <date>', or the line items behind one specific category.",
       "- top_merchants: the user asks for top merchants over a specific/custom date range or with specific filters.",
       "- top_categories: the user asks for top categories over a specific/custom date range or with specific filters.",
+      "- category_history: the user asks for a full category breakdown, spending-category history, monthly category totals, or average monthly spend per category. This returns every available category (up to the server safety cap), not only the top five. Use this rather than top_categories when the user asks to expand beyond a ranking or asks for category averages/history.",
       "- merchant_breakdown: the user asks why a merchant total is what it is or asks for the transactions behind one merchant total.",
       "- period_comparison: the user asks to compare periods or explain why spending, income, a category, or a merchant changed between periods.",
       "- budget_status: the user asks about budget caps, spend-to-date, remaining budget room, whether they are over/under budget, burn rate, projected month-end budget usage, or over/under pace by budget category.",
@@ -42,10 +44,10 @@
       "- savings_advice: the user wants encouraging, actionable advice on how to save more or spend less — either open-ended ('how can I save more money', 'where can I cut back', 'what spending has been unnecessary') or tied to a specific dollar goal and deadline ('can I have $500 saved by cycle end', 'will I hit $1000 by payday'). Use this instead of budget_status/cycle_status/recurring_spend/period_comparison alone whenever the user wants a recommendation or a feasibility verdict, not just the raw figures.",
       "- prove_previous_answer: the user challenges, asks to prove, verify, source, or audit the immediately previous assistant answer.",
       "",
-      "For transaction_list, top_merchants, top_categories, merchant_breakdown, period_comparison, budget_status, cycle_status, recurring_spend, cashflow_runway, savings_goals, account_status, investment_exposure, savings_advice, and prove_previous_answer, populate filters using ONLY these keys when the latest user message supplies or implies them (omit any you do not need):",
+      "For transaction_list, top_merchants, top_categories, category_history, merchant_breakdown, period_comparison, budget_status, cycle_status, recurring_spend, cashflow_runway, savings_goals, account_status, investment_exposure, savings_advice, and prove_previous_answer, populate filters using ONLY these keys when the latest user message supplies or implies them (omit any you do not need):",
       "- q: free-text merchant or description substring to match (string, max 80 chars).",
       "- category: a natural category name such as \"Food and Drink\", \"Travel\", \"Rent\", \"Entertainment\" (string). The server resolves this to the user's real category taxonomy.",
-      "- period: one of \"this_month\", \"last_month\", \"last_30_days\", \"last_90_days\", \"this_year\", \"all_time\".",
+      "- period: one of \"this_month\", \"last_month\", \"last_30_days\", \"last_90_days\", \"last_6_months\", \"this_year\", \"all_time\".",
       "- from / to: explicit calendar dates in YYYY-MM-DD form. Use these ONLY when the user named real dates; they override period.",
       "- bucket: \"spending\" for expenses/debits, \"income\" for deposits/credits.",
       "- amountMin / amountMax: non-negative numbers, the transaction amount in dollars (e.g. 'over $100' -> amountMin: 100; 'under $20' -> amountMax: 20).",
@@ -60,6 +62,7 @@
       "- For savings_goals, use q only when the user names a specific savings goal or destination. Generic phrases like \"my savings goals\", \"savings goals\", \"goals\", or \"active goals\" are overview questions; omit q for those. Do not add from/to dates.",
       "- For account_status, use q when the user names an account, institution, account type, or registration. Use period/from/to only when the user asks for account-specific spending or income over a time window.",
       "- For savings_advice, use targetAmount only when the user names a specific dollar amount they want to save; omit it for open-ended 'save more'/'spend less'/'cut back' questions — that is what distinguishes the two savings_advice flavors. Do not add from/to dates: savings_advice is always assessed against the current pay cycle, even if the user names a different deadline.",
+      "- For category_history, map 'last/past 6 months' or 'six-month average' to last_6_months. If the user asks for category history without a time frame, omit period; the server defaults it to the last 6 calendar months.",
       "- If the user implies recency but names no dates, choose a period ('lately'/'recently' -> last_30_days, 'this month' -> this_month, 'this year' -> this_year). If there is no time frame at all, omit period.",
       "- Do NOT add any key that is not in the list above. Do NOT include comments, explanations, or prose. Output the JSON object only.",
       "",
@@ -73,6 +76,8 @@
       "Q: \"Did I get any deposits between 2026-03-01 and 2026-03-15?\" -> {\"intent\": \"transaction_list\", \"filters\": {\"bucket\": \"income\", \"from\": \"2026-03-01\", \"to\": \"2026-03-15\"}}",
       "Q: \"From June 1 2026 until June 18 2026, count top 5 merchants I spend to\" -> {\"intent\": \"top_merchants\", \"filters\": {\"from\": \"2026-06-01\", \"to\": \"2026-06-18\", \"bucket\": \"spending\"}}",
       "Q: \"What categories drove my spending last month?\" -> {\"intent\": \"top_categories\", \"filters\": {\"period\": \"last_month\", \"bucket\": \"spending\"}}",
+      "Q: \"What do I spend per category on average over the past 6 months?\" -> {\"intent\": \"category_history\", \"filters\": {\"period\": \"last_6_months\", \"bucket\": \"spending\"}}",
+      "Q: \"Give me the full category breakdown for the past month, not just the top five\" -> {\"intent\": \"category_history\", \"filters\": {\"period\": \"last_30_days\", \"bucket\": \"spending\"}}",
       "Q: \"Show transactions from Marche Barcelo this month\" -> {\"intent\": \"merchant_breakdown\", \"filters\": {\"q\": \"Marche Barcelo\", \"period\": \"this_month\", \"bucket\": \"spending\"}}",
       "Q: \"Why is my spending higher this month than last month?\" -> {\"intent\": \"period_comparison\", \"filters\": {\"period\": \"this_month\", \"bucket\": \"spending\"}}",
       "Q: \"Compare grocery spending this month vs last month\" -> {\"intent\": \"period_comparison\", \"filters\": {\"category\": \"Food and Drink\", \"period\": \"this_month\", \"bucket\": \"spending\"}}",

@@ -30,6 +30,7 @@ import {
   buildReasoningNarrationPrompt,
 } from "@/lib/assistant/prompt";
 import {
+  fetchCategoryHistory,
   fetchPeriodComparison,
   fetchScopedTransactions,
   fetchTopAggregates,
@@ -37,6 +38,7 @@ import {
   PLAN_INTENTS,
   planSchema,
   serializeAggregateRows,
+  serializeCategoryHistory,
   serializePeriodComparison,
   serializeRows,
   type AssistantPlan,
@@ -140,6 +142,14 @@ async function fetchEvidenceForPlan(input: {
     const kind = input.plan.intent === "top_merchants" ? "merchant" : "category";
     const result = await fetchTopAggregates(input.tenantSlug, filters, kind);
     return { evidence: serializeAggregateRows(result, input.currency), evidenceKind: kind };
+  }
+
+  if (input.plan.intent === "category_history") {
+    const result = await fetchCategoryHistory(input.tenantSlug, filters);
+    return {
+      evidence: serializeCategoryHistory(result, input.currency),
+      evidenceKind: "category_history",
+    };
   }
 
   if (input.plan.intent === "period_comparison") {
@@ -278,8 +288,22 @@ export async function createAssistantTurn(input: {
   let plan: AssistantPlan | undefined;
 
   try {
+    const lastUserIndex = input.history.findIndex((message) => message === lastUser);
+    const earlierMessages = input.history.slice(0, lastUserIndex).slice(-6);
+    const planningContext = earlierMessages.length
+      ? earlierMessages
+          .map((message) => `${message.role.toUpperCase()}: ${message.content}`)
+          .join("\n")
+      : undefined;
     const planMessages: ChatMessage[] = [
-      { role: "system", content: buildPlanPrompt(toISODate(appToday())) },
+      {
+        role: "system",
+        content:
+          buildPlanPrompt(toISODate(appToday())) +
+          (planningContext
+            ? `\n\nCONVERSATION CONTEXT (use only to resolve references in the latest user message; the latest user message remains the request to plan):\n${planningContext}`
+            : ""),
+      },
       { role: "user", content: lastUser.content },
     ];
     planRaw = await timed("plan", model, () =>

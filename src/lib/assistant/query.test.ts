@@ -15,6 +15,7 @@ vi.mock("@/lib/prisma", () => ({
 
 import { getTransactionsForTenant } from "@/lib/analytics";
 import {
+  fetchCategoryHistory,
   fetchPeriodComparison,
   fetchTopAggregates,
   fetchScopedTransactions,
@@ -24,6 +25,7 @@ import {
   resolveComparisonWindow,
   resolvePeriod,
   serializeAggregateRows,
+  serializeCategoryHistory,
   serializePeriodComparison,
   serializeRows,
 } from "@/lib/assistant/query";
@@ -155,6 +157,7 @@ describe("resolvePeriod", () => {
 
   it("maps rolling windows relative to now", () => {
     expect(resolvePeriod("last_30_days", now)).toEqual({ from: "2026-05-01", to: "2026-05-31" });
+    expect(resolvePeriod("last_6_months", now)).toEqual({ from: "2025-12-01", to: "2026-05-31" });
     expect(resolvePeriod("this_year", now)).toEqual({ from: "2026-01-01", to: "2026-05-31" });
   });
 
@@ -359,6 +362,59 @@ describe("fetchTopAggregates", () => {
     expect(block).toContain("TOP MERCHANTS");
     expect(block).toContain("server-computed totals");
     expect(block).toContain("source row: 2026-06-15 | Marche Barcelo Inc.");
+  });
+});
+
+describe("fetchCategoryHistory", () => {
+  beforeEach(() => {
+    mockGet.mockReset();
+    prismaMock.tenant.findUnique.mockReset();
+    prismaMock.plaidTransaction.findMany.mockReset();
+  });
+
+  function dbTxn(input: { merchant: string; amount: number; date: string; category: string }) {
+    return {
+      name: input.merchant.toUpperCase(),
+      merchantName: input.merchant,
+      amount: input.amount,
+      date: new Date(`${input.date}T12:00:00.000Z`),
+      categoryPrimary: input.category,
+      categoryDetailed: null,
+      txnType: "expense",
+      removed: false,
+      supersededById: null,
+      account: { tracked: true },
+    };
+  }
+
+  it("returns each category with a six-calendar-month average that includes zero-spend months", async () => {
+    prismaMock.tenant.findUnique.mockResolvedValue({ id: "tenant-1" });
+    prismaMock.plaidTransaction.findMany.mockResolvedValue([
+      dbTxn({ merchant: "Grocer", amount: 120, date: "2026-01-05", category: "FOOD_AND_DRINK" }),
+      dbTxn({ merchant: "Grocer", amount: 180, date: "2026-03-10", category: "FOOD_AND_DRINK" }),
+      dbTxn({ merchant: "Airline", amount: 600, date: "2026-04-20", category: "TRAVEL" }),
+    ]);
+
+    const result = await fetchCategoryHistory(
+      "personal",
+      { period: "last_6_months", bucket: "spending" },
+      new Date("2026-05-31T12:00:00.000Z")
+    );
+
+    expect(result.from).toBe("2025-12-01");
+    expect(result.to).toBe("2026-05-31");
+    expect(result.monthCount).toBe(6);
+    expect(result.rows.map((row) => [row.category, row.total, row.averageMonthly])).toEqual([
+      ["Travel", 600, 100],
+      ["Food And Drink", 300, 50],
+    ]);
+    expect(result.rows[1].months.map((month) => month.amount)).toEqual([0, 120, 0, 180, 0, 0]);
+    expect(result.sumAmount).toBe(900);
+
+    const block = serializeCategoryHistory(result, "CAD");
+    expect(block).toContain("CATEGORY HISTORY");
+    expect(block).toContain("average CAD 50/month across 6 calendar months");
+    expect(block).toContain("Dec 2025 CAD 0");
   });
 });
 
