@@ -30,6 +30,12 @@ It is **read-only**. It can't move money, pay a bill or place a trade.
 - **Investment accounts:** [SnapTrade](https://snaptrade.com).
 - **Prices, company facts and economic figures:** public market sources, listed in [Where data comes from](data-sources).
 
+Brokerages can be linked only in the owner's workspace. See [Accounts](accounts).
+
+## The first time you sign in
+
+A card at the top asks whether the app may record how you use it. It's off unless you say yes, and it won't ask again if you say no. [Privacy and security](privacy-and-security) explains what would be recorded.
+
 ## The demo
 
 The public demo shows made-up accounts and can't be changed. Buttons that would edit something are hidden or do nothing there.

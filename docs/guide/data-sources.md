@@ -28,6 +28,8 @@ covers: src/lib/market-data/, src/lib/plaid/, src/lib/snaptrade/, src/lib/valafi
 
 Most market sources receive only ticker symbols, but a list of symbols can still hint at what you hold.
 
+SnapTrade works only in the owner's workspace, because the app has a single SnapTrade login.
+
 ## How fresh it is
 
 Banks and brokerages: once a day, plus whenever you press **Sync**. Market quotes: about 15 minutes. Economic series: about 12 hours. Company research is saved for longer to stay within free limits. See [Sync Health](sync-health).
