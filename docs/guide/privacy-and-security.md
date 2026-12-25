@@ -4,7 +4,7 @@ category: Your data
 order: 5
 summary: What is stored, what leaves the app and what it can never do.
 routes:
-covers: src/lib/security/, src/lib/telemetry/, src/components/telemetry/, src/app/api/telemetry/, src/proxy.ts, src/lib/auth.ts, src/lib/tenant.ts, src/lib/access/, src/app/admin/, src/app/(legal)/
+covers: src/lib/security/, src/lib/telemetry/, src/components/telemetry/, src/app/api/telemetry/, src/proxy.ts, src/lib/auth.ts, src/lib/tenant.ts, src/lib/access/, src/lib/behaviour/, src/components/features/behaviour/, src/app/admin/, src/app/(legal)/
 ---
 
 ## What the app can't do
@@ -21,12 +21,12 @@ Signing in takes a GitHub account with an email address that the owner has appro
 
 The Team page is under **Admin**, which only appears for people with a role that opens it:
 
-| Role    | Can do                                                              |
-| ------- | ------------------------------------------------------------------- |
-| Member  | Use the app in their own workspace                                  |
-| Analyst | Also open Admin, where dashboards about how the app is used will be |
-| Admin   | Also add, change and remove members and analysts                    |
-| Owner   | Also add, change and remove admins and other owners                 |
+| Role    | Can do                                                                            |
+| ------- | --------------------------------------------------------------------------------- |
+| Member  | Use the app in their own workspace                                                |
+| Analyst | Also open Admin and see how the app is used, with groups of under 5 people hidden |
+| Admin   | Also see small groups, and add, change and remove members and analysts            |
+| Owner   | Also add, change and remove admins and other owners                               |
 
 Removing someone signs them out straight away, but keeps their workspace's data. Every change is listed on the Team page. Whoever runs the app can still reach its database directly.
 
@@ -54,6 +54,8 @@ You're asked once, at the top of the page. To change your mind, go to **Settings
 It never records amounts, merchants, holdings, account names or anything you type, and it never records your screen. Your records carry a random ID, not your name or email. Nothing is saved on your device: closing the tab forgets anything that hasn't been sent.
 
 **Where it goes:** the app's own database, for 180 days. If the person running the app has set up its analytics system, a copy goes there too, for the same time and under the same random ID. On Vercel, which hosts the app, Vercel's page view and speed tools receive page types too. The person running the app can also send a copy to PostHog.
+
+**Who looks at it:** people with a role that opens Admin, on the **Behaviour** pages. These show totals: how many people use something, where they stop, and whether they come back. They never show one person's records, a name or an email address. They also have a mode with made-up people, for testing.
 
 **Turning it off** stops it at once in every tab of the browser you're using. A tab open on another device stops the next time it tries to send something.
 

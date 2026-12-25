@@ -43,7 +43,7 @@ export const ROLE_INFO: Record<AccessRole, { label: string; summary: string }> =
   MEMBER: { label: "Member", summary: "Uses the app, and can't open Admin." },
   ANALYST: {
     label: "Analyst",
-    summary: "Can open Admin, where the behaviour dashboards will appear.",
+    summary: "Can open Admin and see how the app is used. Small groups are hidden.",
   },
   ADMIN: {
     label: "Admin",

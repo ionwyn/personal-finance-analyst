@@ -72,6 +72,9 @@ const stream = await consumer.consume({
   fallbackMode: "earliest",
   batch: 1_000,
   maxWaitTime: 500,
+  // After a crash, the next sink takes over this soon. The default is a minute.
+  sessionTimeout: 10_000,
+  heartbeatInterval: 2_000,
 });
 
 for (const signal of ["SIGTERM", "SIGINT"] as const) {

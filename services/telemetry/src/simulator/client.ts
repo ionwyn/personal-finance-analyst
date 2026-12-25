@@ -1,3 +1,4 @@
+import type { QueryName, QueryParams, QueryResults } from "@contract/queries";
 import type { PlatformEvent } from "@contract/schema";
 import { signRequest } from "@contract/signing";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -42,6 +43,8 @@ export function createGatewayClient() {
       const answer = await call<{ rejected: number }>("POST", "/v1/events", { events });
       if (answer.rejected > 0) throw new Error(`${answer.rejected} events broke the contract`);
     },
+    ask: <N extends QueryName>(name: N, params: QueryParams<N>) =>
+      call<QueryResults[N]>("POST", "/v1/query", { name, dataset: "sim", params }),
     erase: (actors: string[]) => call("POST", "/v1/erase", { actors }),
     reset: () => call("POST", "/v1/reset", {}),
     status: () => call<Status>("GET", "/v1/status"),

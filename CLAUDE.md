@@ -36,7 +36,7 @@ src/
       accounts/page.tsx     # Linked accounts
       transactions/page.tsx # Search & filter
     demo/page.tsx           # Public sandbox demo (no login)
-    admin/                  # Staff pages (role required): index and team/
+    admin/                  # Staff pages (role required): index, team/ and behaviour/
     signin/page.tsx
   components/
     auth-button.tsx         # Sign-in button used by /signin
@@ -74,6 +74,7 @@ src/
         sweep-prompt.tsx
       investments/
         investments-view.tsx
+      behaviour/            # Dashboards about how the app is used (/admin/behaviour)
       settings/
         settings-view.tsx
         pay-cycle-section.tsx
@@ -202,7 +203,7 @@ npm run lint         # ESLint
 npm run build        # Production build (also applies migrations to DATABASE_URL)
 npm run test:db      # Integration tests; needs TEST_DATABASE_URL
 npm run db:backup    # Encrypted backup; needs BACKUP_PASSPHRASE
-npm run telemetry:up        # Start the event platform (Docker, about 3 GB); telemetry:down stops it
+npm run telemetry:up        # Start the event platform (Docker); telemetry:down stops it
 npm run telemetry:simulate  # Fill it with made-up people
 npm run telemetry:drain     # Send it the events waiting in DATABASE_URL
 ```
@@ -327,6 +328,10 @@ never invents: the server is the source of truth.
   them with `forwardedAt`; they wait while it's off
 - `services/telemetry` is a separate package with its own `node_modules`, tests and CI job. Gateway → Redpanda →
   sink → ClickHouse, plus a simulator whose planted numbers (`src/simulator/world.ts`) the dashboards should find
+- Dashboards (`/admin/behaviour`) ask through `ask()` in `lib/behaviour/ask.ts`, which hides groups of under 5 real
+  people from analysts. A new question needs: its shape in `contract/queries.ts`, its SQL in
+  `services/telemetry/src/queries/`, a rule in `lib/behaviour/small-groups.ts`, and a slow recount in `recount.ts` that
+  the end-to-end test compares it with
 
 ## User Guides
 

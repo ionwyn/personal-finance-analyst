@@ -123,9 +123,12 @@ export async function storeEvents(store: ClickHouseClient, dataset: Dataset, row
   if (erased.length > 0) await deleteActors(store, dataset, erased);
 }
 
-/** Empties the simulator's tables. There is no such function for real people's data. */
+/**
+ * Empties the simulator's tables. There is no such function for real people's data. The
+ * same seed makes the same people, so earlier deletions have to be forgotten as well.
+ */
 export async function resetSimulation(store: ClickHouseClient) {
-  for (const table of ["events", "daily"]) {
+  for (const table of ["events", "daily", "erased"]) {
     await store.command({ query: `TRUNCATE TABLE ${databaseOf("sim")}.${table}` });
   }
 }

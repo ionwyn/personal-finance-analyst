@@ -90,6 +90,8 @@ export const POLICY_VERSION = 2;
 /** The shape of an event. Goes up when the shape changes, whatever people agreed to. */
 export const EVENT_VERSION = 2;
 
+export const DAY_MS = 24 * 60 * 60 * 1000;
+
 export const USAGE_RETENTION_DAYS = 180;
 
 /** Quiet for this long, and the next thing a person does starts a new session. */

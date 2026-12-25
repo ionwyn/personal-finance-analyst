@@ -199,9 +199,13 @@ share it with someone new, raise `POLICY_VERSION` in `src/lib/telemetry/contract
 asked again.
 
 **The event platform** in `services/telemetry` is optional. It queues those events in Redpanda, which speaks Kafka's
-protocol, and stores them in ClickHouse, so that questions about millions of them stay quick. It needs about 3 GB of
-memory while it runs. `npm run telemetry:up` starts it, and its [README](services/telemetry/README.md) explains the
-rest. Without it, events simply stay in Postgres.
+protocol, and stores them in ClickHouse, so that questions about millions of them stay quick. It used about 350 MB of
+memory with 350,000 events, and is limited to 3 GB. `npm run telemetry:up` starts it, and its
+[README](services/telemetry/README.md) explains the rest. Without it, events simply stay in Postgres.
+
+**Admin → Behaviour** shows what those events say: who comes back, which features get used, where people drop out of a
+flow, and which pages annoy them. It needs the event platform and a role that opens Admin. Switch it to **Simulated**
+to look around with made-up people.
 
 ## Backups
 

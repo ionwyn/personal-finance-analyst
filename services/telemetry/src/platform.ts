@@ -1,11 +1,11 @@
+import type { Dataset } from "@contract/queries";
 import type { PlatformEvent } from "@contract/schema";
 import { SIGNATURE_HEADERS } from "@contract/signing";
 
 // ─── Names that every part of the platform shares ───────────────────────────
 
-/** Real people, and the simulator's made-up ones. They never share a topic or a table. */
-export const DATASETS = ["live", "sim"] as const;
-export type Dataset = (typeof DATASETS)[number];
+// Real people and made-up ones never share a topic or a table.
+export { type Dataset, DATASETS } from "@contract/queries";
 
 export const EVENT_TOPICS: Record<Dataset, string> = {
   live: "events.live.v1",
