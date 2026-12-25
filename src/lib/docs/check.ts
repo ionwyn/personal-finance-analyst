@@ -8,7 +8,9 @@ const SKIP_LINE = /^[ \t]*Docs:[ \t]*not needed\b[ \t]*[-—–:,.(]*[ \t]*[A-Za
 
 export function skipReason(prBody: string): string | null {
   // The template's example sits in an HTML comment and must not count.
-  const visible = prBody.replace(/<!--[\s\S]*?-->/g, "");
+  // Split rather than replace, so an unclosed or nested comment can't leave text behind.
+  const [first, ...rest] = prBody.split("<!--");
+  const visible = first + rest.map((part) => part.split("-->").slice(1).join("-->")).join("");
   return visible.match(SKIP_LINE)?.[0].trim() ?? null;
 }
 

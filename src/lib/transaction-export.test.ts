@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { transactionRowsToCsv, type TransactionExportRow } from "@/lib/transaction-export";
+import {
+  transactionExportWhere,
+  transactionRowsToCsv,
+  type TransactionExportRow,
+} from "@/lib/transaction-export";
 
 describe("transaction CSV export", () => {
   it("always emits a verbose header row when there are no matching transactions", () => {
@@ -27,5 +31,27 @@ describe("transaction CSV export", () => {
     expect(csv).toContain('"\'=HYPERLINK(""https://example.test"")"');
     expect(csv).toContain(",-24.5,");
     expect(csv).toContain('"{""note"":""verbose""}"');
+  });
+});
+
+describe("transaction export filters", () => {
+  const base = { tenantSlug: "personal" };
+
+  it("leaves out untracked accounts, as the Transactions page does", () => {
+    expect(transactionExportWhere("t", base).account).toEqual({ is: { tracked: true } });
+    expect(transactionExportWhere("t", { ...base, account: "Visa" }).account).toEqual({
+      is: { tracked: true, name: "Visa" },
+    });
+  });
+
+  it("keeps every account in a full data export", () => {
+    expect(
+      transactionExportWhere("t", { ...base, includeUntracked: true }).account
+    ).toBeUndefined();
+  });
+
+  it("matches rows without a category when filtering to Uncategorized", () => {
+    const where = transactionExportWhere("t", { ...base, category: "Uncategorized" });
+    expect(where.categoryPrimary).toBeNull();
   });
 });

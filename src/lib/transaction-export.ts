@@ -14,6 +14,8 @@ export type TransactionExportFilters = {
   pending?: string;
   amountMin?: string;
   amountMax?: string;
+  /** A full data export keeps untracked accounts; the Transactions page leaves them out. */
+  includeUntracked?: boolean;
 };
 
 const EXPORT_COLUMNS = [
@@ -69,17 +71,13 @@ function parseAmount(value?: string) {
   return Number.isNaN(amount) ? null : amount;
 }
 
-export async function getTransactionExportRows(
+/** Selects the same rows as the Transactions page does for the same filters. */
+export function transactionExportWhere(
+  tenantId: string,
   input: TransactionExportFilters
-): Promise<TransactionExportRow[]> {
-  const tenant = await prisma.tenant.findUnique({
-    where: { slug: input.tenantSlug },
-    select: { id: true },
-  });
-  if (!tenant) return [];
-
+): Prisma.PlaidTransactionWhereInput {
   const where: Prisma.PlaidTransactionWhereInput = {
-    tenantId: tenant.id,
+    tenantId,
     removed: false,
   };
 
@@ -98,10 +96,30 @@ export async function getTransactionExportRows(
     };
   }
 
-  if (input.category) where.categoryPrimary = input.category;
-  if (input.account) where.account = { is: { name: input.account } };
+  if (input.category) {
+    where.categoryPrimary = input.category === "Uncategorized" ? null : input.category;
+  }
+  const account: Prisma.PlaidAccountWhereInput = {
+    ...(input.includeUntracked ? {} : { tracked: true }),
+    ...(input.account ? { name: input.account } : {}),
+  };
+  if (Object.keys(account).length) where.account = { is: account };
   if (input.pending === "true") where.pending = true;
   if (input.pending === "false") where.pending = false;
+
+  return where;
+}
+
+export async function getTransactionExportRows(
+  input: TransactionExportFilters
+): Promise<TransactionExportRow[]> {
+  const tenant = await prisma.tenant.findUnique({
+    where: { slug: input.tenantSlug },
+    select: { id: true },
+  });
+  if (!tenant) return [];
+
+  const where = transactionExportWhere(tenant.id, input);
 
   const transactions = await prisma.plaidTransaction.findMany({
     where,

@@ -83,5 +83,6 @@ describe("pull request docs check", () => {
     expect(skipReason("Docs: not needed")).toBeNull();
     expect(skipReason("Docs: not needed —")).toBeNull();
     expect(skipReason("<!--\nDocs: not needed, example\n-->")).toBeNull();
+    expect(skipReason("<!--\nDocs: not needed, never closed")).toBeNull();
   });
 });
