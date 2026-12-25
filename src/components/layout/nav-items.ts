@@ -12,6 +12,7 @@ import {
   Network,
   PieChart,
   Settings,
+  ShieldCheck,
   Sparkles,
   Target,
   TrendingUp,
@@ -35,7 +36,12 @@ export type NavEntry = {
   goKey?: string;
   /** Hidden on the public demo deployment. */
   privateOnly?: boolean;
+  /** Shown only to people with a role that opens /admin. */
+  staffOnly?: boolean;
 };
+
+/** Who the menu is for. */
+export type NavAudience = { mode: "private" | "demo"; isStaff?: boolean };
 
 /**
  * Single source of truth for app navigation — the sidebar, the command palette
@@ -172,6 +178,15 @@ export const NAV_ENTRIES: NavEntry[] = [
     privateOnly: true,
   },
   {
+    key: "admin",
+    label: "Admin",
+    href: "/admin",
+    icon: ShieldCheck,
+    section: "Other",
+    privateOnly: true,
+    staffOnly: true,
+  },
+  {
     key: "docs",
     label: "Docs",
     href: "/docs",
@@ -181,8 +196,10 @@ export const NAV_ENTRIES: NavEntry[] = [
   },
 ];
 
-export function navEntriesFor(mode: "private" | "demo") {
-  return NAV_ENTRIES.filter((e) => mode === "private" || !e.privateOnly);
+export function navEntriesFor({ mode, isStaff = false }: NavAudience) {
+  return NAV_ENTRIES.filter(
+    (e) => (mode === "private" || !e.privateOnly) && (isStaff || !e.staffOnly)
+  );
 }
 
 // Every page in the navigation names itself; these are the ones that aren't there.
@@ -227,11 +244,11 @@ const PHONE_TABS: [key: string, label: string][] = [
   ["docs", "Docs"],
 ];
 
-export function phoneTabsFor(mode: "private" | "demo") {
+export function phoneTabsFor(audience: NavAudience) {
   const order = new Map(PHONE_TABS.map(([key], index) => [key, index]));
   const labels = new Map(PHONE_TABS);
   const place = (entry: NavEntry) => order.get(entry.key) ?? PHONE_TABS.length;
-  return navEntriesFor(mode)
+  return navEntriesFor(audience)
     .sort((a, b) => place(a) - place(b))
     .map((entry) => ({ ...entry, label: labels.get(entry.key) ?? entry.label }));
 }

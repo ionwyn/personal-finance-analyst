@@ -8,7 +8,7 @@ Local-first personal finance dashboard. Users link bank accounts via Plaid, whic
 
 - **Framework**: Next.js 16 (App Router), React 19, TypeScript 6
 - **Database**: PostgreSQL 16, Prisma 7 ORM, `@prisma/adapter-pg`
-- **Auth**: NextAuth.js 4 (GitHub OAuth), email allowlist via `ADMIN_EMAILS`
+- **Auth**: NextAuth.js 4 (GitHub OAuth); `ADMIN_EMAILS` plus people added in Admin → Team
 - **Banking**: Plaid (plaid-node 42), react-plaid-link 4
 - **Charts**: Recharts 3
 - **Security**: AES-256-GCM token encryption (Node.js crypto), JWT webhook verification (jose)
@@ -36,6 +36,7 @@ src/
       accounts/page.tsx     # Linked accounts
       transactions/page.tsx # Search & filter
     demo/page.tsx           # Public sandbox demo (no login)
+    admin/                  # Staff pages (role required): index and team/
     signin/page.tsx
   components/
     auth-button.tsx         # Sign-in button used by /signin
@@ -130,6 +131,8 @@ scripts/
 | ------------------ | -------------------------------------------------------------- |
 | `Tenant`           | PERSONAL or DEMO; all data is tenant-scoped                    |
 | `User`             | NextAuth user; belongs to one Tenant                           |
+| `AccessGrant`      | Someone allowed to sign in, with a role (Admin → Team)         |
+| `AccessAudit`      | Every change to who has access; only added to                  |
 | `PlaidItem`        | A linked bank connection (encrypted access token, sync cursor) |
 | `PlaidAccount`     | An individual account under a PlaidItem                        |
 | `PlaidTransaction` | Transaction record; soft-deleted via `removed=true`            |
@@ -173,7 +176,11 @@ Positive = expense/debit. Negative = income/credit deposit. This is the Plaid co
 - Plaid access tokens: AES-256-GCM with random IV, stored as encrypted string
 - Plaid webhooks: verified via ES256 JWT against Plaid's public keys
 - Cron endpoint: `Authorization: Bearer $CRON_SECRET` or `x-cron-secret: $CRON_SECRET`
-- GitHub OAuth: email allowlist via `ADMIN_EMAILS` env var
+- GitHub OAuth: `ADMIN_EMAILS` people share the `personal` tenant; people with an `AccessGrant` get their own.
+  `getUserTenant()` works the tenant out from the email on every request, so don't write `User.tenantId` elsewhere
+- Roles: `lib/access/permissions.ts`. Every page under `/admin` calls `requirePagePermission()` and every
+  route under `/api/admin` calls `requirePermission()`; the layout alone isn't enough
+- SnapTrade has one app-wide login, the owner's. Check `ownsBrokerageLogin()` before using it
 
 ## Commands
 
@@ -201,7 +208,8 @@ NEXTAUTH_URL=http://localhost:3000
 NEXTAUTH_SECRET=               # From `npm run secrets`
 GITHUB_ID=                     # GitHub OAuth app client ID
 GITHUB_SECRET=                 # GitHub OAuth app client secret
-ADMIN_EMAILS=                  # Comma-separated allowed GitHub emails
+ADMIN_EMAILS=                  # Comma-separated; everyone here shares the owner's workspace
+OWNER_EMAIL=                   # Only needed when ADMIN_EMAILS lists several people
 PLAID_ENV=sandbox              # sandbox | development | production
 PLAID_CLIENT_ID=
 PLAID_SECRET=

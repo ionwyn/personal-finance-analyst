@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-import { isEditableTarget, navEntriesFor } from "./nav-items";
+import { isEditableTarget, navEntriesFor, type NavAudience } from "./nav-items";
 
 const SEQUENCE_TIMEOUT_MS = 1200;
 
@@ -10,12 +10,12 @@ const SEQUENCE_TIMEOUT_MS = 1200;
  * with browser-reserved chords (Ctrl/⌘+digit switches tabs in every major
  * browser on Windows and macOS), so it behaves the same on both platforms.
  */
-export function useGoShortcuts(mode: "private" | "demo") {
+export function useGoShortcuts({ mode, isStaff }: NavAudience) {
   const router = useRouter();
 
   useEffect(() => {
     const targets = new Map(
-      navEntriesFor(mode)
+      navEntriesFor({ mode, isStaff })
         .filter((e) => e.goKey)
         .map((e) => [e.goKey as string, e.href])
     );
@@ -40,5 +40,5 @@ export function useGoShortcuts(mode: "private" | "demo") {
 
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [mode, router]);
+  }, [mode, isStaff, router]);
 }

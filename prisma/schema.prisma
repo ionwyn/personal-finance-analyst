@@ -63,6 +63,19 @@ enum BrokerLedgerReconciliationStatus {
   CONFLICT
 }
 
+enum AccessRole {
+  MEMBER
+  ANALYST
+  ADMIN
+  OWNER
+}
+
+enum AccessAuditAction {
+  GRANTED
+  ROLE_CHANGED
+  REVOKED
+}
+
 model Tenant {
   id        String     @id @default(cuid())
   slug      String     @unique
@@ -124,6 +137,32 @@ model User {
   plaidItems PlaidItem[]
 
   @@index([tenantId])
+}
+
+// Someone allowed to sign in, and what they may open beyond their own workspace.
+// The owner and the people in ADMIN_EMAILS come from the environment instead, so
+// a mistake here can't lock them out. Emails are stored in lower case.
+model AccessGrant {
+  id        String     @id @default(cuid())
+  email     String     @unique
+  role      AccessRole
+  invitedBy String
+  revokedAt DateTime?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+// Every change to who has access. Rows are only ever added.
+model AccessAudit {
+  id          String            @id @default(cuid())
+  action      AccessAuditAction
+  actorEmail  String
+  targetEmail String
+  fromRole    AccessRole?
+  toRole      AccessRole?
+  createdAt   DateTime          @default(now())
+
+  @@index([createdAt])
 }
 
 model Account {

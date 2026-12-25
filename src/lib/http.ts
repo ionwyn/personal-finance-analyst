@@ -2,9 +2,11 @@ import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import type { z } from "zod";
 
+import { can, type Permission } from "@/lib/access/permissions";
 import { authOptions } from "@/lib/auth";
+import { getDeploymentMode } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
-import { getUserTenant } from "@/lib/tenant";
+import { getUserTenant, ownsBrokerageLogin } from "@/lib/tenant";
 
 type ParseJsonOptions = {
   allowEmpty?: boolean;
@@ -60,6 +62,35 @@ export async function requireUserTenant() {
   }
 
   return { session, tenant };
+}
+
+/**
+ * For routes under /api/admin. Anyone without the permission gets "not found", so
+ * the answer doesn't reveal that there is something here to look for.
+ */
+export async function requirePermission(permission: Permission) {
+  const refused = { error: NextResponse.json({ error: "Not found" }, { status: 404 }) };
+  if (getDeploymentMode() === "demo") return refused;
+
+  const session = await getServerSession(authOptions);
+  const { email, role } = session?.user ?? {};
+  if (!email || !role || !can(role, permission)) return refused;
+  return { actor: { email, role } };
+}
+
+/** SnapTrade has one login for the whole app, and it is the owner's. */
+export async function requireBrokerageTenant() {
+  const auth = await requireUserTenant();
+  if ("error" in auth) return auth;
+  if (!ownsBrokerageLogin(auth.tenant)) {
+    return {
+      error: NextResponse.json(
+        { error: "Brokerage linking isn't available in this workspace." },
+        { status: 403 }
+      ),
+    };
+  }
+  return auth;
 }
 
 export async function requireOwnedPlaidItem(itemId: string) {
