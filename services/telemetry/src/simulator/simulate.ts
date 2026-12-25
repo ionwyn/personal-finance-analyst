@@ -1,4 +1,5 @@
 import {
+  DAY_MS as DAY,
   type Device,
   EVENT_VERSION,
   type ScrollDepth,
@@ -24,7 +25,7 @@ import {
   WEEKDAY,
 } from "./world";
 
-export const DAY = 24 * 60 * 60 * 1000;
+export { DAY };
 
 export type Person = {
   id: string;

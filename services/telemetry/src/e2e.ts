@@ -2,10 +2,13 @@ import { spawnSync } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
 
+import { type FunnelStep, periodStart } from "@contract/queries";
 import type { PlatformEvent } from "@contract/schema";
 
+import * as recount from "./queries/recount";
 import { createGatewayClient } from "./simulator/client";
 import { DAY, simulate } from "./simulator/simulate";
+import { GOAL_FUNNEL } from "./simulator/world";
 
 // ─── The whole platform, end to end ─────────────────────────────────────────
 // Needs it running (npm run telemetry:up) and replaces the simulated data. Checks the
@@ -77,7 +80,6 @@ const events = [
 ].flatMap((day) => day.events);
 const people = new Set(events.map((event) => event.actor));
 
-const liveBefore = ask("SELECT count() FROM bi_live.events");
 await settled();
 await gateway.reset();
 
@@ -110,6 +112,69 @@ check(
   `${saved.length}\t1`
 );
 
+// ─── Every dashboard's answer, against a recount in plain TypeScript ─────────
+const same = (what: string, actual: unknown, expected: unknown) =>
+  check(what, JSON.stringify(actual), JSON.stringify(expected));
+const byPath = <T extends { path: string }>(list: T[]) =>
+  [...list].sort((a, b) => (a.path < b.path ? -1 : 1));
+
+const period = { days: 28, to: Math.floor(now / DAY) * DAY };
+const overview = await gateway.ask("overview", period);
+same(
+  "overview",
+  { current: overview.current, previous: overview.previous, daily: overview.daily },
+  recount.overview(events, period)
+);
+same(
+  "friction",
+  byPath((await gateway.ask("friction", period)).pages),
+  byPath(recount.friction(events, period))
+);
+same(
+  "retention",
+  (await gateway.ask("retention", { ...period, days: 56 })).cohorts,
+  recount.retention(events, { ...period, days: 56 })
+);
+
+const budgets = await gateway.ask("journeys", { ...period, path: "/app/budgets" });
+const expectedJourneys = recount.journeys(events, period, "/app/budgets");
+for (const side of ["before", "after"] as const) {
+  same(
+    `journeys, ${side}`,
+    byPath(budgets[side].map(({ path, visits }) => ({ path, visits }))),
+    byPath([...expectedJourneys[side]].map(([path, visits]) => ({ path, visits })))
+  );
+}
+
+const steps: Partial<FunnelStep>[] = [
+  { name: "page_view", path: "/app/budgets" },
+  { name: "feature_used", target: "goal.new" },
+  { name: "form_step", target: "goal", detail: "started" },
+  { name: "form_step", target: "goal", detail: "submitted" },
+];
+const wide = { ...period, days: Number(values.days) };
+const funnel = await gateway.ask("funnel", {
+  ...wide,
+  steps: steps as FunnelStep[],
+  withinHours: 24,
+});
+same("funnel", funnel, recount.funnel(events, wide, steps, 24));
+const share = (step: number) => Number(funnel.steps[step]) / Number(funnel.steps[step - 1]);
+const near = (value: number, planted: number, margin: number) =>
+  Math.abs(value - planted) <= margin ? planted : value.toFixed(3);
+check("the planted drop is there", near(share(2), GOAL_FUNNEL.starts, 0.06), GOAL_FUNNEL.starts);
+
+const features = await gateway.ask("features", period);
+const recent = events.filter((e) => e.at >= periodStart(period) && e.at < period.to);
+const filtered = recent.filter((event) => event.props.feature === "transactions.filter");
+const { uses, people: users } = features.items.find((item) => item.id === "transactions.filter")!;
+check(
+  "features",
+  `${uses} ${users}`,
+  `${filtered.length} ${new Set(filtered.map((event) => event.actor)).size}`
+);
+check("pipeline", (await gateway.ask("pipeline", { to: Date.now() })).events, events.length);
+
 const [actor] = people;
 const theirs = events.filter((event) => event.actor === actor);
 await gateway.erase([actor]);
@@ -136,9 +201,9 @@ check(
 );
 
 check(
-  "real people's data was never touched",
-  ask("SELECT count() FROM bi_live.events"),
-  liveBefore
+  "nobody made up is among the real people",
+  ask("SELECT count() FROM bi_live.events WHERE actor IN (SELECT actor FROM bi_sim.events)"),
+  0
 );
 
 startedAt = performance.now();

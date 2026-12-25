@@ -12,16 +12,20 @@ export default async function AdminPage() {
     <>
       <PageHeader title="Admin" subtitle={`SIGNED IN AS ${ROLE_INFO[actor.role].label}`} />
       <Panel title="What you can open">
+        {can(actor.role, "analytics:read") ? (
+          <Link className={styles.link} href="/admin/behaviour">
+            <span className={styles.name}>Behaviour</span>
+            <span className={styles.detail}>
+              What people use, where they get stuck, and whether they come back
+            </span>
+          </Link>
+        ) : null}
         {can(actor.role, "team:manage") ? (
           <Link className={styles.link} href="/admin/team">
             <span className={styles.name}>Team</span>
             <span className={styles.detail}>Who can sign in, and what they can open</span>
           </Link>
-        ) : (
-          <p className={styles.detail}>
-            Nothing yet. The behaviour dashboards will appear here once they&rsquo;re ready.
-          </p>
-        )}
+        ) : null}
       </Panel>
     </>
   );

@@ -1,3 +1,4 @@
+import { QUERY_PARAMS, type QueryName } from "@contract/queries";
 import { SIGNATURE_HEADERS, signRequest } from "@contract/signing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -26,6 +27,9 @@ const deps = {
   erase: vi.fn(async () => {}),
   resetSimulation: vi.fn(async () => {}),
   status: vi.fn(async () => ({ events: 1 })),
+  answer: vi.fn(async (_dataset: string, name: QueryName, params: unknown) =>
+    name === "pipeline" ? {} : QUERY_PARAMS[name].parse(params)
+  ),
   now: () => NOW,
 };
 const gateway = createGateway(deps);
@@ -110,6 +114,31 @@ describe("events", () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     deps.publish.mockRejectedValueOnce(new Error("no broker"));
     expect((await call("/v1/events", { events: [event()] })).status).toBe(503);
+  });
+});
+
+describe("questions", () => {
+  const params = { days: 28, to: NOW };
+
+  it("answers known ones with values that fit", async () => {
+    expect((await call("/v1/query", { name: "pages", dataset: "live", params })).status).toBe(200);
+    expect(deps.answer).toHaveBeenCalledWith("live", "pages", params);
+    const refused = [
+      { name: "DROP TABLE events", dataset: "live", params },
+      { name: "pages", dataset: "system", params },
+      { name: "pages", dataset: "live", params: { days: "28", to: NOW } },
+      { name: "funnel", dataset: "live", params: { ...params, steps: [], withinHours: 24 } },
+    ];
+    for (const query of refused) expect((await call("/v1/query", query)).status).toBe(400);
+  });
+
+  it("keeps real people's data from the simulator", async () => {
+    const simulator = { client: "simulator", key: KEYS.simulator };
+    const ask = (dataset: string) =>
+      call("/v1/query", { name: "pages", dataset, params }, simulator);
+    expect((await ask("live")).status).toBe(403);
+    expect(deps.answer).not.toHaveBeenCalled();
+    expect((await ask("sim")).status).toBe(200);
   });
 });
 

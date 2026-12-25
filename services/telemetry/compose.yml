@@ -4,9 +4,8 @@ name: finance-telemetry
 
 x-service: &service
   image: finance-telemetry
-  build:
-    context: ../..
-    dockerfile: services/telemetry/Dockerfile
+  # Built below, once. Building it for each service at the same time can fail.
+  pull_policy: never
   # Comes back after a crash, but not when Docker starts.
   restart: on-failure:10
   read_only: true
@@ -57,9 +56,13 @@ services:
       timeout: 5s
       retries: 20
 
-  # Makes the topics and tables, then stops.
+  # Makes the topics and tables, then stops. Also builds the image the others share.
   setup:
     <<: *service
+    pull_policy: build
+    build:
+      context: ../..
+      dockerfile: services/telemetry/Dockerfile
     command: ["node", "dist/setup.mjs"]
     restart: "no"
     environment: &stores

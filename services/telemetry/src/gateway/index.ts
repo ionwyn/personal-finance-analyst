@@ -1,7 +1,9 @@
+import { QUERY_PARAMS, type QueryName, type QueryResults } from "@contract/queries";
 import { serve } from "@hono/node-server";
 
 import { createLagReader, createPublisher } from "../broker";
 import { databaseOf, type Dataset, EVENT_TOPICS, log, requireEnv } from "../platform";
+import { answer, pipeline, rowsFrom } from "../queries";
 import { createStore, erase, resetSimulation } from "../store";
 import { createGateway } from "./app";
 
@@ -28,6 +30,30 @@ async function status(dataset: Dataset) {
   return { ...Object.fromEntries(counts), waiting: waiting[EVENT_TOPICS[dataset]], deadLetters };
 }
 
+/** How the platform itself is doing: part from the queue, part from the tables. */
+async function pipelineAnswer(dataset: Dataset, to: number): Promise<QueryResults["pipeline"]> {
+  const [stored, waiting, deadLetters, size] = await Promise.all([
+    pipeline(rowsFrom(reader, dataset), to),
+    lag.read(),
+    lag.deadLetters(),
+    // The reader may only see the events, not how they are stored.
+    writer
+      .query({
+        query: `SELECT sum(bytes_on_disk) AS bytes FROM system.parts
+                WHERE active AND database = {database: String}`,
+        query_params: { database: databaseOf(dataset) },
+        format: "JSONEachRow",
+      })
+      .then((result) => result.json<{ bytes: string }>()),
+  ]);
+  return {
+    ...stored,
+    waiting: waiting[EVENT_TOPICS[dataset]],
+    deadLetters,
+    bytes: Number(size[0].bytes),
+  };
+}
+
 const app = createGateway({
   keys: {
     app: requireEnv("TELEMETRY_GATEWAY_KEY"),
@@ -37,6 +63,10 @@ const app = createGateway({
   erase: (dataset, actors) => erase(writer, dataset, actors),
   resetSimulation: () => resetSimulation(writer),
   status,
+  answer: (dataset, name: QueryName, params) =>
+    name === "pipeline"
+      ? pipelineAnswer(dataset, QUERY_PARAMS.pipeline.parse(params).to)
+      : answer(reader, dataset, name, params),
 });
 
 const server = serve({ fetch: app.fetch, port: 8088, hostname: "0.0.0.0" }, () =>

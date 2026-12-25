@@ -1,3 +1,4 @@
+import { type QueryName, querySchema } from "@contract/queries";
 import { MAX_PLATFORM_BATCH, type PlatformEvent, platformEventSchema } from "@contract/schema";
 import { verifyRequest } from "@contract/signing";
 import { Hono } from "hono";
@@ -23,6 +24,8 @@ export type GatewayDependencies = {
   erase: (dataset: Dataset, actors: string[]) => Promise<void>;
   resetSimulation: () => Promise<void>;
   status: (dataset: Dataset) => Promise<object>;
+  /** Throws a ZodError when the values don't fit the question. */
+  answer: (dataset: Dataset, name: QueryName, params: unknown) => Promise<unknown>;
   now?: () => number;
 };
 
@@ -113,6 +116,22 @@ export function createGateway(deps: GatewayDependencies) {
     if (c.get("client") !== "simulator") return c.json({ error: "Only for simulated data" }, 403);
     await deps.resetSimulation();
     return c.json({ ok: true });
+  });
+
+  /** Questions from the dashboards. The simulator only gets to ask about its own data. */
+  app.post("/v1/query", async (c) => {
+    const query = querySchema.safeParse(c.get("body"));
+    if (!query.success) return c.json({ error: "Unknown question" }, 400);
+    const { name, dataset, params } = query.data;
+    if (c.get("client") === "simulator" && dataset !== "sim") {
+      return c.json({ error: "Only for simulated data" }, 403);
+    }
+    try {
+      return c.json(await deps.answer(dataset, name, params));
+    } catch (error) {
+      if (error instanceof z.ZodError) return c.json({ error: "These values don't fit" }, 400);
+      throw error;
+    }
   });
 
   app.get("/v1/status", async (c) => c.json(await deps.status(c.get("dataset"))));

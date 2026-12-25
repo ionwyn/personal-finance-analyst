@@ -50,7 +50,18 @@ Nothing starts by itself, and only the gateway has a port, on `127.0.0.1:8088`.
 - **Nothing private is kept by accident.** Events that break the contract are counted and dropped by the
   gateway. Only messages the sink can't read are set aside, in `events.dlq.v1`.
 
-`npm --prefix services/telemetry run test:e2e` checks these against the running platform. It kills the sink
+## Questions
+
+The app's dashboards ask through `POST /v1/query`: a name from a fixed list, a dataset, and values that are checked
+before use. SQL never travels, and the account that answers can only read. The list is in
+`src/lib/telemetry/contract/queries.ts` and the SQL in `src/queries/`.
+
+`src/queries/recount.ts` works out the same answers from the raw events in plain TypeScript, slowly. The end-to-end
+test compares the two, so a mistake in the SQL shows up as a difference.
+
+## Checking all of it
+
+`npm --prefix services/telemetry run test:e2e` checks the promises and the answers against the running platform. It kills the sink
 halfway on purpose, and it replaces the simulated data.
 
 ## The simulator
