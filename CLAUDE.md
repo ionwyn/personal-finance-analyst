@@ -29,6 +29,7 @@ src/
           sync/             # POST: manual transaction sync
           balance/          # POST: manual balance refresh
       jobs/plaid-sync/      # GET|POST: cron endpoint (daily via Vercel)
+      jobs/demo-seed/       # GET|POST: daily reseed of the demo workspace (demo deployment only)
       webhooks/plaid/       # POST: Plaid webhook receiver
     app/                    # Protected pages (authenticated)
       page.tsx              # Dashboard

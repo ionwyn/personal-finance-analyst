@@ -275,6 +275,9 @@ x-cron-secret: $CRON_SECRET
 
 Vercel cron runs Plaid daily at 09:00 UTC and SnapTrade daily at 09:30 UTC.
 
+On the demo deployment those two do nothing, and `/api/jobs/demo-seed` (daily at 08:00 UTC) rebuilds
+the sample data. It needs `DEPLOYMENT_MODE=demo` and `CRON_SECRET`, and does nothing elsewhere.
+
 Health and metrics:
 
 - `/api/health/live`
