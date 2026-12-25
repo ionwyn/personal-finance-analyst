@@ -31,8 +31,10 @@ export async function createTables(store: ClickHouseClient, schemaPath: string) 
   }
 }
 
-/** A row of the `events` table. */
-export type EventRow = Omit<QueuedEvent, "props"> & {
+/** A row of the `events` table. Times are text: ClickHouse reads a bare number as seconds. */
+export type EventRow = Omit<QueuedEvent, "props" | "at" | "received"> & {
+  at: string;
+  received: string;
   target: string;
   detail: string;
   value: number;
@@ -63,8 +65,20 @@ const COLUMNS: Record<UsageEventName, (props: Props) => Columns> = {
   export_downloaded: (p) => ({ target: text(p.dataset) }),
 };
 
-export function toRow({ props, ...event }: QueuedEvent): EventRow {
-  return { ...event, target: "", detail: "", value: 0, scroll: 0, ...COLUMNS[event.name](props) };
+/** "2026-12-25 22:59:14.123", in UTC. */
+const timeText = (time: number) => new Date(time).toISOString().replace("T", " ").replace("Z", "");
+
+export function toRow({ props, at, received, ...event }: QueuedEvent): EventRow {
+  return {
+    ...event,
+    at: timeText(at),
+    received: timeText(received),
+    target: "",
+    detail: "",
+    value: 0,
+    scroll: 0,
+    ...COLUMNS[event.name](props),
+  };
 }
 
 /** Tables with rows about a single person, which "Delete" has to clear. */
@@ -99,12 +113,13 @@ export async function storeEvents(store: ClickHouseClient, dataset: Dataset, row
 
   const actors = [...new Set(rows.map((row) => row.actor))];
   const result = await store.query({
-    query: `SELECT DISTINCT toString(actor) AS actor FROM ${database}.erased
+    // Not "AS actor": ClickHouse would then compare the text with the ids, and find none.
+    query: `SELECT DISTINCT toString(actor) AS id FROM ${database}.erased
             WHERE actor IN {actors: Array(UUID)}`,
     query_params: { actors },
     format: "JSONEachRow",
   });
-  const erased = (await result.json<{ actor: string }>()).map((row) => row.actor);
+  const erased = (await result.json<{ id: string }>()).map((row) => row.id);
   if (erased.length > 0) await deleteActors(store, dataset, erased);
 }
 

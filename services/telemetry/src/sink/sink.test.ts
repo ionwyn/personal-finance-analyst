@@ -30,7 +30,15 @@ describe("reading messages", () => {
     expect(rows.get("sim")).toHaveLength(1);
     const { props, ...rest } = good;
     expect(rows.get("live")).toEqual([
-      { ...rest, target: props.form, detail: props.step, value: 0, scroll: 0 },
+      {
+        ...rest,
+        at: "2027-01-15 08:00:00.000",
+        received: "2027-01-15 08:00:01.000",
+        target: props.form,
+        detail: props.step,
+        value: 0,
+        scroll: 0,
+      },
     ]);
   });
 
