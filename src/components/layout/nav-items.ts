@@ -1,6 +1,7 @@
 import {
   Activity,
   ArrowLeftRight,
+  BookOpen,
   Calculator,
   CalendarClock,
   CalendarDays,
@@ -170,6 +171,14 @@ export const NAV_ENTRIES: NavEntry[] = [
     goKey: ",",
     privateOnly: true,
   },
+  {
+    key: "docs",
+    label: "Docs",
+    href: "/docs",
+    icon: BookOpen,
+    section: "Other",
+    goKey: "u",
+  },
 ];
 
 export function navEntriesFor(mode: "private" | "demo") {
@@ -215,6 +224,7 @@ const PHONE_TABS: [key: string, label: string][] = [
   ["calculator", "Calc"],
   ["supply-chain", "Chain"],
   ["sync", "Sync"],
+  ["docs", "Docs"],
 ];
 
 export function phoneTabsFor(mode: "private" | "demo") {

@@ -1,0 +1,23 @@
+---
+title: Budgets and goals
+category: Planning ahead
+order: 2
+summary: Monthly limits for categories and targets to save towards.
+routes: /app/budgets
+covers: src/app/app/budgets/, src/components/features/budgets/, src/lib/budgets/
+---
+
+## Budgets
+
+Give a category a monthly limit. The bar shows what you've spent so far and warns you as you get close (85% by default) and when you go over. You can change both levels with **Alert thresholds**.
+
+## Savings goals
+
+Set a target and dates. A goal can be tracked in one of two ways:
+
+- **Automatically**, from transfers to a savings destination you've set up, such as your brokerage.
+- **By hand**, where you update the saved amount yourself.
+
+## Where the data comes from
+
+Spending comes from your Plaid transactions, counted the same way as everywhere else. Automatic goals add up transfers that match the destination since the goal's start date. They track money moved, not what it's worth today.

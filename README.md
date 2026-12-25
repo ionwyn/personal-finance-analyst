@@ -10,18 +10,14 @@ The app syncs read-only banking data through Plaid and brokerage data through Sn
 
 <img width="2940" height="1550" alt="Screenshot 2026-05-19 at 10-16-15 WYN Financial Ltd  — Read-only finance terminal" src="https://github.com/user-attachments/assets/b21c7cfb-6e12-41ad-8f9d-d6cc6589e9c7" />
 
-## Features
+## Documentation
 
-- Plaid banking connection for Canadian transaction and balance data
-- SnapTrade brokerage connection for investment accounts, holdings, cash balances, and CAD-equivalent portfolio value
-- Dashboard with net worth, cashflow, recent transactions, category spend, and investment summary
-- Transactions view with search, date/category/account filters, CSV export, and transfer/savings/settlement exclusions
-- Spending Insight view for MTD/YTD category analysis
-- Biweekly pay-cycle tracking with recurring expense accruals and safe-to-sweep suggestions
-- Settings for paycheck anchors, employer patterns, recurring expenses, savings destinations, and settlement patterns
-- Public demo tenant seeded from local mock data
-- GitHub OAuth for private access, with optional email allowlist
-- Prometheus-style metrics, health checks, and Vercel cron sync jobs
+What each feature does, how its figures are worked out and where the data comes from is at
+**`/docs`** in the running app (also under **Other → Docs** in the menu). The pages are written in
+[`docs/guide`](docs/guide).
+
+In short: banking through Plaid, investments through SnapTrade, spending analysis, pay cycles,
+budgets, forecasts, a calendar, market research and an assistant, with a public demo on made-up data.
 
 ## Tech Stack
 
@@ -177,17 +173,6 @@ OTEL_TRACES_SAMPLER_ARG="1"
 POSTHOG_KEY=""                   # Also send usage events to PostHog
 ```
 
-## Planning, Recap and "For you"
-
-- **Planning** (`/app/plan`): a 30–90 day chequing forecast with a "can I afford it?" check, a debt
-  payoff comparison, and a long-term projection. Everything is an estimate from your own data, and
-  each page lists what it assumed.
-- **Monthly Recap** (`/app/recap`): a spending calendar, no-spend days and streaks, and what changed.
-- **For you** (dashboard): possible double charges, price increases, budgets running hot, a low
-  balance ahead, failing connections, and good news. Hidden items stay hidden.
-
-The forecast is only as good as its inputs: set your payday and confirm your regular bills first.
-
 ## Observability
 
 Everything here is free and runs on your machine:
@@ -226,6 +211,7 @@ npm run lint:fix         # ESLint autofix
 npm run format           # Prettier write
 npm run format:check     # Prettier check
 npm run typecheck        # TypeScript check
+npm run docs:check       # Were the guides updated with the code? (compares to origin/main)
 npm test                 # Vitest test suite
 npm run test:watch       # Vitest watch mode
 npm run test:db          # Money totals against a real database (set TEST_DATABASE_URL)
@@ -259,20 +245,7 @@ npm run eval:assistant-live:budget # Budget-only live assistant evals
 Assistant live evals are opt-in because they require local Ollama, a reachable
 database, and a `personal` tenant with data. They are not part of `npm test`.
 
-## Application Routes
-
-- `/` - marketing/sign-in landing page
-- `/signin` - GitHub OAuth sign-in
-- `/app` - main dashboard
-- `/app/accounts` - Plaid and SnapTrade account status
-- `/app/transactions` - searchable transaction table
-- `/app/spending-insight` - MTD/YTD category spend analysis
-- `/app/investments` - portfolio holdings and allocation
-- `/app/cycles` - current pay cycle and safe-to-sweep view
-- `/app/cycles/history` - historical pay cycles
-- `/app/settings` - private configuration for cycle rules and patterns
-
-Legal/static pages are available at `/privacy`, `/terms`, `/security`, and `/contact`.
+Legal pages are available at `/privacy`, `/terms`, `/security`, and `/contact`.
 
 ## Sync Jobs and APIs
 
@@ -300,7 +273,7 @@ or:
 x-cron-secret: $CRON_SECRET
 ```
 
-Vercel cron runs Plaid every 6 hours on the hour and SnapTrade every 6 hours at minute 30.
+Vercel cron runs Plaid daily at 09:00 UTC and SnapTrade daily at 09:30 UTC.
 
 Health and metrics:
 

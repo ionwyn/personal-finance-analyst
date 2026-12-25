@@ -1,0 +1,22 @@
+---
+title: Sync Health
+category: Your data
+order: 3
+summary: Whether your connections are updating, and what went wrong if not.
+routes: /app/sync
+covers: src/app/app/sync/, src/components/features/sync/, src/lib/sync/, src/app/api/jobs/
+---
+
+## What you see
+
+Each bank and brokerage with its status, last sync and success rate over 14 days, followed by the most recent runs and any error. It also shows today's Vala-Fi allowance.
+
+## When something needs attention
+
+- **A bank asks you to sign in again:** use **Re-authenticate** on [Accounts](accounts).
+- **A failed run:** try **Sync** again later. Banks have outages.
+- **Skipped:** another sync for that connection ran within the last 15 minutes.
+
+## Automatic syncing
+
+A scheduled job syncs banks and brokerages once a day. Plaid can also tell the app when new transactions are ready.

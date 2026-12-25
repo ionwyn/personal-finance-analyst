@@ -28,7 +28,7 @@ src/
         items/[itemId]/
           sync/             # POST: manual transaction sync
           balance/          # POST: manual balance refresh
-      jobs/plaid-sync/      # GET|POST: cron endpoint (6-hourly via Vercel)
+      jobs/plaid-sync/      # GET|POST: cron endpoint (daily via Vercel)
       webhooks/plaid/       # POST: Plaid webhook receiver
     app/                    # Protected pages (authenticated)
       page.tsx              # Dashboard
@@ -155,7 +155,7 @@ Positive = expense/debit. Negative = income/credit deposit. This is the Plaid co
 ### Sync Triggers
 
 - **Manual**: user clicks "Sync" on `/app/accounts`
-- **Scheduled**: Vercel cron → `POST /api/jobs/plaid-sync` every 6 hours
+- **Scheduled**: Vercel cron → `/api/jobs/plaid-sync` once a day (`vercel.json`)
 - **Webhook**: Plaid `SYNC_UPDATES_AVAILABLE` → `/api/webhooks/plaid`
 
 ### Dashboard Analytics (getDashboardData)
@@ -297,6 +297,11 @@ never invents: the server is the source of truth.
 - Tracing: `src/instrumentation.ts` and `lib/telemetry/`. Use `withSpan()`; attributes hold kinds
   and counts only, never amounts, merchants or text.
 - Usage events must be declared in `lib/telemetry/events.ts`; the server rejects anything else.
+
+## User Guides
+
+`docs/guide/*.md` is the public documentation at `/docs`. Update the matching guide in the same change
+as the feature, without being asked. The rules are in `AGENTS.md`, under "User guides must stay current".
 
 ## Development Notes
 
