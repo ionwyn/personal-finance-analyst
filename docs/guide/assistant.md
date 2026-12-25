@@ -21,6 +21,8 @@ Questions like "How much did I spend this month?", "Show transactions over $200 
 
 The app does all the arithmetic. The model only reads the figures it's given and puts them into words, and it sees at most 50 transaction rows for a question. After an answer, the app checks that every amount and percentage in it appears in that data. This catches invented numbers, but not a real number used in the wrong way, so check anything important.
 
+**The check doesn't run when web search is on**, because figures from the web aren't in your data.
+
 ## Where your data goes
 
 - **Local** (the default) uses a model running through [Ollama](https://ollama.com) on the machine that runs the app. Nothing is sent elsewhere.

@@ -4,7 +4,7 @@ category: Everyday money
 order: 3
 summary: Search, filter and export everything that went in or out.
 routes: /app/transactions
-covers: src/app/app/transactions/, src/components/features/transactions/, src/lib/transaction-export.ts
+covers: src/lib/analytics.ts, src/app/app/transactions/, src/components/features/transactions/, src/lib/transaction-export.ts
 ---
 
 ## What you can do

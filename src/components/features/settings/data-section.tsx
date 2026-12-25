@@ -95,7 +95,9 @@ export function DataSection({
   /** Where a dataset downloads from in the chosen format, or null if it can't. */
   function exportHref(dataset: (typeof DATASETS)[number]["id"]): string | null {
     if (dataset === "transactions") {
-      return format === "csv" ? `/api/transactions/export?from=${from}&to=${to}` : null;
+      return format === "csv"
+        ? `/api/transactions/export?from=${from}&to=${to}&untracked=include`
+        : null;
     }
     return format === "json" ? `/api/settings/backup?dataset=${dataset}` : null;
   }

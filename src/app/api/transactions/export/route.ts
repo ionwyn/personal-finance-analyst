@@ -43,6 +43,7 @@ export async function GET(request: Request) {
     pending: filterValue(params, "pending"),
     amountMin: filterValue(params, "amountMin"),
     amountMax: filterValue(params, "amountMax"),
+    includeUntracked: params.get("untracked") === "include",
   });
 
   return new Response(transactionRowsToCsv(rows), {

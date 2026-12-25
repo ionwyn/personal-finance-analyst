@@ -78,12 +78,12 @@ export function DocArticle({
             h2: ({ children }) => <h2 id={headingId(textOf(children))}>{children}</h2>,
             a: ({ href = "", children }) =>
               href.startsWith("http") ? (
-                <a href={href} target="_blank" rel="noreferrer">
+                <a href={encodeURI(href)} target="_blank" rel="noreferrer">
                   {children}
                 </a>
               ) : (
                 // Links between pages are written as "budgets"; app links start with "/".
-                <Link href={(/^[/#]/.test(href) ? href : `/docs/${href}`) as never}>
+                <Link href={encodeURI(/^[/#]/.test(href) ? href : `/docs/${href}`) as never}>
                   {children}
                 </Link>
               ),
@@ -94,7 +94,7 @@ export function DocArticle({
             ),
             img: ({ src, alt }) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={String(src)} alt={alt ?? ""} loading="lazy" />
+              <img src={encodeURI(String(src))} alt={alt ?? ""} loading="lazy" />
             ),
           }}
         >
