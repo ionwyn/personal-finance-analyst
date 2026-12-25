@@ -48,25 +48,43 @@ export const usageBatchSchema = z.object({
 
 export type UsageBatch = z.infer<typeof usageBatchSchema>;
 
-export async function isUsageAnalyticsEnabled(tenantId: string): Promise<boolean> {
-  const settings = await prisma.userSettings.findUnique({
-    where: { tenantId },
-    select: { usageAnalytics: true },
-  });
-  return settings?.usageAnalytics ?? true;
+/**
+ * The browser's id for a tab outlives "Delete", so on its own it could tie new events
+ * to copies of old ones held elsewhere. Mixed with the person's id, which "Delete"
+ * replaces, it can't.
+ */
+export function withPrivateSession(actorId: string, batch: UsageBatch): UsageBatch {
+  const sessionId = createHash("sha256")
+    .update(`${actorId}:${batch.sessionId}`)
+    .digest("hex")
+    .slice(0, 32);
+  return { ...batch, sessionId };
 }
 
-export async function recordUsage(tenantId: string, batch: UsageBatch) {
-  await prisma.usageEvent.createMany({
-    data: batch.events.map((event) => ({
-      tenantId,
-      name: event.name,
-      // The browser already normalizes, but the browser isn't trusted.
-      path: normalizePath(event.path),
-      props: event.props as Prisma.InputJsonValue,
-      sessionId: batch.sessionId,
-    })),
-  });
+/** Who a batch belongs to. `actorId` comes from `getActorId`, never from the browser. */
+export type UsageOwner = { tenantId: string; actorId: string };
+
+export async function recordUsage({ tenantId, actorId }: UsageOwner, batch: UsageBatch) {
+  try {
+    await prisma.usageEvent.createMany({
+      data: batch.events.map((event) => ({
+        tenantId,
+        actorId,
+        name: event.name,
+        // The browser already normalizes, but the browser isn't trusted.
+        path: normalizePath(event.path),
+        props: event.props as Prisma.InputJsonValue,
+        sessionId: batch.sessionId,
+      })),
+    });
+    return true;
+  } catch (error) {
+    // Their data was erased while this batch was on its way, and the id with it.
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003") {
+      return false;
+    }
+    throw error;
+  }
 }
 
 /** Deletes usage events past their retention period. Called by the daily cron. */
@@ -76,25 +94,29 @@ export async function pruneUsage(now: Date = new Date()) {
   return count;
 }
 
-// ─── Optional PostHog copy ──────────────────────────────────────────────────
+// ─── Copies that leave this database ────────────────────────────────────────
 
 export function isPostHogConfigured() {
   return Boolean(process.env.POSTHOG_KEY);
 }
 
+/** Who else receives usage data here. Shown to people before they agree. */
+export type UsageRecipients = { vercel: boolean; postHog: boolean };
+
+export function getUsageRecipients(): UsageRecipients {
+  // Vercel's scripts only exist on Vercel; elsewhere they would just 404.
+  return { vercel: Boolean(process.env.VERCEL), postHog: isPostHogConfigured() };
+}
+
 /**
  * Sends the same allowlisted events to PostHog when a key is set. This happens
  * on the server, so PostHog never sees the visitor's IP address or browser, and
- * the workspace appears only as a salted hash.
+ * the person appears only as their random id.
  */
-export async function forwardToPostHog(tenantId: string, batch: UsageBatch) {
+export async function forwardToPostHog(actorId: string, batch: UsageBatch) {
   const apiKey = process.env.POSTHOG_KEY;
   if (!apiKey) return;
 
-  const distinctId = createHash("sha256")
-    .update(`${process.env.NEXTAUTH_SECRET ?? ""}:${tenantId}`)
-    .digest("hex")
-    .slice(0, 32);
   const host = (process.env.POSTHOG_HOST || "https://us.i.posthog.com").replace(/\/$/, "");
   const timestamp = new Date().toISOString();
 
@@ -109,7 +131,7 @@ export async function forwardToPostHog(tenantId: string, batch: UsageBatch) {
           timestamp,
           properties: {
             ...(event.props as object),
-            distinct_id: distinctId,
+            distinct_id: actorId,
             $session_id: batch.sessionId,
             $pathname: normalizePath(event.path),
             $process_person_profile: false,
@@ -130,18 +152,27 @@ export async function forwardToPostHog(tenantId: string, batch: UsageBatch) {
 export type UsageSummary = {
   days: number;
   totalEvents: number;
+  /** Recorded for the whole workspace, before tracking was per person. */
+  olderWorkspaceEvents: number;
   topPages: { path: string; views: number }[];
   /** 75th percentile per metric, which is how Google grades these. */
   vitals: { metric: WebVitalName; p75: number; samples: number }[];
   assistant: { asked: number; up: number; down: number };
 };
 
-export async function getUsageSummary(tenantId: string, days = 30): Promise<UsageSummary> {
+/** What has been recorded about one person. Nobody else sharing the workspace is in it. */
+export async function getUsageSummary(
+  userId: string,
+  tenantId: string,
+  days = 30
+): Promise<UsageSummary> {
   const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
-  const where = { tenantId, createdAt: { gte: since } };
+  const own = { actor: { userId } };
+  const where = { ...own, createdAt: { gte: since } };
 
-  const [totalEvents, pages, vitals, asked, ratings] = await Promise.all([
-    prisma.usageEvent.count({ where }),
+  const [totalEvents, olderWorkspaceEvents, pages, vitals, asked, ratings] = await Promise.all([
+    prisma.usageEvent.count({ where: own }),
+    prisma.usageEvent.count({ where: { tenantId, actorId: null } }),
     prisma.usageEvent.groupBy({
       by: ["path"],
       where: { ...where, name: "page_view" },
@@ -154,7 +185,8 @@ export async function getUsageSummary(tenantId: string, days = 30): Promise<Usag
              percentile_cont(0.75) WITHIN GROUP (ORDER BY (props->>'value')::float) AS p75,
              count(*) AS samples
       FROM "UsageEvent"
-      WHERE "tenantId" = ${tenantId} AND "createdAt" >= ${since} AND name = 'web_vital'
+      JOIN "TelemetryIdentity" USING ("actorId")
+      WHERE "userId" = ${userId} AND "UsageEvent"."createdAt" >= ${since} AND name = 'web_vital'
       GROUP BY 1`,
     prisma.usageEvent.count({ where: { ...where, name: "assistant_asked" } }),
     prisma.usageEvent.findMany({
@@ -169,6 +201,7 @@ export async function getUsageSummary(tenantId: string, days = 30): Promise<Usag
   return {
     days,
     totalEvents,
+    olderWorkspaceEvents,
     topPages: pages.map((p) => ({ path: p.path ?? "/", views: p._count._all })),
     vitals: WEB_VITALS.flatMap((metric) => {
       const row = vitals.find((v) => v.metric === metric);

@@ -76,6 +76,12 @@ enum AccessAuditAction {
   REVOKED
 }
 
+enum TelemetryConsentAction {
+  ENABLED
+  DISABLED
+  ERASED
+}
+
 model Tenant {
   id        String     @id @default(cuid())
   slug      String     @unique
@@ -135,6 +141,9 @@ model User {
   accounts   Account[]
   sessions   Session[]
   plaidItems PlaidItem[]
+
+  telemetryIdentity TelemetryIdentity?
+  telemetryConsents TelemetryConsentLog[]
 
   @@index([tenantId])
 }
@@ -978,8 +987,9 @@ model UserSettings {
   budgetWarnPct           Int       @default(85)
   budgetAlarmPct          Int       @default(100)
   budgetRollForward       Boolean   @default(false)
-  // Lets the app record which screens get used, in this database only.
-  usageAnalytics          Boolean   @default(true)
+  // Replaced by TelemetryIdentity, which is per person and off by default. Hidden
+  // from the client so nothing can read it; drop it in a later release.
+  usageAnalytics          Boolean   @default(true) @ignore
   createdAt               DateTime  @default(now())
   updatedAt               DateTime  @updatedAt
 
@@ -1046,15 +1056,52 @@ model InsightDismissal {
 model UsageEvent {
   id        String   @id @default(cuid())
   tenantId  String
+  // Null only on events from before tracking became opt-in, when they were
+  // recorded for the whole workspace and can't be tied to a person.
+  actorId   String?
   name      String
   path      String?
   props     Json?
   sessionId String
   createdAt DateTime @default(now())
 
-  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  actor  TelemetryIdentity? @relation(fields: [actorId], references: [actorId], onDelete: Cascade)
 
   @@index([tenantId, createdAt])
+  @@index([actorId, createdAt])
+}
+
+// Whether one person agreed to usage tracking. No row means they were never
+// asked, which counts as no. `actorId` is the only name their events carry, and
+// this row is the only link from it back to them.
+model TelemetryIdentity {
+  userId        String   @id
+  actorId       String   @unique @default(uuid())
+  enabled       Boolean  @default(false)
+  // What they were told when they decided (POLICY_VERSION in lib/telemetry/events.ts).
+  policyVersion Int
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  events UsageEvent[]
+}
+
+// Every decision about tracking. Rows are only ever added. It never holds an
+// actorId, or erasing someone's data would leave the old one behind here.
+model TelemetryConsentLog {
+  id            String                 @id @default(cuid())
+  userId        String
+  action        TelemetryConsentAction
+  policyVersion Int
+  // Where they decided: "settings" or "invitation".
+  source        String
+  createdAt     DateTime               @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }
 
 // ─── Market data cache (provider-neutral) ─────────────────────────────────

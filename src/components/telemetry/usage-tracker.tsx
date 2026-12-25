@@ -18,14 +18,14 @@ function reportVital(metric: { name: string; value: number }) {
   });
 }
 
-/** Records page views and page speed. Mounted only when the user allows it. */
+/** Records page views and page speed. Mounted only with consent. */
 export function UsageTracker() {
   const pathname = usePathname();
 
   useEffect(() => {
     setTrackingEnabled(true);
     const onHide = () => {
-      if (document.visibilityState === "hidden") flush();
+      if (document.visibilityState === "hidden") flush(true);
     };
     document.addEventListener("visibilitychange", onHide);
     return () => {

@@ -1,17 +1,17 @@
 "use client";
 
+import { Download } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { describeRecipients, useTelemetry } from "@/components/telemetry/telemetry-provider";
 import { Panel, Switch } from "@/components/ui";
 import { requestApi } from "@/lib/client-api";
-import { setTrackingEnabled } from "@/lib/telemetry/client";
-import { USAGE_RETENTION_DAYS, type WebVitalName } from "@/lib/telemetry/events";
+import { dropQueue } from "@/lib/telemetry/client";
+import { USAGE_EVENT_INFO, USAGE_RETENTION_DAYS, type WebVitalName } from "@/lib/telemetry/events";
 import type { UsageSummary } from "@/lib/telemetry/usage";
 
 import { ErrorLine } from "./settings-form";
 import styles from "./settings.module.scss";
-
-type UsageResponse = { summary: UsageSummary; sharedWithPostHog: boolean };
 
 /** Google's "good" thresholds, and what each metric means in plain words. */
 const VITALS: Record<WebVitalName, { label: string; good: number }> = {
@@ -27,91 +27,76 @@ function formatVital(metric: WebVitalName, value: number) {
   return value >= 1000 ? `${(value / 1000).toFixed(1)} s` : `${Math.round(value)} ms`;
 }
 
-export function UsageAnalyticsPanel({
-  initialEnabled,
-  isDemo,
-}: {
-  initialEnabled: boolean;
-  isDemo: boolean;
-}) {
-  const [enabled, setEnabled] = useState(initialEnabled);
-  const [usage, setUsage] = useState<UsageResponse | null>(null);
+export function UsageAnalyticsPanel() {
+  const { enabled, recipients, decide } = useTelemetry();
+  const [summary, setSummary] = useState<UsageSummary | null>(null);
+  const [erasures, setErasures] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Loads again after a deletion.
   useEffect(() => {
-    if (isDemo) return;
     let cancelled = false;
     requestApi("/api/telemetry")
       .then((response) => response.json())
-      .then((data: UsageResponse) => {
-        if (!cancelled) setUsage(data);
+      .then((data: UsageSummary) => {
+        if (!cancelled) setSummary(data);
       })
       .catch(() => {
-        if (!cancelled) setError("Couldn't load usage history.");
+        if (!cancelled) setError("Couldn't load your usage history.");
       });
     return () => {
       cancelled = true;
     };
-  }, [isDemo]);
+  }, [erasures]);
 
-  async function toggle(next: boolean) {
-    setEnabled(next);
-    setError(null);
-    try {
-      await requestApi("/api/settings/user-settings", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ usageAnalytics: next }),
-      });
-      setTrackingEnabled(next);
-    } catch {
-      setEnabled(!next);
-      setError("Couldn't save that. Try again.");
-    }
-  }
-
-  async function clearHistory() {
+  async function run(work: () => Promise<unknown>, failure: string) {
+    if (busy) return;
     setBusy(true);
     setError(null);
     try {
-      await requestApi("/api/telemetry", { method: "DELETE" });
-      setUsage((current) =>
-        current
-          ? {
-              ...current,
-              summary: {
-                ...current.summary,
-                totalEvents: 0,
-                topPages: [],
-                vitals: [],
-                assistant: { asked: 0, up: 0, down: 0 },
-              },
-            }
-          : current
-      );
+      await work();
     } catch {
-      setError("Couldn't clear the history. Try again.");
+      setError(failure);
     } finally {
       setBusy(false);
     }
   }
 
-  const summary = usage?.summary;
-  const hasHistory = Boolean(summary && summary.totalEvents > 0);
+  const toggle = (next: boolean) =>
+    run(
+      () => decide(next, "settings"),
+      `Couldn't save that. Tracking is still ${next ? "off" : "on"}. Try again.`
+    );
+
+  function erase() {
+    const question = [
+      "Delete everything recorded about how you use the app? This can't be undone.",
+      summary?.olderWorkspaceEvents
+        ? "It includes older records that belong to everyone in this workspace."
+        : null,
+      enabled ? "Tracking stays on. To stop it, turn it off as well." : null,
+    ];
+    if (!window.confirm(question.filter(Boolean).join("\n\n"))) return;
+    void run(async () => {
+      dropQueue();
+      await requestApi("/api/telemetry", { method: "DELETE" });
+      setErasures((count) => count + 1);
+    }, "Couldn't delete it. Try again.");
+  }
+
+  const older = summary?.olderWorkspaceEvents ?? 0;
+  const stored = (summary?.totalEvents ?? 0) + older;
 
   return (
-    <Panel title="Usage analytics" meta={enabled ? "ON" : "OFF"}>
+    <Panel title="Usage tracking" meta={enabled ? "ON" : "OFF"}>
       <div className={styles.row}>
         <div className={styles.rowLabel}>
-          <div className={styles.rowTitle}>Record how the app is used</div>
+          <div className={styles.rowTitle}>Record how I use the app</div>
           <div className={styles.rowDesc}>
-            Pages opened, page speed, and which features get used.{" "}
-            {usage?.sharedWithPostHog
-              ? "Saved in your own database, with an anonymous copy sent to PostHog."
-              : "Saved in your own database and sent nowhere else."}{" "}
-            Never includes amounts, merchants, symbols, or anything you type. Deleted after{" "}
-            {USAGE_RETENTION_DAYS} days.
+            Off unless you turn it on, and only for you, even if you share this workspace.{" "}
+            {describeRecipients(recipients)} Deleted from the database after {USAGE_RETENTION_DAYS}{" "}
+            days.
           </div>
         </div>
         <div className={styles.rowControl}>
@@ -121,53 +106,86 @@ export function UsageAnalyticsPanel({
         </div>
       </div>
 
-      {summary && hasHistory ? (
-        <>
-          <div className={styles.usageGrid}>
-            <div>
-              <div className={styles.usageHead}>Most visited · last {summary.days} days</div>
-              <ul className={styles.usageList}>
-                {summary.topPages.map((page) => (
-                  <li key={page.path}>
-                    <span>{page.path}</span>
-                    <span>{page.views}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <div className={styles.usageHead}>Page speed · slower than 3 in 4 visits</div>
-              <ul className={styles.usageList}>
-                {summary.vitals.map((vital) => (
-                  <li key={vital.metric}>
-                    <span>{VITALS[vital.metric].label}</span>
-                    <span className={vital.p75 <= VITALS[vital.metric].good ? "pos" : "neg"}>
-                      {formatVital(vital.metric, vital.p75)}
-                    </span>
-                  </li>
-                ))}
-                {summary.assistant.asked > 0 ? (
-                  <li>
-                    <span>Assistant questions (helpful / not)</span>
-                    <span>
-                      {summary.assistant.asked} ({summary.assistant.up} / {summary.assistant.down})
-                    </span>
-                  </li>
-                ) : null}
-              </ul>
+      <details className={styles.usageDetails}>
+        <summary>Exactly what&rsquo;s recorded</summary>
+        <ul>
+          {Object.entries(USAGE_EVENT_INFO).map(([name, description]) => (
+            <li key={name}>{description}</li>
+          ))}
+        </ul>
+        <p>
+          Each record also has the time, the kind of page you were on, and two random IDs: one for
+          you and one for the browser tab. Amounts, merchants, holdings, account names and anything
+          you type are never recorded.
+        </p>
+      </details>
+
+      {summary && summary.totalEvents > 0 ? (
+        <div className={styles.usageGrid}>
+          <div>
+            <div className={styles.usageHead}>Most visited · last {summary.days} days</div>
+            <ul className={styles.usageList}>
+              {summary.topPages.map((page) => (
+                <li key={page.path}>
+                  <span>{page.path}</span>
+                  <span>{page.views}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <div className={styles.usageHead}>Page speed · slower than 3 in 4 visits</div>
+            <ul className={styles.usageList}>
+              {summary.vitals.map((vital) => (
+                <li key={vital.metric}>
+                  <span>{VITALS[vital.metric].label}</span>
+                  <span className={vital.p75 <= VITALS[vital.metric].good ? "pos" : "neg"}>
+                    {formatVital(vital.metric, vital.p75)}
+                  </span>
+                </li>
+              ))}
+              {summary.assistant.asked > 0 ? (
+                <li>
+                  <span>Assistant questions (helpful / not)</span>
+                  <span>
+                    {summary.assistant.asked} ({summary.assistant.up} / {summary.assistant.down})
+                  </span>
+                </li>
+              ) : null}
+            </ul>
+          </div>
+        </div>
+      ) : null}
+
+      {summary ? (
+        <div className={styles.row}>
+          <div className={styles.rowLabel}>
+            <div className={styles.rowTitle}>Your usage data</div>
+            <div className={styles.rowDesc}>
+              {summary.totalEvents === 1 ? "1 record" : `${summary.totalEvents} records`} about you.
+              {older > 0
+                ? ` ${older} older ones were recorded for the whole workspace, before this was a personal choice.`
+                : null}
+              {stored > 0 && (recipients.vercel || recipients.postHog)
+                ? " Copies already sent elsewhere can't be deleted from here, but they no longer lead back to you once this is."
+                : null}
             </div>
           </div>
-          <div className={styles.row}>
-            <div className={styles.rowLabel}>
-              <div className={styles.rowDesc}>{summary.totalEvents} events recorded.</div>
-            </div>
-            <div className={styles.rowControl}>
-              <button className="btn btn-sm" type="button" disabled={busy} onClick={clearHistory}>
-                {busy ? "Clearing…" : "Clear history"}
-              </button>
-            </div>
+          <div className={styles.rowControl}>
+            <a className="btn btn-sm" href="/api/telemetry/export" download>
+              <Download size={11} />
+              Download
+            </a>
+            <button
+              className="btn btn-sm"
+              type="button"
+              disabled={busy || stored === 0}
+              onClick={erase}
+            >
+              Delete
+            </button>
           </div>
-        </>
+        </div>
       ) : null}
       <ErrorLine error={error} />
     </Panel>

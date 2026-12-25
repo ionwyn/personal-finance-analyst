@@ -57,7 +57,9 @@ export const getUserTenant = cache(async (userId: string) => {
 
   const tenant = await prisma.tenant.upsert({
     where: { slug },
-    update: {},
+    // Changes nothing, but it can't be empty: Prisma then looks first and inserts
+    // after, and two requests arriving together would both try to create it.
+    update: { slug },
     create: { slug, name, kind: TenantKind.PERSONAL },
   });
   await prisma.user.update({ where: { id: userId }, data: { tenantId: tenant.id } });

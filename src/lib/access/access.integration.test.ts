@@ -47,14 +47,9 @@ function signIn(
 }
 
 describe.skipIf(!databaseUrl)("access against a real database", () => {
-  let hadPersonal = false;
-
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.stubEnv("OWNER_EMAIL", at("owner"));
     vi.stubEnv("ADMIN_EMAILS", `${at("owner")},${at("partner")}`);
-    hadPersonal ||= Boolean(
-      await prisma.tenant.findUnique({ where: { slug: PERSONAL_TENANT_SLUG } })
-    );
   });
 
   afterEach(async () => {
@@ -63,7 +58,7 @@ describe.skipIf(!databaseUrl)("access against a real database", () => {
     await prisma.tenant.deleteMany({ where: { slug: { in: users.map((u) => `user-${u.id}`) } } });
     await prisma.accessGrant.deleteMany({ where: { email: { endsWith: domain } } });
     await prisma.accessAudit.deleteMany({ where: { targetEmail: { endsWith: domain } } });
-    if (!hadPersonal) await prisma.tenant.deleteMany({ where: { slug: PERSONAL_TENANT_SLUG } });
+    // The shared workspace stays: other test files running at the same time use it.
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
   });
@@ -94,6 +89,13 @@ describe.skipIf(!databaseUrl)("access against a real database", () => {
     } finally {
       await prisma.plaidItem.delete({ where: { id: item.id } });
     }
+  });
+
+  it("creates one workspace when several requests arrive together", async () => {
+    await grantAccess(owner, { email: at("analyst"), role: "ANALYST" });
+    const { id } = await newUser("analyst");
+    const tenants = await Promise.all(Array.from({ length: 8 }, () => getUserTenant(id)));
+    expect(new Set(tenants.map((tenant) => tenant?.id)).size).toBe(1);
   });
 
   it("moves someone out of the owner's workspace once they are only on the team", async () => {

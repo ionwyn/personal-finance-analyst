@@ -759,7 +759,39 @@
   }
 }
 
-// ─── Data & Account: usage analytics ───
+// ─── Data & Account: usage tracking ───
+.anchor {
+  // Keeps the panel clear of the sticky bars when a link jumps to it. Phones have
+  // three: the title, the page tabs and the settings sections.
+  scroll-margin-top: 72px;
+
+  @include respond-to("sm") {
+    scroll-margin-top: 184px;
+  }
+}
+
+.usageDetails {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-3);
+
+  summary {
+    cursor: pointer;
+    color: var(--text-2);
+  }
+
+  ul {
+    margin: 10px 0;
+    padding-left: 18px;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
 .usageGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));

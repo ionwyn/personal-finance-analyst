@@ -189,8 +189,12 @@ Open `http://localhost:3001` and choose Explore → Tempo. Traces cover page loa
 database queries, syncs, and each step of an assistant answer. Amounts, merchants, search text and
 tokens are removed before anything leaves the app. Log lines carry the matching `trace_id`.
 
-Usage analytics (which pages and features get used, and page speed) go to your own `UsageEvent`
-table for 180 days. View, clear or turn them off in Settings → Data.
+Usage tracking (which pages and features get used, and page speed) is **off until each person turns
+it on**, in Settings → Data & Account or the one-time invitation. The same switch controls Vercel Analytics,
+Speed Insights and PostHog. Events go to `UsageEvent` for 180 days under a random `actorId`; only
+`TelemetryIdentity` links that to a person, and "Delete" replaces it. When you record something new, or
+share it with someone new, raise `POLICY_VERSION` in `src/lib/telemetry/events.ts`: everyone is then
+asked again.
 
 ## Backups
 
@@ -297,7 +301,8 @@ Core tenant-scoped tables include:
 - `AccessGrant`, `AccessAudit` for who may sign in, their role, and a record of changes
 - `PlaidItem`, `PlaidAccount`, `PlaidTransaction`, `BalanceSnapshot`, `SyncRun`
 - `SnapTradeConnection`, `SnapTradeAccount`, `SnapTradePosition`, `SnapTradeCashBalance`, `SnapTradeSyncRun`
-- `Debt`, `FinancialPlan`, `InsightDismissal`, `UsageEvent`
+- `Debt`, `FinancialPlan`, `InsightDismissal`
+- `UsageEvent`, `TelemetryIdentity`, `TelemetryConsentLog` for usage tracking and who agreed to it
 - `PayCycle`, `RecurringExpense`, `SavingsDestination`, `SettlementPattern`, `UserSettings`
 
 Plaid access tokens and optional SnapTrade user secrets are encrypted with AES-256-GCM.
