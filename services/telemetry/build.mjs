@@ -1,4 +1,7 @@
 import { build } from "esbuild";
+import { readFileSync } from "node:fs";
+
+const { dependencies } = JSON.parse(readFileSync("package.json", "utf8"));
 
 await build({
   entryPoints: {
@@ -14,8 +17,7 @@ await build({
   format: "esm",
   tsconfig: "tsconfig.json",
   sourcemap: "linked",
-  // Some libraries still call require(), which an ES module doesn't have.
-  banner: {
-    js: 'import { createRequire as makeRequire } from "node:module"; const require = makeRequire(import.meta.url);',
-  },
+  // Libraries stay in node_modules, since some load files from their own folder. zod is
+  // bundled, because the contract outside this package couldn't find it otherwise.
+  external: Object.keys(dependencies).filter((name) => name !== "zod"),
 });
