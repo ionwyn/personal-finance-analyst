@@ -306,7 +306,13 @@ export function CalculatorView({ data }: { data: CalculatorData }) {
                 onChange={(event) => setName(event.target.value)}
                 value={name}
               />
-              <Button variant="primary" size="sm" icon={<Save size={13} />} onClick={save}>
+              <Button
+                variant="primary"
+                size="sm"
+                icon={<Save size={13} />}
+                data-track="calculator.save"
+                onClick={save}
+              >
                 {activeSavedId ? "Update" : "Save"}
               </Button>
             </div>

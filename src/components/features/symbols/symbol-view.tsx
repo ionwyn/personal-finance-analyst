@@ -76,7 +76,13 @@ function WatchToggle({
 
   return (
     <>
-      <button type="button" className="sym-watch-btn" onClick={toggle} disabled={busy}>
+      <button
+        type="button"
+        className="sym-watch-btn"
+        data-track={onWatchlist ? "watchlist.remove" : "watchlist.add"}
+        onClick={toggle}
+        disabled={busy}
+      >
         {onWatchlist ? <EyeOff size={11} /> : <Eye size={11} />}
         {onWatchlist ? "UNWATCH" : "WATCH"}
       </button>

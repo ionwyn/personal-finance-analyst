@@ -39,6 +39,7 @@ export function SyncAllButton({
   return (
     <>
       <Button
+        data-track="account.sync"
         onClick={syncAll}
         disabled={busy}
         icon={<RefreshCcw size={12} className={busy ? "spin" : undefined} />}

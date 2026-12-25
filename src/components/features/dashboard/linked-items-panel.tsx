@@ -10,7 +10,7 @@ export function LinkedItemsPanel({ data }: { data: DashboardData }) {
   if (!data.plaidItems.length) return null;
 
   return (
-    <div className="panel">
+    <div className="panel" data-widget="dashboard.accounts">
       <div className="panel-head">
         <div className="panel-title">Linked items</div>
         <Link

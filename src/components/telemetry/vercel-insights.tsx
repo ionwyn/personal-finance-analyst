@@ -4,7 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
 import { isTrackingEnabled } from "@/lib/telemetry/client";
-import { normalizePath } from "@/lib/telemetry/paths";
+import { normalizePath } from "@/lib/telemetry/contract/paths";
 
 /**
  * Page-view and web-vitals reporting on Vercel. URLs here can carry search text,

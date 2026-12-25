@@ -116,7 +116,7 @@ function healthColor(score: number) {
 function HealthPanel({ report }: { report: HealthReport }) {
   if (report.score === null) return null;
   return (
-    <Panel title="Financial health" meta={`${report.score} / 100`} flush>
+    <Panel title="Financial health" widget="plan.health" meta={`${report.score} / 100`} flush>
       <div className={styles.health}>
         {report.checks.map((check) => (
           <div key={check.id} className={styles.healthCheck}>

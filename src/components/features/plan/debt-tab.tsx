@@ -16,6 +16,7 @@ import {
   simulatePayoff,
 } from "@/lib/planning/debt";
 import type { PlanDebt, PlanSettings } from "@/lib/planning/getPlanData";
+import { formSubmitted } from "@/lib/telemetry/capture";
 import { track } from "@/lib/telemetry/client";
 
 import { NumberField } from "./fields";
@@ -171,17 +172,26 @@ export function DebtTab({
       aprPct: draft.apr,
       minPayment: draft.min,
     });
-    if (saved) setDraft(null);
+    if (saved) {
+      formSubmitted("debt");
+      setDraft(null);
+    }
   }
 
   return (
     <>
       <Panel
         title="What you owe"
+        widget="plan.debts"
         flush
         actions={
           canSave ? (
-            <Button size="sm" icon={<Plus size={11} />} onClick={() => setDraft(EMPTY_DEBT)}>
+            <Button
+              size="sm"
+              icon={<Plus size={11} />}
+              data-track="debt.new"
+              onClick={() => setDraft(EMPTY_DEBT)}
+            >
               Add a debt
             </Button>
           ) : null
@@ -248,7 +258,7 @@ export function DebtTab({
           </div>
         ))}
         {draft ? (
-          <div className={styles.debtRow}>
+          <div className={styles.debtRow} data-form="debt">
             <div className={styles.field}>
               <label className={styles.fieldLabel} htmlFor="new-debt-name">
                 Name

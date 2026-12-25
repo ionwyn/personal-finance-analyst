@@ -136,7 +136,7 @@ export function ForecastTab({
       </Panel>
 
       <div className={styles.split}>
-        <Panel title="Can I afford it?">
+        <Panel title="Can I afford it?" widget="plan.afford">
           <div className={styles.fields}>
             <NumberField
               label="It costs"

@@ -7,6 +7,7 @@ import { Trash2 } from "lucide-react";
 import { Button, IconButton, Panel } from "@/components/ui";
 import type { SettingsData } from "@/lib/cycles/getSettings";
 import { FREQUENCIES } from "@/lib/cycles/types";
+import { formSubmitted } from "@/lib/telemetry/capture";
 
 import { ErrorLine, INPUT_STYLE, LABEL_STYLE, NUMBER_INPUT_STYLE, postJSON } from "./settings-form";
 import styles from "./settings.module.scss";
@@ -61,9 +62,7 @@ export function RecurringExpensesSection({
     if (!expense) return;
     const value = edits[id]?.[field] ?? "";
     const original =
-      field === "nextDueDate"
-        ? toDateInput(expense.nextDueDate)
-        : (expense.merchantPattern ?? "");
+      field === "nextDueDate" ? toDateInput(expense.nextDueDate) : (expense.merchantPattern ?? "");
     if (value === original) return;
     try {
       await postJSON(`/api/settings/recurring-expenses/${id}`, "PATCH", {
@@ -99,7 +98,14 @@ export function RecurringExpensesSection({
         nextDueDate: draft.nextDueDate || null,
         confirmed: true,
       });
-      setDraft({ name: "", merchantPattern: "", amount: "", frequency: "monthly", nextDueDate: "" });
+      formSubmitted("recurring-expense");
+      setDraft({
+        name: "",
+        merchantPattern: "",
+        amount: "",
+        frequency: "monthly",
+        nextDueDate: "",
+      });
       router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to create recurring expense.");
@@ -185,9 +191,7 @@ export function RecurringExpensesSection({
                   <td style={{ width: 130 }}>
                     <input
                       type="date"
-                      style={
-                        focusedCell === cellKey("due") ? CELL_INPUT_FOCUS : CELL_INPUT
-                      }
+                      style={focusedCell === cellKey("due") ? CELL_INPUT_FOCUS : CELL_INPUT}
                       value={edits[e.id]?.nextDueDate ?? ""}
                       onFocus={() => setFocusedCell(cellKey("due"))}
                       onChange={(ev) =>
@@ -222,7 +226,7 @@ export function RecurringExpensesSection({
         </table>
       )}
 
-      <div className={`${styles.addRow} ${styles.addRowRecurring}`}>
+      <div className={`${styles.addRow} ${styles.addRowRecurring}`} data-form="recurring-expense">
         <label style={LABEL_STYLE}>
           Name
           <input

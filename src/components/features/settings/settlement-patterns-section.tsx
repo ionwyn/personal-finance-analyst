@@ -6,6 +6,7 @@ import { Trash2 } from "lucide-react";
 
 import { Button, IconButton, Panel } from "@/components/ui";
 import type { SettingsData } from "@/lib/cycles/getSettings";
+import { formSubmitted } from "@/lib/telemetry/capture";
 
 import { ErrorLine, INPUT_STYLE, LABEL_STYLE, postJSON } from "./settings-form";
 import styles from "./settings.module.scss";
@@ -32,6 +33,7 @@ export function SettlementPatternsSection({
         label: draft.label.trim(),
         matchPattern: draft.matchPattern.trim(),
       });
+      formSubmitted("settlement-pattern");
       setDraft({ label: "", matchPattern: "" });
       router.refresh();
     } catch (e) {
@@ -87,7 +89,7 @@ export function SettlementPatternsSection({
         </table>
       )}
 
-      <div className={`${styles.addRow} ${styles.addRowSettlement}`}>
+      <div className={`${styles.addRow} ${styles.addRowSettlement}`} data-form="settlement-pattern">
         <label style={LABEL_STYLE}>
           Label
           <input

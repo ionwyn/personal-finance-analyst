@@ -14,7 +14,7 @@ export function RecentTransactionsPanel({
   isDemo: boolean;
 }) {
   return (
-    <div className="panel">
+    <div className="panel" data-widget="dashboard.transactions">
       <div className="panel-head">
         <div className="panel-title">Recent transactions</div>
         {!isDemo ? (

@@ -22,14 +22,32 @@ import * as exportRoute from "@/app/api/telemetry/export/route";
 import * as telemetryRoute from "@/app/api/telemetry/route";
 import { prisma } from "@/lib/prisma";
 import { exportUsage, getActorId, getConsent, setConsent } from "@/lib/telemetry/consent";
-import { recordUsage, type UsageSummary } from "@/lib/telemetry/usage";
+import { EVENT_VERSION } from "@/lib/telemetry/contract/events";
+import type { BrowserBatch } from "@/lib/telemetry/contract/schema";
+import { readBatch, recordUsage, type UsageSummary } from "@/lib/telemetry/usage";
 
 const domain = `consent-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.test`;
-const sessionId = "0d9f7c52-6f0e-4b8f-9d3c-0f7f0a4a1c55";
-const batch = {
-  sessionId,
-  events: [{ name: "page_view" as const, path: "/app/portfolio/SHOP.TO", props: {} }],
-};
+const session = "0d9f7c52-6f0e-4b8f-9d3c-0f7f0a4a1c55";
+
+/** One page view, with a new id each time. */
+const newBatch = (): BrowserBatch => ({
+  v: EVENT_VERSION,
+  device: "desktop",
+  sentAt: Date.now(),
+  events: [
+    {
+      id: crypto.randomUUID(),
+      seq: 0,
+      at: Date.now(),
+      session,
+      name: "page_view",
+      path: "/app/portfolio/SHOP.TO",
+      props: {},
+    },
+  ],
+});
+const store = (owner: { tenantId: string; actorId: string }, batch = newBatch()) =>
+  recordUsage(owner, readBatch(owner.actorId, batch, Date.now()).records);
 
 const request = (method: string, body?: unknown) =>
   new Request("http://localhost/api/telemetry", {
@@ -37,7 +55,7 @@ const request = (method: string, body?: unknown) =>
     headers: { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-const send = async () => (await telemetryRoute.POST(request("POST", batch)))!;
+const send = async (batch = newBatch()) => (await telemetryRoute.POST(request("POST", batch)))!;
 const erase = async () => (await telemetryRoute.DELETE(request("DELETE")))!;
 const decide = async (enabled: boolean, source: string) =>
   (await consentRoute.PUT(request("PUT", { enabled, source })))!;
@@ -90,7 +108,7 @@ describe.skipIf(!databaseUrl)("usage consent against a real database", () => {
 
   it("records only for the person who agreed, not for others in the workspace", async () => {
     expect((await decide(true, "invitation")).status).toBe(200);
-    expect((await send()).status).toBe(204);
+    expect(await (await send()).json()).toEqual({ accepted: 1, rejected: 0 });
     expect(mocks.after).toHaveBeenCalledOnce();
 
     signInAs(partner, "partner");
@@ -124,11 +142,28 @@ describe.skipIf(!databaseUrl)("usage consent against a real database", () => {
     expect(await getConsent(partner)).toEqual({ enabled: false, invite: false });
   });
 
+  it("stores an event once, however often it is sent", async () => {
+    await setConsent(me, true, "settings");
+    const batch = newBatch();
+    await Promise.all([send(batch), send(batch), send(batch)]);
+    await send(batch);
+    expect(await eventsOf(me)).toBe(1);
+  });
+
+  it("stores the good events in a batch and leaves out the rest", async () => {
+    await setConsent(me, true, "settings");
+    const batch = newBatch();
+    batch.events.push({ ...(batch.events[0] as object), props: { amount: 1200 } });
+    expect(await (await send(batch)).json()).toEqual({ accepted: 1, rejected: 1 });
+    const [event] = await prisma.usageEvent.findMany({ where: { actor: { userId: me } } });
+    expect(event).toMatchObject({ version: EVENT_VERSION, seq: 0, device: "desktop", props: {} });
+  });
+
   it("leaves no trace of the old id after deleting", async () => {
     await Promise.all([setConsent(me, true, "settings"), setConsent(partner, true, "settings")]);
     await send();
     const partnerActor = (await getActorId(partner))!;
-    await recordUsage({ tenantId, actorId: partnerActor }, batch);
+    await store({ tenantId, actorId: partnerActor });
     // From before tracking was per person.
     await prisma.usageEvent.create({ data: { tenantId, name: "page_view", sessionId: domain } });
 
@@ -146,7 +181,7 @@ describe.skipIf(!databaseUrl)("usage consent against a real database", () => {
     expect(await eventsOf(partner)).toBe(1);
 
     // Still on, under an id and a session that can't be matched to the old ones.
-    expect((await send()).status).toBe(204);
+    expect((await send()).status).toBe(200);
     const [newEvent] = await prisma.usageEvent.findMany({ where: { actor: { userId: me } } });
     expect(newEvent.actorId).not.toBe(oldActor);
     expect(newEvent.sessionId).not.toBe(oldEvent.sessionId);
@@ -156,16 +191,14 @@ describe.skipIf(!databaseUrl)("usage consent against a real database", () => {
     await setConsent(me, true, "settings");
     const oldActor = (await getActorId(me))!;
     await erase();
-    expect(await recordUsage({ tenantId, actorId: oldActor }, batch)).toBe(false);
+    expect(await store({ tenantId, actorId: oldActor })).toBe(false);
     expect(await eventsOf(me)).toBe(0);
   });
 
   it("deletes every event even while more are arriving", async () => {
     await setConsent(me, true, "settings");
     const oldActor = (await getActorId(me))!;
-    const arriving = Array.from({ length: 12 }, () =>
-      recordUsage({ tenantId, actorId: oldActor }, batch)
-    );
+    const arriving = Array.from({ length: 12 }, () => store({ tenantId, actorId: oldActor }));
     await Promise.all([...arriving, erase()]);
     expect(await eventsOf(me)).toBe(0);
     expect(await prisma.usageEvent.count({ where: { actorId: oldActor } })).toBe(0);

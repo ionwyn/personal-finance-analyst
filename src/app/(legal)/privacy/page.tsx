@@ -86,10 +86,11 @@ export default function PrivacyPage() {
         <p>
           We record how you use the app only after you turn this on yourself. It is off by default,
           and it is a separate choice for each person, including people who share a workspace. If
-          you agree, we record which pages and features you use, how quickly pages load, and when.
+          you agree, we record which pages and features you use, when and for how long, how quickly
+          pages load, where something goes wrong, and whether you use a phone, tablet, or computer.
           Settings lists every item. These records never include amounts, merchants, account names,
-          holdings, search text, or anything you ask the assistant. They carry a random identifier
-          instead of your name or email.
+          holdings, search text, or anything you ask the assistant, and we never record your screen.
+          They carry a random identifier instead of your name or email.
         </p>
       </section>
 

@@ -217,6 +217,7 @@ export function DisplaySection({ settings }: { settings: SettingsData["settings"
                 key={t.value}
                 type="button"
                 className={clsx(styles.themeCard, active && styles.on)}
+                data-track="theme.change"
                 onClick={() => setTheme(t.value)}
               >
                 <div className={styles.themePreview} style={{ background: t.bg }}>

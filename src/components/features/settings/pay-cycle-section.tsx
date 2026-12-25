@@ -7,6 +7,7 @@ import clsx from "clsx";
 
 import { Button, Panel } from "@/components/ui";
 import type { SettingsData } from "@/lib/cycles/getSettings";
+import { formSubmitted } from "@/lib/telemetry/capture";
 
 import {
   ErrorLine,
@@ -57,6 +58,7 @@ export function PayCycleSection({ settings }: { settings: SettingsData["settings
         ccPaymentDayOfMonth: form.ccPaymentDayOfMonth ? Number(form.ccPaymentDayOfMonth) : null,
         payFrequencyDays,
       });
+      formSubmitted("pay-cycle");
       router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to save settings.");
@@ -96,7 +98,7 @@ export function PayCycleSection({ settings }: { settings: SettingsData["settings
       </Panel>
 
       <Panel title="Pay cycle">
-        <div className={styles.payCycleFields}>
+        <div className={styles.payCycleFields} data-form="pay-cycle">
           <label style={LABEL_STYLE}>
             Last paycheck date
             <input

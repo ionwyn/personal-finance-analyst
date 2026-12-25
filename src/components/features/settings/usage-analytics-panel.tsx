@@ -7,7 +7,11 @@ import { describeRecipients, useTelemetry } from "@/components/telemetry/telemet
 import { Panel, Switch } from "@/components/ui";
 import { requestApi } from "@/lib/client-api";
 import { dropQueue } from "@/lib/telemetry/client";
-import { USAGE_EVENT_INFO, USAGE_RETENTION_DAYS, type WebVitalName } from "@/lib/telemetry/events";
+import {
+  USAGE_EVENT_INFO,
+  USAGE_RETENTION_DAYS,
+  type WebVitalName,
+} from "@/lib/telemetry/contract/events";
 import type { UsageSummary } from "@/lib/telemetry/usage";
 
 import { ErrorLine } from "./settings-form";
@@ -114,9 +118,9 @@ export function UsageAnalyticsPanel() {
           ))}
         </ul>
         <p>
-          Each record also has the time, the kind of page you were on, and two random IDs: one for
-          you and one for the browser tab. Amounts, merchants, holdings, account names and anything
-          you type are never recorded.
+          Each record also has the time, the kind of page you were on, whether you used a phone,
+          tablet or computer, and two random IDs: one for you and one for the visit. Amounts,
+          merchants, holdings, account names and anything you type are never recorded.
         </p>
       </details>
 

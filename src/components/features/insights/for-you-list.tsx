@@ -61,7 +61,11 @@ export function ForYouList({ insights, canDismiss }: { insights: Insight[]; canD
   if (insights.length === 0) return null;
 
   return (
-    <section className={`panel ${styles.panel}`} aria-label="For you">
+    <section
+      className={`panel ${styles.panel}`}
+      aria-label="For you"
+      data-widget="dashboard.for-you"
+    >
       <div className="panel-head">
         <div className="panel-title">For you</div>
         <div className={styles.headActions}>

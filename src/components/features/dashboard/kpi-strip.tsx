@@ -10,7 +10,7 @@ import type { DashboardData } from "./types";
 export function DashboardKpiStrip({ data }: { data: DashboardData }) {
   const totals = data.totals;
   return (
-    <div className="kpi-grid">
+    <div className="kpi-grid" data-widget="dashboard.kpis">
       <KpiCell
         label="Net worth"
         dot="var(--accent)"

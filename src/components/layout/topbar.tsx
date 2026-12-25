@@ -52,7 +52,7 @@ export function Topbar({ mode, dbSize }: { mode: "private" | "demo"; dbSize?: st
           API · {mode === "demo" ? "SANDBOX" : "OK"}
         </span>
         {dbSize ? <span>DB · {dbSize}</span> : null}
-        {time ? <span>{time}</span> : null}
+        {time ? <span data-ambient>{time}</span> : null}
       </div>
       {mounted ? (
         <button

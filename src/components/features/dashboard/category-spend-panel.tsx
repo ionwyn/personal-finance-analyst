@@ -26,7 +26,7 @@ export function CategorySpendPanel({
   const total = data.reduce((s, c) => s + c.amount, 0);
 
   return (
-    <div className="panel">
+    <div className="panel" data-widget="dashboard.categories">
       <div className="panel-head">
         <div className="panel-title">Spend by category</div>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>

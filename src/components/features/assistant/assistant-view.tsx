@@ -498,7 +498,7 @@ export function AssistantView({
   }
 
   // Toggle a thumbs rating. Only the rating and which model answered are kept,
-  // never the question or the answer (see lib/telemetry/events.ts).
+  // never the question or the answer (see lib/telemetry/contract/events.ts).
   function recordFeedback(index: number, value: Feedback) {
     if (messages[index]?.feedback !== value) {
       track("assistant_rated", { rating: value, mode, model });

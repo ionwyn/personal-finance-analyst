@@ -36,9 +36,9 @@ export function UsageInvitation() {
       <div className={styles.text}>
         <strong>May the app record how you use it?</strong>
         <p>
-          It would note which pages and features you use and how fast they load, to help improve
-          them. Never amounts, merchants, holdings or anything you type.{" "}
-          {describeRecipients(recipients)} It&rsquo;s off unless you turn it on.{" "}
+          It would note which pages and features you use, for how long, and where things go wrong or
+          load slowly, to help improve them. Never amounts, merchants, holdings or anything you
+          type. {describeRecipients(recipients)} It&rsquo;s off unless you turn it on.{" "}
           <Link href="/app/settings?s=data#usage-tracking">See exactly what&rsquo;s recorded</Link>
         </p>
         {error ? (

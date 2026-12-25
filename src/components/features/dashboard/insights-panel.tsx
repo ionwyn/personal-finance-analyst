@@ -5,7 +5,7 @@ import type { DashboardData } from "./types";
 export function InsightsPanel({ data }: { data: DashboardData }) {
   const insights = data.insights;
   return (
-    <div className="panel">
+    <div className="panel" data-widget="dashboard.insights">
       <div className="panel-head">
         <div className="panel-title">Insights · {data.currentMonthLabel}</div>
         <div className="panel-meta">AUTO</div>

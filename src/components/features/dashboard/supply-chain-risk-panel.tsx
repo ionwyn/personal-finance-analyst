@@ -49,7 +49,7 @@ export function SupplyChainRiskPanel() {
   const topRisk = risks[0];
 
   return (
-    <div className="panel">
+    <div className="panel" data-widget="dashboard.supply-chain">
       <div className="panel-head">
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <i
