@@ -1,7 +1,10 @@
 import type { Session } from "next-auth";
 
 import { AppShell, type AppShellMode } from "@/components/layout/app-shell";
+import { BrokerageProvider } from "@/components/layout/workspace-context";
+import { can } from "@/lib/access/permissions";
 import type { SyncTargets } from "@/lib/sync/health";
+import { ownsBrokerageLogin } from "@/lib/tenant";
 
 /**
  * AppShell pre-wired from a NextAuth session. Demo tenants render without a
@@ -23,9 +26,11 @@ export function SessionAppShell({
   children: React.ReactNode;
 }) {
   const mode: AppShellMode = isDemo ? "demo" : "private";
+  const brokerageAllowed = !isDemo && ownsBrokerageLogin({ slug: session?.user?.tenantSlug ?? "" });
   return (
     <AppShell
       mode={mode}
+      isStaff={!isDemo && can(session?.user?.role, "admin:open")}
       topbarMeta={topbarMeta}
       syncTargets={isDemo ? undefined : syncTargets}
       user={
@@ -39,7 +44,7 @@ export function SessionAppShell({
             }
       }
     >
-      {children}
+      <BrokerageProvider allowed={brokerageAllowed}>{children}</BrokerageProvider>
     </AppShell>
   );
 }

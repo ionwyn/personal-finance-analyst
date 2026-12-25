@@ -4,9 +4,11 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Plus, RefreshCw, Unlink } from "lucide-react";
 
+import { useBrokerageAllowed } from "@/components/layout/workspace-context";
 import { Button } from "@/components/ui";
 
 export function SnapTradeLinkButton({ compact = false }: { compact?: boolean }) {
+  const allowed = useBrokerageAllowed();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -25,6 +27,7 @@ export function SnapTradeLinkButton({ compact = false }: { compact?: boolean }) 
     }
   }
 
+  if (!allowed) return null;
   return (
     <>
       <Button
@@ -41,6 +44,7 @@ export function SnapTradeLinkButton({ compact = false }: { compact?: boolean }) 
 }
 
 export function SnapTradeSyncButton({ compact = false }: { compact?: boolean }) {
+  const allowed = useBrokerageAllowed();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -59,6 +63,7 @@ export function SnapTradeSyncButton({ compact = false }: { compact?: boolean }) 
     }
   }
 
+  if (!allowed) return null;
   return (
     <>
       <Button
@@ -74,6 +79,7 @@ export function SnapTradeSyncButton({ compact = false }: { compact?: boolean }) 
 }
 
 export function SnapTradeConnectionActions({ connectionId }: { connectionId: string }) {
+  const allowed = useBrokerageAllowed();
   const router = useRouter();
   const [busyAction, setBusyAction] = useState<"sync" | "unlink" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -99,6 +105,7 @@ export function SnapTradeConnectionActions({ connectionId }: { connectionId: str
     }
   }
 
+  if (!allowed) return null;
   return (
     <>
       <Button

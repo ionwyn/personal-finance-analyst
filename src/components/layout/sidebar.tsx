@@ -13,6 +13,7 @@ import {
   TOGGLE_SIDEBAR_EVENT,
   goHint,
   navEntriesFor,
+  type NavAudience,
   type NavEntry,
   type NavSectionLabel,
 } from "./nav-items";
@@ -44,7 +45,7 @@ type NavSection = {
   items: NavItem[];
 };
 
-export function Sidebar({ mode, user }: { mode: "private" | "demo"; user?: SidebarUser }) {
+export function Sidebar({ mode, isStaff, user }: NavAudience & { user?: SidebarUser }) {
   const pathname = usePathname() ?? "/";
   const mounted = useMounted();
   // Lazily read the stored preference so a returning user's choice is known on
@@ -68,7 +69,7 @@ export function Sidebar({ mode, user }: { mode: "private" | "demo"; user?: Sideb
     return () => window.removeEventListener(TOGGLE_SIDEBAR_EVENT, toggle);
   }, []);
 
-  useGoShortcuts(mode);
+  useGoShortcuts({ mode, isStaff });
 
   const toItem = (entry: NavEntry): NavItem => {
     const Icon = entry.icon;
@@ -81,7 +82,7 @@ export function Sidebar({ mode, user }: { mode: "private" | "demo"; user?: Sideb
     };
   };
 
-  const entries = navEntriesFor(mode);
+  const entries = navEntriesFor({ mode, isStaff });
   const itemsIn = (section: NavSectionLabel) =>
     entries.filter((e) => e.section === section).map(toItem);
 

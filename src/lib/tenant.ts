@@ -2,11 +2,21 @@ import { cache } from "react";
 import { Session } from "next-auth";
 import { TenantKind } from "@prisma/client";
 
+import { isHouseholdEmail } from "@/lib/access/access";
 import { getDeploymentMode } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 
 export const DEMO_TENANT_SLUG = "demo";
+/** The owner's workspace, shared with the people in ADMIN_EMAILS. */
 export const PERSONAL_TENANT_SLUG = "personal";
+
+/**
+ * The app has a single SnapTrade login, set in the environment, and it reaches the
+ * owner's brokerage accounts. A sync from any other workspace would copy them there.
+ */
+export function ownsBrokerageLogin(tenant: { slug: string }) {
+  return tenant.slug === PERSONAL_TENANT_SLUG;
+}
 
 export async function getOrCreateDemoTenant() {
   return prisma.tenant.upsert({
@@ -20,35 +30,38 @@ export async function getOrCreateDemoTenant() {
   });
 }
 
-export async function ensurePersonalTenantForUser(userId: string) {
-  const tenant = await prisma.tenant.upsert({
-    where: { slug: PERSONAL_TENANT_SLUG },
-    update: {},
-    create: {
-      slug: PERSONAL_TENANT_SLUG,
-      name: "Personal",
-      kind: TenantKind.PERSONAL,
-    },
-  });
-
-  await prisma.user.update({
-    where: { id: userId },
-    data: { tenantId: tenant.id },
-  });
-
-  return tenant;
+/** Only one workspace holds the owner's finances; everyone else gets their own. */
+function workspaceFor(user: { id: string; email: string | null }) {
+  return isHouseholdEmail(user.email)
+    ? { slug: PERSONAL_TENANT_SLUG, name: "Personal" }
+    : { slug: `user-${user.id}`, name: "Personal" };
 }
 
-/** Cached per request: the session callback and the page both need it. */
+/**
+ * The workspace this person belongs in. Worked out from their email each time
+ * instead of trusting the saved link: someone moved from ADMIN_EMAILS to a team
+ * role must lose sight of the owner's finances, not keep it. Nothing is deleted,
+ * so moving them back restores what they saw before.
+ *
+ * Cached per request: the session callback and the page both need it.
+ */
 export const getUserTenant = cache(async (userId: string) => {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     include: { tenant: true },
   });
-
   if (!user) return null;
-  if (user.tenant) return user.tenant;
-  return ensurePersonalTenantForUser(user.id);
+
+  const { slug, name } = workspaceFor(user);
+  if (user.tenant?.slug === slug) return user.tenant;
+
+  const tenant = await prisma.tenant.upsert({
+    where: { slug },
+    update: {},
+    create: { slug, name, kind: TenantKind.PERSONAL },
+  });
+  await prisma.user.update({ where: { id: userId }, data: { tenantId: tenant.id } });
+  return tenant;
 });
 
 export async function resolveSessionTenant(session: Session | null): Promise<{
@@ -71,7 +84,7 @@ export async function resolveSessionTenant(session: Session | null): Promise<{
   if (session?.user?.id) {
     const tenant = await getUserTenant(session.user.id);
     return {
-      tenantSlug: tenant?.slug ?? PERSONAL_TENANT_SLUG,
+      tenantSlug: tenant?.slug ?? "",
       tenantId: tenant?.id,
       isDemo: false,
     };

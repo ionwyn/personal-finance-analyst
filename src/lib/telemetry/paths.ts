@@ -6,6 +6,7 @@
 const KNOWN_SEGMENTS = new Set([
   "accounts",
   "activity",
+  "admin",
   "alerts",
   "api",
   "app",
@@ -80,6 +81,7 @@ const KNOWN_SEGMENTS = new Set([
   "sweep",
   "symbols",
   "sync",
+  "team",
   "telemetry",
   "terms",
   "track",

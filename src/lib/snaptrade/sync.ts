@@ -25,6 +25,7 @@ import {
   withLogContext,
 } from "@/lib/logger";
 import { ACTIVE_LOCK_MS, recoverStuckSyncEntities } from "@/lib/sync/lifecycle";
+import { ownsBrokerageLogin, PERSONAL_TENANT_SLUG } from "@/lib/tenant";
 
 function decimal(value: number | null | undefined) {
   return value == null ? null : new Prisma.Decimal(value);
@@ -505,6 +506,15 @@ export async function syncSnapTradeTenant(
   tenantId: string,
   source: SyncSource = SyncSource.MANUAL
 ) {
+  // Checked here too, not only in the route, so no future caller can skip it.
+  const tenant = await prisma.tenant.findUniqueOrThrow({
+    where: { id: tenantId },
+    select: { slug: true },
+  });
+  if (!ownsBrokerageLogin(tenant)) {
+    throw new Error("SnapTrade sync refused: this workspace doesn't own the brokerage login.");
+  }
+
   return withLogContext(
     {
       requestId: ensureRequestId(),
@@ -697,7 +707,7 @@ export async function syncAllSnapTradeTenants(source: SyncSource = SyncSource.SC
   await recoverStuckSnapTradeSyncRuns();
 
   const tenants = await prisma.tenant.findMany({
-    where: { snapTradeConnections: { some: {} } },
+    where: { slug: PERSONAL_TENANT_SLUG, snapTradeConnections: { some: {} } },
     select: { id: true },
     orderBy: { createdAt: "asc" },
   });

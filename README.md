@@ -117,7 +117,8 @@ Auth:
 ```env
 GITHUB_ID=""
 GITHUB_SECRET=""
-ADMIN_EMAILS="you@example.com"
+ADMIN_EMAILS="you@example.com"   # You, and anyone who shares your workspace
+OWNER_EMAIL=""                   # Only needed when ADMIN_EMAILS lists several people
 ```
 
 Plaid:
@@ -158,7 +159,9 @@ npm run token-key:rotate -- --execute
 The rotation script re-encrypts `PlaidItem.accessTokenEncrypted` rows in Postgres and prints a new
 `SNAPTRADE_USER_SECRET_ENCRYPTED="..."` value to paste into `.env`. It never prints plaintext tokens.
 
-`ADMIN_EMAILS` is required: with an empty list, nobody can sign in.
+`ADMIN_EMAILS` is required: with an empty list, nobody can sign in. **Everyone on it sees your
+finances.** To add a teammate or another user, use Admin → Team in the app instead: they get their own
+empty workspace. Roles are defined in `src/lib/access/permissions.ts`.
 
 Optional:
 
@@ -291,6 +294,7 @@ Health and metrics:
 Core tenant-scoped tables include:
 
 - `Tenant`, `User`, `Account`, `Session` for tenancy and auth
+- `AccessGrant`, `AccessAudit` for who may sign in, their role, and a record of changes
 - `PlaidItem`, `PlaidAccount`, `PlaidTransaction`, `BalanceSnapshot`, `SyncRun`
 - `SnapTradeConnection`, `SnapTradeAccount`, `SnapTradePosition`, `SnapTradeCashBalance`, `SnapTradeSyncRun`
 - `Debt`, `FinancialPlan`, `InsightDismissal`, `UsageEvent`

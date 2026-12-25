@@ -9,7 +9,7 @@ covers: src/components/layout/nav-items.ts, src/components/layout/command-palett
 
 ## The menu
 
-The menu on the left has four groups: **Workspace**, **Banking**, **Investing** and **Other**. The arrow at the top folds it down to icons. On a phone it becomes a row of tabs you can scroll sideways.
+The menu on the left has four groups: **Workspace**, **Banking**, **Investing** and **Other**. People who help run the app also see **Admin** under Other. The arrow at the top folds it down to icons. On a phone it becomes a row of tabs you can scroll sideways.
 
 ## Keyboard shortcuts
 

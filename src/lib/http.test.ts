@@ -18,6 +18,7 @@ vi.mock("@/lib/auth", () => ({
 
 vi.mock("@/lib/tenant", () => ({
   getUserTenant: mocks.getUserTenant,
+  ownsBrokerageLogin: ({ slug }: { slug: string }) => slug === "personal",
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -36,9 +37,11 @@ vi.mock("@/lib/prisma", () => ({
 
 import {
   parseJson,
+  requireBrokerageTenant,
   requireOwnedPlaidItem,
   requireOwnedSnapTradeConnection,
   requireOwnedSnapTradeLogo,
+  requirePermission,
   requireUserTenant,
 } from "@/lib/http";
 import { z } from "zod";
@@ -65,6 +68,33 @@ describe("HTTP auth and tenant guards", () => {
     if (!error) throw new Error("Expected an error response.");
     expect(error.status).toBe(401);
     expect(mocks.getUserTenant).not.toHaveBeenCalled();
+  });
+
+  it("answers not found to anyone without the permission", async () => {
+    const status = async () => {
+      const result = await requirePermission("team:manage");
+      return "error" in result ? result.error?.status : "allowed";
+    };
+    const as = (role: string) =>
+      mocks.getServerSession.mockResolvedValue({ user: { id: "u", email: "a@b.c", role } });
+
+    mocks.getServerSession.mockResolvedValue(null);
+    expect(await status()).toBe(404);
+    as("ANALYST");
+    expect(await status()).toBe(404);
+    as("ADMIN");
+    expect(await status()).toBe("allowed");
+
+    vi.stubEnv("DEPLOYMENT_MODE", "demo");
+    expect(await status()).toBe(404);
+    vi.unstubAllEnvs();
+  });
+
+  it("offers brokerage linking only in the owner's workspace", async () => {
+    expect("tenant" in (await requireBrokerageTenant())).toBe(true);
+    mocks.getUserTenant.mockResolvedValue({ id: "tenant_2", slug: "user-2" });
+    const result = await requireBrokerageTenant();
+    expect("error" in result && result.error?.status).toBe(403);
   });
 
   it("looks up Plaid items inside the authenticated tenant", async () => {
