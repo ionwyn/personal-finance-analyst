@@ -59,6 +59,18 @@ const RULES: { [N in QueryName]: (result: QueryResults[N]) => QueryResults[N] } 
         .map((device) => ({ ...device, steps: chain(device.steps) })),
     };
   },
+  live: ({ people, pages, lastHour, minutes, alerts, visits, ...rest }) => ({
+    ...rest,
+    people: mask(people),
+    lastHour: mask(lastHour),
+    // Minute by minute, this would show what one person was doing.
+    minutes: small(lastHour) ? [] : minutes,
+    pages: keepLarge(pages),
+    alerts: keepLarge(alerts),
+    visits: small(visits.people)
+      ? { finished: 0, people: null, seconds: 0, pages: 0, severalTabs: 0 }
+      : visits,
+  }),
   pipeline: (result) => ({ ...result, people: mask(result.people) }),
 };
 

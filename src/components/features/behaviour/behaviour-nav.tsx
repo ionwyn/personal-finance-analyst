@@ -12,6 +12,7 @@ import styles from "./behaviour.module.scss";
 
 const TABS = [
   ["", "Overview"],
+  ["/live", "Right now"],
   ["/features", "Features"],
   ["/funnels", "Funnels"],
   ["/journeys", "Journeys"],
@@ -21,6 +22,8 @@ const TABS = [
 ] as const;
 
 const ROOT = "/admin/behaviour";
+/** These are about now, so there is no period to choose. */
+const WITHOUT_PERIOD = [`${ROOT}/live`, `${ROOT}/pipeline`];
 
 /** Tabs and filters for every dashboard. The filters follow you from tab to tab. */
 export function BehaviourNav() {
@@ -65,7 +68,7 @@ export function BehaviourNav() {
               { value: "sim", label: "Simulated" },
             ]}
           />
-          {pathname === `${ROOT}/pipeline` ? null : (
+          {WITHOUT_PERIOD.includes(pathname) ? null : (
             <SegmentedControl
               label="Period"
               value={String(filters.days)}

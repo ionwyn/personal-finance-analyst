@@ -5,10 +5,11 @@ import { parseArgs } from "node:util";
 import { type FunnelStep, periodStart } from "@contract/queries";
 import type { PlatformEvent } from "@contract/schema";
 
-import * as recount from "./queries/recount";
-import { createGatewayClient } from "./simulator/client";
-import { DAY, simulate } from "./simulator/simulate";
-import { GOAL_FUNNEL } from "./simulator/world";
+import { createGatewayClient } from "../simulator/client";
+import { DAY, simulate } from "../simulator/simulate";
+import { GOAL_FUNNEL } from "../simulator/world";
+import { ask, check, compose, finish } from "./harness";
+import * as recount from "./recount";
 
 // ─── The whole platform, end to end ─────────────────────────────────────────
 // Needs it running (npm run telemetry:up) and replaces the simulated data. Checks the
@@ -23,29 +24,6 @@ const { values } = parseArgs({
 });
 
 const gateway = createGatewayClient();
-const compose = (...args: string[]) => {
-  const result = spawnSync("docker", ["compose", ...args], { encoding: "utf8" });
-  if (result.status !== 0) throw new Error(`docker compose ${args[0]}: ${result.stderr}`);
-  return result.stdout.trim();
-};
-/** Asks ClickHouse directly, so that the answer doesn't depend on the gateway. */
-const ask = (sql: string) =>
-  compose(
-    "exec",
-    "-T",
-    "clickhouse",
-    "sh",
-    "-c",
-    `clickhouse-client --user writer --password "$CLICKHOUSE_WRITER_PASSWORD" --query "${sql}"`
-  );
-
-let failures = 0;
-function check(what: string, actual: unknown, expected: unknown) {
-  const ok = String(actual) === String(expected);
-  if (!ok) failures += 1;
-  console.log(`${ok ? "✓" : "✗"} ${what}${ok ? "" : `: expected ${expected}, got ${actual}`}`);
-}
-
 async function settled() {
   for (let quiet = 0; quiet < 3; await sleep(500)) {
     quiet = (await gateway.status()).waiting === 0 ? quiet + 1 : 0;
@@ -86,9 +64,9 @@ await gateway.reset();
 let startedAt = performance.now();
 await sendAll(events, () => {
   console.log("  (killing the sink halfway)");
-  compose("kill", "sink");
+  compose(["kill", "sink"]);
 });
-compose("start", "sink");
+compose(["start", "sink"]);
 let status = await settled();
 const seconds = (performance.now() - startedAt) / 1000;
 console.log(
@@ -187,7 +165,7 @@ check(
 );
 
 const unreadable = status.deadLetters;
-compose("exec", "-T", "redpanda", "sh", "-c", "echo nonsense | rpk topic produce events.sim.v1");
+compose(["exec", "-T", "redpanda", "rpk", "topic", "produce", "events.sim.v1"], "nonsense\n");
 status = await settled();
 check("an unreadable message is set aside", status.deadLetters, unreadable + 1);
 check("and doesn't stop the rest", status.events, events.length - theirs.length);
@@ -217,7 +195,4 @@ console.log(
   ).stdout
 );
 
-if (failures > 0) {
-  console.error(`${failures} failed`);
-  process.exitCode = 1;
-}
+finish();

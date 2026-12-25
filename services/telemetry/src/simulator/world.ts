@@ -135,3 +135,12 @@ export const HOURS = [2, 1, 1, 1, 1, 1, 2, 4, 6, 6, 5, 5, 6, 7, 6, 5, 5, 6, 8, 9
 
 /** On average, this many pages after the first. */
 export const PAGES_PER_SESSION = 3;
+
+/** `--live` breaks this page once an hour, to see whether an alert notices. */
+export const LIVE_INCIDENT = {
+  path: "/app/plan" as PagePath,
+  /** In minutes from the start of every hour of simulating. */
+  after: 15,
+  lasts: 10,
+  error: 0.35,
+};

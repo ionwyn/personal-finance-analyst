@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // `npm run telemetry:up`: makes the passwords on the first run, then starts the
-// containers and waits until they are ready.
+// containers and waits until they are ready. With `-- --live`, Flink as well.
 
 const folder = dirname(fileURLToPath(import.meta.url));
 const envFile = join(folder, ".env");
@@ -37,4 +37,5 @@ if (spawnSync("docker", ["info"], { stdio: "ignore" }).status !== 0) {
   console.error("Docker isn't running. Open Docker Desktop, then try again.");
   process.exit(1);
 }
-process.exit(run("up", "--detach", "--build", "--wait"));
+const live = process.argv.includes("--live") ? ["--profile", "live"] : [];
+process.exit(run(...live, "up", "--detach", "--build", "--wait"));

@@ -47,7 +47,7 @@
     "backfill:cycles": "tsx scripts/backfill-cycles.ts",
     "backfill:logos": "tsx scripts/backfill-logos.ts",
     "telemetry:up": "node services/telemetry/up.mjs",
-    "telemetry:down": "docker compose -f services/telemetry/compose.yml down",
+    "telemetry:down": "docker compose -f services/telemetry/compose.yml --profile live down",
     "telemetry:drain": "tsx scripts/telemetry-drain.ts",
     "telemetry:simulate": "npm --prefix services/telemetry run simulate --",
     "secrets": "tsx scripts/print-secret.ts",

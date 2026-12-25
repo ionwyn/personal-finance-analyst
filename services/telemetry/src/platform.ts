@@ -12,10 +12,16 @@ export const EVENT_TOPICS: Record<Dataset, string> = {
   sim: "events.sim.v1",
 };
 
+/** What Flink makes of the events. See flink/jobs.sql. */
+export const DERIVED = ["visits", "alerts", "profiles"] as const;
+export type Derived = (typeof DERIVED)[number];
+export const derivedTopic = (kind: Derived, dataset: Dataset) => `${kind}.${dataset}.v1`;
+
 /** Messages the sink couldn't read, kept as they were for a person to look at. */
 export const DEAD_LETTERS = "events.dlq.v1";
 
 export const SINK_GROUP = "sink.v1";
+export const DERIVED_GROUP = "sink.derived.v1";
 
 export const databaseOf = (dataset: Dataset) => `bi_${dataset}`;
 

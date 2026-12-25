@@ -1,6 +1,7 @@
 import type { ClickHouseClient } from "@clickhouse/client";
 import { DAY_MS, type Device } from "@contract/events";
 import {
+  type Alert,
   type Dataset,
   periodStart,
   QUERY_PARAMS,
@@ -10,7 +11,7 @@ import {
 } from "@contract/queries";
 
 import { databaseOf } from "../platform";
-import { fillDays, reachedSteps, retentionTable } from "./shape";
+import { fillDays, fillMinutes, groupAlerts, reachedSteps, retentionTable } from "./shape";
 
 // ─── Answers for the dashboards ─────────────────────────────────────────────
 // Values always travel as ClickHouse parameters, never inside the SQL. FINAL counts an
@@ -295,7 +296,10 @@ const funnel: Answer<"funnel"> = async (rows, params) => {
   );
 };
 
-type StoredAnswers = Omit<QueryResults["pipeline"], "waiting" | "deadLetters" | "bytes">;
+type StoredAnswers = Omit<
+  QueryResults["pipeline"],
+  "waiting" | "deadLetters" | "bytes" | "processing"
+>;
 
 /** The part of `pipeline` that comes from the events table. */
 export async function pipeline(rows: Rows, to: number): Promise<StoredAnswers> {
@@ -337,7 +341,63 @@ export async function pipeline(rows: Rows, to: number): Promise<StoredAnswers> {
   };
 }
 
-const ANSWERS: { [N in Exclude<QueryName, "pipeline">]: Answer<N> } = {
+type StoredLive = Pick<QueryResults["live"], "lastHour" | "minutes" | "alerts" | "visits">;
+
+/** The part of `live` that comes from the tables. */
+export async function live(rows: Rows, to: number): Promise<StoredLive> {
+  const range = { hour: to - 60 * 60 * 1000, day: to - DAY_MS };
+  const [hour, minutes, alerts, visits] = await Promise.all([
+    rows<{ people: string }>(
+      `SELECT uniqExact(actor) AS people
+       FROM events WHERE at >= fromUnixTimestamp64Milli({hour: Int64})`,
+      range
+    ),
+    rows<{ minute: number; events: string }>(
+      `SELECT toUnixTimestamp(toStartOfMinute(at)) AS minute, count() AS events
+       FROM events FINAL WHERE at >= fromUnixTimestamp64Milli({hour: Int64})
+       GROUP BY minute`,
+      range
+    ),
+    rows<Record<"happened" | "times" | "people" | "usual", number> & Pick<Alert, "kind" | "path">>(
+      `SELECT toUnixTimestamp(minute) AS happened, kind, path, times, people, usual
+       FROM alerts FINAL WHERE minute >= fromUnixTimestamp64Milli({day: Int64})`,
+      range
+    ),
+    rows<Record<"finished" | "people" | "typical_seconds" | "typical_pages" | "several", string>>(
+      `SELECT count() AS finished, uniqExact(actor) AS people,
+              quantileExact(0.5)(seconds) AS typical_seconds,
+              quantileExact(0.5)(pages) AS typical_pages, countIf(tabs > 1) AS several
+       FROM visits FINAL WHERE ended >= fromUnixTimestamp64Milli({day: Int64})`,
+      range
+    ),
+  ]);
+  return {
+    lastHour: number(hour[0]?.people),
+    minutes: fillMinutes(
+      minutes.map((row) => ({ minute: number(row.minute) * 1000, events: number(row.events) })),
+      to
+    ),
+    alerts: groupAlerts(
+      alerts.map(({ happened, kind, path, ...row }) => ({
+        kind,
+        path,
+        minute: number(happened) * 1000,
+        times: number(row.times),
+        people: number(row.people),
+        usual: number(row.usual),
+      }))
+    ),
+    visits: {
+      finished: number(visits[0]?.finished),
+      people: number(visits[0]?.people),
+      seconds: number(visits[0]?.typical_seconds),
+      pages: number(visits[0]?.typical_pages),
+      severalTabs: number(visits[0]?.several),
+    },
+  };
+}
+
+const ANSWERS: { [N in Exclude<QueryName, "pipeline" | "live">]: Answer<N> } = {
   overview,
   features,
   friction,
@@ -352,7 +412,7 @@ export const rowsFrom =
   (store: ClickHouseClient, dataset: Dataset): Rows =>
   async <T>(sql: string, params?: Record<string, unknown>) => {
     const result = await store.query({
-      query: sql.replace(/\b(FROM|JOIN) events\b/g, `$1 ${databaseOf(dataset)}.events`),
+      query: sql.replace(/\b(FROM|JOIN) (events|visits|alerts)\b/g, `$1 ${databaseOf(dataset)}.$2`),
       query_params: params,
       format: "JSONEachRow",
     });

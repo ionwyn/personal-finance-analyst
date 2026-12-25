@@ -85,6 +85,11 @@ export function PipelineView({
             </tr>
           ))}
         </Table>
+        <p className={styles.foot}>
+          {data.processing
+            ? "Live processing is on: events are also worked on while they arrive."
+            : "Live processing is off, so the Live page only shows what is stored."}
+        </p>
       </Panel>
 
       <div className={styles.columns}>

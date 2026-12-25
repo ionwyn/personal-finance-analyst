@@ -81,8 +81,32 @@ export function toRow({ props, at, received, ...event }: QueuedEvent): EventRow 
   };
 }
 
+/** What someone did in one go, in whichever tabs. Worked out by Flink. */
+export type Visit = {
+  actor: string;
+  started: number;
+  ended: number;
+  tabs: number;
+  pages: number;
+  events: number;
+  troubles: number;
+  seconds: number;
+};
+
+/** One minute in which a page was much worse than in the hour before. No people in it. */
+export type AlertMinute = {
+  minute: number;
+  kind: string;
+  path: string;
+  times: number;
+  people: number;
+  views: number;
+  usual: number;
+};
+
 /** Tables with rows about a single person, which "Delete" has to clear. */
-const PERSONAL_TABLES = ["events"];
+const PERSONAL_TABLES = ["events", "visits"] as const;
+type PersonalTable = (typeof PERSONAL_TABLES)[number];
 
 /** Deletes what is stored about these ids and remembers not to store them again. */
 export async function erase(store: ClickHouseClient, dataset: Dataset, actors: string[]) {
@@ -106,10 +130,15 @@ async function deleteActors(store: ClickHouseClient, dataset: Dataset, actors: s
   }
 }
 
-/** Stores events, then takes out any that belong to someone who has since been erased. */
-export async function storeEvents(store: ClickHouseClient, dataset: Dataset, rows: EventRow[]) {
+/** Stores rows, then takes out any that belong to someone who has since been erased. */
+async function storePersonal(
+  store: ClickHouseClient,
+  dataset: Dataset,
+  table: PersonalTable,
+  rows: { actor: string }[]
+) {
   const database = databaseOf(dataset);
-  await store.insert({ table: `${database}.events`, values: rows, format: "JSONEachRow" });
+  await store.insert({ table: `${database}.${table}`, values: rows, format: "JSONEachRow" });
 
   const actors = [...new Set(rows.map((row) => row.actor))];
   const result = await store.query({
@@ -123,12 +152,36 @@ export async function storeEvents(store: ClickHouseClient, dataset: Dataset, row
   if (erased.length > 0) await deleteActors(store, dataset, erased);
 }
 
+export const storeEvents = (store: ClickHouseClient, dataset: Dataset, rows: EventRow[]) =>
+  storePersonal(store, dataset, "events", rows);
+
+export const storeVisits = (store: ClickHouseClient, dataset: Dataset, visits: Visit[]) =>
+  storePersonal(
+    store,
+    dataset,
+    "visits",
+    visits.map(({ started, ended, ...visit }) => ({
+      ...visit,
+      started: timeText(started),
+      ended: timeText(ended),
+    }))
+  );
+
+export async function storeAlerts(store: ClickHouseClient, dataset: Dataset, rows: AlertMinute[]) {
+  await store.insert({
+    table: `${databaseOf(dataset)}.alerts`,
+    // In whole seconds, which is how ClickHouse reads a number for a DateTime.
+    values: rows.map((row) => ({ ...row, minute: Math.round(row.minute / 1000) })),
+    format: "JSONEachRow",
+  });
+}
+
 /**
  * Empties the simulator's tables. There is no such function for real people's data. The
  * same seed makes the same people, so earlier deletions have to be forgotten as well.
  */
 export async function resetSimulation(store: ClickHouseClient) {
-  for (const table of ["events", "daily", "erased"]) {
+  for (const table of ["events", "daily", "visits", "alerts", "erased"]) {
     await store.command({ query: `TRUNCATE TABLE ${databaseOf("sim")}.${table}` });
   }
 }

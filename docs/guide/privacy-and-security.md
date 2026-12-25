@@ -55,11 +55,11 @@ It never records amounts, merchants, holdings, account names or anything you typ
 
 **Where it goes:** the app's own database, for 180 days. If the person running the app has set up its analytics system, a copy goes there too, for the same time and under the same random ID. On Vercel, which hosts the app, Vercel's page view and speed tools receive page types too. The person running the app can also send a copy to PostHog.
 
-**Who looks at it:** people with a role that opens Admin, on the **Behaviour** pages. These show totals: how many people use something, where they stop, and whether they come back. They never show one person's records, a name or an email address. They also have a mode with made-up people, for testing.
+**Who looks at it:** people with a role that opens Admin, on the **Behaviour** pages. These show totals: how many people use something or are here right now, where they stop, and whether they come back. They never show one person's records, a name or an email address. They also have a mode with made-up people, for testing.
 
 **Turning it off** stops it at once in every tab of the browser you're using. A tab open on another device stops the next time it tries to send something.
 
-**Deleting** removes your records and gives you a new random ID. Records in the app's analytics system are deleted the next time the app reaches it, usually within a minute and at most a day later if it's running. Messages still in its queue expire within 7 days, and daily totals with no IDs in them are kept. Copies already sent to Vercel or PostHog stay there, but nothing links them to you any more. Records from before December 2026 were kept for the whole workspace, so deleting removes those for everyone who shares it.
+**Deleting** removes your records and gives you a new random ID. Records in the app's analytics system are deleted the next time the app reaches it, usually within a minute and at most a day later if it's running. What it knows about who is here now is forgotten after 30 quiet minutes, messages still in its queue expire within 7 days, and daily totals with no IDs in them are kept. Copies already sent to Vercel or PostHog stay there, but nothing links them to you any more. Records from before December 2026 were kept for the whole workspace, so deleting removes those for everyone who shares it.
 
 If the app starts to record something new, tracking stops until you agree again. Pages you can open without signing in, and the demo, don't record anything.
 

@@ -203,9 +203,12 @@ protocol, and stores them in ClickHouse, so that questions about millions of the
 memory with 350,000 events, and is limited to 3 GB. `npm run telemetry:up` starts it, and its
 [README](services/telemetry/README.md) explains the rest. Without it, events simply stay in Postgres.
 
+`npm run telemetry:up -- --live` adds Flink, which works on events while they arrive: it joins tabs into visits, notices
+when a page suddenly gets worse, and keeps track of who is here now. It needs about 1.5 GB more, and is limited to 2.8 GB.
+
 **Admin → Behaviour** shows what those events say: who comes back, which features get used, where people drop out of a
-flow, and which pages annoy them. It needs the event platform and a role that opens Admin. Switch it to **Simulated**
-to look around with made-up people.
+flow, which pages annoy them, and what is going on right now. It needs the event platform and a role that opens Admin.
+Switch it to **Simulated** to look around with made-up people.
 
 ## Backups
 

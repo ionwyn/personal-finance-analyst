@@ -47,6 +47,22 @@ describe("hiding small groups", () => {
     expect(hideSmallGroups("pages", pages).map((page) => page.people)).toEqual([5, 0]);
   });
 
+  it("doesn't show minute by minute what a few people are doing", () => {
+    const live = {
+      processing: true,
+      people: 2,
+      lastHour: 4,
+      minutes: [{ minute: 0, events: 12 }],
+      pages: [{ path: "/app", people: 2 }],
+      alerts: [],
+      visits: { finished: 3, people: 3, seconds: 60, pages: 2, severalTabs: 1 },
+    };
+    const hidden = hideSmallGroups("live", live);
+    expect(hidden).toMatchObject({ people: null, lastHour: null, minutes: [], pages: [] });
+    expect(hidden.visits).toMatchObject({ finished: 0, people: null, severalTabs: 0 });
+    expect(hideSmallGroups("live", { ...live, lastHour: 5 }).minutes).toEqual(live.minutes);
+  });
+
   it("hides numbers that would give away a small remainder", () => {
     const funnel = { steps: [20, 17, 9, 2, 0], devices: [] };
     // 20 → 17 means that three left, and 9 → 2 that two stayed.
