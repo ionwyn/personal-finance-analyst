@@ -1,0 +1,237 @@
+@use "breakpoints" as *;
+
+.publicPage {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px 48px;
+}
+.publicHeader {
+  display: flex;
+  justify-content: space-between;
+  padding: 16px 0;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+}
+
+.index {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1000px;
+}
+.category {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 8px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--accent);
+  }
+  span {
+    color: var(--text-2);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+}
+.empty {
+  color: var(--text-3);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 720px) 170px;
+  gap: 32px;
+  align-items: start;
+
+  @include respond-to("lg") {
+    grid-template-columns: 180px minmax(0, 1fr);
+  }
+  @include respond-to("sm") {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+.menu,
+.toc {
+  position: sticky;
+  top: calc(var(--topbar-h) + 16px);
+  max-height: calc(100vh - var(--topbar-h) - 32px);
+  overflow-y: auto;
+  font-size: 12.5px;
+}
+.menu {
+  @include respond-to("sm") {
+    display: none;
+  }
+}
+.toc {
+  @include respond-to("lg") {
+    display: none;
+  }
+}
+.phoneMenu {
+  display: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 10px 12px;
+
+  @include respond-to("sm") {
+    display: block;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+}
+.menuHome,
+.menuLink,
+.menuActive {
+  display: block;
+  padding: 4px 8px;
+  border-radius: var(--radius);
+  color: var(--text-2);
+
+  &:hover {
+    background: var(--hover);
+    color: var(--text);
+  }
+}
+.menuHome {
+  color: var(--accent);
+}
+.menuActive {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+.menuCategory {
+  margin: 14px 0 4px;
+  padding: 0 8px;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.article {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-2);
+  overflow-wrap: break-word;
+
+  h1 {
+    font-size: 24px;
+    color: var(--text);
+    line-height: 1.3;
+    margin: 0 0 6px;
+  }
+  h2 {
+    font-size: 17px;
+    color: var(--text);
+    margin: 28px 0 8px;
+    scroll-margin-top: calc(var(--topbar-h) + 12px);
+  }
+  h3 {
+    font-size: 14px;
+    color: var(--text);
+    margin: 18px 0 6px;
+  }
+  p {
+    margin: 0 0 12px;
+  }
+  ul,
+  ol {
+    margin: 0 0 12px;
+    padding-left: 20px;
+  }
+  ul {
+    list-style: disc;
+  }
+  ol {
+    list-style: decimal;
+  }
+  li {
+    margin-bottom: 4px;
+  }
+  strong {
+    color: var(--text);
+  }
+  a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  code {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    background: var(--surface-2);
+    border-radius: var(--radius);
+    padding: 1px 4px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th,
+  td {
+    text-align: left;
+    vertical-align: top;
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    color: var(--text);
+  }
+  blockquote {
+    margin: 0 0 12px;
+    padding: 2px 14px;
+    border-left: 3px solid var(--accent);
+  }
+  img {
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin: 4px 0 8px;
+  }
+}
+.crumb {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+  margin-bottom: 4px !important;
+}
+.summary {
+  font-size: 15px;
+}
+.tableScroll {
+  overflow-x: auto;
+  margin-bottom: 14px;
+}
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 36px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}

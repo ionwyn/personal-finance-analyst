@@ -1,0 +1,34 @@
+---
+title: Where data comes from
+category: Your data
+order: 2
+summary: Every outside service the app uses, and what for.
+routes:
+covers: src/lib/market-data/, src/lib/plaid/, src/lib/snaptrade/, src/lib/valafi/, src/lib/fx/
+---
+
+| Service                 | Used for                                       | What it receives                                   |
+| ----------------------- | ---------------------------------------------- | -------------------------------------------------- |
+| Plaid                   | Bank and card accounts, balances, transactions | Your bank sign-in (in Plaid's own window)          |
+| SnapTrade               | Brokerage accounts, holdings, activity         | Your brokerage sign-in (in SnapTrade's own window) |
+| Yahoo Finance           | Quotes, price history, fundamentals, news      | Ticker symbols                                     |
+| Finnhub                 | Earnings, analyst ratings, insider trades      | Ticker symbols                                     |
+| Financial Modeling Prep | Annual financial statements                    | Ticker symbols                                     |
+| SEC EDGAR               | Company filings                                | Ticker symbols                                     |
+| Vala-Fi                 | Supply chain relationships                     | Company tickers                                    |
+| FRED                    | US economic series and yields                  | Series names                                       |
+| Statistics Canada       | Canadian economic figures                      | Series names                                       |
+| Bank of Canada          | Past exchange rates                            | Dates                                              |
+| Twelve Data             | Current exchange rate                          | Currency pair                                      |
+| GitHub                  | Signing in                                     | Your GitHub sign-in                                |
+| Ollama                  | Local assistant model                          | Stays on the app's machine                         |
+| OpenAI (optional)       | Cloud assistant                                | Your question and supporting figures               |
+| PostHog (optional)      | A copy of usage events                         | Which features were used                           |
+
+Most market sources receive only ticker symbols, but a list of symbols can still hint at what you hold.
+
+## How fresh it is
+
+Banks and brokerages: once a day, plus whenever you press **Sync**. Market quotes: about 15 minutes. Economic series: about 12 hours. Company research is saved for longer to stay within free limits. See [Sync Health](sync-health).
+
+The demo's bank and brokerage records are made up.

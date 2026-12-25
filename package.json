@@ -19,6 +19,7 @@
     "format:check": "prettier . --check",
     "prepare": "husky",
     "typecheck": "tsc --noEmit",
+    "docs:check": "tsx scripts/check-docs.ts",
     "test": "vitest run",
     "test:assistant-evals": "vitest run src/lib/assistant/evals.test.ts",
     "eval:assistant-live": "LOG_LEVEL=silent tsx scripts/eval-assistant-live.ts",

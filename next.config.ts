@@ -8,6 +8,8 @@ const isPrivate = process.env.DEPLOYMENT_MODE !== "demo";
 
 const nextConfig: NextConfig = {
   typedRoutes: true,
+  // The docs pages read these files when a request arrives.
+  outputFileTracingIncludes: { "/docs": ["./docs/guide/*.md"], "/docs/*": ["./docs/guide/*.md"] },
   // Loaded by instrumentation.ts; bundling it would break its module hooks.
   serverExternalPackages: ["@prisma/instrumentation", "@opentelemetry/instrumentation"],
   sassOptions: {
