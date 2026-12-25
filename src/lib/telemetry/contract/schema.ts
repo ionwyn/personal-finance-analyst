@@ -11,6 +11,7 @@ import {
   type UsageEventName,
   WEB_VITALS,
 } from "./events";
+import { normalizePath } from "./paths";
 import { type FeatureId, FEATURES, type FormId, FORMS, type WidgetId, WIDGETS } from "./registry";
 
 const mode = z.enum(["fact", "reasoning"]);
@@ -71,6 +72,27 @@ export const browserBatchSchema = z.object({
 });
 
 export type BrowserBatch = z.infer<typeof browserBatchSchema>;
+
+/** One event as the app passes it to the event platform. `actor` is the random id. */
+export const platformEventSchema = z
+  .strictObject({
+    id: z.uuid(),
+    v: z.literal(EVENT_VERSION),
+    actor: z.uuid(),
+    session: z.string().regex(/^[0-9a-f]{32}$/),
+    seq: z.int().min(0).max(1_000_000),
+    /** When it happened, in milliseconds. */
+    at: z.int().positive(),
+    device: z.enum(DEVICES),
+    name: z.enum(Object.keys(PROPS) as [UsageEventName, ...UsageEventName[]]),
+    path: z.string().refine((path) => path === normalizePath(path), "Not a route shape"),
+    props: z.record(z.string(), z.union([z.string(), z.number()])),
+  })
+  .refine((event) => PROPS[event.name].safeParse(event.props).success, "Unexpected props");
+
+export type PlatformEvent = z.infer<typeof platformEventSchema>;
+
+export const MAX_PLATFORM_BATCH = 1_000;
 
 const MAX_DELAY_MS = 24 * 60 * 60 * 1000;
 

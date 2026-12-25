@@ -25,6 +25,20 @@ updates:
     labels:
       - dependencies
       - "needs: review"
+  - package-ecosystem: npm
+    directory: /services/telemetry
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: America/Los_Angeles
+    groups:
+      event-platform:
+        patterns:
+          - "*"
+    labels:
+      - dependencies
+      - "needs: review"
   - package-ecosystem: github-actions
     directory: /
     schedule:

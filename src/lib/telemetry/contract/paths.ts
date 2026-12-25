@@ -1,5 +1,5 @@
 // ─── Paths that are safe to record ──────────────────────────────────────────
-// A URL in this app can say what you own (/app/investments/SHOP.TO) or what you
+// A URL in this app can say what you own (/app/portfolio/SHOP.TO) or what you
 // searched for (?q=…). Telemetry only ever sees the route's shape. This is an
 // allowlist on purpose: a segment nobody listed is hidden, not leaked.
 

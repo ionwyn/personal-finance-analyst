@@ -7,6 +7,7 @@ import { logger, safeError, withRequestLogging } from "@/lib/logger";
 import { recordSyncJob, recordSyncRunStatuses } from "@/lib/metrics";
 import { syncAllPlaidItems } from "@/lib/plaid/sync";
 import { rateLimitRequest } from "@/lib/rate-limit";
+import { drainToPlatform, isPlatformConfigured } from "@/lib/telemetry/platform";
 import { pruneUsage } from "@/lib/telemetry/usage";
 
 export async function POST(request: Request) {
@@ -51,6 +52,11 @@ export async function POST(request: Request) {
         await pruneUsage().catch((error) =>
           logger.warn({ error: safeError(error) }, "usage pruning failed")
         );
+        if (isPlatformConfigured()) {
+          await drainToPlatform({ maxBatches: 20 }).catch((error) =>
+            logger.warn({ error: safeError(error) }, "usage events are still waiting")
+          );
+        }
 
         return NextResponse.json({
           ok: true,

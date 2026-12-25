@@ -1072,11 +1072,14 @@ model UsageEvent {
   occurredAt DateTime @default(now())
   device     String?
   createdAt  DateTime @default(now())
+  // When the event platform confirmed it has this event. Null means still to send.
+  forwardedAt DateTime?
 
   tenant Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   actor  TelemetryIdentity? @relation(fields: [actorId], references: [actorId], onDelete: Cascade)
 
   @@index([tenantId, createdAt])
+  @@index([forwardedAt, createdAt])
   @@index([actorId, occurredAt])
 }
 
@@ -1087,7 +1090,7 @@ model TelemetryIdentity {
   userId        String   @id
   actorId       String   @unique @default(uuid())
   enabled       Boolean  @default(false)
-  // What they were told when they decided (POLICY_VERSION in lib/telemetry/events.ts).
+  // What they were told when they decided (POLICY_VERSION in lib/telemetry/contract/events.ts).
   policyVersion Int
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -1110,6 +1113,13 @@ model TelemetryConsentLog {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+}
+
+// Old ids whose copies the event platform still has to delete. By now nothing says
+// whose they were. The row goes once the platform confirms.
+model TelemetryErasure {
+  actorId   String   @id
+  createdAt DateTime @default(now())
 }
 
 // ─── Market data cache (provider-neutral) ─────────────────────────────────

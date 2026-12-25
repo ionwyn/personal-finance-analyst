@@ -94,8 +94,8 @@ export function describeRecipients({ vercel, postHog }: UsageRecipients): string
     postHog ? "PostHog, an analytics service," : null,
   ].filter(Boolean);
   return others.length === 0
-    ? "It stays in this app’s own database."
-    : `It’s kept in this app’s own database. ${others.join(" and ")} also ${
+    ? "It stays in this app’s own databases."
+    : `It’s kept in this app’s own databases. ${others.join(" and ")} also ${
         others.length === 1 ? "receives" : "receive"
       } usage data, without your name or email.`;
 }

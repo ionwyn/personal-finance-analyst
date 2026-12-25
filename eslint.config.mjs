@@ -30,7 +30,7 @@ export default defineConfig([
     ".next/**",
     "node_modules/**",
     "coverage/**",
-    "dist/**",
+    "**/dist/**",
     "tsconfig.tsbuildinfo",
     "settings.jsx",
   ]),

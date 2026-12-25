@@ -1,0 +1,10 @@
+# Nothing goes to Docker unless it is listed, so no .env file or backup ever can.
+*
+!src/lib/telemetry/contract
+!services/telemetry/package.json
+!services/telemetry/package-lock.json
+!services/telemetry/tsconfig.json
+!services/telemetry/build.mjs
+!services/telemetry/src
+!services/telemetry/clickhouse
+**/*.test.ts
