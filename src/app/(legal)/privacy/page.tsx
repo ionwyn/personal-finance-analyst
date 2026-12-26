@@ -16,10 +16,10 @@ export default function PrivacyPage() {
         <h1>Privacy Policy</h1>
         <div className={styles.meta}>
           <span>
-            Effective <strong>25 December 2026</strong>
+            Effective <strong>26 December 2026</strong>
           </span>
           <span>
-            Last updated <strong>25 December 2026</strong>
+            Last updated <strong>26 December 2026</strong>
           </span>
         </div>
       </header>
@@ -191,6 +191,21 @@ export default function PrivacyPage() {
             maintain the account connections you authorise
           </li>
           <li>
+            <strong>OpenAI</strong> — only when you choose the cloud model for the assistant. OpenAI
+            then receives your question, the conversation so far, and the figures needed to answer,
+            which can include merchants, amounts, and balances. Email addresses, phone numbers, and
+            account numbers are removed first, and we ask OpenAI not to save the conversation. Its
+            own{" "}
+            <a href="https://openai.com/policies/" target="_blank" rel="noopener noreferrer">
+              policies
+            </a>{" "}
+            apply to what it receives. The local model sends nothing to OpenAI
+          </li>
+          <li>
+            <strong>Market data providers</strong> — the symbols of securities you hold, follow, or
+            look up, without anything that says who is asking
+          </li>
+          <li>
             <strong>Infrastructure providers</strong> — hosting and database services that operate
             the application on our behalf under confidentiality obligations
           </li>
@@ -211,11 +226,27 @@ export default function PrivacyPage() {
           <span className={styles.idx}>07</span> Data retention
         </h2>
         <p>
-          We retain your financial data for as long as the corresponding account connection remains
-          active, so that historical trends and balance snapshots stay available to you. When you
-          disconnect an account or close your workspace, the associated data and encrypted tokens
-          are deleted within a reasonable period, except where limited records must be retained to
-          meet legal obligations.
+          We keep your financial data for as long as the account connection exists, so that past
+          trends and balances stay available to you. It is deleted in these cases:
+        </p>
+        <ul>
+          <li>
+            <strong>You unlink an account.</strong> Its data is deleted straight away
+          </li>
+          <li>
+            <strong>You delete your account</strong> under Settings &rarr; Data &amp; Account. Your
+            connections end and your data is deleted straight away. If you share a workspace with
+            the person who runs the app, the shared accounts and transactions stay with them
+          </li>
+          <li>
+            <strong>Your access is taken away.</strong> Your connections end straight away, and your
+            data is deleted 30 days later unless your access is given back
+          </li>
+        </ul>
+        <p>
+          We keep a record of who had access and when, which includes email addresses. Backups made
+          before a deletion can contain the deleted data until they are removed, and limited records
+          may be kept where the law requires it.
         </p>
       </section>
 
@@ -224,10 +255,10 @@ export default function PrivacyPage() {
           <span className={styles.idx}>08</span> Your rights and choices
         </h2>
         <p>
-          Subject to applicable law, you may request to access, export, correct, or delete your
-          personal data, and you may disconnect any linked account at any time. To exercise any of
-          these rights, contact us using the details below. We will respond within a reasonable
-          timeframe.
+          You can disconnect a linked account, download your data, and delete your account yourself,
+          at any time, in the app. Subject to applicable law, you may also ask us to give you access
+          to your personal data, correct it, or delete it. Contact us using the details below and we
+          will respond within a reasonable timeframe.
         </p>
       </section>
 

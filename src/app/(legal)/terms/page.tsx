@@ -19,7 +19,7 @@ export default function TermsPage() {
             Effective <strong>16 May 2026</strong>
           </span>
           <span>
-            Last updated <strong>25 December 2026</strong>
+            Last updated <strong>26 December 2026</strong>
           </span>
         </div>
       </header>
@@ -57,8 +57,9 @@ export default function TermsPage() {
         <p>
           You must be at least 18 years old and able to form a binding contract to use the Service.
           Access to the private workspace is granted by invitation and restricted to an allowlist of
-          approved accounts. You agree to provide accurate information and to use the Service only
-          for your own personal, non-commercial purposes.
+          approved accounts. You agree to provide accurate information, and to use the Service for
+          your own finances and those of your household. You may not use it to manage other
+          people&rsquo;s finances for them, or resell access to it.
         </p>
       </section>
 
@@ -142,9 +143,10 @@ export default function TermsPage() {
           <span className={styles.idx}>08</span> Third-party services
         </h2>
         <p>
-          The Service depends on third parties, including Plaid, SnapTrade, and hosting providers.
-          We are not responsible for the acts, omissions, availability, or content of third-party
-          services, and your dealings with them are solely between you and that third party.
+          The Service depends on third parties, including Plaid, SnapTrade, hosting providers, and
+          OpenAI if you choose the cloud model for the assistant. We are not responsible for the
+          acts, omissions, availability, or content of third-party services, and your dealings with
+          them are solely between you and that third party.
         </p>
       </section>
 
@@ -183,10 +185,12 @@ export default function TermsPage() {
           <span className={styles.idx}>11</span> Termination
         </h2>
         <p>
-          You may stop using the Service and disconnect your accounts at any time. We may suspend or
-          terminate access if you breach these Terms, if required for security or legal reasons, or
-          if we discontinue the Service. On termination, the provisions that by their nature should
-          survive — including disclaimers and limitations of liability — will continue to apply.
+          You may stop using the Service, disconnect your accounts, or delete your account in
+          Settings at any time. We may suspend or terminate access if you breach these Terms, if
+          required for security or legal reasons, or if we discontinue the Service. The{" "}
+          <a href="/privacy">Privacy Policy</a> says what then happens to your data. On termination,
+          the provisions that by their nature should survive — including disclaimers and limitations
+          of liability — will continue to apply.
         </p>
       </section>
 
