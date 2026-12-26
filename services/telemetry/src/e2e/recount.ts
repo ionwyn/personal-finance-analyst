@@ -24,13 +24,13 @@ const during = (events: PlatformEvent[], from: number, to: number) =>
   events.filter((event) => event.at >= from && event.at < to);
 const dayOf = (time: number) => new Date(time).toISOString().slice(0, 10);
 
-function groupBy<K>(events: PlatformEvent[], key: (event: PlatformEvent) => K) {
-  const groups = new Map<K, PlatformEvent[]>();
-  for (const event of events) {
-    const k = key(event);
+function groupBy<T, K>(items: T[], key: (item: T) => K) {
+  const groups = new Map<K, T[]>();
+  for (const item of items) {
+    const k = key(item);
     const group = groups.get(k);
-    if (group) group.push(event);
-    else groups.set(k, [event]);
+    if (group) group.push(item);
+    else groups.set(k, [item]);
   }
   return groups;
 }
@@ -119,7 +119,7 @@ export function retention(all: PlatformEvent[], period: Period) {
   const from = periodStart(period);
   const first = [...firstSeen(all)].filter(([, at]) => dayOf(at) >= dayOf(from));
   const firstDay = new Map(first.map(([actor, at]) => [actor, Date.parse(dayOf(at))]));
-  const joined = Map.groupBy(first, ([, at]) => dayOf(at));
+  const joined = groupBy(first, ([, at]) => dayOf(at));
 
   const returned = new Map<string, Set<string>>();
   const today = Date.parse(dayOf(period.to));
@@ -188,6 +188,7 @@ export function experiment(
     (!goal.path || event.path === goal.path) &&
     (!goal.target || Object.values(event.props)[0] === goal.target) &&
     (!goal.detail || Object.values(event.props)[1] === goal.detail);
+  const { firstOn } = goal;
   const empty = () => ({ people: 0, judged: 0, reached: 0, errors: 0, slow: 0 });
   const variants = { usual: empty(), new: empty() };
   let mixed = 0;
@@ -213,7 +214,9 @@ export function experiment(
     if (week > params.now) continue;
     const after = during(mine, since, week);
     count.judged += 1;
-    count.reached += Number(after.some(isGoal));
+    const before = new Set(mine.filter((e) => isGoal(e) && e.at < since).map((e) => e.path));
+    const isNew = (e: PlatformEvent) => firstOn!.includes(e.path) && !before.has(e.path);
+    count.reached += Number(after.some((e) => isGoal(e) && (!firstOn || isNew(e))));
     count.errors += Number(after.some((event) => event.name === "error_seen"));
     count.slow += Number(
       after.some(({ props }) => props.metric === "LCP" && Number(props.value) > SLOW_LOAD_MS)

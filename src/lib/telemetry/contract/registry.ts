@@ -26,6 +26,8 @@ export const FEATURES = {
   "supply-chain.search": "Look up a company's suppliers",
   "supply-chain.simulate": "Simulate a supplier failing",
   "theme.change": "Change the theme",
+  "tip.hide": "Stop showing tips",
+  "tip.open": "Open what a tip suggests",
   "transactions.export": "Export transactions",
   "transactions.filter": "Open more transaction filters",
   "watchlist.add": "Add to the watchlist",

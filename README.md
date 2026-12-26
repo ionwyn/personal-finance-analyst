@@ -210,6 +210,9 @@ when a page suddenly gets worse, and keeps track of who is here now. It needs ab
 flow, which pages annoy them, and what is going on right now. It needs the event platform and a role that opens Admin.
 Switch it to **Simulated** to look around with made-up people. **Experiments** there shows half the people with tracking
 on a new version of something, and says whether it helped. `src/lib/telemetry/contract/experiments.ts` describes them.
+**What to do next** turns the other pages into a list of things to fix, estimates how many people may stop coming, and
+works out which part of the app to suggest to whom. Both models are tested on two weeks they haven't seen, next to a
+simple guess, and tips only use one that does better.
 
 ## Backups
 

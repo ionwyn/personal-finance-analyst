@@ -11,6 +11,7 @@ import { assignVariant } from "@contract/assign";
 import { type ExperimentId, SIMULATED_RUN } from "@contract/experiments";
 import type { FeatureId } from "@contract/registry";
 import type { PlatformEvent } from "@contract/schema";
+import { suggestTool, TIP_AFTER, TOOLS } from "@contract/tools";
 
 import { createRandom, type Random } from "./random";
 import {
@@ -25,6 +26,7 @@ import {
   PAGES_PER_SESSION,
   type PersonaId,
   PERSONAS,
+  TIP_OPENS,
   WEEKDAY,
 } from "./world";
 
@@ -40,6 +42,10 @@ export type Person = {
   left: number | null;
   triedGoal: boolean;
   savedGoalOn: number | null;
+  visits: number;
+  /** Pages they have ever opened. */
+  opened: Set<string>;
+  sawTip: boolean;
   random: Random;
 };
 
@@ -65,6 +71,9 @@ export const createPerson = (random: Random, days = 1): Person => ({
   left: null,
   triedGoal: false,
   savedGoalOn: null,
+  visits: 0,
+  opened: new Set(),
+  sawTip: false,
   random,
 });
 
@@ -124,15 +133,35 @@ export function simulateSession(
     at += seconds * 1000;
   };
 
-  const pageCount = 1 + random.count(PAGES_PER_SESSION);
+  /** The dashboard's tip, by the same rule as the app. Returns the page it leads them to. */
+  const seeTip = (path: PagePath): PagePath | null => {
+    if (day - person.joined < TIP_AFTER.days || person.visits < TIP_AFTER.visits) return null;
+    const tool = suggestTool({ opened: person.opened });
+    if (!tool || see("tool-tip", path) === "usual" || person.sawTip) return null;
+    person.sawTip = true;
+    return random.chance(TIP_OPENS) ? TOOLS[tool].path : null;
+  };
+
+  let pageCount = 1 + random.count(PAGES_PER_SESSION);
+  let goTo: PagePath | null = null;
   for (let index = 0; index < pageCount; index += 1) {
-    const path = index === 0 ? "/app" : random.pick(PERSONAS[person.persona].pages);
+    const path: PagePath =
+      index === 0 ? "/app" : (goTo ?? random.pick(PERSONAS[person.persona].pages));
+    goTo = null;
     const page = pageInfo(path);
     const seconds = Math.min(random.around(page.seconds, 0.6), 1_500);
     const step = seconds / 6;
 
     add("page_view", path, {});
-    if (index === 0) see("same-twice", path);
+    person.opened.add(path);
+    if (index === 0) {
+      see("same-twice", path);
+      goTo = seeTip(path);
+      if (goTo) {
+        pageCount = Math.max(pageCount, 2);
+        add("feature_used", path, { feature: "tip.open" });
+      }
+    }
     if (index === 0 || page.loads) {
       const loads = random.around((page.loads ?? BASELINE.loads) * (device === "phone" ? 1.2 : 1));
       add("web_vital", path, { metric: "LCP", value: Math.round(loads) });
@@ -175,6 +204,7 @@ export function simulateSession(
     add("page_left", path, { seconds: Math.round(seconds), scroll: scrollFor(random) });
     pass(1);
   }
+  person.visits += 1;
   return events;
 }
 

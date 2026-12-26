@@ -4,7 +4,7 @@ category: Everyday money
 order: 1
 summary: Net worth, this month's money in and out, and anything that needs attention.
 routes: /app
-covers: src/components/features/dashboard/, src/components/features/insights/, src/lib/analytics.ts, src/lib/insights/, src/app/app/page.tsx
+covers: src/components/features/dashboard/, src/components/features/insights/, src/lib/analytics.ts, src/lib/insights/, src/lib/telemetry/tips.ts, src/app/app/page.tsx
 ---
 
 ![The dashboard with demo data](/docs/dashboard.jpg)
@@ -14,6 +14,7 @@ covers: src/components/features/dashboard/, src/components/features/insights/, s
 - **Net worth:** cash in your bank accounts, minus what you owe on cards and loans, plus your investments.
 - **Income, spend and net cashflow:** this calendar month, compared with last month.
 - **For you:** short notes worth acting on.
+- **New to you:** sometimes, one part of the app you haven't opened yet.
 - **Charts:** income against spending and net worth over six months, and spending by category for the last week, 30 days or month so far.
 - **Recent transactions, investments** and a few quick figures such as average daily spend and savings rate.
 
@@ -22,6 +23,14 @@ covers: src/components/features/dashboard/, src/components/features/insights/, s
 Each note comes from a fixed rule applied to your own data, not from an AI. Examples: a balance heading below your cushion, a connection that stopped updating, a budget that's over or on pace to be, a possible double charge, a bill that went up, a first visit to a merchant, a card near its limit, a savings goal reached or falling behind, bills due this week, and possible bills to confirm.
 
 Dismissing a note hides it until the news changes. The demo doesn't allow dismissing.
+
+## New to you
+
+A tip about one part of the app you've never opened. It only appears if you turned [usage tracking](privacy-and-security#usage-tracking) on, since it goes by the pages you've opened, and not before you've used the app for a week. While the app is trying out tips, half the people see them.
+
+The app suggests what you're most likely to start using. That comes from what people who use the same pages went on to open, or from what's most popular while there's too little to tell.
+
+Close the tip and you won't get any more. To get them back, turn usage tracking off and on again.
 
 ## Where the data comes from
 

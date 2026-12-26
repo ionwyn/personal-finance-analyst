@@ -48,7 +48,8 @@ export async function setConsent(userId: string, enabled: boolean, source: Conse
     prisma.telemetryIdentity.upsert({
       where: { userId },
       create: { userId, ...decision },
-      update: decision,
+      // Whoever starts over also gets tips again.
+      update: enabled ? decision : { ...decision, tipsOffAt: null },
     }),
     prisma.telemetryConsentLog.create({
       data: {
@@ -109,6 +110,7 @@ export async function exportUsage(userId: string, tenantId: string) {
         actorId: true,
         enabled: true,
         policyVersion: true,
+        tipsOffAt: true,
         events: { select: event, orderBy: [{ occurredAt: "asc" }, { seq: "asc" }] },
       },
     }),

@@ -24,9 +24,11 @@ const email = `experiments-${Date.now()}@example.test`;
 const ID = "goal-ideas";
 
 describe.skipIf(!databaseUrl)("experiments", () => {
-  beforeEach(() => prisma.experiment.deleteMany());
+  // Other tests start other experiments in the same database.
+  const reset = () => prisma.experiment.deleteMany({ where: { id: ID } });
+  beforeEach(reset);
   afterAll(async () => {
-    await prisma.experiment.deleteMany();
+    await reset();
     await prisma.user.deleteMany({ where: { email } });
     await prisma.$disconnect();
   });
@@ -68,11 +70,11 @@ describe.skipIf(!databaseUrl)("experiments", () => {
   it("only includes people who agreed to tracking", async () => {
     const user = await prisma.user.create({ data: { email } });
     await changeExperiment(ID, { action: "start", share: 100 }, email);
-    expect(await getAssignments(user.id)).toEqual({});
+    expect((await getAssignments(user.id))[ID]).toBeUndefined();
     await setConsent(user.id, true, "settings");
     expect((await getAssignments(user.id))[ID]).toMatchObject({ run: 1 });
     await setConsent(user.id, false, "settings");
-    expect(await getAssignments(user.id)).toEqual({});
+    expect((await getAssignments(user.id))[ID]).toBeUndefined();
   });
 
   it("can only be changed by people who manage experiments", async () => {

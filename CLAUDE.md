@@ -144,6 +144,7 @@ scripts/
 | `TelemetryConsentLog` | Every tracking decision; only added to                         |
 | `TelemetryErasure`    | Old `actorId`s the event platform still has to delete          |
 | `Experiment`          | Whether each experiment is off, running or on for everyone     |
+| `ToolModel`           | What the platform learned about which tool to suggest to whom  |
 
 ## Key Behaviours
 
@@ -339,6 +340,11 @@ never invents: the server is the source of truth.
 - Experiments: described in `contract/experiments.ts`, started and stopped in Postgres (`Experiment`), judged in
   `lib/experiments/`. Call `useExperiment(id)` in the component that differs, and mount it only when it's on screen. Only
   people with tracking on take part. When one is over, delete its losing version and its entry in the same change
+- Predictions (`contract/predictions.ts`, `services/telemetry/src/queries/predictions.ts`) are trained by ClickHouse when
+  asked, on older weeks, and tested on the latest two. Never learn from what the app itself caused: people who followed a
+  tip are left out. The daily job copies the tips' weights to `ToolModel`, and `lib/telemetry/tips.ts` picks a tip
+- "What to do next" (`lib/behaviour/suggestions.ts`) has to find every problem planted in the simulator and nothing else.
+  A new part of the app worth suggesting goes in `contract/tools.ts`
 - Anything new that is stored per person has to be deleted by the gateway's `erase` too (`PERSONAL_TABLES`, `now.forget`)
 
 ## User Guides

@@ -72,6 +72,23 @@ const RULES: { [N in QueryName]: (result: QueryResults[N]) => QueryResults[N] } 
       mixed: mask(mixed),
     };
   },
+  leaving: ({ test, bands, now, ...rest }) => ({
+    ...rest,
+    test: test && !small(test.people) ? { ...test, left: maskPart(test.left, test.people) } : null,
+    bands: keepLarge(bands).map((band) => ({ ...band, left: maskPart(band.left, band.people) })),
+    now: { people: mask(now.people), likely: maskPart(now.likely, now.people) },
+  }),
+  nextTool: ({ test, tools, ...rest }) => ({
+    ...rest,
+    test: test && {
+      people: mask(test.people),
+      model: maskPart(test.model, test.people),
+      popular: maskPart(test.popular, test.people),
+      onlyModel: mask(test.onlyModel),
+      onlyPopular: mask(test.onlyPopular),
+    },
+    tools: keepLarge(tools).map((tool) => ({ ...tool, first: maskPart(tool.first, tool.people) })),
+  }),
   live: ({ people, pages, lastHour, minutes, alerts, visits, ...rest }) => ({
     ...rest,
     people: mask(people),

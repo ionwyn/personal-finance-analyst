@@ -1092,6 +1092,8 @@ model TelemetryIdentity {
   enabled       Boolean  @default(false)
   // What they were told when they decided (POLICY_VERSION in lib/telemetry/contract/events.ts).
   policyVersion Int
+  // When they asked not to see tips. Turning tracking off clears it.
+  tipsOffAt     DateTime?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
@@ -1145,6 +1147,26 @@ model Experiment {
   endedAt   DateTime?
   changedBy String
   updatedAt DateTime         @updatedAt
+}
+
+// How to choose which part of the app a tip suggests (lib/telemetry/tips.ts). The event
+// platform works it out, and the app keeps a copy so that tips don't wait for it.
+model ToolModel {
+  // Always "live": there is only one.
+  id          String     @id @default("live")
+  method      ToolMethod
+  // For each tool, what every input counts for. See lib/telemetry/contract/tools.ts.
+  weights     Json
+  // People times days it was worked out from.
+  learnedFrom Int
+  updatedAt   DateTime   @updatedAt
+}
+
+enum ToolMethod {
+  // From what each person uses.
+  MODEL
+  // What people start to use most, the same for everyone.
+  POPULARITY
 }
 
 // ─── Market data cache (provider-neutral) ─────────────────────────────────

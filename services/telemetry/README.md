@@ -95,6 +95,25 @@ before use. SQL never travels, and the account that answers can only read. The l
 `src/e2e/recount.ts` works out the same answers from the raw events in plain TypeScript, slowly. The end-to-end
 test compares the two, so a mistake in the SQL shows up as a difference.
 
+## Predictions
+
+Two of the questions train a small model each time they are asked, with ClickHouse's own logistic regression. The SQL is
+in `src/queries/predictions.ts`.
+
+| Question   | Predicts, for the next two weeks                       | Has to beat                     |
+| ---------- | ------------------------------------------------------ | ------------------------------- |
+| `leaving`  | Who won't come back                                    | Going by who came last          |
+| `nextTool` | Which part of the app someone opens for the first time | Suggesting the most popular one |
+
+Three things keep them honest:
+
+- **They only know the past.** Each example is a person as they were on an earlier day. What they did in the two weeks
+  after it is the answer to learn, never an input.
+- **They are tested on weeks they haven't seen.** The latest two weeks are kept apart, and so is the week before,
+  because its answers overlap with them.
+- **They don't learn from themselves.** Tips change what people open. People who followed one are left out, or the model
+  would take its own advice for proof.
+
 ## Checking all of it
 
 `npm --prefix services/telemetry run test:e2e` checks the promises and the answers against the running platform. It kills the sink
