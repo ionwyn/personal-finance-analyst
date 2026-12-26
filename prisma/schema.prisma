@@ -176,15 +176,15 @@ model User {
 // The owner and the people in ADMIN_EMAILS come from the environment instead, so
 // a mistake here can't lock them out. Emails are stored in lower case.
 model AccessGrant {
-  id        String     @id @default(cuid())
-  email     String     @unique
-  role      AccessRole
-  invitedBy String
-  revokedAt DateTime?
+  id          String     @id @default(cuid())
+  email       String     @unique
+  role        AccessRole
+  invitedBy   String
+  revokedAt   DateTime?
   // When a removed person's data goes. Adding them back before then clears it.
   deleteAfter DateTime?
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
 }
 
 // Every change to who has access. Rows are only ever added.
@@ -977,7 +977,7 @@ model RecurringExpense {
   // due date ramp a set-aside up to the full amount; the due cycle reserves the
   // full amount. Null degrades to the flat `accrualPerCycle` slice.
   nextDueDate     DateTime?
-  // Display-only nominal per-cycle slice (amount/2 monthly, amount/26 annual).
+  // What it comes to per pay cycle on average, updated when the pay frequency changes.
   // The live reservation is computed dynamically; this is kept for the Settings
   // table and discovery preview, and as the fallback when nextDueDate is null.
   accrualPerCycle Decimal   @db.Decimal(18, 2)
@@ -1149,8 +1149,18 @@ model SavingsGoal {
 model UserSettings {
   id                      String    @id @default(cuid())
   tenantId                String    @unique
-  payFrequencyDays        Int       @default(14)
+  /// weekly | biweekly | semimonthly | monthly. See lib/cycles/pay-rule.ts.
+  payFrequency            String    @default("biweekly")
+  /// A payday, for weekly and every two weeks. The others follow from it.
   lastPaycheckDate        DateTime?
+  /// Days of the month, for twice a month and monthly. 31 means the last day.
+  payDays                 Int[]     @default([])
+  /// before | after | none: where a payday goes when it lands on a weekend.
+  payWeekendRule          String    @default("before")
+  /// The paydays the pay cycles were last drawn for. They're redrawn when it differs.
+  cyclesDrawnFor          String?
+  /// Left over from before payFrequency, for rolling back. Nothing uses it.
+  payFrequencyDays        Int       @default(14)
   employerMerchantPattern String?
   defaultFixedSavings     Decimal?  @db.Decimal(18, 2)
   sweepBuffer             Decimal   @default(100) @db.Decimal(18, 2)

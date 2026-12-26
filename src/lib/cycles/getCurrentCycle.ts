@@ -4,8 +4,9 @@ import { appToday } from "@/lib/app-day";
 import { prisma } from "@/lib/prisma";
 import { closeOverdueCycles } from "@/lib/cycles/close";
 import { computeSafeToSweep, type SafeToSweepResult } from "@/lib/cycles/safeToSweep";
-import { computeCycleReservation } from "@/lib/cycles/reservation";
+import { computeCycleReservation, countPayments, stillNeeded } from "@/lib/cycles/reservation";
 import { ensureCycleForDate } from "@/lib/cycles/generate";
+import { hasPayday, payRuleFrom } from "@/lib/cycles/pay-rule";
 import {
   findPreviousCycleId,
   getSpendingBreakdown,
@@ -19,14 +20,18 @@ export type CommittedItem = {
   id: string;
   name: string;
   amount: Prisma.Decimal;
-  /** Display-only nominal slice (amount/2, amount/26). Not used for the math. */
+  /** What it comes to per cycle on average. Only shown, never used in the sums. */
   accrualPerCycle: Prisma.Decimal;
-  /** Dollars fenced this cycle: the cumulative pot, or the full amount at due. */
+  /** Set aside this cycle: a growing share, or all of it in the cycle it's due. */
   reserved: Prisma.Decimal;
+  /** The part of that still to be paid. Zero once it's settled. */
+  outstanding: Prisma.Decimal;
   frequency: string;
   status: CommittedStatus;
   /** True when the item no longer accrues this cycle: auto-debited or manually settled. */
   settled: boolean;
+  /** It was due this cycle, and no payment has shown up. */
+  late: boolean;
   /** The next occurrence this cycle is accruing toward / settling, if known. */
   dueDate: Date | null;
   /** For a manual "Paid" settlement: the recorded method (e.g. "e-transfer", "cash"). */
@@ -182,7 +187,8 @@ export async function getCurrentCycleData(
     findPreviousCycleId(tenantId, cycle.startDate),
   ]);
 
-  const settingsConfigured = Boolean(settings?.lastPaycheckDate);
+  const rule = payRuleFrom(settings);
+  const settingsConfigured = hasPayday(settings);
   const hasBankAccount = accounts.some((account) => account.type === "depository");
 
   let chequingBalance = new Prisma.Decimal(0);
@@ -225,8 +231,7 @@ export async function getCurrentCycleData(
   const cycleEnd = startOfUtcDay(cycle.endDate);
 
   const committed: CommittedItem[] = recurring.map((rec) => {
-    const reservation = computeCycleReservation(rec, cycle);
-    const dueOccurrence = reservation.dueDate;
+    const reservation = computeCycleReservation(rec, cycle, rule);
     const hasPattern = Boolean(rec.merchantPattern);
     const manual = settlementByExpense.get(rec.id);
 
@@ -260,10 +265,12 @@ export async function getCurrentCycleData(
         amount: rec.amount,
         accrualPerCycle: rec.accrualPerCycle,
         reserved: reservation.reserved,
+        outstanding: new Prisma.Decimal(0),
         frequency: rec.frequency,
         status: "paid",
         settled: true,
-        dueDate: dueOccurrence,
+        late: false,
+        dueDate: reservation.dueDate,
         settledMethod: manual.method,
         matchedTransactionId: manual.transactionId,
         hasPattern,
@@ -271,20 +278,12 @@ export async function getCurrentCycleData(
       };
     }
 
-    const pattern = (rec.merchantPattern ?? "").toUpperCase();
-    let matched: { id: string } | null = null;
-    if (pattern) {
-      matched =
-        cycleMatches.find((tx) => {
-          const merchant = `${tx.name ?? ""} ${tx.merchantName ?? ""}`.toUpperCase();
-          return merchant.includes(pattern);
-        }) ?? null;
-    }
-
-    let status: CommittedStatus;
-    if (matched) status = "debited";
-    else if (reservation.isDueCycle && dueOccurrence && dueOccurrence > today) status = "upcoming";
-    else status = "accrued";
+    const matches = cycleMatches.filter((tx) => countPayments(rec.merchantPattern, [tx]) > 0);
+    const needed = stillNeeded(reservation, matches.length);
+    const paidUp = matches.length > 0 && needed.amount.isZero();
+    const dueLater =
+      reservation.dueDates.length > 0 && needed.nextDue !== null && needed.nextDue > today;
+    const status: CommittedStatus = paidUp ? "debited" : dueLater ? "upcoming" : "accrued";
 
     return {
       id: rec.id,
@@ -292,20 +291,27 @@ export async function getCurrentCycleData(
       amount: rec.amount,
       accrualPerCycle: rec.accrualPerCycle,
       reserved: reservation.reserved,
+      outstanding: needed.amount,
       frequency: rec.frequency,
       status,
-      settled: status === "debited",
-      dueDate: dueOccurrence,
+      settled: paidUp,
+      late:
+        !paidUp &&
+        reservation.dueDates.length > 0 &&
+        needed.nextDue !== null &&
+        needed.nextDue < today,
+      dueDate: needed.nextDue,
       settledMethod: null,
-      matchedTransactionId: matched?.id ?? null,
+      matchedTransactionId: matches[0]?.id ?? null,
       hasPattern,
       ...(plaidSuggestion ? { plaidSuggestion } : {}),
     };
   });
 
-  const unsettledAccruals = committed
-    .filter((c) => !c.settled)
-    .reduce((sum, c) => sum.add(c.reserved), new Prisma.Decimal(0));
+  const unsettledAccruals = committed.reduce(
+    (sum, c) => sum.add(c.outstanding),
+    new Prisma.Decimal(0)
+  );
   const committedTotalAccrued = committed.reduce(
     (sum, c) => sum.add(c.reserved),
     new Prisma.Decimal(0)

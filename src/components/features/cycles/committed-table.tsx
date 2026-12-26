@@ -16,9 +16,11 @@ export type CommittedRow = {
   status: CommittedStatus;
   settled: boolean;
   amount: number;
-  /** Dollars fenced this cycle: the cumulative pot, or the full amount at due. */
-  reserved: number;
+  /** What's set aside for it now, or what it cost once it's paid. */
+  setAside: number;
   dueDateMs: number | null;
+  /** It was due and hasn't shown up. */
+  late: boolean;
   settledMethod: string | null;
   /** Whether this expense already has an auto-match pattern (hides the rule nudge). */
   hasPattern: boolean;
@@ -45,7 +47,9 @@ function StatusBadge({ row }: { row: CommittedRow }) {
     accrued: { label: "Saving up", Icon: Hourglass, color: "var(--text-3)" },
     upcoming: { label: "Upcoming", Icon: Clock, color: "var(--info)" },
   };
-  const { label, Icon, color } = config[row.status];
+  const { label, Icon, color } = row.late
+    ? { label: "Not seen yet", Icon: AlertTriangle, color: "var(--accent-text)" }
+    : config[row.status];
   const due = row.dueDateMs != null ? formatUtcDate(new Date(row.dueDateMs)) : null;
 
   // Show the scheduled date on upcoming/accrued; show the method on a manual Paid.
@@ -312,7 +316,7 @@ function FragmentRow({
           <StatusBadge row={row} />
         </td>
         <td className="num mono">{formatMoney(row.amount)}</td>
-        <td className="num mono">{formatMoney(row.reserved)}</td>
+        <td className="num mono">{formatMoney(row.setAside)}</td>
         <td className="num">
           {row.status === "paid" ? (
             <button

@@ -11,7 +11,7 @@ Settings are available in your own private workspace, not on the demo.
 
 | Section               | What it's for                                                                                      |
 | --------------------- | -------------------------------------------------------------------------------------------------- |
-| Pay Cycle             | Payday, how often you're paid, savings amount, safety buffer, income sources and bills             |
+| Pay Cycle             | When you're paid, savings amount, safety buffer, income sources and bills                          |
 | Categories & Rules    | Where you save, and payments that aren't spending                                                  |
 | Connections & Sync    | Linked banks and brokerages, and recent updates                                                    |
 | Budgets & Goals       | When budgets warn you                                                                              |

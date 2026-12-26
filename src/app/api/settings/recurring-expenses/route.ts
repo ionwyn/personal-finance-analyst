@@ -5,6 +5,7 @@ import { parseJson, requireUserTenant } from "@/lib/http";
 import { validateRequestOrigin } from "@/lib/origin";
 import { prisma } from "@/lib/prisma";
 import { computeAccrualPerCycle } from "@/lib/cycles/accrual";
+import { getPayRule } from "@/lib/cycles/generate";
 import { FREQUENCIES } from "@/lib/cycles/types";
 
 const bodySchema = z.object({
@@ -37,7 +38,11 @@ export async function POST(request: Request) {
   if ("error" in parsed) return parsed.error;
   const { data: body } = parsed;
 
-  const accrualPerCycle = computeAccrualPerCycle(body.amount, body.frequency);
+  const accrualPerCycle = computeAccrualPerCycle(
+    body.amount,
+    body.frequency,
+    (await getPayRule(auth.tenant.id)).frequency
+  );
 
   const expense = await prisma.recurringExpense.create({
     data: {

@@ -1,3 +1,5 @@
+import { appToday } from "@/lib/app-day";
+import { toISODate } from "@/lib/calendar/dates";
 import { prisma } from "@/lib/prisma";
 import { seedCycleDefaultsForTenant } from "@/lib/cycles/seed";
 
@@ -28,6 +30,7 @@ export async function getSettingsData(tenantId: string) {
     ]);
 
   return {
+    today: toISODate(appToday()),
     settings: {
       ...settings,
       defaultFixedSavings: settings.defaultFixedSavings

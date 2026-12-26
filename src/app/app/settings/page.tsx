@@ -24,7 +24,7 @@ export default async function SettingsPage() {
   if (!tenant) redirect("/signin");
 
   const [data, calendarSettings, dashboard, syncRuns, security] = await Promise.all([
-    getSettingsData(tenant.id),
+    inVisitorZone(() => getSettingsData(tenant.id)),
     inVisitorZone(() => getCalendarSettings(tenant.id)),
     inVisitorZone(() => getDashboardData(tenant.slug)),
     getSyncRuns(tenant.id),

@@ -9,7 +9,7 @@ import {
 } from "@/lib/planning/forecast";
 import { checkFinancialHealth } from "@/lib/planning/health";
 import { projectLongTerm, realReturn } from "@/lib/planning/longterm";
-import { detectPaySchedule, upcomingPaydays } from "@/lib/planning/pay-schedule";
+import { detectPaySchedule, payScheduleFrom, upcomingPaydays } from "@/lib/planning/pay-schedule";
 
 const today = "2026-12-22";
 const event = (date: string, amount: number): ForecastEvent => ({
@@ -87,7 +87,11 @@ describe("pay schedule", () => {
       ...pay(["2026-11-13", "2026-11-27", "2026-12-11"], 2200),
       { date: "2026-12-01", name: "E-TRANSFER SAM", amount: 5000 },
     ]);
-    expect(schedule).toMatchObject({ cadence: "biweekly", amount: 2200, lastDate: "2026-12-11" });
+    expect(schedule).toMatchObject({
+      rule: { frequency: "biweekly" },
+      amount: 2200,
+      lastDate: "2026-12-11",
+    });
     expect(upcomingPaydays(schedule!, today, "2027-01-31")).toEqual([
       "2026-12-25",
       "2027-01-08",
@@ -96,13 +100,49 @@ describe("pay schedule", () => {
   });
 
   it("keeps month-end pay at month end", () => {
+    // October 31 is a Saturday. Some banks still date the deposit that day.
     const schedule = detectPaySchedule(pay(["2026-08-31", "2026-09-30", "2026-10-31"]));
-    expect(schedule?.cadence).toBe("monthly");
+    expect(schedule?.rule).toEqual({ frequency: "monthly", days: [31], weekend: "none" });
     expect(upcomingPaydays(schedule!, today, "2027-03-31")).toEqual([
       "2026-12-31",
       "2027-01-31",
       "2027-02-28",
       "2027-03-31",
+    ]);
+  });
+
+  it("tells twice a month from every two weeks", () => {
+    // The 15th and the last day, or the Friday before when that's a weekend.
+    const twice = ["08-14", "08-31", "09-15", "09-30", "10-15", "10-30", "11-13", "11-30"];
+    expect(detectPaySchedule(pay(twice.map((d) => `2026-${d}`)))?.rule).toEqual({
+      frequency: "semimonthly",
+      days: [15, 31],
+      weekend: "before",
+    });
+    const firstAndFifteenth = ["09-01", "09-15", "10-01", "10-15", "11-02", "11-16", "12-01"];
+    expect(detectPaySchedule(pay(firstAndFifteenth.map((d) => `2026-${d}`)))?.rule).toEqual({
+      frequency: "semimonthly",
+      days: [1, 15],
+      weekend: "after",
+    });
+    // A holiday moved one of these by a day.
+    const biweekly = ["2026-10-02", "2026-10-16", "2026-10-29", "2026-11-13", "2026-11-27"];
+    expect(detectPaySchedule(pay(biweekly))?.rule.frequency).toBe("biweekly");
+  });
+
+  it("takes the days from the settings and the amount from the deposits", () => {
+    const rule = { frequency: "monthly", days: [15], weekend: "before" } as const;
+    const deposits = [
+      { date: "2026-11-13", name: "JOB", amount: 3000 },
+      { date: "2026-11-20", name: "JOB", amount: 9000 },
+      { date: "2026-12-15", name: "JOB", amount: 3200 },
+      { date: "2026-12-15", name: "REFUND", amount: 20 },
+    ];
+    const schedule = payScheduleFrom(deposits, { ...rule, days: [...rule.days] });
+    expect(schedule).toMatchObject({ amount: 3100, lastDate: "2026-12-15", source: "settings" });
+    expect(upcomingPaydays(schedule!, "2026-12-15", "2027-02-28")).toEqual([
+      "2027-01-15",
+      "2027-02-15",
     ]);
   });
 

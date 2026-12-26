@@ -72,6 +72,7 @@ vi.mock("@/lib/cycles/context", () => ({
 
 vi.mock("@/lib/cycles/generate", () => ({
   ensureCycleForDate: mocks.ensureCycleForDate,
+  alignPayCycles: vi.fn(),
 }));
 
 vi.mock("@/lib/cycles/recomputeTotals", () => ({
@@ -359,7 +360,7 @@ describe("syncPlaidItem", () => {
 
       await syncPlaidItem(ITEM_ID, SyncSource.MANUAL);
 
-      expect(mocks.recomputeCycleTotals).toHaveBeenCalledWith(TENANT_ID, "cycle_removed");
+      expect(mocks.recomputeCycleTotals).toHaveBeenCalledWith(TENANT_ID, ["cycle_removed"]);
     });
   });
 

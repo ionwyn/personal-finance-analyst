@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 
+import { cycleContaining, paydaysBetween, type PayRule } from "@/lib/cycles/pay-rule";
 import type { Frequency } from "@/lib/cycles/types";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -26,22 +27,6 @@ function utcDay(year: number, month: number, day: number): Date {
   return new Date(Date.UTC(year, month, Math.min(day, lastDayOfMonth(year, month))));
 }
 
-/**
- * Cycle-start that contains `date`, aligned to the same fixed-length grid as the
- * tenant's pay cycles. Any real cycle start can serve as the `anchor` because all
- * cycle starts are congruent modulo `lengthDays` — so callers pass the current
- * cycle's own start and never need to fetch the pay anchor from settings.
- */
-function cycleStartForDate(anchor: Date, date: Date, lengthDays: number): Date {
-  const stride = Math.floor(diffDays(date, anchor) / lengthDays);
-  return addDays(startOfUtcDay(anchor), stride * lengthDays);
-}
-
-/** Number of whole cycle strides between two cycle-aligned starts (b − a). */
-function cycleStrides(aStart: Date, bStart: Date, lengthDays: number): number {
-  return Math.round(diffDays(bStart, aStart) / lengthDays);
-}
-
 // ─── Occurrence projection ───────────────────────────────────────────────────
 
 export type ReservationExpense = {
@@ -62,11 +47,7 @@ function stepDaysFor(frequency: Frequency): number | null {
  * The occurrence on or after `date` (UTC-day granularity). Patterns extend
  * infinitely in both directions from `nextDueDate`, so this always resolves.
  */
-export function nextOccurrenceOnOrAfter(
-  nextDueDate: Date,
-  frequency: Frequency,
-  date: Date
-): Date {
+export function nextOccurrenceOnOrAfter(nextDueDate: Date, frequency: Frequency, date: Date): Date {
   const anchor = startOfUtcDay(nextDueDate);
   const target = startOfUtcDay(date);
   const step = stepDaysFor(frequency);
@@ -81,7 +62,10 @@ export function nextOccurrenceOnOrAfter(
     let cand = utcDay(y, m, day);
     if (cand < target) {
       m += 1;
-      if (m > 11) { m = 0; y += 1; }
+      if (m > 11) {
+        m = 0;
+        y += 1;
+      }
       cand = utcDay(y, m, day);
     }
     return cand;
@@ -114,7 +98,10 @@ export function previousOccurrenceBefore(
     let cand = utcDay(y, m, day);
     if (cand >= target) {
       m -= 1;
-      if (m < 0) { m = 11; y -= 1; }
+      if (m < 0) {
+        m = 11;
+        y -= 1;
+      }
       cand = utcDay(y, m, day);
     }
     return cand;
@@ -145,18 +132,17 @@ export function occurrencesInRange(
   return out;
 }
 
-// ─── Cumulative-pot reservation ──────────────────────────────────────────────
+// ─── Setting money aside ──────────────────────────────────────────────
 
 export type CycleReservation = {
-  /** Dollars to fence in this cycle (the running pot, or the full amount at due). */
+  /** What to set aside in this cycle: a growing share, or all of it once it's due. */
   reserved: Prisma.Decimal;
-  /** True when an occurrence lands inside this cycle. */
-  isDueCycle: boolean;
-  /** The occurrence this cycle is accruing toward / settling (null on fallback). */
+  /** The days it's due in this cycle. */
+  dueDates: Date[];
+  /** The first of those, or the next one after this cycle. Null without a due date. */
   dueDate: Date | null;
-  /** Cycles in the current accrual span (debug/UX). */
+  /** How many cycles share the cost, and which of them this is, from 1. */
   spanCycles: number;
-  /** 1-indexed position of this cycle within the span. */
   position: number;
 };
 
@@ -165,85 +151,91 @@ function toDecimal(value: Prisma.Decimal | number): Prisma.Decimal {
 }
 
 /**
- * Compute the cumulative-pot reservation for one recurring expense in one cycle.
- *
- *   • due cycle           → reserve the full amount (Principle 1)
- *   • cycle before due    → reserve position × (amount / spanCycles) (Principle 2)
- *   • weekly/biweekly     → reserve amount × occurrences-in-cycle (due every cycle)
- *   • nextDueDate == null → fall back to the flat accrualPerCycle slice
- *
- * Depends only on the cycle's own dates: `lengthDays` is derived from the window
- * and the cycle start doubles as the stride anchor.
+ * What to set aside for one bill in one cycle. If it's due in the cycle, the full amount
+ * for each time. If it's due later, an equal share for every cycle since it was last due.
+ * Without a due date, the average per cycle.
  */
 export function computeCycleReservation(
   expense: ReservationExpense,
-  cycle: { startDate: Date; endDate: Date }
+  cycle: { startDate: Date; endDate: Date },
+  rule: PayRule
 ): CycleReservation {
   const amount = toDecimal(expense.amount);
   const cycleStart = startOfUtcDay(cycle.startDate);
-  const cycleEnd = startOfUtcDay(cycle.endDate);
 
   if (!expense.nextDueDate) {
     return {
       reserved: toDecimal(expense.accrualPerCycle),
-      isDueCycle: false,
+      dueDates: [],
       dueDate: null,
       spanCycles: 1,
       position: 1,
     };
   }
 
-  const freq = expense.frequency as Frequency;
-  const lengthDays = diffDays(cycleEnd, cycleStart) + 1;
-
-  // Frequencies at or below the cycle length recur within the cycle — they are
-  // "due every cycle", so reserve the full amount per occurrence (no multi-cycle
-  // pot). This reproduces today's accrualPerCycle for weekly/biweekly.
-  if (freq === "weekly" || freq === "biweekly") {
-    const occ = occurrencesInRange(expense, cycleStart, cycleEnd);
+  const dueDates = occurrencesInRange(expense, cycleStart, cycle.endDate);
+  if (dueDates.length > 0) {
     return {
-      reserved: amount.mul(occ.length),
-      isDueCycle: occ.length > 0,
-      dueDate: occ[0] ?? null,
+      reserved: amount.mul(dueDates.length),
+      dueDates,
+      dueDate: dueDates[0],
       spanCycles: 1,
       position: 1,
     };
   }
 
-  // monthly / annual
-  const nextOcc = nextOccurrenceOnOrAfter(expense.nextDueDate, freq, cycleStart);
+  const frequency = expense.frequency as Frequency;
+  const nextDue = nextOccurrenceOnOrAfter(expense.nextDueDate, frequency, cycleStart);
+  const lastDue = previousOccurrenceBefore(expense.nextDueDate, frequency, nextDue);
 
-  // Due cycle: the full amount leaves this cycle (Principle 1).
-  if (nextOcc <= cycleEnd) {
-    return { reserved: amount, isDueCycle: true, dueDate: nextOcc, spanCycles: 1, position: 1 };
-  }
-
-  // Accruing toward a future occurrence: ramp the pot across the span.
-  const prevOcc = previousOccurrenceBefore(expense.nextDueDate, freq, nextOcc);
-  const dueCycleStart = cycleStartForDate(cycleStart, nextOcc, lengthDays);
-  const afterPrevCycleStart = addDays(cycleStartForDate(cycleStart, prevOcc, lengthDays), lengthDays);
-
-  // Floor the span at the expense's creation cycle so a brand-new expense never
-  // inherits a pot it never funded.
-  let spanStart = afterPrevCycleStart;
+  // Saving starts in the cycle after it was last due. A bill added since then starts in the
+  // cycle it was added, so it never claims money nobody set aside.
+  let spanStart = addDays(cycleContaining(rule, lastDue).endDate, 1);
   if (expense.createdAt) {
-    const createdCycleStart = cycleStartForDate(cycleStart, expense.createdAt, lengthDays);
-    if (createdCycleStart > spanStart) spanStart = createdCycleStart;
+    const added = cycleContaining(rule, expense.createdAt).startDate;
+    if (added > spanStart) spanStart = added;
   }
   if (spanStart > cycleStart) spanStart = cycleStart;
 
-  const spanCycles = Math.max(1, cycleStrides(spanStart, dueCycleStart, lengthDays) + 1);
+  const spanCycles = Math.max(1, paydaysBetween(rule, spanStart, nextDue).length);
   const position = Math.min(
     spanCycles,
-    Math.max(1, cycleStrides(spanStart, cycleStart, lengthDays) + 1)
+    Math.max(1, paydaysBetween(rule, spanStart, cycleStart).length)
   );
-
-  const slice = amount.div(spanCycles);
   return {
-    reserved: slice.mul(position),
-    isDueCycle: false,
-    dueDate: nextOcc,
+    reserved: amount.div(spanCycles).mul(position),
+    dueDates,
+    dueDate: nextDue,
     spanCycles,
     position,
   };
+}
+
+/**
+ * How much of that is still needed after `payments` payments this cycle. A weekly bill that
+ * has been paid once this month still needs money for the other weeks.
+ */
+export function stillNeeded(
+  reservation: CycleReservation,
+  payments: number
+): { amount: Prisma.Decimal; nextDue: Date | null } {
+  const { reserved, dueDates, dueDate } = reservation;
+  if (payments === 0) return { amount: reserved, nextDue: dueDate };
+  const left = Math.max(0, dueDates.length - payments);
+  return {
+    amount: left ? reserved.div(dueDates.length).mul(left) : new Prisma.Decimal(0),
+    nextDue: dueDates[payments] ?? dueDates[dueDates.length - 1] ?? dueDate,
+  };
+}
+
+/** Counts the transactions that carry a bill's words. */
+export function countPayments(
+  merchantPattern: string | null,
+  transactions: { name: string | null; merchantName: string | null }[]
+): number {
+  const pattern = (merchantPattern ?? "").toUpperCase();
+  if (!pattern) return 0;
+  return transactions.filter((tx) =>
+    `${tx.name ?? ""} ${tx.merchantName ?? ""}`.toUpperCase().includes(pattern)
+  ).length;
 }

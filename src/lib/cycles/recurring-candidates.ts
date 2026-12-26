@@ -2,6 +2,7 @@ import { subMonths } from "date-fns";
 
 import { prisma } from "@/lib/prisma";
 import { computeAccrualPerCycle } from "@/lib/cycles/accrual";
+import { getPayRule } from "@/lib/cycles/generate";
 import { normalizeMerchant, type DiscoveryCandidate } from "@/lib/cycles/utils";
 import type { Frequency } from "@/lib/cycles/types";
 
@@ -107,6 +108,7 @@ export async function getRecurringCandidates(
   }
 
   const localCounts = await countLocalByMerchant(tenantId, now);
+  const { frequency: payFrequency } = await getPayRule(tenantId);
 
   const candidates: DiscoveryCandidate[] = [];
   for (const s of streams) {
@@ -122,10 +124,8 @@ export async function getRecurringCandidates(
     const amount = Number(s.averageAmount.toString());
     const pattern = streamKey || merchantRaw.toUpperCase();
     const localOccurrences = localCounts.get(normalizeMerchant(merchantRaw)) ?? 0;
-    const nextDueDate = s.predictedNextDate
-      ? s.predictedNextDate.toISOString().slice(0, 10)
-      : null;
-    const accrual = Number(computeAccrualPerCycle(amount, frequency).toString());
+    const nextDueDate = s.predictedNextDate ? s.predictedNextDate.toISOString().slice(0, 10) : null;
+    const accrual = Number(computeAccrualPerCycle(amount, frequency, payFrequency).toString());
 
     candidates.push({
       key: s.streamId,

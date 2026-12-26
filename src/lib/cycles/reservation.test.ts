@@ -1,8 +1,11 @@
 import { Prisma } from "@prisma/client";
 import { describe, expect, it } from "vitest";
 
+import { cyclesBetween, type PayRule } from "@/lib/cycles/pay-rule";
 import {
-  computeCycleReservation,
+  computeCycleReservation as reserveFor,
+  countPayments,
+  stillNeeded,
   nextOccurrenceOnOrAfter,
   previousOccurrenceBefore,
   occurrencesInRange,
@@ -24,6 +27,16 @@ function buildCycles(start: Date, count: number, lengthDays = 14) {
 }
 
 const num = (d: Prisma.Decimal) => Number(d.toString());
+
+/** Paid every two weeks, starting with the cycle in question. */
+const computeCycleReservation = (
+  expense: ReservationExpense,
+  cycle: { startDate: Date; endDate: Date },
+  rule: PayRule = { frequency: "biweekly", anchor: cycle.startDate }
+) => {
+  const reservation = reserveFor(expense, cycle, rule);
+  return { ...reservation, isDueCycle: reservation.dueDates.length > 0 };
+};
 
 describe("occurrence projection", () => {
   it("projects monthly occurrences across a range on the anchor day", () => {
@@ -166,5 +179,74 @@ describe("computeCycleReservation — sub-cycle frequencies & fallback", () => {
     expect(num(r.reserved)).toBe(100);
     expect(r.isDueCycle).toBe(false);
     expect(r.dueDate).toBeNull();
+  });
+});
+
+describe("setting money aside on other pay schedules", () => {
+  const rent = (nextDueDate: Date): ReservationExpense => ({
+    amount: 1200,
+    frequency: "monthly",
+    nextDueDate,
+    accrualPerCycle: 0,
+  });
+  const reservedOver = (rule: PayRule, expense: ReservationExpense, from: Date, to: Date) =>
+    cyclesBetween(rule, from, to).map((cycle) => num(reserveFor(expense, cycle, rule).reserved));
+
+  it("saves half of the rent from each of two paydays a month", () => {
+    const rule: PayRule = { frequency: "semimonthly", days: [15, 31], weekend: "before" };
+    // Cycles run from the 15th and from the end of the month; rent leaves on the 1st.
+    expect(reservedOver(rule, rent(utc(2026, 9, 1)), utc(2026, 8, 31), utc(2026, 10, 14))).toEqual([
+      1200, 600, 1200,
+    ]);
+  });
+
+  it("sets aside all of it each month when paid monthly", () => {
+    const rule: PayRule = { frequency: "monthly", days: [31], weekend: "before" };
+    const reserved = reservedOver(rule, rent(utc(2026, 1, 1)), utc(2026, 1, 1), utc(2026, 12, 30));
+    expect(new Set(reserved)).toEqual(new Set([1200]));
+  });
+
+  it("saves a quarter a week when paid weekly", () => {
+    const rule: PayRule = { frequency: "weekly", anchor: utc(2026, 9, 4) };
+    // Four paydays between September 1 and October 1, the last cycle being the one it's due in.
+    expect(reservedOver(rule, rent(utc(2026, 9, 1)), utc(2026, 9, 4), utc(2026, 10, 1))).toEqual([
+      300, 600, 900, 1200,
+    ]);
+  });
+
+  it("counts both times when a weekend puts two due dates in one cycle", () => {
+    // March 1 2026 is a Sunday, so that pay comes on February 27, before the bill on the 28th.
+    const rule: PayRule = { frequency: "monthly", days: [1], weekend: "before" };
+    const bill = rent(utc(2026, 2, 28));
+    const [cycle] = cyclesBetween(rule, utc(2026, 2, 27), utc(2026, 2, 27));
+    expect(num(reserveFor(bill, cycle, rule).reserved)).toBe(2400);
+  });
+
+  it("keeps money for the weeks still to come once a weekly bill was paid", () => {
+    const rule: PayRule = { frequency: "monthly", days: [1], weekend: "none" };
+    const bill = { ...rent(utc(2026, 6, 5)), amount: 50, frequency: "weekly" };
+    const [cycle] = cyclesBetween(rule, utc(2026, 6, 1), utc(2026, 6, 1));
+    const reservation = reserveFor(bill, cycle, rule);
+    const after = (payments: number) => {
+      const { amount, nextDue } = stillNeeded(reservation, payments);
+      return [num(amount), nextDue?.getUTCDate()];
+    };
+    expect([0, 1, 3, 4, 9].map(after)).toEqual([
+      [200, 5],
+      [150, 12],
+      [50, 26],
+      [0, 26],
+      [0, 26],
+    ]);
+  });
+
+  it("recognises payments by the bill's words, and none without words", () => {
+    const seen = [
+      { name: "ROGERS WIRELESS 123", merchantName: null },
+      { name: "Payment", merchantName: "Rogers" },
+      { name: "Other", merchantName: null },
+    ];
+    expect(countPayments("rogers", seen)).toBe(2);
+    expect(countPayments(null, seen)).toBe(0);
   });
 });

@@ -4,12 +4,12 @@ import { appToday, startOfUtcMonth, trailingMonthKeys, utcMonthKey } from "@/lib
 import {
   addUtcDays,
   addUtcMonths,
-  fromISODate,
   type ISODate,
   lastDayOfMonth,
   toISODate,
   utcDate,
 } from "@/lib/calendar/dates";
+import { hasPayday, payRuleFrom } from "@/lib/cycles/pay-rule";
 import { occurrencesInRange } from "@/lib/cycles/reservation";
 import { getPortfolioHoldingsData } from "@/lib/investments/analytics";
 import { billMatcher } from "@/lib/planning/bills";
@@ -22,9 +22,8 @@ import {
 import { checkFinancialHealth, type HealthReport } from "@/lib/planning/health";
 import {
   type Deposit,
-  detectPaySchedule,
-  median,
   type PaySchedule,
+  payScheduleFrom,
   upcomingPaydays,
 } from "@/lib/planning/pay-schedule";
 import { prisma } from "@/lib/prisma";
@@ -197,7 +196,10 @@ export async function getPlanData(tenantId: string, now: Date = new Date()): Pro
     name: t.merchantName ?? t.name,
     amount: Math.abs(num(t.amount)),
   }));
-  const pay = resolvePaySchedule(incomeDeposits, userSettings);
+  const pay = payScheduleFrom(
+    incomeDeposits,
+    hasPayday(userSettings) ? payRuleFrom(userSettings) : null
+  );
 
   // ─── Events ───
   const confirmed = recurring.filter((r) => r.confirmed);
@@ -305,40 +307,6 @@ export async function getPlanData(tenantId: string, now: Date = new Date()): Pro
       lowBalanceAlert: settings.lowBalanceAlert,
     }),
     settings,
-  };
-}
-
-/**
- * The pay-cycle settings say when payday is; deposits say how much. Without
- * settings, both come from the deposits.
- */
-function resolvePaySchedule(
-  deposits: Deposit[],
-  settings: { lastPaycheckDate: Date | null; payFrequencyDays: number } | null
-): PaySchedule | null {
-  const detected = detectPaySchedule(deposits);
-  if (!settings?.lastPaycheckDate) return detected;
-
-  const anchor = settings.lastPaycheckDate;
-  const step = settings.payFrequencyDays;
-  const nearPayday = deposits.filter((deposit) => {
-    const days = Math.round((fromISODate(deposit.date).getTime() - anchor.getTime()) / 86_400_000);
-    const offset = ((days % step) + step) % step;
-    return Math.min(offset, step - offset) <= 2;
-  });
-  // Pay is the bulk of what lands near payday; small credits then are something else.
-  const largest = Math.max(0, ...nearPayday.map((d) => d.amount));
-  const paycheques = nearPayday
-    .filter((d) => d.amount >= largest / 2)
-    .sort((a, b) => a.date.localeCompare(b.date));
-  const amount = detected?.amount ?? median(paycheques.slice(-4).map((d) => d.amount));
-  if (!(amount > 0)) return null;
-
-  return {
-    cadence: step === 7 ? "weekly" : "biweekly",
-    lastDate: toISODate(anchor),
-    amount,
-    source: "settings",
   };
 }
 

@@ -145,7 +145,7 @@ export function SettingsShell({
 
         {active === "pay-cycle" ? (
           <div className={styles.stack}>
-            <PayCycleSection settings={data.settings} />
+            <PayCycleSection settings={data.settings} today={data.today} />
             <IncomeSourcesSection sources={data.incomeSources} />
             <RecurringExpensesSection expenses={data.recurringExpenses} />
           </div>

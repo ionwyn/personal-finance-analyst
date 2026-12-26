@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { normalizeMerchant } from "@/lib/cycles/utils";
 import { getRecurringCandidates } from "@/lib/cycles/recurring-candidates";
 import { computeAccrualPerCycle } from "@/lib/cycles/accrual";
+import { getPayRule } from "@/lib/cycles/generate";
 import { FREQUENCIES } from "@/lib/cycles/types";
 
 export async function GET() {
@@ -45,7 +46,11 @@ export async function POST(request: Request) {
   const { data: body } = parsed;
 
   const pattern = normalizeMerchant(body.merchantPattern) || body.merchantPattern.toUpperCase();
-  const accrualPerCycle = computeAccrualPerCycle(body.amount, body.frequency);
+  const accrualPerCycle = computeAccrualPerCycle(
+    body.amount,
+    body.frequency,
+    (await getPayRule(auth.tenant.id)).frequency
+  );
 
   const expense = await prisma.recurringExpense.create({
     data: {

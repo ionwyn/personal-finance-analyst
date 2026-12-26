@@ -4,7 +4,7 @@ import { z } from "zod";
 import { parseJson, requireUserTenant } from "@/lib/http";
 import { validateRequestOrigin } from "@/lib/origin";
 import { prisma } from "@/lib/prisma";
-import { ensureCycleForDate } from "@/lib/cycles/generate";
+import { getCurrentPayCycle } from "@/lib/cycles/generate";
 import { nextOccurrenceOnOrAfter, startOfUtcDay } from "@/lib/cycles/reservation";
 import type { Frequency } from "@/lib/cycles/types";
 import { SPENDING_FILTER } from "@/lib/spending/classify";
@@ -48,7 +48,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Recurring expense not found" }, { status: 404 });
   }
 
-  const cycle = await ensureCycleForDate(auth.tenant.id, await visitorToday());
+  const cycle = await getCurrentPayCycle(auth.tenant.id, await visitorToday());
   const cycleStart = startOfUtcDay(cycle.startDate);
   const cycleEnd = startOfUtcDay(cycle.endDate);
 
@@ -133,7 +133,7 @@ export async function POST(request: Request) {
     }
   }
 
-  const cycle = await ensureCycleForDate(auth.tenant.id, await visitorToday());
+  const cycle = await getCurrentPayCycle(auth.tenant.id, await visitorToday());
 
   const settlement = await prisma.committedSettlement.upsert({
     where: { recurringExpenseId_cycleId: { recurringExpenseId, cycleId: cycle.id } },
@@ -168,7 +168,7 @@ export async function DELETE(request: Request) {
   const parsed = await parseJson(request, unsettleSchema);
   if ("error" in parsed) return parsed.error;
 
-  const cycle = await ensureCycleForDate(auth.tenant.id, await visitorToday());
+  const cycle = await getCurrentPayCycle(auth.tenant.id, await visitorToday());
 
   await prisma.committedSettlement.deleteMany({
     where: {

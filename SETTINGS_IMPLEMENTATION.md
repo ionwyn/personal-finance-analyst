@@ -28,10 +28,8 @@ Legend: `[x]` done · `[~]` partial (see note) · `[ ]` not started · `[—]` i
 
 - [x] Settings left-rail sub-nav shell (6 sections, URL-synced via `?s=`) — `settings-shell.tsx` + `settings.module.scss`
 - [x] Fold existing panels into the new IA (Pay Cycle, Categories & Rules) — no backend change
-- [~] **Pay-frequency selector** — persists the previously-dormant `UserSettings.payFrequencyDays`
-  and threads it through the cycle engine (default 14). **Note:** weekly (7) / biweekly (14)
-  are enabled; semi-monthly / monthly are disabled (engine overhaul, see below). Changing
-  frequency regenerates forward cycles + reclassifies but does **not** rebuild closed history.
+- [x] **Pay-frequency selector** — weekly, every two weeks, twice a month, monthly. The rules are in
+      `lib/cycles/pay-rule.ts`; changing them redraws every cycle, past ones too (2026-12-26).
 - [x] **Connections & Sync** section — Plaid items + SnapTrade (reuses `getDashboardData`, `ItemActions`, `SyncAllButton`, `snaptrade-actions`)
 - [x] **Recent sync runs** viewer — new `getSyncRuns` read of existing `SyncRun` rows
 
@@ -50,11 +48,8 @@ Legend: `[x]` done · `[~]` partial (see note) · `[ ]` not started · `[—]` i
 
 ### Impossible without overhaul — deferred
 
-- [—] **Semi-monthly / monthly pay frequencies** + **retro re-bucketing** when frequency
-  changes. **Why:** the cycle engine (`generate.ts`) is a fixed-stride model; semi-monthly
-  ("1st & 15th") isn't a fixed N-day period, and switching frequency on an existing tenant
-  needs historical cycles deleted/rebuilt and every transaction's `cycleId` reassigned while
-  preserving closed-cycle data. Weekly/biweekly (fixed strides) **are** supported now.
+- [x] **Semi-monthly / monthly pay frequencies** + **redrawing past cycles** when paydays change.
+      Done 2026-12-26: `alignPayCycles()` in `lib/cycles/generate.ts`.
 - [—] Per-item/per-tenant sync interval actually honored by the scheduler (cron → queue rearchitecture).
 
 ---

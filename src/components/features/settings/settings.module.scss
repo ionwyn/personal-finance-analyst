@@ -197,42 +197,25 @@
     cursor: not-allowed;
   }
 }
-.payFreqDays {
-  font-family: var(--font-mono);
-  font-size: 24px;
-  font-weight: 500;
-  letter-spacing: -0.04em;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-
-  .u {
-    font-size: 13px;
-    color: var(--text-3);
-    margin-left: 2px;
-  }
-}
-.payFreqCard.on .payFreqDays {
-  color: var(--accent-text);
-}
 .payFreqLabel {
   font-size: 13px;
   font-weight: 600;
   color: var(--text);
-  margin-top: 8px;
 }
 .payFreqHint {
-  font-family: var(--font-mono);
   font-size: 12px;
   color: var(--text-4);
   margin-top: 2px;
 }
-.payFreqCheck {
-  position: absolute;
-  top: 10px;
-  right: 12px;
-  color: var(--accent-text);
-  font-size: 12px;
+.nextPaydays {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--text-3);
+
+  strong {
+    font-weight: 500;
+    color: var(--text);
+  }
 }
 
 // ─── Add-form rows (bottom of list-style panels) ───

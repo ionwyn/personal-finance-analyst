@@ -60,15 +60,14 @@ export function CycleView({
     status: c.status,
     settled: c.settled,
     amount: toNumber(c.amount),
-    reserved: toNumber(c.reserved),
+    setAside: toNumber(c.settled ? c.reserved : c.outstanding),
+    late: c.late,
     dueDateMs: c.dueDate ? c.dueDate.getTime() : null,
     settledMethod: c.settledMethod,
     hasPattern: c.hasPattern,
     plaidSuggestion: c.plaidSuggestion,
   }));
-  const unsettledAccrualTotal = committed
-    .filter((c) => !c.settled)
-    .reduce((sum, c) => sum + toNumber(c.reserved), 0);
+  const unsettledAccrualTotal = committed.reduce((sum, c) => sum + toNumber(c.outstanding), 0);
 
   return (
     <>

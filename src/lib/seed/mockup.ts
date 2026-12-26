@@ -8,7 +8,7 @@ import {
 } from "@prisma/client";
 import { appToday } from "../app-day";
 import { addUtcDays } from "../calendar/dates";
-import { generatePayCycles } from "../cycles/generate";
+import { alignPayCycles } from "../cycles/generate";
 import { reclassifyTenant } from "../cycles/reclassify";
 import { canonicalizeSnapTradeActivities } from "../investments/ledger-sync";
 import { prisma } from "../prisma";
@@ -117,7 +117,7 @@ export async function seedMockupDemo() {
   await prisma.userSettings.create({
     data: {
       tenantId: tenant.id,
-      payFrequencyDays: PAY_INTERVAL_DAYS,
+      payFrequency: "biweekly",
       lastPaycheckDate,
       defaultFixedSavings: 500,
     },
@@ -1799,7 +1799,7 @@ export async function seedMockupDemo() {
 
   // Put each transaction in its pay cycle and type it (income, savings, card
   // payment) the way a real sync does. Cycle and savings goal totals come from this.
-  await generatePayCycles(tenant.id, lastPaycheckDate);
+  await alignPayCycles(tenant.id);
   await reclassifyTenant(tenant.id);
   console.log(`  ✓ Assigned transactions to pay cycles`);
 

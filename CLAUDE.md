@@ -77,7 +77,6 @@ src/
       behaviour/            # Dashboards about how the app is used (/admin/behaviour)
       habits/               # Private notes about how someone invests (/app/habits)
       settings/
-        settings-view.tsx
         pay-cycle-section.tsx
         recurring-expenses-section.tsx
         savings-destinations-section.tsx
@@ -339,6 +338,9 @@ never invents: the server is the source of truth.
   `inVisitorZone()` (`lib/visitor-zone.ts`), which uses the browser's timezone from the `tz` cookie;
   scheduled work falls back to `APP_TIMEZONE`. Transaction dates are UTC midnights, so month and day
   maths use UTC.
+- When payday is, and which pay cycle a date falls in, comes from `lib/cycles/pay-rule.ts` only. `alignPayCycles()` redraws all
+  cycles, deleting the old rows, when the paydays in Settings differ from `UserSettings.cyclesDrawnFor`. Don't keep a cycle's id
+  around, and give anything new that hangs off a cycle a way to move by date in `lib/cycles/generate.ts`
 - What counts as spending or income is decided in `lib/spending/classify.ts`, in both its
   in-memory and SQL forms. `finance-totals.integration.test.ts` keeps them equal.
 

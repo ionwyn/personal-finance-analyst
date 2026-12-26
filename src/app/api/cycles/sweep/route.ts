@@ -7,7 +7,7 @@ import { z } from "zod";
 import { parseJson, requireUserTenant } from "@/lib/http";
 import { validateRequestOrigin } from "@/lib/origin";
 import { prisma } from "@/lib/prisma";
-import { ensureCycleForDate } from "@/lib/cycles/generate";
+import { getCurrentPayCycle } from "@/lib/cycles/generate";
 import { TX_SOURCE_MANUAL_SWEEP } from "@/lib/cycles/types";
 import { visitorToday } from "@/lib/visitor-zone";
 
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
   const { data: body } = parsed;
 
   const today = await visitorToday();
-  const cycle = await ensureCycleForDate(auth.tenant.id, today);
+  const cycle = await getCurrentPayCycle(auth.tenant.id, today);
 
   const depositoryAccount = await prisma.plaidAccount.findFirst({
     where: { tenantId: auth.tenant.id, type: "depository", tracked: true },
@@ -99,7 +99,7 @@ export async function PATCH(request: Request) {
   if ("error" in parsed) return parsed.error;
   const { data: body } = parsed;
 
-  const cycle = await ensureCycleForDate(auth.tenant.id, await visitorToday());
+  const cycle = await getCurrentPayCycle(auth.tenant.id, await visitorToday());
   await prisma.payCycle.update({
     where: { id: cycle.id },
     data: {

@@ -18,7 +18,7 @@ import { fetchAndStoreRecurring, shouldFetchRecurring } from "@/lib/plaid/recurr
 import { getPlaidEnv, isPlaidRecurringEnabled } from "@/lib/env";
 import { classifyTransaction, type ClassifyContext } from "@/lib/cycles/classify";
 import { loadClassifyContext } from "@/lib/cycles/context";
-import { ensureCycleForDate } from "@/lib/cycles/generate";
+import { alignPayCycles, ensureCycleForDate } from "@/lib/cycles/generate";
 import { recomputeCycleTotals } from "@/lib/cycles/recomputeTotals";
 import { reconcileSweeps } from "@/lib/cycles/sweepReconcile";
 import {
@@ -83,7 +83,6 @@ async function applyAddedOrModified(input: {
           name: normalized.name,
           categoryPrimary: normalized.categoryPrimary,
           categoryDetailed: normalized.categoryDetailed,
-          date: normalized.date,
           existingTxnType: existing?.txnType ?? null,
         },
         input.cycleState.context
@@ -147,6 +146,20 @@ async function applyAddedOrModified(input: {
   });
 }
 
+/**
+ * Someone can change their payday while a sync runs. That redraws the pay cycles, so the one
+ * just looked up may be gone by the time the transaction is saved. Then it's looked up again.
+ */
+async function saveTransaction(input: Parameters<typeof applyAddedOrModified>[0], tries = 5) {
+  try {
+    await applyAddedOrModified(input);
+  } catch (error) {
+    const code = error instanceof Prisma.PrismaClientKnownRequestError ? error.code : null;
+    if (tries <= 1 || (code !== "P2003" && code !== "P2034")) throw error;
+    await saveTransaction(input, tries - 1);
+  }
+}
+
 async function applyRemoved(transaction: RemovedTransaction, cycleState?: CycleSyncState) {
   if (cycleState) {
     const existing = await prisma.plaidTransaction.findUnique({
@@ -175,7 +188,7 @@ async function applyTransactionChanges(input: {
   cycleState?: CycleSyncState;
 }) {
   for (const transaction of input.added) {
-    await applyAddedOrModified({
+    await saveTransaction({
       tenantId: input.tenantId,
       itemId: input.itemId,
       transaction,
@@ -184,7 +197,7 @@ async function applyTransactionChanges(input: {
   }
 
   for (const transaction of input.modified) {
-    await applyAddedOrModified({
+    await saveTransaction({
       tenantId: input.tenantId,
       itemId: input.itemId,
       transaction,
@@ -285,6 +298,8 @@ async function syncPlaidItemWithContext(item: PlaidItemWithTenant, source: SyncS
 
   try {
     try {
+      // Before the first sync, this also adds the starter rules that sorting relies on.
+      await alignPayCycles(item.tenantId);
       const context = await loadClassifyContext(item.tenantId);
       cycleState = { context, affectedCycleIds: new Set(), errors: [] };
     } catch (error) {
@@ -348,14 +363,12 @@ async function syncPlaidItemWithContext(item: PlaidItemWithTenant, source: SyncS
     await dropReplacedTransactions(item.id);
 
     if (cycleState && cycleState.affectedCycleIds.size > 0) {
-      for (const cycleId of cycleState.affectedCycleIds) {
-        try {
-          await recomputeCycleTotals(item.tenantId, cycleId);
-        } catch (error) {
-          cycleState.errors.push(
-            `recomputeCycleTotals ${cycleId}: ${error instanceof Error ? error.message : String(error)}`
-          );
-        }
+      try {
+        await recomputeCycleTotals(item.tenantId, [...cycleState.affectedCycleIds]);
+      } catch (error) {
+        cycleState.errors.push(
+          `recomputeCycleTotals: ${error instanceof Error ? error.message : String(error)}`
+        );
       }
 
       try {

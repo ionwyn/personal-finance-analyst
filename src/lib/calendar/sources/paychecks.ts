@@ -1,10 +1,9 @@
 // ─── Source: paycheck arrivals (Personal Finance) ──────────────────────────
-// Projected from UserSettings: lastPaycheckDate stepped by payFrequencyDays.
-// App-owned, zero external calls.
+// From the paydays in Settings. No outside calls.
 
-import { toISODate } from "@/lib/calendar/dates";
-import { cadenceOccurrences } from "@/lib/calendar/sources/projections";
+import { fromISODate, toISODate } from "@/lib/calendar/dates";
 import type { CalendarEvent, CalendarSource } from "@/lib/calendar/types";
+import { hasPayday, paydaysBetween, payRuleFrom } from "@/lib/cycles/pay-rule";
 import { prisma } from "@/lib/prisma";
 
 export const paychecksSource: CalendarSource = {
@@ -13,14 +12,15 @@ export const paychecksSource: CalendarSource = {
   label: "Paychecks",
 
   async getEvents({ tenantId, range }): Promise<CalendarEvent[]> {
-    const settings = await prisma.userSettings.findUnique({
-      where: { tenantId },
-      select: { lastPaycheckDate: true, payFrequencyDays: true },
-    });
-    if (!settings?.lastPaycheckDate || !settings.payFrequencyDays) return [];
+    const settings = await prisma.userSettings.findUnique({ where: { tenantId } });
+    if (!hasPayday(settings)) return [];
 
-    const anchorISO = toISODate(settings.lastPaycheckDate);
-    return cadenceOccurrences(range, anchorISO, settings.payFrequencyDays).map((date) => ({
+    const paydays = paydaysBetween(
+      payRuleFrom(settings),
+      fromISODate(range.start),
+      fromISODate(range.end)
+    );
+    return paydays.map(toISODate).map((date) => ({
       id: `paycheck:${date}`,
       date,
       category: "personal-finance",

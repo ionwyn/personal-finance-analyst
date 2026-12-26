@@ -126,7 +126,12 @@ describe.skipIf(!databaseUrl)("planning against a real database", () => {
       savingsBalance: 1000,
       unconfirmedBills: 1,
       cardDateAssumed: true,
-      pay: { cadence: "biweekly", amount: 2000, lastDate: "2026-12-18", source: "detected" },
+      pay: {
+        rule: { frequency: "biweekly" },
+        amount: 2000,
+        lastDate: "2026-12-18",
+        source: "detected",
+      },
     });
     // $70 a week. Rent is a bill, so it isn't counted here as well.
     expect(plan.forecast.everyday.perDay).toBeCloseTo(10);

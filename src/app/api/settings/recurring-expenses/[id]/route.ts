@@ -5,6 +5,7 @@ import { parseJson, requireUserTenant } from "@/lib/http";
 import { validateRequestOrigin } from "@/lib/origin";
 import { prisma } from "@/lib/prisma";
 import { computeAccrualPerCycle } from "@/lib/cycles/accrual";
+import { getPayRule } from "@/lib/cycles/generate";
 import { FREQUENCIES, type Frequency } from "@/lib/cycles/types";
 
 const bodySchema = z.object({
@@ -45,7 +46,11 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
 
   const nextAmount = body.amount ?? Number(existing.amount.toString());
   const nextFrequency = (body.frequency ?? existing.frequency) as Frequency;
-  const accrualPerCycle = computeAccrualPerCycle(nextAmount, nextFrequency);
+  const accrualPerCycle = computeAccrualPerCycle(
+    nextAmount,
+    nextFrequency,
+    (await getPayRule(auth.tenant.id)).frequency
+  );
 
   const expense = await prisma.recurringExpense.update({
     where: { id },

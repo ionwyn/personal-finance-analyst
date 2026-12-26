@@ -18,6 +18,7 @@ const plaid = vi.hoisted(() => ({
 vi.mock("@/lib/plaid/client", () => ({ getPlaidClient: () => plaid, removePlaidItem: vi.fn() }));
 vi.mock("@/lib/plaid/institution", () => ({ fetchAndCacheInstitutionLogo: vi.fn() }));
 
+import { alignPayCycles } from "@/lib/cycles/generate";
 import { disconnectBanks } from "@/lib/plaid/disconnect";
 import { exchangeAndStorePlaidItem } from "@/lib/plaid/items";
 import { syncPlaidItem } from "@/lib/plaid/sync";
@@ -120,4 +121,39 @@ describe.skipIf(!databaseUrl)("linking a disconnected bank again", () => {
     });
     expect(now.find(({ mask }) => mask === "2222")?.tracked).toBe(false);
   });
+
+  it("loses nothing when someone changes their payday while a sync runs", async () => {
+    plaidHas("busy", ["1111"]);
+    plaidSends("busy", "1111", []);
+    const item = await link();
+    const days = Array.from({ length: 100 }, (_, i) =>
+      new Date(Date.UTC(2026, 0, 1 + i * 3)).toISOString().slice(0, 10)
+    );
+    plaidSends("busy", "1111", days);
+
+    let syncing = true;
+    const sync = syncPlaidItem(item.id, "MANUAL").finally(() => (syncing = false));
+    let redraws = 0;
+    while (syncing) {
+      await prisma.userSettings.update({
+        where: { tenantId },
+        data: { payFrequency: redraws % 2 ? "weekly" : "monthly", payDays: [15] },
+      });
+      await alignPayCycles(tenantId);
+      redraws += 1;
+      // Far quicker than anyone could, but not so quick that a save never gets a turn.
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+
+    expect((await sync).status).toBe("SUCCESS");
+    expect(redraws).toBeGreaterThan(3);
+    const saved = await prisma.plaidTransaction.findMany({
+      where: { tenantId },
+      include: { cycle: true },
+    });
+    expect(saved).toHaveLength(100);
+    for (const { date, cycle } of saved) {
+      expect(cycle && date >= cycle.startDate && date <= cycle.endDate).toBe(true);
+    }
+  }, 20_000);
 });

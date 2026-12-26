@@ -49,7 +49,6 @@ export async function reclassifyTenant(tenantId: string) {
               name: tx.name,
               categoryPrimary: tx.categoryPrimary,
               categoryDetailed: tx.categoryDetailed,
-              date: tx.date,
               existingTxnType: tx.txnType,
             },
             context
@@ -79,9 +78,7 @@ export async function reclassifyTenant(tenantId: string) {
     updated += 1;
   }
 
-  for (const cycleId of affectedCycleIds) {
-    await recomputeCycleTotals(tenantId, cycleId);
-  }
+  await recomputeCycleTotals(tenantId, [...affectedCycleIds]);
 
   return updated;
 }

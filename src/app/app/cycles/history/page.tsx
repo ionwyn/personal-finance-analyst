@@ -4,7 +4,7 @@ import { closeOverdueCycles } from "@/lib/cycles/close";
 import { getCycleHistory } from "@/lib/cycles/getCycleHistory";
 import { formatMoney, formatUtcDate } from "@/lib/format";
 import { getSessionTenant } from "@/lib/session";
-import { visitorToday } from "@/lib/visitor-zone";
+import { inVisitorZone, visitorToday } from "@/lib/visitor-zone";
 
 export const dynamic = "force-dynamic";
 
@@ -25,8 +25,8 @@ export default async function CycleHistoryPage() {
   }
 
   const now = await visitorToday();
-  await closeOverdueCycles(tenantId, now);
-  const rows = await getCycleHistory(tenantId, 36);
+  await inVisitorZone(() => closeOverdueCycles(tenantId, now));
+  const rows = await getCycleHistory(tenantId, now, 36);
 
   return (
     <>
@@ -66,7 +66,7 @@ export default async function CycleHistoryPage() {
               </thead>
               <tbody>
                 {rows.map((row) => {
-                  const isFuture = !row.closedAt && row.endDate > now;
+                  const ended = row.closedAt !== null;
                   const carry = row.carryover != null ? toNumber(row.carryover) : null;
                   return (
                     <tr key={row.id}>
@@ -74,11 +74,7 @@ export default async function CycleHistoryPage() {
                         {formatUtcDate(row.startDate)} – {formatUtcDate(row.endDate)}
                       </td>
                       <td style={{ fontSize: 12, color: "var(--text-3)" }}>
-                        {row.closedAt
-                          ? "Ended"
-                          : isFuture && row.startDate > now
-                            ? "Coming up"
-                            : "Now"}
+                        {ended ? "Ended" : "Now"}
                       </td>
                       <td className="num mono">{formatMoney(toNumber(row.incomeReceived))}</td>
                       <td className="num mono">{formatMoney(toNumber(row.fixedSavingsPull))}</td>
@@ -88,14 +84,14 @@ export default async function CycleHistoryPage() {
                         className="num mono"
                         style={{
                           color:
-                            isFuture || carry == null
+                            !ended || carry == null
                               ? "var(--text-3)"
                               : carry >= 0
                                 ? "var(--pos)"
                                 : "var(--neg)",
                         }}
                       >
-                        {isFuture ? (
+                        {!ended ? (
                           "—"
                         ) : carry == null ? (
                           "N/A"
