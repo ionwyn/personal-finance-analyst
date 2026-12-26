@@ -49,9 +49,9 @@ export function CycleView({
   const chequing = toNumber(chequingBalance);
   const ccBalance = toNumber(creditCardBalance);
   const buffer = toNumber(sweepBuffer);
-  const sweepSpace = toNumber(safeToSweep.rawAmount);
-  const sweepSuggestion = toNumber(safeToSweep.amount);
-  const dailySpendBudget = daysRemaining > 0 ? Math.max(0, sweepSpace) / daysRemaining : 0;
+  const sweepSpace = toNumber(safeToSweep.amount);
+  const shortBy = Math.max(0, -toNumber(safeToSweep.rawAmount));
+  const dailySpendBudget = daysRemaining > 0 ? sweepSpace / daysRemaining : 0;
 
   const committedRows: CommittedRow[] = committed.map((c) => ({
     id: c.id,
@@ -95,27 +95,26 @@ export function CycleView({
       {!settingsConfigured ? (
         <section className="panel" style={{ marginBottom: 16, borderColor: "var(--accent-dim)" }}>
           <div className="panel-body" style={{ fontSize: 13, lineHeight: 1.6 }}>
-            <strong style={{ color: "var(--accent)" }}>Set up your paycheck anchor.</strong> Open{" "}
-            <Link href={"/app/settings" as never}>Settings → Pay cycle</Link> and set your{" "}
-            <em>Last paycheck date</em> + <em>Employer merchant pattern</em>. We&apos;ll generate
-            cycles forward from there and start populating income / Stage&nbsp;1 savings
-            automatically.
+            <strong style={{ color: "var(--accent)" }}>When were you last paid?</strong> Set it in{" "}
+            <Link href={"/app/settings" as never}>Settings → Pay cycle</Link>. Until then, the dates
+            and totals on this page are a guess.
           </div>
         </section>
       ) : null}
 
       {settingsConfigured && daysRemaining <= 1 ? (
-        <SweepPrompt suggestedAmount={sweepSuggestion} alreadySwept={toNumber(cycle.sweptAmount)} />
+        <SweepPrompt suggestedAmount={sweepSpace} alreadySwept={toNumber(cycle.sweptAmount)} />
       ) : null}
 
-      {safeToSweep.overCommitted ? (
+      {shortBy > 0 ? (
         <section
           className="panel"
           style={{ marginBottom: 16, borderColor: "var(--neg)", background: "var(--neg-bg)" }}
         >
           <div className="panel-body" style={{ fontSize: 12, color: "var(--neg)" }}>
-            <strong>Over-committed.</strong> Pending charges + accruals exceed available cash. Sweep
-            suggestions are clamped to zero.
+            <strong>You&rsquo;re {formatMoney(shortBy)} short this cycle.</strong> Pending
+            purchases, bills, card debt and your safety buffer come to more than what&rsquo;s in
+            your account, so there&rsquo;s nothing to move to savings yet.
           </div>
         </section>
       ) : null}
@@ -229,10 +228,10 @@ export function CycleView({
                     color: "var(--text-3)",
                   }}
                 >
-                  Sweep Space
+                  {shortBy > 0 ? "Short by" : "Sweep Space"}
                 </span>
                 <span className="mono" style={{ fontSize: 14, fontVariantNumeric: "tabular-nums" }}>
-                  {formatMoney(sweepSpace)}
+                  {formatMoney(shortBy || sweepSpace)}
                 </span>
               </div>
             </div>
@@ -294,8 +293,8 @@ export function CycleView({
             <div className="panel-body" style={{ textAlign: "center" }}>
               <BigNumber value={dailySpendBudget} />
               <div style={{ fontSize: 12, color: "var(--text-3)", marginTop: 6 }}>
-                {formatMoney(Math.max(0, sweepSpace))} ÷ {daysRemaining}{" "}
-                {daysRemaining === 1 ? "day" : "days"} remaining
+                {formatMoney(sweepSpace)} ÷ {daysRemaining} {daysRemaining === 1 ? "day" : "days"}{" "}
+                remaining
               </div>
             </div>
           </div>

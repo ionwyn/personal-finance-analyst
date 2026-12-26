@@ -20,7 +20,7 @@ A pay cycle runs from one payday to the day before the next.
 
 > Chequing balance − pending purchases − money set aside for bills − card balance − your safety buffer
 
-If that comes out below zero, it shows zero.
+If that comes out below zero, it shows zero and tells you how much you're short. Until you link a bank account, there's nothing to work out, so the page asks you to link one.
 
 **Setting money aside:** a bill that's due this cycle is reserved in full. A monthly or yearly bill that's due later builds up a share each cycle until then.
 

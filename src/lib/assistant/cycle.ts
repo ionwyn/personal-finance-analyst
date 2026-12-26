@@ -131,7 +131,7 @@ export async function fetchCycleStatus(
   now: Date = appToday()
 ): Promise<CycleStatusResult> {
   const data = await getCurrentCycleData(tenantId, now);
-  if (!data) return null;
+  if (!data?.hasBankAccount) return null;
 
   const committedItems = sortCommittedItems(data);
   const shownItems = committedItems.slice(0, 12);
@@ -196,7 +196,7 @@ export async function fetchCycleStatus(
 
 export function serializeCycleStatus(result: CycleStatusResult, currency = "CAD"): string {
   if (!result) {
-    return "PAY CYCLE STATUS: none found. The assistant needs an active pay cycle before it can answer pay-cycle questions.";
+    return "PAY CYCLE STATUS: none found. Pay-cycle questions can only be answered once a bank account is linked.";
   }
 
   const lines = [

@@ -66,6 +66,8 @@ export type CurrentCycleData = {
   pendingSum: Prisma.Decimal;
   pendingCount: number;
   lastCycleCarryover: Prisma.Decimal | null;
+  /** Without a bank account there is no balance to work from, so `safeToSweep` is all zeros. */
+  hasBankAccount: boolean;
   chequingBalance: Prisma.Decimal;
   creditCardBalance: Prisma.Decimal;
   sweepBuffer: Prisma.Decimal;
@@ -181,6 +183,7 @@ export async function getCurrentCycleData(
   ]);
 
   const settingsConfigured = Boolean(settings?.lastPaycheckDate);
+  const hasBankAccount = accounts.some((account) => account.type === "depository");
 
   let chequingBalance = new Prisma.Decimal(0);
   let creditCardBalance = new Prisma.Decimal(0);
@@ -311,13 +314,17 @@ export async function getCurrentCycleData(
   const sweepBuffer = settings?.sweepBuffer ?? new Prisma.Decimal(100);
   const lastCycleCarryover = lastClosedCycle?.carryover ?? null;
 
-  const safeToSweep = computeSafeToSweep({
-    chequingBalance,
-    pendingExpenses: pendingSum,
-    unsettledAccruals,
-    creditCardBalance,
-    sweepBuffer,
-  });
+  const safeToSweep = computeSafeToSweep(
+    hasBankAccount
+      ? {
+          chequingBalance,
+          pendingExpenses: pendingSum,
+          unsettledAccruals,
+          creditCardBalance,
+          sweepBuffer,
+        }
+      : { chequingBalance: 0 }
+  );
 
   const daysRemaining = Math.max(0, Math.ceil((cycleEnd.getTime() - today.getTime()) / DAY_MS) + 1);
 
@@ -356,6 +363,7 @@ export async function getCurrentCycleData(
     pendingSum,
     pendingCount,
     lastCycleCarryover,
+    hasBankAccount,
     chequingBalance,
     creditCardBalance,
     sweepBuffer,

@@ -72,6 +72,7 @@ function currentCycleData() {
     pendingSum: dec(44.25),
     pendingCount: 2,
     lastCycleCarryover: dec(100),
+    hasBankAccount: true,
     chequingBalance: dec(1800),
     creditCardBalance: dec(300),
     sweepBuffer: dec(100),
@@ -181,6 +182,11 @@ describe("assistant pay-cycle evidence", () => {
     expect(block).toContain("Rent");
     expect(block).not.toContain("cycle-1");
     expect(block).not.toContain("txn-1");
+  });
+
+  it("has nothing to say before a bank account is linked", async () => {
+    getCurrentCycleDataMock.mockResolvedValue({ ...currentCycleData(), hasBankAccount: false });
+    expect(await fetchCycleStatus("tenant-1", now)).toBeNull();
   });
 
   it("reports a missing active cycle plainly", () => {

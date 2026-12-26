@@ -145,6 +145,7 @@ function cycleData() {
     pendingSum: dec(44.25),
     pendingCount: 2,
     lastCycleCarryover: dec(100),
+    hasBankAccount: true,
     chequingBalance: dec(1800),
     creditCardBalance: dec(300),
     sweepBuffer: dec(100),

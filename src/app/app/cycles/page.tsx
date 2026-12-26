@@ -1,4 +1,6 @@
+import { PlaidLinkButton } from "@/components/actions/plaid-link-button";
 import { CycleView } from "@/components/features/cycles/cycle-view";
+import { PageHeader } from "@/components/ui";
 import { getCurrentCycleData } from "@/lib/cycles/getCurrentCycle";
 import { getRecurringCandidates } from "@/lib/cycles/recurring-candidates";
 import { getSessionTenant } from "@/lib/session";
@@ -7,7 +9,7 @@ import { inVisitorZone } from "@/lib/visitor-zone";
 export const dynamic = "force-dynamic";
 
 export default async function CyclesPage() {
-  const { tenantId } = await getSessionTenant();
+  const { tenantId, isDemo } = await getSessionTenant();
 
   if (!tenantId) {
     return (
@@ -22,16 +24,25 @@ export default async function CyclesPage() {
     getRecurringCandidates(tenantId),
   ]);
 
+  if (!data?.hasBankAccount) {
+    return (
+      <>
+        <PageHeader title="Current cycle" />
+        <section className="empty-state">
+          <h2>Link the account you&rsquo;re paid into</h2>
+          <p>
+            Then this page shows what you can safely move to savings before your next payday, after
+            bills and card debt.
+          </p>
+          {!isDemo ? <PlaidLinkButton /> : null}
+        </section>
+      </>
+    );
+  }
+
   return (
     <>
-      {data ? (
-        <CycleView data={data} discoveryCandidates={discoveryCandidates} />
-      ) : (
-        <section className="empty-state">
-          <h2>No active cycle</h2>
-          <p>Set your last paycheck date in Settings to start tracking pay cycles.</p>
-        </section>
-      )}
+      <CycleView data={data} discoveryCandidates={discoveryCandidates} />
 
       <div className="foot-note">
         <span>
