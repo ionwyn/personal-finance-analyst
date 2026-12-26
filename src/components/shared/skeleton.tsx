@@ -6,7 +6,7 @@
 // skeletons line up pixel-for-pixel with the real components they stand in for).
 //
 // Aesthetic: neutral grays only (no amber), a quiet surface-2 → surface-3 shimmer
-// sweep, sharp radius — Bloomberg-meets-Linear. Honors `prefers-reduced-motion`.
+// shimmer, sharp radius — Bloomberg-meets-Linear. Honors `prefers-reduced-motion`.
 
 import type { CSSProperties, ReactNode } from "react";
 

@@ -35,31 +35,31 @@ export type { SectionId };
 const META: Record<SectionId, { title: string; sub: string }> = {
   "pay-cycle": {
     title: "Pay Cycle",
-    sub: "Cadence drives budgets, allocations and the pay-cycle views. Recurring commitments accrue across cycles.",
+    sub: "When you're paid, what counts as income, and the bills to set money aside for.",
   },
   categories: {
     title: "Categories & Rules",
-    sub: "Pattern-based classification: savings destinations and settlement patterns reclassify matching transactions automatically.",
+    sub: "What counts as saving, and which payments aren't spending.",
   },
   connections: {
     title: "Connections & Sync",
-    sub: "Linked banks and brokerages, the sync schedule, and a log of recent sync runs.",
+    sub: "Your banks and brokerages, and when they were last updated.",
   },
   budgets: {
     title: "Budgets & Goals",
-    sub: "Alert thresholds for category budgets. Set the actual caps and savings goals on the Budgets & Goals page.",
+    sub: "When a budget should warn you. Set the budgets themselves on the Budgets & Goals page.",
   },
   calendar: {
     title: "Calendar",
-    sub: "Choose which categories and items appear on the Workspace calendar. The calendar window is fixed at 3 months back and 6 months forward.",
+    sub: "What shows on the calendar, which covers 3 months back and 6 months ahead.",
   },
   display: {
     title: "Display & Preferences",
-    sub: "How numbers, dates and the chrome render. Only the landing page is wired so far.",
+    sub: "The theme, and the page the app opens on.",
   },
   "app-offline": {
     title: "App & Offline",
-    sub: "Install the app, inspect service-worker status, and keep offline copies that only your passkey opens.",
+    sub: "Install the app, and keep offline copies that only your passkey opens.",
   },
   security: {
     title: "Security",
@@ -84,8 +84,6 @@ export function SettingsShell({
   connections,
   security,
   offlineOwner,
-  webhookPath,
-  tenantLabel,
   accountKind,
   isDemo,
 }: {
@@ -96,8 +94,6 @@ export function SettingsShell({
   security: SecurityOverview;
   /** Who offline copies on this device would belong to, and what their passkeys belong to. */
   offlineOwner: { userId: string; passkeyDomain: string };
-  webhookPath: string;
-  tenantLabel: string;
   accountKind: AccountKind;
   isDemo: boolean;
 }) {
@@ -114,7 +110,6 @@ export function SettingsShell({
       <aside className={styles.rail}>
         <div className={styles.railHead}>
           <div className={styles.railTitle}>Settings</div>
-          <div className={styles.railSub}>{tenantLabel}</div>
         </div>
         <nav className={styles.railNav}>
           {SETTINGS_SECTIONS.map((s) => (
@@ -129,7 +124,6 @@ export function SettingsShell({
             </button>
           ))}
         </nav>
-        <div className={styles.railFoot}>WYN Financial · Phase 1</div>
       </aside>
 
       <section className={styles.pane}>
@@ -161,15 +155,6 @@ export function SettingsShell({
           <div className={styles.stack}>
             <SavingsDestinationsSection destinations={data.savingsDestinations} />
             <SettlementPatternsSection patterns={data.settlementPatterns} />
-            <div className={styles.placeholder}>
-              <div className={styles.placeholderTag}>Phase 2</div>
-              <div className={styles.placeholderTitle}>Custom categories & auto-rules</div>
-              <div className={styles.placeholderText}>
-                Categories currently come from Plaid&apos;s taxonomy. A user-defined category system
-                was removed previously in favour of this — re-introducing custom categories,
-                per-merchant rules and manual overrides is a Phase 2 decision pending review.
-              </div>
-            </div>
           </div>
         ) : null}
 
@@ -178,7 +163,6 @@ export function SettingsShell({
             items={connections.items}
             snaptrade={connections.snaptrade}
             syncRuns={syncRuns}
-            webhookPath={webhookPath}
             isDemo={isDemo}
           />
         ) : null}
@@ -193,9 +177,7 @@ export function SettingsShell({
         {active === "display" ? <DisplaySection settings={data.settings} /> : null}
         {active === "app-offline" ? <AppOfflineSection owner={offlineOwner} /> : null}
         {active === "security" ? <SecuritySection {...security} /> : null}
-        {active === "data" ? (
-          <DataSection tenantLabel={tenantLabel} accountKind={accountKind} isDemo={isDemo} />
-        ) : null}
+        {active === "data" ? <DataSection accountKind={accountKind} isDemo={isDemo} /> : null}
       </section>
     </div>
   );

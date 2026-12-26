@@ -15,6 +15,7 @@ Each bank and brokerage with its status, last sync and success rate over 14 days
 
 - **A bank asks you to sign in again:** use **Re-authenticate** on [Accounts](accounts).
 - **A failed run:** try **Sync** again later. Banks have outages.
+- **Disconnected:** the bank was unlinked when your access was taken away. Link it again on [Accounts](accounts) and its history carries on.
 - **Skipped:** another sync for that connection ran within the last 15 minutes.
 
 ## Automatic syncing

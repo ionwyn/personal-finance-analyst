@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, HardDriveDownload, Trash2, WifiOff } from "lucide-react";
+import { Download, Trash2 } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { Button, Panel, Switch } from "@/components/ui";
@@ -45,12 +45,6 @@ function Row({
 
 const never = () => () => {};
 
-async function serviceWorkerState(): Promise<string> {
-  if (!("serviceWorker" in navigator)) return "Unsupported";
-  const registration = await navigator.serviceWorker.ready;
-  return registration.active ? "Ready" : "Registered";
-}
-
 const NOT_SUPPORTED =
   "This browser can’t lock copies with a passkey, so it doesn’t keep any. Update it, or try another one.";
 
@@ -64,7 +58,6 @@ export function AppOfflineSection({
     () => window.matchMedia("(display-mode: standalone)").matches,
     () => false
   );
-  const [swState, setSwState] = useState("Checking");
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   /** Null until this device has answered. */
   const [supported, setSupported] = useState<boolean | null>(null);
@@ -74,7 +67,6 @@ export function AppOfflineSection({
   const [snapshotMeta, setSnapshotMeta] = useState<OfflineSnapshotMeta[]>([]);
 
   useEffect(() => {
-    void serviceWorkerState().then(setSwState);
     void canLockOfflineCopies().then(setSupported);
     void refreshCopies();
 
@@ -122,10 +114,10 @@ export function AppOfflineSection({
 
   return (
     <div className={styles.stack}>
-      <Panel title="Install" meta={standalone ? "STANDALONE" : "BROWSER"}>
+      <Panel title="Install" meta={standalone ? "INSTALLED" : undefined}>
         <Row
-          title="Desktop and mobile install"
-          desc="Chromium browsers can show an install prompt here. On iOS, use Safari's Add to Home Screen action."
+          title="Install the app"
+          desc="On an iPhone or iPad, open this page in Safari and choose Share, then Add to Home Screen."
         >
           <Button
             variant="primary"
@@ -135,15 +127,6 @@ export function AppOfflineSection({
           >
             Install
           </Button>
-        </Row>
-        <Row
-          title="Service worker"
-          desc="Handles app install assets and the offline fallback page."
-        >
-          <span className="status idle">
-            <i className="pulse" />
-            {swState}
-          </span>
         </Row>
       </Panel>
 
@@ -195,27 +178,6 @@ export function AppOfflineSection({
             ))}
           </div>
         ) : null}
-      </Panel>
-
-      <Panel title="Notifications" meta="PLANNED">
-        <Row
-          title="Native alerts"
-          desc="Future work: sync failures, Plaid re-auth, budget thresholds, upcoming bills, and watchlist events."
-        >
-          <span className="status idle">
-            <WifiOff size={11} />
-            Not wired
-          </span>
-        </Row>
-        <Row
-          title="Desktop app compatibility"
-          desc="The same local snapshot boundaries can be reused by a future Electron shell."
-        >
-          <span className="status success">
-            <HardDriveDownload size={11} />
-            Compatible
-          </span>
-        </Row>
       </Panel>
     </div>
   );

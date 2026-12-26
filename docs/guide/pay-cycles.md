@@ -11,14 +11,14 @@ A pay cycle runs from one payday to the day before the next.
 
 ## What you see
 
-- **Sweep space:** what you could move to savings right now.
-- Income received, savings taken and spending so far this cycle.
-- **Committed this cycle:** bills being set aside for, and whether each is paid.
+- **Safe to save:** what you could move to savings right now.
+- Income received, automatic savings and spending so far this cycle.
+- **Bills this cycle:** what's set aside for each bill, and whether it's paid.
 - A daily budget for the days left, and how spending compares with last cycle.
 
-## How sweep space is worked out
+## How safe to save is worked out
 
-> Chequing balance − pending purchases − money set aside for bills − card balance − your safety buffer
+> Bank balances − pending purchases − money set aside for bills − card balance − your safety buffer
 
 If that comes out below zero, it shows zero and tells you how much you're short. Until you link a bank account, there's nothing to work out, so the page asks you to link one.
 
@@ -26,8 +26,9 @@ If that comes out below zero, it shows zero and tells you how much you're short.
 
 ## What you can do
 
+- **Note money you moved to savings.** From the day before your next payday, the page asks. The app can't move money, so do it in your bank's app first. When the transfer arrives from your bank, it replaces the note.
 - **Settle** a bill you paid another way, by linking the transaction or marking it paid.
-- Look at earlier cycles under **History**.
+- Look at earlier cycles under **History**: income, savings, spending and what was left at the end of each.
 - Set your payday, pay frequency, buffer and bills under [Settings](settings).
 
 ## Where the data comes from

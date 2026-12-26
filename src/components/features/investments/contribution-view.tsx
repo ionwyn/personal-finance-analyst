@@ -156,9 +156,7 @@ export function ContributionView({ contributions }: { contributions: Contributio
       )}
 
       <div className="foot-note">
-        <span>
-          Contributions and withdrawals sourced from MoneyMovement entries in your brokerage ledger
-        </span>
+        <span>Contributions and withdrawals as your brokerage recorded them</span>
         <span>Amounts in CAD</span>
       </div>
     </>

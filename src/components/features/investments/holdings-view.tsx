@@ -197,9 +197,9 @@ export function HoldingsView({ data }: { data: InvestmentDashboardData }) {
           )}
           <CashBalancesPanel cashByCcy={summary.cashByCcy} />
           <div className="foot-note">
-            <span>SnapTrade positions cached {formatRelativeTime(summary.lastSync)}</span>
+            <span>Holdings updated {formatRelativeTime(summary.lastSync)}</span>
             <span>
-              Click column headers to sort · NATIVE/CAD toggle preserves listing currency
+              Click a column to sort by it
               {summary.omittedPositionCount > 0
                 ? ` · ${summary.omittedPositionCount} positions omitted`
                 : ""}
@@ -216,7 +216,7 @@ export function HoldingsView({ data }: { data: InvestmentDashboardData }) {
           />
           <CashBalancesPanel cashByCcy={summary.cashByCcy} />
           <div className="foot-note">
-            <span>SnapTrade positions cached {formatRelativeTime(summary.lastSync)}</span>
+            <span>Holdings updated {formatRelativeTime(summary.lastSync)}</span>
             <span>
               Sized by market value (CAD) · colored by P&amp;L% · click to open position
               {summary.omittedPositionCount > 0

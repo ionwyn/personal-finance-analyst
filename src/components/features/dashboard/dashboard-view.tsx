@@ -14,7 +14,7 @@ import { SupplyChainRiskPanel } from "@/components/features/dashboard/supply-cha
 import { PlaidLinkButton } from "@/components/actions/plaid-link-button";
 import { PageHeader } from "@/components/ui";
 import { SyncAllButton } from "@/components/actions/sync-all-button";
-import { formatRelativeTime } from "@/lib/format";
+import { formatRelativeTime, plural } from "@/lib/format";
 
 export function DashboardView({
   data,
@@ -35,10 +35,10 @@ export function DashboardView({
     .pop();
 
   const subLine = [
-    isDemo ? "READ-ONLY · PLAID SANDBOX" : "PRIVATE · LOCAL-FIRST",
-    data.plaidItems.length ? `${data.plaidItems.length} INSTITUTIONS` : null,
-    totals.accountCount ? `${totals.accountCount} ACCOUNTS` : null,
-    lastSyncAt ? `LAST SYNC ${formatRelativeTime(lastSyncAt)}` : null,
+    isDemo ? "SAMPLE DATA" : null,
+    data.plaidItems.length ? plural(data.plaidItems.length, "BANK") : null,
+    totals.accountCount ? plural(totals.accountCount, "ACCOUNT") : null,
+    lastSyncAt ? `UPDATED ${formatRelativeTime(lastSyncAt).toUpperCase()}` : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -52,11 +52,11 @@ export function DashboardView({
           actions={!isDemo ? <PlaidLinkButton /> : null}
         />
         <section className="empty-state">
-          <h2>{isDemo ? "Demo data has not been seeded yet" : "No accounts linked yet"}</h2>
+          <h2>{isDemo ? "The demo is being set up" : "Link your first account"}</h2>
           <p>
             {isDemo
-              ? "Run the demo seed after configuring Plaid sandbox credentials."
-              : "Connect a Plaid account to start syncing transactions and balance snapshots."}
+              ? "Its sample data is rebuilt every day. Try again in a few minutes."
+              : "Your balances, spending and bills show up here once a bank is linked. The app can only read them."}
           </p>
           {!isDemo ? <PlaidLinkButton /> : null}
         </section>
@@ -112,10 +112,9 @@ export function DashboardView({
       <div className="foot-note">
         <span>
           {isDemo
-            ? "Demo viewer · Plaid sandbox"
-            : `${totals.transactionCount} transactions in last 6 months`}
+            ? "Made-up accounts and transactions"
+            : `${totals.transactionCount} transactions in the last 6 months`}
         </span>
-        <span>↑↓ navigate · ⏎ open · ⌘K command</span>
       </div>
     </>
   );

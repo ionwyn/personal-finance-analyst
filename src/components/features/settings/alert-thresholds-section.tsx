@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { Panel, Switch } from "@/components/ui";
+import { Panel } from "@/components/ui";
 import type { SettingsData } from "@/lib/cycles/getSettings";
 
 import { ErrorLine, NUMBER_INPUT_STYLE, postJSON } from "./settings-form";
@@ -14,7 +14,6 @@ export function AlertThresholdsSection({ settings }: { settings: SettingsData["s
   const [error, setError] = useState<string | null>(null);
   const [warn, setWarn] = useState(String(settings.budgetWarnPct ?? 85));
   const [alarm, setAlarm] = useState(String(settings.budgetAlarmPct ?? 100));
-  const [rollForward, setRollForward] = useState(Boolean(settings.budgetRollForward));
 
   async function save(patch: Record<string, unknown>) {
     setError(null);
@@ -36,7 +35,7 @@ export function AlertThresholdsSection({ settings }: { settings: SettingsData["s
   }
 
   return (
-    <Panel title="Alert thresholds" meta="WHEN TO NUDGE">
+    <Panel title="Budget warnings">
       <div className={styles.row}>
         <div className={styles.rowLabel}>
           <div className={styles.rowTitle}>Warn</div>
@@ -76,27 +75,6 @@ export function AlertThresholdsSection({ settings }: { settings: SettingsData["s
             style={{ ...NUMBER_INPUT_STYLE, width: 92 }}
           />
           <span style={{ fontSize: 12, color: "var(--text-3)" }}>%</span>
-        </div>
-      </div>
-
-      <div className={styles.row}>
-        <div className={styles.rowLabel}>
-          <div className={styles.rowTitle}>Roll unused budget forward</div>
-          <div className={styles.rowDesc}>
-            Preference for carrying a category&apos;s remaining cap into the next month. Stored now;
-            applied when month-rollover carry ships.
-          </div>
-        </div>
-        <div className={styles.rowControl}>
-          <Switch
-            isSelected={rollForward}
-            onChange={(next) => {
-              setRollForward(next);
-              void save({ budgetRollForward: next });
-            }}
-          >
-            {rollForward ? "On" : "Off"}
-          </Switch>
         </div>
       </div>
 

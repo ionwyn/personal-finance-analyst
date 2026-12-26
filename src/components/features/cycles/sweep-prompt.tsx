@@ -26,9 +26,8 @@ export function SweepPrompt({
     return (
       <section className="panel" style={{ marginBottom: 16, borderColor: "var(--pos)" }}>
         <div className="panel-body" style={{ fontSize: 12 }}>
-          <strong style={{ color: "var(--pos)" }}>Sweep recorded.</strong>{" "}
-          {formatMoney(alreadySwept)} moved this cycle. The next Plaid sync will reconcile it with
-          the real debit.
+          <strong style={{ color: "var(--pos)" }}>Noted.</strong> {formatMoney(alreadySwept)} moved
+          to savings this cycle. When the transfer arrives from your bank, it replaces this note.
         </div>
       </section>
     );
@@ -43,10 +42,10 @@ export function SweepPrompt({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ amount }),
       });
-      if (!res.ok) throw new Error((await res.json()).error ?? "Failed to record sweep");
+      if (!res.ok) throw new Error((await res.json()).error ?? "Couldn't save that. Try again.");
       startTransition(() => router.refresh());
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to record sweep");
+      setError(e instanceof Error ? e.message : "Couldn't save that. Try again.");
     } finally {
       setBusy(false);
     }
@@ -77,19 +76,20 @@ export function SweepPrompt({
       style={{
         marginBottom: 16,
         borderColor: "var(--accent)",
-        background: "var(--accent-dim)",
+        background: "var(--accent-bg)",
       }}
     >
       <div className="panel-head">
         <div className="panel-title" style={{ display: "flex", alignItems: "center", gap: 6 }}>
           <Wallet size={13} style={{ color: "var(--accent-text)" }} />
-          End-of-cycle sweep
+          Move money to savings
         </div>
       </div>
       <div className="panel-body" style={{ fontSize: 13 }}>
         <p style={{ marginTop: 0, color: "var(--text-2)" }}>
-          Cycle closes today. Recommended sweep:{" "}
-          <strong className="mono">{formatMoney(suggestedAmount)}</strong>.
+          Your next payday is close, and <strong>{formatMoney(suggestedAmount)}</strong> is safe to
+          save. Move it in your bank&rsquo;s app, then note the amount here. This app can&rsquo;t
+          move money.
         </p>
         {error ? (
           <div style={{ color: "var(--neg)", fontSize: 12, marginBottom: 8 }}>{error}</div>
@@ -118,7 +118,7 @@ export function SweepPrompt({
         </div>
         <div style={{ display: "flex", gap: 8 }}>
           <Button disabled={busy || amount <= 0} data-track="cycle.sweep" onClick={confirm}>
-            Confirm sweep
+            I moved it
           </Button>
           <Button variant="ghost" disabled={busy} onClick={skip}>
             Skip this cycle

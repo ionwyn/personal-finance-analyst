@@ -11,9 +11,9 @@ Settings are available in your own private workspace, not on the demo.
 
 | Section               | What it's for                                                                                      |
 | --------------------- | -------------------------------------------------------------------------------------------------- |
-| Pay Cycle             | Payday, how often you're paid, savings amount and safety buffer                                    |
-| Categories & Rules    | Income sources, savings destinations, settlement patterns and recurring bills                      |
-| Connections & Sync    | Linked banks and brokerages and recent sync runs                                                   |
+| Pay Cycle             | Payday, how often you're paid, savings amount, safety buffer, income sources and bills             |
+| Categories & Rules    | Where you save, and payments that aren't spending                                                  |
+| Connections & Sync    | Linked banks and brokerages, and recent updates                                                    |
 | Budgets & Goals       | When budgets warn you                                                                              |
 | Calendar              | Which calendar sources show                                                                        |
 | Display & Preferences | Theme and default page                                                                             |
@@ -26,13 +26,6 @@ Security, confirming it's you and offline copies are explained in [Signing in](s
 ## Deleting your account
 
 Under **Data & Account**, type `delete`, press **Delete my account** and [confirm it's you](signing-in#confirming-its-you). It happens straight away and can't be undone, so export anything you want to keep first. [What gets deleted](privacy-and-security#leaving) depends on whether you share the owner's workspace.
-
-## Not working yet
-
-These appear in Settings but don't do anything yet:
-
-- **Roll unused budget forward:** the switch is saved, but budgets don't carry over.
-- **Display currency, language, date and number formats, row density and the other display switches:** previews only. They aren't saved.
 
 ## Set these first
 

@@ -8,7 +8,6 @@ export function InsightsPanel({ data }: { data: DashboardData }) {
     <div className="panel" data-widget="dashboard.insights">
       <div className="panel-head">
         <div className="panel-title">Insights · {data.currentMonthLabel}</div>
-        <div className="panel-meta">AUTO</div>
       </div>
       <div className="panel-body">
         <div className="insights-list">

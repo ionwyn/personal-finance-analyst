@@ -40,9 +40,9 @@ const METHODS = ["e-transfer", "cheque", "cash", "other"] as const;
 
 function StatusBadge({ row }: { row: CommittedRow }) {
   const config: Record<CommittedStatus, { label: string; Icon: typeof Clock; color: string }> = {
-    debited: { label: "Debited", Icon: CheckCircle2, color: "var(--pos)" },
+    debited: { label: "Paid", Icon: CheckCircle2, color: "var(--pos)" },
     paid: { label: "Paid", Icon: CheckCircle2, color: "var(--pos)" },
-    accrued: { label: "Accrued", Icon: Hourglass, color: "var(--text-3)" },
+    accrued: { label: "Saving up", Icon: Hourglass, color: "var(--text-3)" },
     upcoming: { label: "Upcoming", Icon: Clock, color: "var(--info)" },
   };
   const { label, Icon, color } = config[row.status];
@@ -227,9 +227,9 @@ export function CommittedTable({ rows }: { rows: CommittedRow[] }) {
           <th className="num">Amount</th>
           <th
             className="num"
-            title="Set aside this cycle: the running pot, or the full amount in the cycle the bill is due"
+            title="What's set aside so far, or all of it in the cycle the bill is due"
           >
-            Reserved
+            Set aside
           </th>
           <th className="num" />
         </tr>
@@ -496,8 +496,8 @@ function RuleNudge({
         <CheckCircle2 size={13} /> Marked {expenseName} as paid this cycle.
       </div>
       <div style={{ color: "var(--text-3)" }}>
-        Auto-match it next cycle? When a transaction contains this text, {expenseName} will show as
-        Debited automatically. Trim it to the part that uniquely identifies this payment.
+        Want the app to notice this by itself next time? A transaction with these words will then
+        mark {expenseName} as paid. Keep only the words that are the same every time.
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
         <input

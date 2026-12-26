@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useState } from "react";
 
-import { Panel, SegmentedControl, Switch } from "@/components/ui";
+import { Panel } from "@/components/ui";
 import type { SettingsData } from "@/lib/cycles/getSettings";
 import { LANDING_OPTIONS } from "@/lib/settings/landing";
 import { useMounted } from "@/lib/use-mounted";
@@ -13,62 +13,7 @@ import { useMounted } from "@/lib/use-mounted";
 import { ErrorLine, INPUT_STYLE, postJSON } from "./settings-form";
 import styles from "./settings.module.scss";
 
-/*
- * Phase 3 — Display & Preferences (UI scaffold).
- *
- * This renders the full Display & Preferences surface from the design. Wired:
- *   - Default landing page → persists to UserSettings (Phase 1).
- *   - Theme (dark/light/system) → next-themes (localStorage + <html data-theme>),
- *     with the light palette defined in the design tokens.
- *
- * The remaining controls hold local state and are intentionally NOT persisted or
- * applied yet — they're prepared seams for follow-up feature work:
- *   - currency / locale / date / number format → refactor `lib/format.ts` off
- *     hardcoded en-US/USD + persist on UserSettings.
- *   - row density / tabular numbers → global CSS preference classes.
- *   - market session pill → topbar feature + toggle persistence.
- */
-
 const SELECT_STYLE = { ...INPUT_STYLE, width: 200, fontFamily: "var(--font-sans)" } as const;
-
-const CURRENCY_OPTIONS = [
-  { value: "CAD", label: "CAD — Canadian Dollar" },
-  { value: "USD", label: "USD — US Dollar" },
-  { value: "EUR", label: "EUR — Euro" },
-  { value: "GBP", label: "GBP — Pound Sterling" },
-  { value: "JPY", label: "JPY — Japanese Yen" },
-];
-
-const LOCALE_OPTIONS = [
-  { value: "en-CA", label: "English (Canada)" },
-  { value: "en-US", label: "English (United States)" },
-  { value: "en-GB", label: "English (United Kingdom)" },
-  { value: "fr-CA", label: "Français (Canada)" },
-  { value: "de-DE", label: "Deutsch (Deutschland)" },
-];
-
-const DATE_FORMAT_OPTIONS = [
-  { value: "iso", label: "2026-04-28", ariaLabel: "ISO 8601" },
-  { value: "med", label: "Apr 28, 2026", ariaLabel: "Medium" },
-  { value: "euro", label: "28/04/2026", ariaLabel: "Day first" },
-  { value: "us", label: "04/28/2026", ariaLabel: "Month first" },
-] as const;
-
-const NUMBER_FORMAT_OPTIONS = [
-  { value: "us", label: "1,234.56", ariaLabel: "Comma thousands, dot decimal" },
-  { value: "eu", label: "1.234,56", ariaLabel: "Dot thousands, comma decimal" },
-  { value: "fr", label: "1 234,56", ariaLabel: "Space thousands, comma decimal" },
-] as const;
-
-const DENSITY_OPTIONS = [
-  { value: "compact", label: "Compact" },
-  { value: "cozy", label: "Cozy" },
-  { value: "comfortable", label: "Comfortable" },
-] as const;
-
-type DateFmt = (typeof DATE_FORMAT_OPTIONS)[number]["value"];
-type NumFmt = (typeof NUMBER_FORMAT_OPTIONS)[number]["value"];
-type Density = (typeof DENSITY_OPTIONS)[number]["value"];
 
 const THEMES = [
   {
@@ -125,21 +70,10 @@ export function DisplaySection({ settings }: { settings: SettingsData["settings"
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Wired (Phase 1): default landing page persists to UserSettings.
   const [landing, setLanding] = useState(settings.defaultLanding ?? "dashboard");
 
-  // Wired: theme persists to localStorage + <html data-theme> via next-themes.
   const { theme, setTheme } = useTheme();
   const mounted = useMounted();
-
-  // UI-only local state (not yet persisted/applied — see file header).
-  const [currency, setCurrency] = useState("CAD");
-  const [locale, setLocale] = useState("en-CA");
-  const [dateFmt, setDateFmt] = useState<DateFmt>("iso");
-  const [numFmt, setNumFmt] = useState<NumFmt>("us");
-  const [density, setDensity] = useState<Density>("compact");
-  const [tabularNums, setTabularNums] = useState(true);
-  const [marketSession, setMarketSession] = useState(true);
 
   async function saveLanding(next: string) {
     setLanding(next);
@@ -157,57 +91,6 @@ export function DisplaySection({ settings }: { settings: SettingsData["settings"
 
   return (
     <div className={styles.stack}>
-      <Panel title="Localization" meta="NOT YET APPLIED">
-        <Row
-          title="Display currency"
-          desc="All totals are converted to this. Original transaction currency is preserved on detail rows."
-        >
-          <select
-            value={currency}
-            onChange={(e) => setCurrency(e.target.value)}
-            style={{ ...SELECT_STYLE, width: 180 }}
-          >
-            {CURRENCY_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </Row>
-        <Row
-          title="Language"
-          desc="Language and regional formatting — weekday names, currency symbol placement, and a few subtitle copies. (Stored as a locale.)"
-        >
-          <select
-            value={locale}
-            onChange={(e) => setLocale(e.target.value)}
-            style={{ ...SELECT_STYLE, width: 180 }}
-          >
-            {LOCALE_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </Row>
-        <Row title="Date format">
-          <SegmentedControl
-            label="Date format"
-            value={dateFmt}
-            onChange={setDateFmt}
-            options={DATE_FORMAT_OPTIONS}
-          />
-        </Row>
-        <Row title="Number format">
-          <SegmentedControl
-            label="Number format"
-            value={numFmt}
-            onChange={setNumFmt}
-            options={NUMBER_FORMAT_OPTIONS}
-          />
-        </Row>
-      </Panel>
-
       <Panel title="Theme">
         <div className={styles.themeGrid}>
           {THEMES.map((t) => {
@@ -257,11 +140,8 @@ export function DisplaySection({ settings }: { settings: SettingsData["settings"
         </div>
       </Panel>
 
-      <Panel title="Interface">
-        <Row
-          title="Default landing page"
-          desc="The screen you land on after signing in. The Dashboard remains reachable from the sidebar regardless."
-        >
+      <Panel title="Opening page">
+        <Row title="Start on" desc="The page you see first after signing in.">
           <select
             value={landing}
             disabled={busy}
@@ -275,30 +155,6 @@ export function DisplaySection({ settings }: { settings: SettingsData["settings"
             ))}
           </select>
           <ErrorLine error={error} />
-        </Row>
-        <Row title="Row density" desc="Affects tables, lists, and the transactions log.">
-          <SegmentedControl
-            label="Row density"
-            value={density}
-            onChange={setDensity}
-            options={DENSITY_OPTIONS}
-          />
-        </Row>
-        <Row
-          title="Tabular numbers"
-          desc="Use fixed-width digits in number columns so values line up vertically."
-        >
-          <Switch isSelected={tabularNums} onChange={setTabularNums}>
-            {tabularNums ? "On" : "Off"}
-          </Switch>
-        </Row>
-        <Row
-          title="Show market session in topbar"
-          desc="TSX / NYSE status pill with a live clock. Hides when off."
-        >
-          <Switch isSelected={marketSession} onChange={setMarketSession}>
-            {marketSession ? "On" : "Off"}
-          </Switch>
         </Row>
       </Panel>
     </div>

@@ -271,12 +271,12 @@ export function ActivityView({
 
           <div className="foot-note">
             <span>
-              Canonical brokerage ledger · trade-date primary · settlement T+2 typical
+              From your brokerage, by trade date
               {cappedAt ? ` · showing most recent ${cappedAt} of ${totalRowCount} rows` : ""}
             </span>
             <span>
               {filtered.length} {filtered.length === 1 ? "row" : "rows"} ·
-              {lastSyncAt ? ` cached ${formatRelativeTime(lastSyncAt)}` : " no sync yet"}
+              {lastSyncAt ? ` updated ${formatRelativeTime(lastSyncAt)}` : " not updated yet"}
             </span>
           </div>
         </>

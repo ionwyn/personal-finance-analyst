@@ -60,7 +60,6 @@ function budgetData() {
     monthLabel: "June 2026",
     warnPct: 85,
     alarmPct: 100,
-    rollForward: false,
     budgets: [
       {
         id: "budget-food",
@@ -353,7 +352,7 @@ describe("assistant eval evidence packets", () => {
   });
 
   it("produces the expected pay-cycle status packet", async () => {
-    const item = getAssistantEvalCase("cycle-safe-to-sweep");
+    const item = getAssistantEvalCase("cycle-safe-to-save");
     getCurrentCycleDataMock.mockResolvedValue(cycleData());
 
     const result = await fetchCycleStatus("tenant-1", new Date("2026-06-19T12:00:00.000Z"));
@@ -363,7 +362,7 @@ describe("assistant eval evidence packets", () => {
     expect(result?.safeToSweep.amount).toBe(715.75);
     expect(result?.committed.unsettledCount).toBe(2);
     expect(block).toContain("PAY CYCLE STATUS");
-    expect(block).toContain("Safe to sweep: suggested CAD 715.75");
+    expect(block).toContain("Safe to save: suggested CAD 715.75");
     expect(block).toContain("Committed expenses");
     expect(block).toContain("daily room CAD 60.45/day");
   });

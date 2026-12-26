@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, KeyRound } from "lucide-react";
+import { Download } from "lucide-react";
 import { useState } from "react";
 
 import { useDownload } from "@/components/actions/confirm-identity";
@@ -15,16 +15,7 @@ import { ErrorLine } from "./settings-form";
 import styles from "./settings.module.scss";
 import { UsageAnalyticsPanel } from "./usage-analytics-panel";
 
-/*
- * Data & Account.
- *
- * Wired: transaction CSV, JSON export of holdings / rules / everything, signing out
- * here or everywhere, usage analytics and deleting the account. Still previews: XLSX
- * and OFX, and token-key rotation (offline script).
- */
-
 type Period = "30D" | "90D" | "ytd" | "12M" | "all";
-type Format = "csv" | "json" | "xlsx" | "ofx";
 
 function rangeFor(period: Period): { from: string; to: string } {
   const today = new Date();
@@ -58,51 +49,38 @@ const DATASETS = [
   {
     id: "transactions",
     name: "Transactions",
-    desc: "Every transaction with categorization, account, and metadata.",
+    desc: "Every transaction, with its account and category.",
   },
   {
     id: "holdings",
     name: "Holdings & positions",
-    desc: "All investment positions, average cost, and P&L history.",
+    desc: "What you hold, what it cost, and gains or losses.",
   },
   {
     id: "rules",
     name: "Categories & rules",
-    desc: "Savings destinations, settlement patterns, and income sources.",
+    desc: "Income sources, where you save, and payments that aren't spending.",
   },
   {
     id: "backup",
-    name: "Full tenant backup",
-    desc: "Everything above plus balances, goals, budgets, and preferences.",
+    name: "Everything",
+    desc: "All of the above, plus balances, goals, budgets and settings.",
   },
 ] as const;
 
 export function DataSection({
-  tenantLabel,
   accountKind,
   isDemo,
 }: {
-  tenantLabel: string;
   accountKind: AccountKind;
   isDemo: boolean;
 }) {
   const [period, setPeriod] = useState<Period>("ytd");
-  const [format, setFormat] = useState<Format>("csv");
   const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { download, error: exportError } = useDownload();
 
   const { from, to } = rangeFor(period);
-
-  /** Where a dataset downloads from in the chosen format, or null if it can't. */
-  function exportHref(dataset: (typeof DATASETS)[number]["id"]): string | null {
-    if (dataset === "transactions") {
-      return format === "csv"
-        ? `/api/transactions/export?from=${from}&to=${to}&untracked=include`
-        : null;
-    }
-    return format === "json" ? `/api/settings/backup?dataset=${dataset}` : null;
-  }
 
   async function leave(how: () => Promise<void>) {
     setSigningOut(true);
@@ -123,17 +101,13 @@ export function DataSection({
 
   return (
     <div className={styles.stack}>
-      <div style={{ display: "flex", justifyContent: "flex-end" }}>
-        <span className={styles.tenantChip}>
-          tenant <code>{tenantLabel}</code>
-        </span>
-      </div>
-
-      <Panel title="Export" meta={`PORTABLE · ${format.toUpperCase()}`}>
+      <Panel title="Export">
         <div className={styles.row}>
           <div className={styles.rowLabel}>
             <div className={styles.rowTitle}>Period</div>
-            <div className={styles.rowDesc}>Date range applied to the transactions export.</div>
+            <div className={styles.rowDesc}>
+              Which transactions to include. CSV files open in Excel and Google Sheets.
+            </div>
           </div>
           <div className={styles.rowControl}>
             <SegmentedControl<Period>
@@ -150,54 +124,27 @@ export function DataSection({
             />
           </div>
         </div>
-        <div className={styles.row}>
-          <div className={styles.rowLabel}>
-            <div className={styles.rowTitle}>Format</div>
-            <div className={styles.rowDesc}>
-              Transactions export as CSV; everything else as JSON. XLSX and OFX are planned.
-            </div>
-          </div>
-          <div className={styles.rowControl}>
-            <SegmentedControl<Format>
-              label="Export format"
-              value={format}
-              onChange={setFormat}
-              options={[
-                { value: "csv", label: "CSV" },
-                { value: "json", label: "JSON" },
-                { value: "xlsx", label: "XLSX" },
-                { value: "ofx", label: "OFX" },
-              ]}
-            />
-          </div>
-        </div>
 
         <div className={styles.exportGrid} style={{ marginTop: 12 }}>
           {DATASETS.map((d) => {
-            const href = exportHref(d.id);
-            const note =
-              d.id === "transactions"
-                ? "Choose CSV"
-                : format === "xlsx" || format === "ofx"
-                  ? "Not available yet"
-                  : "Choose JSON";
+            const isTransactions = d.id === "transactions";
+            const href = isTransactions
+              ? `/api/transactions/export?from=${from}&to=${to}&untracked=include`
+              : `/api/settings/backup?dataset=${d.id}`;
             return (
               <div key={d.id} className={styles.exportCard}>
                 <div>
                   <div className={styles.exportName}>{d.name}</div>
                   <div className={styles.exportDesc}>{d.desc}</div>
                   <div className={styles.exportSize}>
-                    {!href ? note : d.id === "transactions" ? `${from} → ${to}` : "All time"}
+                    {isTransactions ? `CSV · ${from} to ${to}` : "JSON · all time"}
                   </div>
                 </div>
                 <button
                   className="btn btn-sm"
                   type="button"
-                  disabled={!href}
-                  title={href ? undefined : note}
                   onClick={async () => {
-                    if (href && (await download(href)))
-                      track("export_downloaded", { dataset: d.id });
+                    if (await download(href)) track("export_downloaded", { dataset: d.id });
                   }}
                 >
                   <Download size={11} />
@@ -210,30 +157,7 @@ export function DataSection({
         <ErrorLine error={exportError} />
       </Panel>
 
-      <Panel title="Security">
-        <div className={styles.row}>
-          <div className={styles.rowLabel}>
-            <div className={styles.rowTitle}>Token encryption</div>
-            <div className={styles.rowDesc}>
-              Plaid &amp; SnapTrade access tokens are encrypted at rest with AES-256-GCM. Keyed
-              payloads support offline rotation; rotation status is not tracked in-app yet.
-            </div>
-          </div>
-          <div className={styles.rowControl}>
-            <span className="mono" style={{ fontSize: 12, color: "var(--text-3)" }}>
-              AES-256-GCM
-            </span>
-            <button
-              className="btn btn-sm"
-              type="button"
-              disabled
-              title="Use npm run token-key:rotate from maintenance mode"
-            >
-              <KeyRound size={11} />
-              Rotate
-            </button>
-          </div>
-        </div>
+      <Panel title="Signing out">
         <div className={styles.row}>
           <div className={styles.rowLabel}>
             <div className={styles.rowTitle}>Sessions</div>

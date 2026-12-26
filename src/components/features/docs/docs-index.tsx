@@ -22,7 +22,7 @@ export function DocsIndex({ pages, categories }: { pages: Entry[]; categories: s
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search the docs, e.g. “safe to sweep”"
+        placeholder="Search the docs, e.g. “safe to save”"
         aria-label="Search the docs"
       />
       {found.length === 0 ? <p className={styles.empty}>No pages mention “{query}”.</p> : null}

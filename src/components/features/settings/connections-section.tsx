@@ -6,7 +6,6 @@ import { SnapTradeConnectionActions } from "@/components/actions/snaptrade-actio
 import { formatDateTime, formatRelativeTime } from "@/lib/format";
 import type { SyncRunRow } from "@/lib/settings/getSyncRuns";
 
-import { CopyButton } from "@/components/actions/copy-button";
 import styles from "./settings.module.scss";
 
 export type ConnectionItem = {
@@ -51,12 +50,14 @@ function logoFor(name: string) {
 
 const STATUS_PILLS: Record<string, [className: string, label: string]> = {
   SYNCING: ["syncing", "SYNCING"],
-  ERROR: ["error", "RE-AUTH"],
+  ERROR: ["error", "SIGN IN AGAIN"],
   DISCONNECTED: ["error", "DISCONNECTED"],
 };
 
+const RUN_LABELS: Record<string, string> = { SUCCESS: "Done", ERROR: "Failed" };
+
 function statusPill(status: string) {
-  const [cls, label] = STATUS_PILLS[status] ?? ["success", "HEALTHY"];
+  const [cls, label] = STATUS_PILLS[status] ?? ["success", "WORKING"];
   return (
     <span className={`status ${cls}`}>
       <i className="pulse" />
@@ -69,51 +70,33 @@ export function ConnectionsSection({
   items,
   snaptrade,
   syncRuns,
-  webhookPath,
   isDemo,
 }: {
   items: ConnectionItem[];
   snaptrade: ConnectionSnapTrade | null;
   syncRuns: SyncRunRow[];
-  webhookPath: string;
   isDemo: boolean;
 }) {
   return (
     <div className={styles.stack}>
-      <Panel title="Sync schedule" meta="GLOBAL · APPLIES TO ALL ITEMS">
+      <Panel title="Updates">
         <div className={styles.row}>
           <div className={styles.rowLabel}>
-            <div className={styles.rowTitle}>Background sync</div>
+            <div className={styles.rowTitle}>Automatic updates</div>
             <div className={styles.rowDesc}>
-              Runs every 6 hours via a global scheduled job, plus on-demand when Plaid sends a
-              webhook. Per-item intervals are not configurable yet (deferred — see roadmap).
+              Once a day, and whenever a bank tells us it has something new.
             </div>
           </div>
           <div className={styles.rowControl}>
             <span className="status idle">
               <i className="pulse" />
-              EVERY 6H
+              DAILY
             </span>
-          </div>
-        </div>
-        <div className={styles.row}>
-          <div className={styles.rowLabel}>
-            <div className={styles.rowTitle}>Webhook endpoint</div>
-            <div className={styles.rowDesc}>
-              Plaid posts ITEM_LOGIN_REQUIRED and SYNC_UPDATES_AVAILABLE here.
-            </div>
-          </div>
-          <div className={styles.rowControl}>
-            <span className={styles.endpointPill}>
-              <span className={styles.liveDot} />
-              <code>POST {webhookPath}</code>
-            </span>
-            <CopyButton value={webhookPath} />
           </div>
         </div>
       </Panel>
 
-      <Panel title="Plaid items" meta={`${items.length} BANK CONNECTIONS`} flush>
+      <Panel title="Banks" meta={`${items.length} LINKED`} flush>
         {items.length === 0 ? (
           <div style={{ padding: 16, fontSize: 12, color: "var(--text-3)" }}>
             No linked banks yet.
@@ -123,7 +106,7 @@ export function ConnectionsSection({
             <thead>
               <tr>
                 <th style={{ width: 36 }}></th>
-                <th>Institution</th>
+                <th>Bank</th>
                 <th className="num">Accounts</th>
                 <th>Last sync</th>
                 <th>Status</th>
@@ -146,7 +129,9 @@ export function ConnectionsSection({
                     <td>
                       <div className="t-merchant">{inst.name}</div>
                       {inst.errorCode ? (
-                        <div className={styles.connErr}>{inst.errorCode}</div>
+                        <div className={styles.connErr}>
+                          The bank didn&rsquo;t answer. Sign in again if this goes on.
+                        </div>
                       ) : null}
                     </td>
                     <td className="num mono">{inst.accountCount}</td>
@@ -170,7 +155,7 @@ export function ConnectionsSection({
       </Panel>
 
       {snaptrade ? (
-        <Panel title="SnapTrade brokerages" meta="1 CONNECTION" flush>
+        <Panel title="Brokerages" meta="1 LINKED" flush>
           <table className="table" style={{ width: "100%" }}>
             <thead>
               <tr>
@@ -199,7 +184,7 @@ export function ConnectionsSection({
                 <td>
                   <span className="status brokerage">
                     <i className="pulse" />
-                    BROKERAGE
+                    WORKING
                   </span>
                 </td>
                 {!isDemo ? (
@@ -216,28 +201,25 @@ export function ConnectionsSection({
       ) : null}
 
       <Panel
-        title="Recent sync runs"
+        title="Recent updates"
         actions={
           <Link href="/app/sync" className={styles.healthLink}>
-            LAST 20 · VIEW SYNC HEALTH →
+            SEE SYNC HEALTH →
           </Link>
         }
         flush
       >
         {syncRuns.length === 0 ? (
-          <div style={{ padding: 16, fontSize: 12, color: "var(--text-3)" }}>No sync runs yet.</div>
+          <div style={{ padding: 16, fontSize: 12, color: "var(--text-3)" }}>No updates yet.</div>
         ) : (
           <table className="table" style={{ width: "100%" }}>
             <thead>
               <tr>
                 <th>Started</th>
-                <th>Item</th>
-                <th>Source</th>
+                <th>Bank</th>
                 <th>Status</th>
-                <th className="num">Added</th>
-                <th className="num">Modified</th>
-                <th className="num">Duration</th>
-                <th>Notes</th>
+                <th className="num">New</th>
+                <th className="num">Changed</th>
               </tr>
             </thead>
             <tbody>
@@ -245,24 +227,16 @@ export function ConnectionsSection({
                 <tr key={r.id} className={r.status === "ERROR" ? styles.rowWarn : undefined}>
                   <td className="mono">{formatDateTime(r.startedAt)}</td>
                   <td>{r.institution}</td>
-                  <td className="mono">{r.source}</td>
                   <td>
                     <span
                       className={`${styles.runDot} ${r.status === "SUCCESS" ? styles.pos : r.status === "ERROR" ? styles.neg : styles.inf}`}
                     >
                       ●
                     </span>
-                    {r.status}
+                    {RUN_LABELS[r.status] ?? "Running"}
                   </td>
                   <td className="num mono">{r.added || "—"}</td>
                   <td className="num mono">{r.modified || "—"}</td>
-                  <td className="num mono">{r.durationMs != null ? `${r.durationMs}ms` : "—"}</td>
-                  <td
-                    className="mono"
-                    style={{ color: r.errorCode ? "var(--neg)" : "var(--text-4)" }}
-                  >
-                    {r.errorCode ?? "—"}
-                  </td>
                 </tr>
               ))}
             </tbody>

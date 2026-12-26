@@ -129,11 +129,11 @@ export function CycleView({
         <div className="kpi">
           <div className="kpi-label">
             <span className="dot" style={{ background: "var(--accent)" }} />
-            Sweep Space
+            Safe to save
           </div>
           <BigNumber value={sweepSpace} />
           <div className="kpi-meta">
-            <span>Buffer {formatMoney(buffer)}</span>
+            <span>after a {formatMoney(buffer)} safety buffer</span>
           </div>
         </div>
 
@@ -144,18 +144,18 @@ export function CycleView({
           </div>
           <BigNumber value={incomeReceived} />
           <div className="kpi-meta">
-            <span>{incomeReceived > 0 ? "Paycheck booked" : "Pending"}</span>
+            <span>{incomeReceived > 0 ? "Paid" : "Not paid yet"}</span>
           </div>
         </div>
 
         <div className="kpi">
           <div className="kpi-label">
             <span className="dot" style={{ background: "var(--invest)" }} />
-            Stage 1 savings
+            Automatic savings
           </div>
           <BigNumber value={fixedSavingsPull} />
           <div className="kpi-meta">
-            <span>{fixedSavingsPull > 0 ? "Pulled" : "Awaiting"}</span>
+            <span>{fixedSavingsPull > 0 ? "Moved" : "Not moved yet"}</span>
           </div>
         </div>
 
@@ -177,9 +177,9 @@ export function CycleView({
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div className="panel">
             <div className="panel-head">
-              <div className="panel-title">Committed this cycle</div>
+              <div className="panel-title">Bills this cycle</div>
               <div className="panel-meta">
-                {committed.length} {committed.length === 1 ? "ITEM" : "ITEMS"}
+                {committed.length} {committed.length === 1 ? "BILL" : "BILLS"}
               </div>
             </div>
             <div className="panel-body flush">
@@ -189,27 +189,26 @@ export function CycleView({
 
           <div className="panel">
             <div className="panel-head">
-              <div className="panel-title">Safe-to-sweep breakdown</div>
-              <div className="panel-meta">DERIVED · CONSERVATIVE</div>
+              <div className="panel-title">How this is worked out</div>
             </div>
             <div className="panel-body">
-              <BreakdownRow label="Chequing balance" value={chequing} sign="+" />
-              <BreakdownRow label="Pending expenses" value={pending} sign="−" />
+              <BreakdownRow label="Bank balances" value={chequing} sign="+" />
+              <BreakdownRow label="Pending purchases" value={pending} sign="−" />
               <BreakdownRow
-                label="Unsettled recurring accruals"
+                label="Set aside for unpaid bills"
                 value={unsettledAccrualTotal}
                 sign="−"
               />
               <BreakdownRow
                 label={
                   cycle.creditCardPaymentDate
-                    ? `Credit card balance (due this cycle ${formatUtcDate(cycle.creditCardPaymentDate)})`
-                    : "Credit card balance (not due this cycle)"
+                    ? `Card balance (due ${formatUtcDate(cycle.creditCardPaymentDate)})`
+                    : "Card balance (not due this cycle)"
                 }
                 value={ccBalance}
                 sign="−"
               />
-              <BreakdownRow label="Sweep buffer" value={buffer} sign="−" />
+              <BreakdownRow label="Safety buffer" value={buffer} sign="−" />
               <div
                 style={{
                   borderTop: "1px solid var(--border)",
@@ -228,7 +227,7 @@ export function CycleView({
                     color: "var(--text-3)",
                   }}
                 >
-                  {shortBy > 0 ? "Short by" : "Sweep Space"}
+                  {shortBy > 0 ? "Short by" : "Safe to save"}
                 </span>
                 <span className="mono" style={{ fontSize: 14, fontVariantNumeric: "tabular-nums" }}>
                   {formatMoney(shortBy || sweepSpace)}
@@ -246,12 +245,12 @@ export function CycleView({
             </div>
             <div className="panel-body">
               <Row label="Income received" value={formatMoney(incomeReceived)} />
-              <Row label="Stage 1 savings (auto pull)" value={formatMoney(fixedSavingsPull)} />
-              <Row label="Stage 2 sweep (manual)" value={formatMoney(sweptAmount)} />
-              <Row label="Spent so far (excl. settlements)" value={formatMoney(spent)} />
-              <Row label="Pending charges" value={`${formatMoney(pending)} (${pendingCount})`} />
+              <Row label="Automatic savings" value={formatMoney(fixedSavingsPull)} />
+              <Row label="Extra moved to savings" value={formatMoney(sweptAmount)} />
+              <Row label="Spent so far" value={formatMoney(spent)} />
+              <Row label="Of which pending" value={`${formatMoney(pending)} (${pendingCount})`} />
               <Row
-                label="Net cash flow this cycle"
+                label="Left over so far"
                 value={formatMoney(incomeReceived - fixedSavingsPull - sweptAmount - spent, {
                   sign: true,
                 })}
@@ -259,7 +258,7 @@ export function CycleView({
               />
               {lastCarry != null ? (
                 <Row
-                  label="Prev cycle net position"
+                  label="Left at the end of last cycle"
                   value={formatMoney(lastCarry, { sign: true })}
                   negative={lastCarry < 0}
                 />
@@ -269,32 +268,30 @@ export function CycleView({
 
           <div className="panel">
             <div className="panel-head">
-              <div className="panel-title">Account snapshot</div>
-              <div className="panel-meta">LIVE</div>
+              <div className="panel-title">Your balances</div>
             </div>
             <div className="panel-body">
-              <Row label="Chequing (depository)" value={formatMoney(chequing)} />
-              <Row label="Credit card outstanding" value={formatMoney(ccBalance)} />
+              <Row label="Bank accounts" value={formatMoney(chequing)} />
+              <Row label="Owed on cards" value={formatMoney(ccBalance)} />
               <Row
-                label="CC due this cycle"
+                label="Card payment due"
                 value={
                   cycle.creditCardPaymentDate ? formatUtcDate(cycle.creditCardPaymentDate) : "—"
                 }
               />
-              <Row label="Sweep buffer setting" value={formatMoney(buffer)} />
+              <Row label="Safety buffer" value={formatMoney(buffer)} />
             </div>
           </div>
 
           <div className="panel">
             <div className="panel-head">
-              <div className="panel-title">Avg daily spend budget</div>
-              <div className="panel-meta">SWEEP SPACE ÷ DAYS LEFT</div>
+              <div className="panel-title">What you can spend a day</div>
             </div>
             <div className="panel-body" style={{ textAlign: "center" }}>
               <BigNumber value={dailySpendBudget} />
               <div style={{ fontSize: 12, color: "var(--text-3)", marginTop: 6 }}>
-                {formatMoney(sweepSpace)} ÷ {daysRemaining} {daysRemaining === 1 ? "day" : "days"}{" "}
-                remaining
+                {formatMoney(sweepSpace)} safe to save ÷ {daysRemaining}{" "}
+                {daysRemaining === 1 ? "day" : "days"} left
               </div>
             </div>
           </div>
@@ -303,7 +300,7 @@ export function CycleView({
 
       <div className="panel" style={{ marginTop: 16 }}>
         <div className="panel-head" style={{ justifyContent: "space-between" }}>
-          <div className="panel-title">Discretionary spend vs. last cycle</div>
+          <div className="panel-title">Everyday spending against last cycle</div>
           <div className={styles.discretionaryMeta}>
             <span>
               THIS{" "}

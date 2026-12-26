@@ -93,7 +93,7 @@ export default async function TransactionsPage({ searchParams }: Props) {
 
       <div className="summary-bar">
         <div className="cell">
-          <div className="lbl">Rows</div>
+          <div className="lbl">Transactions</div>
           <div className="val">{totalCount.toLocaleString("en-CA")}</div>
         </div>
         <div className="cell">
@@ -178,9 +178,9 @@ export default async function TransactionsPage({ searchParams }: Props) {
                             textTransform: "uppercase",
                             letterSpacing: "0.06em",
                           }}
-                          title="Excluded from spending/income totals"
+                          title="Not counted as spending or income"
                         >
-                          {t.bucket}
+                          {t.bucket === "settlement" ? "card payment" : t.bucket}
                         </span>
                       ) : null}
                     </td>
@@ -212,7 +212,7 @@ export default async function TransactionsPage({ searchParams }: Props) {
                       fontSize: 12,
                     }}
                   >
-                    NO MATCHING TRANSACTIONS
+                    No transactions match these filters.
                   </td>
                 </tr>
               ) : null}
@@ -224,7 +224,7 @@ export default async function TransactionsPage({ searchParams }: Props) {
       <div className="foot-note">
         <span>
           {totalCount === 0
-            ? "No rows"
+            ? "No transactions"
             : `${firstRow}–${firstRow + transactions.length - 1} of ${totalCount} · newest first`}
         </span>
         {pageCount > 1 ? (

@@ -14,7 +14,7 @@ export default async function CyclesPage() {
   if (!tenantId) {
     return (
       <section className="empty-state">
-        <h2>No tenant found</h2>
+        <h2>Nothing here yet</h2>
       </section>
     );
   }
@@ -46,10 +46,9 @@ export default async function CyclesPage() {
 
       <div className="foot-note">
         <span>
-          Safe-to-sweep is computed in real time. Pending charges, recurring accruals, and credit
-          card balance (when due this cycle) are reserved conservatively.
+          An estimate from your own balances and bills. A bill the app doesn&rsquo;t know about
+          isn&rsquo;t taken off, so check the list above.
         </span>
-        <span>⌘1 dashboard · settings ⚙</span>
       </div>
     </>
   );

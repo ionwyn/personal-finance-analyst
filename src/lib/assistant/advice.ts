@@ -82,7 +82,7 @@ function money(n: number, currency: string): string {
  * Feasibility is always assessed against the current pay cycle's end date —
  * never an arbitrary user-stated deadline — since cycle.ts is the only place
  * with robust date arithmetic already built. `projectedAvailable` combines
- * what's already safely sweepable today with the discretionary room not yet
+ * what's already safe to save today with the discretionary room not yet
  * spent-or-saved this cycle, so an ask early in the cycle isn't understated.
  */
 function computeFeasibility(

@@ -44,7 +44,6 @@ export type BudgetGoalData = {
   monthLabel: string;
   warnPct: number;
   alarmPct: number;
-  rollForward: boolean;
   budgets: BudgetProgress[];
   goals: GoalProgress[];
   totalCap: number;
@@ -77,7 +76,7 @@ export async function getBudgetGoalData(
     await Promise.all([
       prisma.userSettings.findUnique({
         where: { tenantId },
-        select: { budgetWarnPct: true, budgetAlarmPct: true, budgetRollForward: true },
+        select: { budgetWarnPct: true, budgetAlarmPct: true },
       }),
       prisma.budget.findMany({
         where: { tenantId, active: true },
@@ -114,7 +113,6 @@ export async function getBudgetGoalData(
 
   const warnPct = settings?.budgetWarnPct ?? 85;
   const alarmPct = settings?.budgetAlarmPct ?? 100;
-  const rollForward = settings?.budgetRollForward ?? false;
 
   const spendByCategory = new Map<string, number>();
   for (const row of spendRows) {
@@ -188,7 +186,6 @@ export async function getBudgetGoalData(
     monthLabel: formatUtcDay(today, { month: "long", year: "numeric" }),
     warnPct,
     alarmPct,
-    rollForward,
     budgets: budgetProgress,
     goals: goalProgress,
     totalCap: budgetProgress.reduce((s, b) => s + b.cap, 0),

@@ -126,7 +126,7 @@ describe("assistant pay-cycle evidence", () => {
     getCurrentCycleDataMock.mockReset();
   });
 
-  it("summarizes current pay-cycle data and safe-to-sweep fields", async () => {
+  it("summarizes current pay-cycle data and safe-to-save fields", async () => {
     getCurrentCycleDataMock.mockResolvedValue(currentCycleData());
 
     const result = await fetchCycleStatus("tenant-1", now);
@@ -175,7 +175,7 @@ describe("assistant pay-cycle evidence", () => {
 
     expect(block).toContain("PAY CYCLE STATUS");
     expect(block).toContain("current cycle 2026-06-15 to 2026-06-28");
-    expect(block).toContain("Safe to sweep: suggested CAD 715.75");
+    expect(block).toContain("Safe to save: suggested CAD 715.75");
     expect(block).toContain("Pending transactions: 2");
     expect(block).toContain("Committed expenses: 3 total; 2 unsettled");
     expect(block).toContain("daily room CAD 60.45/day");

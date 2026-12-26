@@ -17,7 +17,7 @@ export const FEATURES = {
   "calendar.day": "Open a day in the calendar",
   "cycle.confirm-bill": "Confirm a suggested bill",
   "cycle.mark-paid": "Mark a bill as paid",
-  "cycle.sweep": "Move money to savings after payday",
+  "cycle.sweep": "Note money moved to savings",
   "debt.new": "Start adding a debt",
   "goal.edit": "Edit a savings goal",
   "goal.idea": "Pick an idea for a savings goal",
@@ -37,7 +37,7 @@ export const FEATURES = {
 export const WIDGETS = {
   "budgets.caps": "Category caps",
   "budgets.goals": "Savings goals",
-  "dashboard.accounts": "Linked items",
+  "dashboard.accounts": "Linked accounts",
   "dashboard.cashflow": "Cashflow",
   "dashboard.categories": "Spend by category",
   "dashboard.for-you": "For you",

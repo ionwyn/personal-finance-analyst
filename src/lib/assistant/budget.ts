@@ -24,7 +24,6 @@ export type BudgetStatusResult = {
   monthProgressPct: number;
   warnPct: number;
   alarmPct: number;
-  rollForward: boolean;
   totalBudgets: number;
   shownBudgets: number;
   matchedCategory: string | null;
@@ -191,7 +190,6 @@ export async function fetchBudgetStatus(
     monthProgressPct: roundPct((daysElapsed / daysInMonth) * 100),
     warnPct: data.warnPct,
     alarmPct: data.alarmPct,
-    rollForward: data.rollForward,
     totalBudgets: data.budgets.length,
     shownBudgets: rows.length,
     matchedCategory,

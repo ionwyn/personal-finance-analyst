@@ -19,7 +19,7 @@ export function RiskPanel({ risk }: { risk: RiskStats }) {
     {
       lbl: "Volatility (ann.)",
       v: risk.annVolPct != null ? risk.annVolPct.toFixed(1) + "%" : "—",
-      sub: "stdev of daily returns × √252",
+      sub: "how much returns swing, per year",
     },
     {
       lbl: "Beta vs S&P 500",
@@ -47,7 +47,7 @@ export function RiskPanel({ risk }: { risk: RiskStats }) {
     {
       lbl: "Effective N",
       v: risk.effectiveN != null ? risk.effectiveN.toFixed(1) : "—",
-      sub: "1 / Σ weight² — diversification",
+      sub: "as spread out as this many equal holdings",
     },
   ];
 

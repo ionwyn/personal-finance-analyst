@@ -10,28 +10,20 @@ const DEFAULT_SETTLEMENT_PATTERNS = [
   { label: "Remboursement (FR)", matchPattern: "REMBOURSEMENT" },
 ];
 
+/** Starts someone off with a few rules, once, so the ones they delete stay deleted. */
 export async function seedCycleDefaultsForTenant(tenantId: string) {
-  await prisma.userSettings.createMany({ data: { tenantId }, skipDuplicates: true });
+  const created = await prisma.userSettings.createMany({
+    data: { tenantId },
+    skipDuplicates: true,
+  });
+  if (created.count === 0) return;
 
-  for (const dest of DEFAULT_SAVINGS_DESTINATIONS) {
-    const existing = await prisma.savingsDestination.findFirst({
-      where: { tenantId, matchPattern: dest.matchPattern },
-    });
-    if (!existing) {
-      await prisma.savingsDestination.create({
-        data: { tenantId, ...dest },
-      });
-    }
-  }
-
-  for (const pattern of DEFAULT_SETTLEMENT_PATTERNS) {
-    const existing = await prisma.settlementPattern.findFirst({
-      where: { tenantId, matchPattern: pattern.matchPattern },
-    });
-    if (!existing) {
-      await prisma.settlementPattern.create({
-        data: { tenantId, ...pattern },
-      });
-    }
-  }
+  await prisma.savingsDestination.createMany({
+    data: DEFAULT_SAVINGS_DESTINATIONS.map((destination) => ({ tenantId, ...destination })),
+    skipDuplicates: true,
+  });
+  await prisma.settlementPattern.createMany({
+    data: DEFAULT_SETTLEMENT_PATTERNS.map((pattern) => ({ tenantId, ...pattern })),
+    skipDuplicates: true,
+  });
 }

@@ -68,8 +68,6 @@ export default async function SettingsPage() {
           userId: session.user.id,
           passkeyDomain: getAuthSettings().passkeyDomain,
         }}
-        webhookPath="/api/webhooks/plaid"
-        tenantLabel={tenant.slug}
         accountKind={
           session.user.role === "OWNER"
             ? "owner"
@@ -79,14 +77,6 @@ export default async function SettingsPage() {
         }
         isDemo={false}
       />
-
-      <div className="foot-note">
-        <span>
-          Changes to rules or patterns automatically reclassify existing transactions (manual
-          overrides preserved).
-        </span>
-        <span>⌘1 dashboard</span>
-      </div>
     </>
   );
 }

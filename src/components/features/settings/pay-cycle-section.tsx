@@ -109,7 +109,7 @@ export function PayCycleSection({ settings }: { settings: SettingsData["settings
             />
           </label>
           <label style={LABEL_STYLE}>
-            Default fixed savings (Stage 1)
+            Saved automatically each payday
             <input
               type="number"
               step="50"
@@ -120,7 +120,7 @@ export function PayCycleSection({ settings }: { settings: SettingsData["settings
             />
           </label>
           <label style={LABEL_STYLE}>
-            Sweep buffer
+            Safety buffer
             <input
               type="number"
               step="50"

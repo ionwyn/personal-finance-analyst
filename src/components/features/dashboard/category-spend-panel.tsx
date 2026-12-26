@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { CategoryDonut } from "@/components/shared/lazy-charts";
 import { formatMoney } from "@/lib/format";
+import { formatCategoryName } from "@/lib/spending/category";
 import { SegmentedControl } from "@/components/ui";
 import type { CategorySpend } from "@/lib/analytics";
 
@@ -52,7 +53,7 @@ export function CategorySpendPanel({
                 Top category
               </div>
               <div style={{ fontSize: 15, fontWeight: 600, letterSpacing: "-0.01em" }}>
-                {data[0].category}
+                {formatCategoryName(data[0].category)}
               </div>
               <div
                 style={{
@@ -70,7 +71,7 @@ export function CategorySpendPanel({
             {data.map((c) => (
               <div className={chartStyles.catItem} key={c.category}>
                 <i className={chartStyles.catSw} style={{ background: c.color }} />
-                <span className={chartStyles.catName}>{c.category}</span>
+                <span className={chartStyles.catName}>{formatCategoryName(c.category)}</span>
                 <span className={chartStyles.catPct}>{c.pct.toFixed(1)}%</span>
                 <span className={chartStyles.catAmt}>{formatMoney(c.amount)}</span>
               </div>

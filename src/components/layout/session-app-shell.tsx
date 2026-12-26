@@ -15,13 +15,11 @@ import { ownsBrokerageLogin } from "@/lib/tenant";
 export function SessionAppShell({
   session,
   isDemo,
-  topbarMeta,
   syncTargets,
   children,
 }: {
   session: AppSession | null;
   isDemo: boolean;
-  topbarMeta?: { dbSize?: string };
   syncTargets?: SyncTargets;
   children: React.ReactNode;
 }) {
@@ -31,7 +29,6 @@ export function SessionAppShell({
     <AppShell
       mode={mode}
       isStaff={!isDemo && can(session?.user?.role, "admin:open")}
-      topbarMeta={topbarMeta}
       syncTargets={isDemo ? undefined : syncTargets}
       user={
         isDemo

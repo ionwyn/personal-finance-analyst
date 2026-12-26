@@ -3,6 +3,7 @@ import { classifyTransaction } from "@/lib/cycles/classify";
 import { loadClassifyContext } from "@/lib/cycles/context";
 import { ensureCycleForDate } from "@/lib/cycles/generate";
 import { recomputeCycleTotals } from "@/lib/cycles/recomputeTotals";
+import { TX_SOURCE_MANUAL_SWEEP } from "@/lib/cycles/types";
 
 /**
  * Recompute txnType for every transaction in a tenant.
@@ -29,6 +30,7 @@ export async function reclassifyTenant(tenantId: string) {
       date: true,
       txnType: true,
       cycleId: true,
+      source: true,
     },
   });
 
@@ -36,18 +38,22 @@ export async function reclassifyTenant(tenantId: string) {
   let updated = 0;
 
   for (const tx of transactions) {
-    const result = classifyTransaction(
-      {
-        amount: tx.amount,
-        merchantName: tx.merchantName,
-        name: tx.name,
-        categoryPrimary: tx.categoryPrimary,
-        categoryDetailed: tx.categoryDetailed,
-        date: tx.date,
-        existingTxnType: tx.txnType,
-      },
-      context
-    );
+    // Someone noted this one themselves, so no rule gets to say it isn't savings.
+    const txnType =
+      tx.source === TX_SOURCE_MANUAL_SWEEP
+        ? "savings"
+        : classifyTransaction(
+            {
+              amount: tx.amount,
+              merchantName: tx.merchantName,
+              name: tx.name,
+              categoryPrimary: tx.categoryPrimary,
+              categoryDetailed: tx.categoryDetailed,
+              date: tx.date,
+              existingTxnType: tx.txnType,
+            },
+            context
+          ).txnType;
 
     let nextCycleId = tx.cycleId;
     if (!nextCycleId) {
@@ -55,7 +61,7 @@ export async function reclassifyTenant(tenantId: string) {
       nextCycleId = cycle.id;
     }
 
-    const classificationChanged = result.txnType !== tx.txnType;
+    const classificationChanged = txnType !== tx.txnType;
     const cycleChanged = nextCycleId !== tx.cycleId;
 
     if (!classificationChanged && !cycleChanged) continue;
@@ -63,7 +69,7 @@ export async function reclassifyTenant(tenantId: string) {
     await prisma.plaidTransaction.update({
       where: { id: tx.id },
       data: {
-        txnType: result.txnType,
+        txnType,
         cycleId: nextCycleId,
       },
     });

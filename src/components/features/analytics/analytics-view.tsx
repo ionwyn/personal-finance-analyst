@@ -67,8 +67,8 @@ async function AnalyticsBody({ tenantId }: { tenantId: string | null | undefined
 
       <div className="foot-note">
         <span>
-          Time-weighted return (TWR) — flow-neutralized daily chain-link. FX: {data.fxNote}.
-          MWR/XIRR is annualized, investor-perspective.
+          Time-weighted return leaves out the effect of money you add or take out. Exchange rates:{" "}
+          {data.fxNote}. Money-weighted return (XIRR) includes it, and is per year.
         </span>
         <span>Descriptive statistics — not financial advice</span>
       </div>

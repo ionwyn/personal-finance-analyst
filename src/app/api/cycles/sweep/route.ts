@@ -40,10 +40,7 @@ export async function POST(request: Request) {
   });
 
   if (!depositoryAccount) {
-    return NextResponse.json(
-      { error: "No depository account linked to record the sweep against" },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: "Link a bank account first." }, { status: 400 });
   }
 
   const syntheticId = `manual_sweep_${randomBytes(8).toString("hex")}`;
@@ -55,8 +52,8 @@ export async function POST(request: Request) {
         itemId: depositoryAccount.itemId,
         accountId: depositoryAccount.id,
         plaidTransactionId: syntheticId,
-        name: "Wealthsimple (manual sweep)",
-        merchantName: "Wealthsimple",
+        name: "Moved to savings",
+        merchantName: null,
         amount: new Prisma.Decimal(body.amount),
         isoCurrencyCode: depositoryAccount.isoCurrencyCode ?? "CAD",
         date: today,
@@ -107,7 +104,7 @@ export async function PATCH(request: Request) {
     where: { id: cycle.id },
     data: {
       sweptAmount: new Prisma.Decimal(0),
-      notes: body.note ? appendNote(cycle.notes, `Skipped sweep: ${body.note}`) : cycle.notes,
+      notes: body.note ? appendNote(cycle.notes, `Skipped saving: ${body.note}`) : cycle.notes,
     },
   });
 

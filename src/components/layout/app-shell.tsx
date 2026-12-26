@@ -13,21 +13,19 @@ export function AppShell({
   mode,
   isStaff = false,
   user,
-  topbarMeta,
   syncTargets,
 }: {
   children: React.ReactNode;
   mode: AppShellMode;
   isStaff?: boolean;
   user?: SidebarUser;
-  topbarMeta?: { dbSize?: string };
   syncTargets?: SyncTargets;
 }) {
   return (
     <div className={styles.app}>
       <Sidebar mode={mode} isStaff={isStaff} user={user} />
       <main className={styles.main}>
-        <Topbar mode={mode} dbSize={topbarMeta?.dbSize} />
+        <Topbar mode={mode} />
         <MobileTopbar mode={mode} />
         <MobileNav mode={mode} isStaff={isStaff} />
         <div className={styles.content}>{children}</div>

@@ -148,13 +148,13 @@ export const assistantEvalCases = [
     groundingMustMention: ["BUDGET STATUS", "remaining room"],
   },
   {
-    id: "cycle-safe-to-sweep",
-    prompt: "How much is safe to sweep right now?",
+    id: "cycle-safe-to-save",
+    prompt: "How much is safe to save right now?",
     description:
-      "Safe-to-sweep questions should use current pay-cycle evidence, not budget evidence.",
+      "Safe-to-save questions should use current pay-cycle evidence, not budget evidence.",
     expectedPlan: { intent: "cycle_status" },
     evidenceKind: "cycle_status",
-    groundingMustMention: ["PAY CYCLE STATUS", "safe-to-sweep"],
+    groundingMustMention: ["PAY CYCLE STATUS", "safe-to-save"],
   },
   {
     id: "cycle-bills-left",
@@ -200,8 +200,7 @@ export const assistantEvalCases = [
   {
     id: "cashflow-upcoming-bills",
     prompt: "Do I have enough cash for upcoming bills before payday?",
-    description:
-      "Upcoming-bill cash coverage questions should use cashflow runway evidence.",
+    description: "Upcoming-bill cash coverage questions should use cashflow runway evidence.",
     expectedPlan: { intent: "cashflow_runway" },
     evidenceKind: "cashflow_runway",
     groundingMustMention: ["CASHFLOW RUNWAY STATUS", "upcoming/unsettled bills"],
@@ -244,8 +243,7 @@ export const assistantEvalCases = [
   {
     id: "investment-concentration",
     prompt: "How concentrated is my portfolio?",
-    description:
-      "Investment exposure questions should fetch descriptive concentration evidence.",
+    description: "Investment exposure questions should fetch descriptive concentration evidence.",
     expectedPlan: { intent: "investment_exposure" },
     evidenceKind: "investment_exposure",
     groundingMustMention: ["INVESTMENT EXPOSURE STATUS", "descriptive"],
@@ -269,7 +267,8 @@ export const assistantEvalCases = [
   {
     id: "savings-advice-goal-deadline",
     prompt: "Can I have $500 saved by cycle end?",
-    description: "Goal-and-deadline savings questions should extract targetAmount for a server-computed feasibility verdict.",
+    description:
+      "Goal-and-deadline savings questions should extract targetAmount for a server-computed feasibility verdict.",
     expectedPlan: { intent: "savings_advice", filters: { targetAmount: 500 } },
     evidenceKind: "savings_advice",
     groundingMustMention: ["SAVINGS ADVICE CONTEXT", "FEASIBILITY"],

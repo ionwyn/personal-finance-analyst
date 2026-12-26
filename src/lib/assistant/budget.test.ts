@@ -33,7 +33,6 @@ function budgetData(budgets: ReturnType<typeof budget>[]) {
     monthLabel: "June 2026",
     warnPct: 85,
     alarmPct: 100,
-    rollForward: false,
     budgets,
     goals: [],
     totalCap: budgets.reduce((sum, item) => sum + item.cap, 0),

@@ -140,26 +140,27 @@ export function RecurringExpensesSection({
   }
 
   return (
-    <Panel title="Recurring expenses" meta={`${expenses.length} TOTAL · CONFIRMED`}>
+    <Panel title="Bills" meta={`${expenses.length} TOTAL`}>
       {expenses.length === 0 ? (
         <div style={{ fontSize: 12, color: "var(--text-3)" }}>
-          None yet. Add committed expenses below; they accrue across cycles.
+          None yet. Add rent, subscriptions and other regular bills, and the app sets money aside
+          for them each cycle.
         </div>
       ) : (
         <table className="table" style={{ width: "100%" }}>
           <thead>
             <tr>
               <th>Name</th>
-              <th title="Merchant name fragment used to auto-match transactions">Pattern</th>
+              <th title="How the app recognises that the bill was paid">Words on your statement</th>
               <th
                 style={{ width: 130 }}
-                title="The next date this bill is due. Drives the cumulative-pot reservation: cycles before it ramp a set-aside; the cycle it lands in reserves the full amount."
+                title="Money for the bill is set aside bit by bit until this date"
               >
-                Due date
+                Next due
               </th>
               <th>Frequency</th>
               <th className="num">Amount</th>
-              <th className="num">Accrual / cycle</th>
+              <th className="num">Set aside each cycle</th>
               <th style={{ width: 100 }}>Status</th>
               <th style={{ width: 40 }}></th>
             </tr>
@@ -238,7 +239,7 @@ export function RecurringExpensesSection({
           />
         </label>
         <label style={LABEL_STYLE}>
-          Pattern
+          Words on your statement
           <input
             type="text"
             value={draft.merchantPattern}
@@ -274,7 +275,7 @@ export function RecurringExpensesSection({
           </select>
         </label>
         <label style={LABEL_STYLE}>
-          Due date
+          Next due
           <input
             type="date"
             value={draft.nextDueDate}

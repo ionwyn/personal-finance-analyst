@@ -79,7 +79,7 @@ export function DiscoveryPanel({ candidates }: { candidates: DiscoveryCandidate[
       <div className="panel-head">
         <div className="panel-title" style={{ display: "flex", alignItems: "center", gap: 6 }}>
           <Sparkles size={13} style={{ color: "var(--accent-text)" }} />
-          Discovered recurring expenses
+          These look like regular bills
         </div>
         <Button size="sm" variant="ghost" onClick={() => setOpen((o) => !o)}>
           {open ? "Hide" : `Review ${candidates.length}`}
@@ -112,7 +112,7 @@ export function DiscoveryPanel({ candidates }: { candidates: DiscoveryCandidate[
                 <th>Merchant</th>
                 <th>Frequency</th>
                 <th className="num">Amount</th>
-                <th className="num">Accrual</th>
+                <th className="num">Set aside each cycle</th>
                 <th className="num">Seen</th>
                 <th style={{ width: 130 }}></th>
               </tr>
@@ -133,17 +133,9 @@ export function DiscoveryPanel({ candidates }: { candidates: DiscoveryCandidate[
                           fontSize: 12,
                         }}
                       >
-                        {c.source === "plaid" ? (
-                          <span style={{ color: "var(--accent-text)" }}>
-                            Plaid
-                            {c.plaidStatus === "EARLY_DETECTION" ? " · early" : ""}
-                          </span>
-                        ) : (
-                          <span style={{ color: "var(--text-4)" }}>Local</span>
-                        )}
                         {(c.localOccurrences ?? 0) > 0 ? (
                           <span style={{ color: "var(--text-4)" }}>
-                            · seen {c.localOccurrences}× in your data
+                            Seen {c.localOccurrences} times
                           </span>
                         ) : null}
                       </div>
