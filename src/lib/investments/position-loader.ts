@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { getMarketDataService } from "@/lib/market-data";
 import { groupOf } from "./activity-types";
 import { loadSymbolIntel } from "./intel-loader";
+import { ledgerSymbol } from "./ledger-symbol";
 import { loadInvestments } from "./loader";
 import type { PositionActivityRow, PositionDetail, PositionLot } from "./types";
 import { toNullableNumber } from "./shared/decimal";
@@ -17,10 +18,6 @@ function sinceLabel(openedAt: string | null): string | null {
   const d = new Date(openedAt);
   if (Number.isNaN(d.getTime())) return null;
   return d.toLocaleString("en-US", { month: "short", year: "numeric" });
-}
-
-function normalizeLedgerSymbol(value: string) {
-  return value.trim().toUpperCase().replace(/\.TO$/, "").replace(/\.VN$/, "");
 }
 
 function canonicalDisplayType(entry: { activityType: string; activitySubType: string | null }) {
@@ -118,7 +115,7 @@ export async function getPositionDetail(
     where: {
       tenantId,
       account: { is: { tracked: true } },
-      symbolNorm: normalizeLedgerSymbol(base.symbol),
+      symbolNorm: ledgerSymbol(base.symbol),
     },
     orderBy: [{ tradeDate: "desc" }, { createdAt: "desc" }],
     include: { account: true },

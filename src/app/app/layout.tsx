@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { HabitRecorder } from "@/components/features/habits/habit-recorder";
 import { SessionAppShell } from "@/components/layout/session-app-shell";
 import { TimeZoneSync } from "@/components/time-zone-sync";
 import { TelemetryProvider } from "@/components/telemetry/telemetry-provider";
@@ -8,6 +9,7 @@ import { UsageInvitation } from "@/components/telemetry/usage-invitation";
 import { appTimeZone, appToday } from "@/lib/app-day";
 import { toISODate } from "@/lib/calendar/dates";
 import { getDeploymentMode } from "@/lib/env";
+import { areHabitsOn } from "@/lib/habits/store";
 import { getSessionTenant } from "@/lib/session";
 import { getSyncTargets } from "@/lib/sync/health";
 import { getAssignments } from "@/lib/experiments/experiments";
@@ -32,10 +34,15 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   // The demo offers neither "Sync all" nor usage tracking: nobody there can agree to it.
   const userId = session?.user?.id;
-  const [syncTargets, consent, assignments] =
+  const [syncTargets, consent, assignments, habitsOn] =
     !isDemo && tenantId && userId
-      ? await Promise.all([getSyncTargets(tenantId), getConsent(userId), getAssignments(userId)])
-      : [undefined, { enabled: false, invite: false }, {}];
+      ? await Promise.all([
+          getSyncTargets(tenantId),
+          getConsent(userId),
+          getAssignments(userId),
+          areHabitsOn(userId),
+        ])
+      : [undefined, { enabled: false, invite: false }, {}, false];
 
   const { zone, day } = await inVisitorZone(() => ({
     zone: appTimeZone(),
@@ -45,6 +52,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   return (
     <SessionAppShell session={session} isDemo={isDemo} syncTargets={syncTargets}>
       <TimeZoneSync zone={zone} day={day} />
+      {/* Apart from usage tracking on purpose: this is for the person, not for us. */}
+      {habitsOn ? <HabitRecorder /> : null}
       <TelemetryProvider
         initial={consent}
         recipients={getUsageRecipients()}

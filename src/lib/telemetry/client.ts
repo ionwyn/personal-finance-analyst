@@ -6,7 +6,7 @@ import {
   type UsageEventName,
   type UsageEventProps,
 } from "@/lib/telemetry/contract/events";
-import { normalizePath } from "@/lib/telemetry/contract/paths";
+import { isPrivatePage, normalizePath } from "@/lib/telemetry/contract/paths";
 import type { BrowserEvent } from "@/lib/telemetry/contract/schema";
 
 // ─── Sending usage events from the browser ──────────────────────────────────
@@ -53,7 +53,7 @@ export function track<N extends UsageEventName>(
   props: UsageEventProps[N],
   pathname: string = window.location.pathname
 ) {
-  if (!enabled) return;
+  if (!enabled || isPrivatePage(pathname)) return;
   const now = Date.now();
   if (!session.id || now - session.lastAt > SESSION_IDLE_MS) {
     session = { id: crypto.randomUUID(), seq: 0, lastAt: now };

@@ -75,6 +75,7 @@ src/
       investments/
         investments-view.tsx
       behaviour/            # Dashboards about how the app is used (/admin/behaviour)
+      habits/               # Private notes about how someone invests (/app/habits)
       settings/
         settings-view.tsx
         pay-cycle-section.tsx
@@ -144,6 +145,9 @@ scripts/
 | `TelemetryConsentLog` | Every tracking decision; only added to                         |
 | `TelemetryErasure`    | Old `actorId`s the event platform still has to delete          |
 | `Experiment`          | Whether each experiment is off, running or on for everyone     |
+| `HabitTracking`       | Since when habits are on; `HabitPeriod` has earlier times      |
+| `HabitEvent`          | One person's portfolio checks, reading, watchlist changes      |
+| `DecisionNote`        | A decision someone wrote down, and how it turned out           |
 | `ToolModel`           | What the platform learned about which tool to suggest to whom  |
 
 ## Key Behaviours
@@ -346,6 +350,14 @@ never invents: the server is the source of truth.
 - "What to do next" (`lib/behaviour/suggestions.ts`) has to find every problem planted in the simulator and nothing else.
   A new part of the app worth suggesting goes in `contract/tools.ts`
 - Anything new that is stored per person has to be deleted by the gateway's `erase` too (`PERSONAL_TABLES`, `now.forget`)
+
+## Habits (`/app/habits`)
+
+- For one person, about themselves. Off until they turn it on. Found by `userId`, never by tenant: partners share a tenant
+- It must never reach usage tracking, `/admin`, the assistant or the workspace backup. `eslint.config.mjs` blocks imports both
+  ways, `isPrivatePage()` keeps the tracker off the page, and `habits-stay-private.test.ts` checks both. So no `data-track` labels here
+- `lib/habits/habits.ts` is pure and says "too early" until there's enough to go by. `store.ts` and `notes.ts` do the
+  reading and writing. `HabitPeriod` keeps when it was on, so time it was off isn't taken for doing nothing
 
 ## User Guides
 

@@ -4,7 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
 import { isTrackingEnabled } from "@/lib/telemetry/client";
-import { normalizePath } from "@/lib/telemetry/contract/paths";
+import { isPrivatePage, normalizePath } from "@/lib/telemetry/contract/paths";
 
 /**
  * Page-view and web-vitals reporting on Vercel. URLs here can carry search text,
@@ -14,8 +14,8 @@ import { normalizePath } from "@/lib/telemetry/contract/paths";
  * so each event is checked as well: returning null drops it.
  */
 function scrub<T extends { url: string }>(event: T): T | null {
-  if (!isTrackingEnabled()) return null;
   const url = new URL(event.url, window.location.origin);
+  if (!isTrackingEnabled() || isPrivatePage(url.pathname)) return null;
   return { ...event, url: `${url.origin}${normalizePath(url.pathname)}` };
 }
 

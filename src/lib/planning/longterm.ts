@@ -1,3 +1,5 @@
+import { seededRandom } from "@/lib/seeded-random";
+
 // ─── Long-term projection ───────────────────────────────────────────────────
 // Everything is in today's dollars: returns are reduced by inflation up front, so
 // "$1.2M in 25 years" means what $1.2M buys now.
@@ -26,17 +28,6 @@ export type LongTermResult = {
 const PATHS = 800;
 /** Yearly swings of a diversified, stock-heavy portfolio. Shown on the page. */
 export const VOLATILITY_PCT = 12;
-
-/** Small seeded generator (mulberry32): same inputs, same picture, every render. */
-function seededRandom(seed: number) {
-  let state = seed;
-  return () => {
-    state = (state + 0x6d2b79f5) | 0;
-    let t = Math.imul(state ^ (state >>> 15), 1 | state);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 function normal(random: () => number) {
   return Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random());

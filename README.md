@@ -214,6 +214,9 @@ on a new version of something, and says whether it helped. `src/lib/telemetry/co
 works out which part of the app to suggest to whom. Both models are tested on two weeks they haven't seen, next to a
 simple guess, and tips only use one that does better.
 
+**Habits** (`/app/habits`) is the opposite of all that: notes about how you invest that only you can see. They stay in
+Postgres, and lint rules stop the usage code and the habits code from importing each other.
+
 ## Backups
 
 ```bash

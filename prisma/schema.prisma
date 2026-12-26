@@ -145,6 +145,11 @@ model User {
   telemetryIdentity TelemetryIdentity?
   telemetryConsents TelemetryConsentLog[]
 
+  habitTracking HabitTracking?
+  habitPeriods  HabitPeriod[]
+  habitEvents   HabitEvent[]
+  decisionNotes DecisionNote[]
+
   @@index([tenantId])
 }
 
@@ -1055,23 +1060,23 @@ model InsightDismissal {
 
 model UsageEvent {
   // Made in the browser, so an event sent twice is stored once.
-  id         String   @id @default(cuid())
-  tenantId   String
+  id          String    @id @default(cuid())
+  tenantId    String
   // Null only on events from before tracking became opt-in, when they were
   // recorded for the whole workspace and can't be tied to a person.
-  actorId    String?
-  name       String
-  path       String?
-  props      Json?
-  sessionId  String
+  actorId     String?
+  name        String
+  path        String?
+  props       Json?
+  sessionId   String
   // Shape of the event: 1 had none of the four fields below.
-  version    Int      @default(1)
+  version     Int       @default(1)
   // Order within the session.
-  seq        Int?
+  seq         Int?
   // When it happened, by the server's clock. createdAt is when it arrived.
-  occurredAt DateTime @default(now())
-  device     String?
-  createdAt  DateTime @default(now())
+  occurredAt  DateTime  @default(now())
+  device      String?
+  createdAt   DateTime  @default(now())
   // When the event platform confirmed it has this event. Null means still to send.
   forwardedAt DateTime?
 
@@ -1087,15 +1092,15 @@ model UsageEvent {
 // asked, which counts as no. `actorId` is the only name their events carry, and
 // this row is the only link from it back to them.
 model TelemetryIdentity {
-  userId        String   @id
-  actorId       String   @unique @default(uuid())
-  enabled       Boolean  @default(false)
+  userId        String    @id
+  actorId       String    @unique @default(uuid())
+  enabled       Boolean   @default(false)
   // What they were told when they decided (POLICY_VERSION in lib/telemetry/contract/events.ts).
   policyVersion Int
   // When they asked not to see tips. Turning tracking off clears it.
   tipsOffAt     DateTime?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   events UsageEvent[]
@@ -1513,4 +1518,90 @@ model ValafiPortfolio {
   registeredAt DateTime @default(now())
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+// ─── Habits ───────────────────────────────────────────────────────────────
+// What someone wants to learn about themselves. It belongs to one person, never to the
+// workspace, and is never sent anywhere: usage tracking and the admin pages may not even
+// import the code that reads it (see eslint.config.mjs).
+
+model HabitTracking {
+  userId String    @id
+  // On since then. Null means off.
+  since  DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// The earlier times it was on. Without them, weeks when it was off would look like
+// weeks when nothing was done.
+model HabitPeriod {
+  id        String   @id @default(cuid())
+  userId    String
+  startedAt DateTime
+  endedAt   DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, startedAt])
+}
+
+model HabitEvent {
+  id         String         @id @default(cuid())
+  userId     String
+  kind       HabitEventKind
+  // Not for PORTFOLIO_CHECK. Without the exchange, as in BrokerLedgerEntry.symbolNorm.
+  symbol     String?
+  // Only for RESEARCH: time spent on the page, not time it was open.
+  seconds    Int?
+  occurredAt DateTime       @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, occurredAt])
+}
+
+enum HabitEventKind {
+  PORTFOLIO_CHECK
+  RESEARCH
+  WATCH_ADDED
+  WATCH_REMOVED
+}
+
+// A decision someone wrote down, and how it turned out.
+model DecisionNote {
+  id         String           @id @default(cuid())
+  userId     String
+  action     DecisionAction
+  symbol     String?
+  reason     String           @db.Text
+  sureness   DecisionSureness
+  reviewOn   DateTime         @db.Date
+  createdAt  DateTime         @default(now())
+  // Filled in when they look back at it.
+  verdict    DecisionVerdict?
+  lesson     String?          @db.Text
+  reviewedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+enum DecisionAction {
+  BUY
+  SELL
+  WAIT
+}
+
+enum DecisionSureness {
+  GUESS
+  FAIRLY
+  VERY
+}
+
+enum DecisionVerdict {
+  RIGHT
+  WRONG
+  UNCLEAR
 }

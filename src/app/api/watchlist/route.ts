@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { recordHabit } from "@/lib/habits/store";
 import { parseJson, requireUserTenant } from "@/lib/http";
 import { getMarketDataService } from "@/lib/market-data";
 import { validateRequestOrigin } from "@/lib/origin";
@@ -42,15 +43,20 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: `No market data found for ${symbol}` }, { status: 404 });
   }
 
-  const item = await prisma.watchlistItem.upsert({
-    where: { tenantId_symbol: { tenantId: auth.tenant.id, symbol } },
-    create: {
+  const added = await prisma.watchlistItem.createMany({
+    data: {
       tenantId: auth.tenant.id,
       symbol,
       name: parsed.data.name?.trim() || null,
       exchange: parsed.data.exchange?.trim() || null,
     },
-    update: {},
+    skipDuplicates: true,
+  });
+  if (added.count > 0) {
+    await recordHabit(auth.session.user!.id, { kind: "WATCH_ADDED", symbol });
+  }
+  const item = await prisma.watchlistItem.findUniqueOrThrow({
+    where: { tenantId_symbol: { tenantId: auth.tenant.id, symbol } },
   });
 
   return NextResponse.json({ item: { id: item.id, symbol: item.symbol, name: item.name } });
