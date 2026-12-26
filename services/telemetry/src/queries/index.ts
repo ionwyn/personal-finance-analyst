@@ -18,13 +18,14 @@ import {
 } from "@contract/queries";
 
 import { databaseOf } from "../platform";
+import { leaving, nextTool } from "./predictions";
 import { fillDays, fillMinutes, groupAlerts, reachedSteps, retentionTable } from "./shape";
 
 // ─── Answers for the dashboards ─────────────────────────────────────────────
 // Values always travel as ClickHouse parameters, never inside the SQL. FINAL counts an
 // event once even when it was stored twice.
 
-type Rows = <T>(sql: string, params?: Record<string, unknown>) => Promise<T[]>;
+export type Rows = <T>(sql: string, params?: Record<string, unknown>) => Promise<T[]>;
 
 /** ClickHouse sends large whole numbers as text, to keep them exact. */
 const number = (value: unknown) => Number(value ?? 0);
@@ -309,7 +310,15 @@ const funnel: Answer<"funnel"> = async (rows, params) => {
 };
 
 const experiment: Answer<"experiment"> = async (rows, params) => {
-  const goal = matchStep(experimentInfo(params.experiment).reached);
+  const { firstOn, ...step } = experimentInfo(params.experiment).reached;
+  const goal = matchStep(step);
+  // The first time ever, so also looks at what happened before the experiment.
+  const isGoal = firstOn
+    ? `${goal.sql} AND (actor, path, at) IN (
+         SELECT actor, path, min(at) FROM events
+         WHERE name = {name0: String} AND has({firstOn: Array(String)}, path)
+         GROUP BY actor, path)`
+    : goal.sql;
   type Row = Record<"people" | "judged" | "goals" | "errors" | "slow", string> & {
     variant: Variant;
     mixed: number;
@@ -328,7 +337,7 @@ const experiment: Answer<"experiment"> = async (rows, params) => {
             countIf(week_over AND had_goal) AS goals, countIf(week_over AND had_error) AS errors,
             countIf(week_over AND had_slow) AS slow
      FROM (SELECT actor, variant, mixed, since + {week: Int64} <= {now: Int64} AS week_over,
-                  max(in_week AND ${goal.sql}) AS had_goal,
+                  max(in_week AND ${isGoal}) AS had_goal,
                   max(in_week AND name = 'error_seen') AS had_error,
                   max(in_week AND name = 'web_vital' AND target = 'LCP'
                       AND value > {slowLoad: UInt32}) AS had_slow
@@ -340,6 +349,7 @@ const experiment: Answer<"experiment"> = async (rows, params) => {
      GROUP BY variant, mixed`,
     {
       ...goal.values,
+      firstOn: firstOn ?? [],
       experiment: params.experiment,
       run: params.run,
       from: params.from,
@@ -477,6 +487,8 @@ const ANSWERS: { [N in Exclude<QueryName, "pipeline" | "live">]: Answer<N> } = {
   retention,
   funnel,
   experiment,
+  leaving,
+  nextTool,
 };
 export type StoredQuery = keyof typeof ANSWERS;
 

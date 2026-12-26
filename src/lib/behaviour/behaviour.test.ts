@@ -69,6 +69,32 @@ describe("hiding small groups", () => {
     expect(hideSmallGroups("funnel", funnel).steps).toEqual([20, null, 9, null, null]);
   });
 
+  it("hides predictions about a few people", () => {
+    const leaving = {
+      learnedFrom: 900,
+      weights: [1],
+      test: { people: 40, left: 3, model: 0.8, guess: 0.7 },
+      bands: [
+        { band: 0, people: 30, expected: 0.05, left: 0 },
+        { band: 3, people: 2, expected: 0.9, left: 2 },
+      ],
+      now: { people: 12, likely: 1 },
+    };
+    const hidden = hideSmallGroups("leaving", leaving);
+    expect(hidden.test).toMatchObject({ people: 40, left: null });
+    expect(hidden.bands).toEqual([leaving.bands[0]]);
+    expect(hidden.now).toEqual({ people: 12, likely: null });
+
+    const tool = { id: "plan" as const, people: 9, first: 7, usually: 0.2 };
+    const next = {
+      learnedFrom: 900,
+      weights: {},
+      test: null,
+      tools: [tool, { ...tool, people: 3 }],
+    };
+    expect(hideSmallGroups("nextTool", next).tools).toEqual([{ ...tool, first: null }]);
+  });
+
   it("hides a day, and a period, with too few people", () => {
     const period = { people: 3, returning: 1, sessions: 9, events: 90, secondsPerSession: 60 };
     const large = { ...period, people: 30, returning: 28 };

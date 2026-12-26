@@ -1,4 +1,5 @@
 import { Panel } from "@/components/ui";
+import type { ExperimentResult } from "@/lib/behaviour/experiments";
 import type { ExperimentState } from "@/lib/experiments/experiments";
 import type { Difference } from "@/lib/experiments/stats";
 import { judge, type Verdict, weeksLeft } from "@/lib/experiments/verdict";
@@ -16,14 +17,6 @@ import styles from "./behaviour.module.scss";
 import { ExperimentControls } from "./experiment-controls";
 import { formatCount, formatSeconds, formatShare, shareOf } from "./format";
 import { Lead, Table } from "./parts";
-
-export type ExperimentResult = {
-  id: ExperimentId;
-  /** Null for simulated people, whose experiments nobody starts. */
-  state: ExperimentState | null;
-  /** Null when it has never run, or the platform is off. */
-  data: QueryResults["experiment"] | null;
-};
 
 const points = (value: number) => `${value > 0 ? "+" : ""}${(value * 100).toFixed(1)}`;
 const formatRange = (diff: Difference) => `${points(diff.low)} to ${points(diff.high)}`;

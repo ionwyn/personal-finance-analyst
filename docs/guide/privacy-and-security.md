@@ -54,11 +54,11 @@ You're asked once, at the top of the page. To change your mind, go to **Settings
 
 It never records amounts, merchants, holdings, account names or anything you type, and it never records your screen. Your records carry a random ID, not your name or email. Nothing is saved on your device: closing the tab forgets anything that hasn't been sent.
 
-**What it's for:** improving the app. That can include showing some people a new version of something, such as ideas in the savings goal form, to see whether it works better. It can also include suggesting a feature you haven't used. If tracking is off, you keep the usual version until a new one is ready for everyone.
+**What it's for:** improving the app. That can include showing some people a new version of something, such as ideas in the savings goal form, to see whether it works better. It can also include suggesting a feature you haven't used, which you'd see on the [dashboard](dashboard#new-to-you). If tracking is off, you get no such tips, and you keep the usual version of everything else until a new one is ready for everyone.
 
 **Where it goes:** the app's own database, for 180 days. If the person running the app has set up its analytics system, a copy goes there too, for the same time and under the same random ID. On Vercel, which hosts the app, Vercel's page view and speed tools receive page types too. The person running the app can also send a copy to PostHog.
 
-**Who looks at it:** people with a role that opens Admin, on the **Behaviour** pages. These show totals: how many people use something or are here right now, where they stop, and whether they come back. They never show one person's records, a name or an email address. They also have a mode with made-up people, for testing.
+**Who looks at it:** people with a role that opens Admin, on the **Behaviour** pages. These show totals: how many people use something or are here right now, where they stop, whether they come back, and how many may stop coming. They never show one person's records, a name or an email address. They also have a mode with made-up people, for testing.
 
 **Turning it off** stops it at once in every tab of the browser you're using. A tab open on another device stops the next time it tries to send something.
 

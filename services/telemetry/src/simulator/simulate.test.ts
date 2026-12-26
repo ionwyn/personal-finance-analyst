@@ -1,10 +1,10 @@
 import { platformEventSchema } from "@contract/schema";
-import { EXPERIMENT_IDS, SIMULATED_RUN } from "@contract/experiments";
+import { type ExperimentId, SIMULATED_RUN, type Variant } from "@contract/experiments";
 import { describe, expect, it } from "vitest";
 
 import { experiment } from "../e2e/recount";
 import { DAY, simulate } from "./simulate";
-import { GOAL_FUNNEL, GOAL_IDEAS_SAVE_MORE, PERSONAS } from "./world";
+import { GOAL_FUNNEL, GOAL_IDEAS_SAVE_MORE, PERSONAS, TIP_OPENS } from "./world";
 
 const options = { seed: 1, people: 1_500, days: 56, end: Date.UTC(2026, 11, 1) };
 
@@ -66,18 +66,21 @@ describe("simulator", () => {
     }
   });
 
-  it("contains the planted effect of one experiment, and none in the other", () => {
-    const params = { run: SIMULATED_RUN, from: 1, to: options.end, now: options.end };
-    const [ideas, twice] = EXPERIMENT_IDS.map((id) => {
-      const { variants, mixed } = experiment(world.events, { ...params, experiment: id });
+  it("contains the planted effect of each experiment, and none where nothing changes", () => {
+    const effect = (id: ExperimentId) => {
+      const period = { run: SIMULATED_RUN, from: 1, to: options.end, now: options.end };
+      const { variants, mixed } = experiment(world.events, { ...period, experiment: id });
       expect(mixed).toBe(0);
-      const share = (name: "usual" | "new") =>
+      const share = (name: Variant) =>
         Number(variants[name].reached) / Number(variants[name].judged);
       return share("new") - share("usual");
-    });
+    };
     // Not everyone who sees the form begins to fill it in.
-    const planted = GOAL_IDEAS_SAVE_MORE * GOAL_FUNNEL.starts;
-    expect(Math.abs(ideas - planted)).toBeLessThan(0.1);
-    expect(Math.abs(twice)).toBeLessThan(0.06);
+    const ideas = GOAL_IDEAS_SAVE_MORE * GOAL_FUNNEL.starts;
+    expect(Math.abs(effect("goal-ideas") - ideas)).toBeLessThan(0.1);
+    // Some would have found something new that week without the tip.
+    expect(effect("tool-tip")).toBeGreaterThan(TIP_OPENS * 0.3);
+    expect(effect("tool-tip")).toBeLessThan(TIP_OPENS * 1.3);
+    expect(Math.abs(effect("same-twice"))).toBeLessThan(0.06);
   });
 });

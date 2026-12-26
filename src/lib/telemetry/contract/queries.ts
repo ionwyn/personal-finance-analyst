@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { DAY_MS, type Device, type UsageEventName } from "./events";
 import { EXPERIMENT_IDS, type Variant } from "./experiments";
+import type { ToolId, ToolWeights } from "./tools";
 
 // ─── Questions the dashboards may ask the event platform ────────────────────
 // A fixed list, answered by services/telemetry/src/queries. The app sends a name and
@@ -55,6 +56,8 @@ export const QUERY_PARAMS = {
       now: z.int().positive(),
     })
     .refine(({ from, to }) => from <= to),
+  leaving: z.object({ to: z.int().positive() }),
+  nextTool: z.object({ to: z.int().positive() }),
   pipeline: z.object({ to: z.int().positive() }),
   live: z.object({ to: z.int().positive() }),
 } as const;
@@ -168,6 +171,44 @@ export type QueryResults = {
     >;
     /** Saw both versions, which shouldn't happen. Left out of everything above. */
     mixed: People;
+  };
+  /** Who may stop coming in the next two weeks. See predictions.ts. */
+  leaving: {
+    /** One for every person on every day the model learned from. */
+    learnedFrom: number;
+    /** In the order of LEAVING_INPUTS, then a constant. Null without enough to learn from. */
+    weights: number[] | null;
+    /**
+     * On weeks it hasn't seen. `model` and `guess` are how often each says rightly which of
+     * two people will leave; 0.5 is a coin toss. The guess goes by the last visit alone.
+     */
+    test: { people: People; left: People; model: number; guess: number } | null;
+    /** The same people, by the chance the model gave them. */
+    bands: { band: number; people: People; expected: number; left: People }[];
+    /** People seen in the last two weeks, and how many of them are likely to leave. */
+    now: { people: People; likely: People };
+  };
+  /** Which tool someone would start to use next. */
+  nextTool: {
+    learnedFrom: number;
+    weights: ToolWeights;
+    /** People for whom the first suggestion was right, on weeks it hasn't seen. */
+    test: {
+      people: People;
+      model: People;
+      popular: People;
+      onlyModel: People;
+      onlyPopular: People;
+    } | null;
+    tools: {
+      id: ToolId;
+      /** Active people who never opened it. */
+      people: People;
+      /** Of those, the ones for whom it would be the suggestion. */
+      first: People;
+      /** The share who open it within two weeks, of everyone who hadn't yet. */
+      usually: number;
+    }[];
   };
   live: {
     /** Whether anything works on events while they arrive. Without it, only `minutes` is filled. */

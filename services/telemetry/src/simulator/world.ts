@@ -45,6 +45,8 @@ export const PAGES = {
   "/app/cycles": { seconds: 80, features: { "cycle.mark-paid": 0.25, "cycle.confirm-bill": 0.08 } },
   "/app/plan": { seconds: 110, widgets: ["plan.health", "plan.debts", "plan.afford"] },
   "/app/recap": { seconds: 50, widgets: ["recap.highlights"] },
+  "/app/calendar": { seconds: 40, features: { "calendar.day": 0.3 } },
+  "/app/spending-insight": { seconds: 60 },
   "/app/portfolio": { seconds: 75 },
   // Slow to load.
   "/app/portfolio/[id]": {
@@ -76,6 +78,8 @@ export const PERSONAS: Record<PersonaId, Persona> = {
       "/app/transactions": 3,
       "/app/plan": 3,
       "/app/recap": 1,
+      "/app/calendar": 0.6,
+      "/app/spending-insight": 0.4,
       "/app": 2,
     },
   },
@@ -88,6 +92,7 @@ export const PERSONAS: Record<PersonaId, Persona> = {
       "/app/accounts": 4,
       "/app/transactions": 4,
       "/app/budgets": 1,
+      "/app/spending-insight": 0.3,
       "/app/settings": 0.3,
     },
   },
@@ -127,6 +132,12 @@ export const GOAL_FUNNEL = {
  * of the people who begin the form to finish it. "same-twice" changes nothing, on purpose.
  */
 export const GOAL_IDEAS_SAVE_MORE = 0.2;
+
+/**
+ * Of the people whose dashboard suggests something they haven't opened, those who open it
+ * right away, the first time they see a suggestion.
+ */
+export const TIP_OPENS = 0.2;
 
 /** People who save a goal in their first week are this much less likely to leave. */
 export const GOAL_KEEPS_PEOPLE = { withinDays: 7, leavesTimes: 0.5 };

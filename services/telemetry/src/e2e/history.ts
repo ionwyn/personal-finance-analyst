@@ -11,6 +11,7 @@ import { DAY, simulate } from "../simulator/simulate";
 import { GOAL_FUNNEL } from "../simulator/world";
 import { ask, check, compose, finish } from "./harness";
 import * as recount from "./recount";
+import * as recountPredictions from "./recount-predictions";
 
 // ─── The whole platform, end to end ─────────────────────────────────────────
 // Needs it running (npm run telemetry:up) and replaces the simulated data. Checks the
@@ -154,6 +155,33 @@ for (const experiment of EXPERIMENT_IDS) {
     await gateway.ask("experiment", params),
     recount.experiment(events, params)
   );
+}
+
+// Rounded, because adding up in another order changes the last digits.
+const rounded = (value: unknown) =>
+  JSON.parse(JSON.stringify(value), (_, v) => (typeof v === "number" ? Number(v.toFixed(6)) : v));
+{
+  const { weights, ...found } = await gateway.ask("leaving", { to: now });
+  check("there is a model for leaving", weights !== null, true);
+  same(
+    "who may leave",
+    rounded(found),
+    rounded(recountPredictions.leaving(events, now, weights ?? []))
+  );
+  const { model = 0, guess = 0 } = found.test ?? {};
+  console.log(`  ranks two people right: ${model.toFixed(3)}, a simple guess: ${guess.toFixed(3)}`);
+  check("it beats a simple guess on weeks it hasn't seen", model > guess, true);
+}
+{
+  const { weights, ...found } = await gateway.ask("nextTool", { to: now });
+  same(
+    "which tool comes next",
+    rounded(found),
+    rounded(recountPredictions.nextTool(events, now, { weights, tools: found.tools }))
+  );
+  console.log(`  suggestions: ${JSON.stringify(found.test)}`);
+  const { model = 0, popular = 0 } = found.test ?? {};
+  check("it's no worse than suggesting what's popular", Number(model) >= Number(popular), true);
 }
 
 const features = await gateway.ask("features", period);

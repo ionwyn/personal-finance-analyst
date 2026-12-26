@@ -1,4 +1,5 @@
 import type { FunnelStep } from "./queries";
+import { TOOL_PATHS } from "./tools";
 
 // ─── Experiments ────────────────────────────────────────────────────────────
 // An experiment shows half the people a new version of something and the other half the
@@ -15,7 +16,11 @@ export type Experiment = {
   change: string;
   /** What counts as success, in words and as an event. */
   goal: string;
-  reached: Partial<FunnelStep> & Pick<FunnelStep, "name">;
+  reached: Partial<FunnelStep> &
+    Pick<FunnelStep, "name"> & {
+      /** Counts only the first time someone ever does it, on any of these pages. */
+      firstOn?: readonly string[];
+    };
   /** The share expected to reach it as things are, and the smallest change worth having. */
   usually: number;
   worthwhile: number;
@@ -29,6 +34,14 @@ export const EXPERIMENTS = {
     reached: { name: "form_step", target: "goal", detail: "submitted" },
     usually: 0.5,
     worthwhile: 0.15,
+  },
+  "tool-tip": {
+    name: "A tip about something new",
+    change: "The dashboard suggests one part of the app the person hasn’t opened yet.",
+    goal: "Opens something for the first time",
+    reached: { name: "page_view", firstOn: TOOL_PATHS },
+    usually: 0.4,
+    worthwhile: 0.1,
   },
   // Costs nothing, and shows whether assigning, recording and judging can be trusted.
   "same-twice": {

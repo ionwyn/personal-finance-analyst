@@ -12,6 +12,7 @@ import styles from "./behaviour.module.scss";
 
 const TABS = [
   ["", "Overview"],
+  ["/suggestions", "What to do next"],
   ["/live", "Right now"],
   ["/features", "Features"],
   ["/funnels", "Funnels"],

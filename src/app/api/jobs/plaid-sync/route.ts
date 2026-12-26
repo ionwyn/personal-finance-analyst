@@ -8,6 +8,7 @@ import { recordSyncJob, recordSyncRunStatuses } from "@/lib/metrics";
 import { syncAllPlaidItems } from "@/lib/plaid/sync";
 import { rateLimitRequest } from "@/lib/rate-limit";
 import { drainToPlatform, isPlatformConfigured } from "@/lib/telemetry/platform";
+import { refreshToolModel } from "@/lib/telemetry/tips";
 import { pruneUsage } from "@/lib/telemetry/usage";
 
 export async function POST(request: Request) {
@@ -55,6 +56,9 @@ export async function POST(request: Request) {
         if (isPlatformConfigured()) {
           await drainToPlatform({ maxBatches: 20 }).catch((error) =>
             logger.warn({ error: safeError(error) }, "usage events are still waiting")
+          );
+          await refreshToolModel().catch((error) =>
+            logger.warn({ error: safeError(error) }, "tips keep going by what they last learned")
           );
         }
 
