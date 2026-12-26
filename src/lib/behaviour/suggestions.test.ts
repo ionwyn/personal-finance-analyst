@@ -41,7 +41,8 @@ const world = (seed: number, people = 3_000, days = 84) => [
 ];
 
 describe("what to fix next", () => {
-  it("finds what was planted in the made-up world, and nothing else", () => {
+  // Works through 3,000 people. A busy machine needs more than the usual five seconds.
+  it("finds what was planted in the made-up world, and nothing else", { timeout: 30_000 }, () => {
     const suggestions = findSuggestions(evidence(world(1).flatMap((day) => day.events)));
     expect(suggestions.map((suggestion) => suggestion.key).sort()).toEqual([
       "clicks:/app/supply-chain/path",

@@ -13,7 +13,7 @@ services:
     image: caddy:2.11.9-alpine
     environment:
       TELEMETRY_DOMAIN: ${TELEMETRY_DOMAIN:?run server/install.sh}
-    ports: ["443:443/tcp"]
+    ports: ["${TELEMETRY_HTTPS_PORT:-443}:443/tcp"]
     volumes:
       - ./server/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
