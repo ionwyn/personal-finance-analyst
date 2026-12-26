@@ -214,9 +214,12 @@ check("and doesn't stop the rest", status.events, events.length - theirs.length)
 
 ask("SYSTEM REFRESH VIEW bi_sim.daily_refresh");
 ask("SYSTEM WAIT VIEW bi_sim.daily_refresh");
+// Only what was counted just now. The hourly count may have run before the person above was
+// deleted, and totals outlive people.
 check(
   "daily totals add up",
-  ask("SELECT sum(events) FROM bi_sim.daily FINAL"),
+  ask(`SELECT sum(events) FROM bi_sim.daily FINAL
+       WHERE computed = (SELECT max(computed) FROM bi_sim.daily)`),
   events.length - theirs.length
 );
 
