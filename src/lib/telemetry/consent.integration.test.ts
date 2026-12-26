@@ -99,10 +99,12 @@ describe.skipIf(!databaseUrl)("usage consent against a real database", () => {
   afterAll(() => prisma.$disconnect());
 
   it("records nothing and sends nothing for someone who hasn't answered", async () => {
-    const before = await prisma.usageEvent.count();
+    const batch = newBatch();
     expect(await getConsent(me)).toEqual({ enabled: false, invite: true });
-    expect((await send()).status).toBe(403);
-    expect(await prisma.usageEvent.count()).toBe(before);
+    expect((await send(batch)).status).toBe(403);
+    // Under anybody's name. Other test files add and remove events at the same time.
+    const ids = (batch.events as { id: string }[]).map((event) => event.id);
+    expect(await prisma.usageEvent.count({ where: { id: { in: ids } } })).toBe(0);
     expect(mocks.after).not.toHaveBeenCalled();
   });
 

@@ -13,7 +13,7 @@ Give a category a monthly limit. The bar shows what you've spent so far and warn
 
 ## Savings goals
 
-Set a target and dates. A goal can be tracked in one of two ways:
+Set a target and dates. You may see a few names to pick from: the app is [trying that out](privacy-and-security) with some people. A goal can be tracked in one of two ways:
 
 - **Automatically**, from transfers to a savings destination you've set up, such as your brokerage.
 - **By hand**, where you update the saved amount yourself.

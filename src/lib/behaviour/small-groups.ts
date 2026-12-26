@@ -59,6 +59,19 @@ const RULES: { [N in QueryName]: (result: QueryResults[N]) => QueryResults[N] } 
         .map((device) => ({ ...device, steps: chain(device.steps) })),
     };
   },
+  experiment: ({ variants, mixed }) => {
+    const group = (variant: (typeof variants)["usual"]) => ({
+      people: mask(variant.people),
+      judged: maskPart(variant.judged, variant.people),
+      reached: maskPart(variant.reached, variant.judged),
+      errors: maskPart(variant.errors, variant.judged),
+      slow: maskPart(variant.slow, variant.judged),
+    });
+    return {
+      variants: { usual: group(variants.usual), new: group(variants.new) },
+      mixed: mask(mixed),
+    };
+  },
   live: ({ people, pages, lastHour, minutes, alerts, visits, ...rest }) => ({
     ...rest,
     people: mask(people),

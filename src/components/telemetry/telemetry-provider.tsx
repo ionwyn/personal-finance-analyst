@@ -13,12 +13,15 @@ import {
 import { UsageTracker } from "@/components/telemetry/usage-tracker";
 import { VercelInsights } from "@/components/telemetry/vercel-insights";
 import { requestApi } from "@/lib/client-api";
+import type { Assignments } from "@/lib/experiments/experiments";
 import { setTrackingEnabled } from "@/lib/telemetry/client";
 import type { Consent, ConsentSource } from "@/lib/telemetry/consent";
 import type { UsageRecipients } from "@/lib/telemetry/usage";
 
 type Telemetry = Consent & {
   recipients: UsageRecipients;
+  /** Which version of each running experiment this person gets. See `useExperiment`. */
+  assignments: Assignments;
   /** Saves the person's choice. Throws when it couldn't be saved. */
   decide: (enabled: boolean, source: ConsentSource) => Promise<void>;
 };
@@ -34,10 +37,12 @@ const CHANNEL = "telemetry-consent";
 export function TelemetryProvider({
   initial,
   recipients,
+  assignments,
   children,
 }: {
   initial: Consent;
   recipients: UsageRecipients;
+  assignments: Assignments;
   children: ReactNode;
 }) {
   const [consent, setConsent] = useState(initial);
@@ -66,7 +71,10 @@ export function TelemetryProvider({
     channel.close();
   }, []);
 
-  const value = useMemo(() => ({ ...consent, recipients, decide }), [consent, recipients, decide]);
+  const value = useMemo(
+    () => ({ ...consent, recipients, assignments, decide }),
+    [consent, recipients, assignments, decide]
+  );
 
   return (
     <TelemetryContext value={value}>

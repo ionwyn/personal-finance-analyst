@@ -10,6 +10,7 @@ import { toISODate } from "@/lib/calendar/dates";
 import { getDeploymentMode } from "@/lib/env";
 import { getSessionTenant } from "@/lib/session";
 import { getSyncTargets } from "@/lib/sync/health";
+import { getAssignments } from "@/lib/experiments/experiments";
 import { getConsent } from "@/lib/telemetry/consent";
 import { getUsageRecipients } from "@/lib/telemetry/usage";
 import { inVisitorZone } from "@/lib/visitor-zone";
@@ -31,10 +32,10 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   // The demo offers neither "Sync all" nor usage tracking: nobody there can agree to it.
   const userId = session?.user?.id;
-  const [syncTargets, consent] =
+  const [syncTargets, consent, assignments] =
     !isDemo && tenantId && userId
-      ? await Promise.all([getSyncTargets(tenantId), getConsent(userId)])
-      : [undefined, { enabled: false, invite: false }];
+      ? await Promise.all([getSyncTargets(tenantId), getConsent(userId), getAssignments(userId)])
+      : [undefined, { enabled: false, invite: false }, {}];
 
   const { zone, day } = await inVisitorZone(() => ({
     zone: appTimeZone(),
@@ -44,7 +45,11 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   return (
     <SessionAppShell session={session} isDemo={isDemo} syncTargets={syncTargets}>
       <TimeZoneSync zone={zone} day={day} />
-      <TelemetryProvider initial={consent} recipients={getUsageRecipients()}>
+      <TelemetryProvider
+        initial={consent}
+        recipients={getUsageRecipients()}
+        assignments={assignments}
+      >
         <UsageInvitation />
         {children}
       </TelemetryProvider>

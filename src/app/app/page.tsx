@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { ExperimentSeen } from "@/components/telemetry/experiments";
 import { DashboardView } from "@/components/features/dashboard/dashboard-view";
 import { ForYou, ForYouFallback } from "@/components/features/insights/for-you";
 import { getDashboardData } from "@/lib/analytics";
@@ -33,16 +34,19 @@ export default async function AppPage({
   const data = await inVisitorZone(() => getDashboardData(tenantSlug));
 
   return (
-    <DashboardView
-      data={data}
-      mode={isDemo ? "demo" : "private"}
-      feed={
-        tenantId ? (
-          <Suspense fallback={<ForYouFallback />}>
-            <ForYou tenantId={tenantId} canDismiss={!isDemo} />
-          </Suspense>
-        ) : null
-      }
-    />
+    <>
+      <ExperimentSeen id="same-twice" />
+      <DashboardView
+        data={data}
+        mode={isDemo ? "demo" : "private"}
+        feed={
+          tenantId ? (
+            <Suspense fallback={<ForYouFallback />}>
+              <ForYou tenantId={tenantId} canDismiss={!isDemo} />
+            </Suspense>
+          ) : null
+        }
+      />
+    </>
   );
 }

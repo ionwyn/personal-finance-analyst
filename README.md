@@ -208,7 +208,8 @@ when a page suddenly gets worse, and keeps track of who is here now. It needs ab
 
 **Admin → Behaviour** shows what those events say: who comes back, which features get used, where people drop out of a
 flow, which pages annoy them, and what is going on right now. It needs the event platform and a role that opens Admin.
-Switch it to **Simulated** to look around with made-up people.
+Switch it to **Simulated** to look around with made-up people. **Experiments** there shows half the people with tracking
+on a new version of something, and says whether it helped. `src/lib/telemetry/contract/experiments.ts` describes them.
 
 ## Backups
 
@@ -317,6 +318,7 @@ Core tenant-scoped tables include:
 - `SnapTradeConnection`, `SnapTradeAccount`, `SnapTradePosition`, `SnapTradeCashBalance`, `SnapTradeSyncRun`
 - `Debt`, `FinancialPlan`, `InsightDismissal`
 - `UsageEvent`, `TelemetryIdentity`, `TelemetryConsentLog` for usage tracking and who agreed to it
+- `Experiment` for which experiments are running
 - `TelemetryErasure` for deletions the event platform still has to carry out
 - `PayCycle`, `RecurringExpense`, `SavingsDestination`, `SettlementPattern`, `UserSettings`
 

@@ -1,4 +1,11 @@
 import { DAY_MS } from "@contract/events";
+import {
+  experimentInfo,
+  type ExperimentId,
+  JUDGED_AFTER_DAYS,
+  SLOW_LOAD_MS,
+  type Variant,
+} from "@contract/experiments";
 import { type FunnelStep, periodStart, type QueryResults } from "@contract/queries";
 import type { PlatformEvent } from "@contract/schema";
 
@@ -169,4 +176,48 @@ export function funnel(
     return [{ device: starts[0].device, reached: Math.max(...reached), people: 1 }];
   });
   return reachedSteps(rows, steps.length);
+}
+
+export function experiment(
+  all: PlatformEvent[],
+  params: { experiment: ExperimentId; run: number; from: number; to: number; now: number }
+): QueryResults["experiment"] {
+  const goal = experimentInfo(params.experiment).reached;
+  const isGoal = (event: PlatformEvent) =>
+    event.name === goal.name &&
+    (!goal.path || event.path === goal.path) &&
+    (!goal.target || Object.values(event.props)[0] === goal.target) &&
+    (!goal.detail || Object.values(event.props)[1] === goal.detail);
+  const empty = () => ({ people: 0, judged: 0, reached: 0, errors: 0, slow: 0 });
+  const variants = { usual: empty(), new: empty() };
+  let mixed = 0;
+
+  for (const mine of groupBy(all, (event) => event.actor).values()) {
+    const seen = during(mine, params.from, params.to)
+      .filter(
+        ({ name, props }) =>
+          name === "experiment_seen" &&
+          props.experiment === params.experiment &&
+          props.run === params.run
+      )
+      .sort((a, b) => a.at - b.at);
+    if (seen.length === 0) continue;
+    if (new Set(seen.map((event) => event.props.variant)).size > 1) {
+      mixed += 1;
+      continue;
+    }
+    const count = variants[seen[0].props.variant as Variant];
+    count.people += 1;
+    const since = seen[0].at;
+    const week = since + JUDGED_AFTER_DAYS * DAY_MS;
+    if (week > params.now) continue;
+    const after = during(mine, since, week);
+    count.judged += 1;
+    count.reached += Number(after.some(isGoal));
+    count.errors += Number(after.some((event) => event.name === "error_seen"));
+    count.slow += Number(
+      after.some(({ props }) => props.metric === "LCP" && Number(props.value) > SLOW_LOAD_MS)
+    );
+  }
+  return { variants, mixed };
 }

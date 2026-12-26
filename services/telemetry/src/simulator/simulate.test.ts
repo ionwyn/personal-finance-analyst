@@ -1,8 +1,10 @@
 import { platformEventSchema } from "@contract/schema";
+import { EXPERIMENT_IDS, SIMULATED_RUN } from "@contract/experiments";
 import { describe, expect, it } from "vitest";
 
+import { experiment } from "../e2e/recount";
 import { DAY, simulate } from "./simulate";
-import { GOAL_FUNNEL, PERSONAS } from "./world";
+import { GOAL_FUNNEL, GOAL_IDEAS_SAVE_MORE, PERSONAS } from "./world";
 
 const options = { seed: 1, people: 1_500, days: 56, end: Date.UTC(2026, 11, 1) };
 
@@ -62,5 +64,20 @@ describe("simulator", () => {
       expect(stayed).toBeGreaterThan((1 - leavesPerWeek) ** 7 - 0.15);
       expect(stayed).toBeLessThan((1 - leavesPerWeek / 2) ** 7 + 0.15);
     }
+  });
+
+  it("contains the planted effect of one experiment, and none in the other", () => {
+    const params = { run: SIMULATED_RUN, from: 1, to: options.end, now: options.end };
+    const [ideas, twice] = EXPERIMENT_IDS.map((id) => {
+      const { variants, mixed } = experiment(world.events, { ...params, experiment: id });
+      expect(mixed).toBe(0);
+      const share = (name: "usual" | "new") =>
+        Number(variants[name].reached) / Number(variants[name].judged);
+      return share("new") - share("usual");
+    });
+    // Not everyone who sees the form begins to fill it in.
+    const planted = GOAL_IDEAS_SAVE_MORE * GOAL_FUNNEL.starts;
+    expect(Math.abs(ideas - planted)).toBeLessThan(0.1);
+    expect(Math.abs(twice)).toBeLessThan(0.06);
   });
 });

@@ -122,6 +122,12 @@ export const GOAL_FUNNEL = {
   saves: { phone: 0.45, tablet: 0.6, desktop: 0.75 } satisfies Record<Device, number>,
 };
 
+/**
+ * What each experiment's new version really changes. Ideas for a name get this many more
+ * of the people who begin the form to finish it. "same-twice" changes nothing, on purpose.
+ */
+export const GOAL_IDEAS_SAVE_MORE = 0.2;
+
 /** People who save a goal in their first week are this much less likely to leave. */
 export const GOAL_KEEPS_PEOPLE = { withinDays: 7, leavesTimes: 0.5 };
 

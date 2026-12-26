@@ -107,7 +107,7 @@ late, repeated and out of order, and it kills all of Flink on the way. The visit
 ## The simulator
 
 `src/simulator/world.ts` lists everything that is true about the made-up people: how often they come, when
-they give up, which page annoys them. The dashboards should find those numbers again. The same seed gives the
+they give up, which page annoys them, and what each experiment really changes. The dashboards should find those numbers again. The same seed gives the
 same people:
 
 ```bash

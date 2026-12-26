@@ -18,12 +18,13 @@ const TABS = [
   ["/journeys", "Journeys"],
   ["/retention", "Retention"],
   ["/friction", "Friction"],
+  ["/experiments", "Experiments"],
   ["/pipeline", "Pipeline"],
 ] as const;
 
 const ROOT = "/admin/behaviour";
-/** These are about now, so there is no period to choose. */
-const WITHOUT_PERIOD = [`${ROOT}/live`, `${ROOT}/pipeline`];
+/** These are about now, or have a period of their own. */
+const WITHOUT_PERIOD = [`${ROOT}/live`, `${ROOT}/experiments`, `${ROOT}/pipeline`];
 
 /** Tabs and filters for every dashboard. The filters follow you from tab to tab. */
 export function BehaviourNav() {

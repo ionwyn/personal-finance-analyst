@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { DAY_MS, type Device, type UsageEventName } from "./events";
+import { EXPERIMENT_IDS, type Variant } from "./experiments";
 
 // ─── Questions the dashboards may ask the event platform ────────────────────
 // A fixed list, answered by services/telemetry/src/queries. The app sends a name and
@@ -43,6 +44,17 @@ export const QUERY_PARAMS = {
       .min(1)
       .max(24 * 30),
   }),
+  experiment: z
+    .object({
+      experiment: z.enum(EXPERIMENT_IDS),
+      run: z.int().min(1),
+      /** People who first saw it in this time. */
+      from: z.int().positive(),
+      to: z.int().positive(),
+      /** The present. Who came less than a week before this can't be judged yet. */
+      now: z.int().positive(),
+    })
+    .refine(({ from, to }) => from <= to),
   pipeline: z.object({ to: z.int().positive() }),
   live: z.object({ to: z.int().positive() }),
 } as const;
@@ -138,6 +150,24 @@ export type QueryResults = {
     /** People who got at least this far, in step order. */
     steps: People[];
     devices: { device: Device; steps: People[] }[];
+  };
+  experiment: {
+    variants: Record<
+      Variant,
+      {
+        /** Everyone who saw this version. */
+        people: People;
+        /** Of those, the ones who first saw it at least a week ago. Only they count below. */
+        judged: People;
+        /** Reached the goal within a week of first seeing it. */
+        reached: People;
+        /** Ran into an error, or into a page that loads slowly, in that same week. */
+        errors: People;
+        slow: People;
+      }
+    >;
+    /** Saw both versions, which shouldn't happen. Left out of everything above. */
+    mixed: People;
   };
   live: {
     /** Whether anything works on events while they arrive. Without it, only `minutes` is filled. */

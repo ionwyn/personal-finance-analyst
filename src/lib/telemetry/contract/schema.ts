@@ -11,6 +11,7 @@ import {
   type UsageEventName,
   WEB_VITALS,
 } from "./events";
+import { EXPERIMENT_IDS, VARIANTS } from "./experiments";
 import { normalizePath } from "./paths";
 import { type FeatureId, FEATURES, type FormId, FORMS, type WidgetId, WIDGETS } from "./registry";
 
@@ -42,6 +43,11 @@ const PROPS: Record<UsageEventName, z.ZodType> = {
   insight_dismissed: z.strictObject({ kind }),
   plan_changed: z.strictObject({ section: z.enum(["forecast", "debt", "future"]) }),
   export_downloaded: z.strictObject({ dataset: kind }),
+  experiment_seen: z.strictObject({
+    experiment: z.enum(EXPERIMENT_IDS),
+    variant: z.enum(VARIANTS),
+    run: z.int().min(1).max(100_000),
+  }),
 };
 
 /** One event as the browser sends it. */

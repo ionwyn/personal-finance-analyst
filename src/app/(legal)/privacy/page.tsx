@@ -136,7 +136,11 @@ export default function PrivacyPage() {
           <li>Calculate analytics such as net worth trends and category breakdowns</li>
           <li>Keep connected accounts synchronised on a scheduled and on-demand basis</li>
           <li>Diagnose connection failures and maintain the reliability of the service</li>
-          <li>Improve features and page speed, using usage data from people who agreed to it</li>
+          <li>
+            Improve features and page speed, using usage data from people who agreed to it. That
+            includes showing some of them a new version of something, to see whether it works better
+          </li>
+          <li>Suggest features you haven&rsquo;t used, if you agreed to usage tracking</li>
         </ul>
         <p>
           We do not sell or rent your personal or financial data, and we do not use it for
