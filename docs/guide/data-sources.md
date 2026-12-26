@@ -7,27 +7,29 @@ routes:
 covers: src/lib/market-data/, src/lib/plaid/, src/lib/snaptrade/, src/lib/valafi/, src/lib/fx/
 ---
 
-| Service                 | Used for                                        | What it receives                                   |
-| ----------------------- | ----------------------------------------------- | -------------------------------------------------- |
-| Plaid                   | Bank and card accounts, balances, transactions  | Your bank sign-in (in Plaid's own window)          |
-| SnapTrade               | Brokerage accounts, holdings, activity          | Your brokerage sign-in (in SnapTrade's own window) |
-| Yahoo Finance           | Quotes, price history, fundamentals, news       | Ticker symbols                                     |
-| Finnhub                 | Earnings, analyst ratings, insider trades       | Ticker symbols                                     |
-| Financial Modeling Prep | Annual financial statements                     | Ticker symbols                                     |
-| SEC EDGAR               | Company filings                                 | Ticker symbols                                     |
-| Vala-Fi                 | Supply chain relationships                      | Company tickers                                    |
-| FRED                    | US economic series and yields                   | Series names                                       |
-| Statistics Canada       | Canadian economic figures                       | Series names                                       |
-| Bank of Canada          | Past exchange rates                             | Dates                                              |
-| Twelve Data             | Current exchange rate                           | Currency pair                                      |
-| Ollama                  | Local assistant model                           | Stays on the app's machine                         |
-| OpenAI (optional)       | Cloud assistant                                 | Your question and supporting figures               |
-| Vercel                  | Page views and speed, if you agreed to tracking | Which kinds of page you open                       |
-| PostHog (optional)      | Usage events, if you agreed to tracking         | Which features were used                           |
+| Service                 | Used for                                        | What it receives                                                                                     |
+| ----------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Plaid                   | Bank and card accounts, balances, transactions  | Your bank sign-in (in Plaid's own window)                                                            |
+| SnapTrade               | Brokerage accounts, holdings, activity          | Your brokerage sign-in (in SnapTrade's own window)                                                   |
+| Yahoo Finance           | Quotes, price history, fundamentals, news       | Ticker symbols                                                                                       |
+| Finnhub                 | Earnings, analyst ratings, insider trades       | Ticker symbols                                                                                       |
+| Financial Modeling Prep | Annual financial statements                     | Ticker symbols                                                                                       |
+| SEC EDGAR               | Company filings                                 | Ticker symbols and the operator's email address                                                      |
+| Vala-Fi                 | Supply chain relationships                      | Company tickers. With [monitoring](supply-chain) on, also each top holding's share of your portfolio |
+| FRED                    | US economic series and yields                   | Series names                                                                                         |
+| Statistics Canada       | Canadian economic figures                       | Series names                                                                                         |
+| Bank of Canada          | Past exchange rates                             | Dates                                                                                                |
+| Twelve Data             | Current exchange rate and security logos        | Currency pair, or which logo                                                                         |
+| Ollama                  | Local assistant model                           | Stays on the app's machine                                                                           |
+| OpenAI (optional)       | Cloud assistant                                 | Your question and supporting figures                                                                 |
+| Vercel                  | Page views and speed, if you agreed to tracking | Which kinds of page you open                                                                         |
+| PostHog (optional)      | Usage events, if you agreed to tracking         | Which features were used                                                                             |
 
 Signing in uses no outside service. If your device syncs passkeys, that's between you and Apple, Google or whoever keeps them.
 
-Most market sources receive only ticker symbols, but a list of symbols can still hint at what you hold.
+The SEC asks every program that reads EDGAR to say who to contact, so the first address in `ADMIN_EMAILS` goes with those requests.
+
+Market sources don't receive your name or balances, but a list of symbols can still hint at what you hold.
 
 SnapTrade works only in the owner's workspace, because the app has a single SnapTrade login.
 

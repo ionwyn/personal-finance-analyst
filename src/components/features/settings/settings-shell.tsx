@@ -86,6 +86,7 @@ export function SettingsShell({
   webhookPath,
   tenantLabel,
   isDemo,
+  mayClose,
 }: {
   data: SettingsData;
   calendarSettings: CalendarSettingsData;
@@ -97,6 +98,8 @@ export function SettingsShell({
   webhookPath: string;
   tenantLabel: string;
   isDemo: boolean;
+  /** Whether this person may close the workspace. */
+  mayClose: boolean;
 }) {
   // The address decides, so links to another section work while this page is open.
   const requested = useSearchParams().get("s");
@@ -190,7 +193,9 @@ export function SettingsShell({
         {active === "display" ? <DisplaySection settings={data.settings} /> : null}
         {active === "app-offline" ? <AppOfflineSection owner={offlineOwner} /> : null}
         {active === "security" ? <SecuritySection {...security} /> : null}
-        {active === "data" ? <DataSection tenantLabel={tenantLabel} isDemo={isDemo} /> : null}
+        {active === "data" ? (
+          <DataSection tenantLabel={tenantLabel} isDemo={isDemo} mayClose={mayClose} />
+        ) : null}
       </section>
     </div>
   );

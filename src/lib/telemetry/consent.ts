@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import type { TelemetryIdentity } from "@prisma/client";
+import type { Prisma, TelemetryIdentity } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import { POLICY_VERSION } from "@/lib/telemetry/contract/events";
@@ -63,6 +63,33 @@ export async function setConsent(userId: string, enabled: boolean, source: Conse
 }
 
 /**
+ * Deletes one person's own events and gives them a new id. Null when they were never asked
+ * about tracking.
+ */
+export async function eraseOwnUsage(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  source: "settings" | "workspace-closed"
+): Promise<number | null> {
+  // Locks the row, which waits for any batch being saved under the old id. A batch
+  // arriving later still has that id, which the foreign key then rejects.
+  const [identity] = await tx.$queryRaw<{ actorId: string }[]>`
+    SELECT "actorId" FROM "TelemetryIdentity" WHERE "userId" = ${userId} FOR UPDATE`;
+  if (!identity) return null;
+
+  const own = await tx.usageEvent.deleteMany({ where: { actorId: identity.actorId } });
+  await tx.telemetryIdentity.update({ where: { userId }, data: { actorId: randomUUID() } });
+  if (own.count > 0) {
+    // The event platform may hold copies, or be receiving them right now.
+    await tx.telemetryErasure.create({ data: { actorId: identity.actorId } });
+  }
+  await tx.telemetryConsentLog.create({
+    data: { userId, action: "ERASED", policyVersion: POLICY_VERSION, source },
+  });
+  return own.count;
+}
+
+/**
  * Deletes everything recorded about this person and gives them a new id, so nothing
  * recorded later can be matched to anything from before. Their on/off choice stays.
  * Also deletes the workspace's events from before tracking was per person, since
@@ -71,23 +98,7 @@ export async function setConsent(userId: string, enabled: boolean, source: Conse
 export async function eraseUsage(userId: string, tenantId: string): Promise<number> {
   return prisma.$transaction(async (tx) => {
     const older = await tx.usageEvent.deleteMany({ where: { tenantId, actorId: null } });
-
-    // Locks the row, which waits for any batch being saved under the old id. A batch
-    // arriving later still has that id, which the foreign key then rejects.
-    const [identity] = await tx.$queryRaw<{ actorId: string }[]>`
-      SELECT "actorId" FROM "TelemetryIdentity" WHERE "userId" = ${userId} FOR UPDATE`;
-    if (!identity) return older.count;
-
-    const own = await tx.usageEvent.deleteMany({ where: { actorId: identity.actorId } });
-    await tx.telemetryIdentity.update({ where: { userId }, data: { actorId: randomUUID() } });
-    if (own.count > 0) {
-      // The event platform may hold copies, or be receiving them right now.
-      await tx.telemetryErasure.create({ data: { actorId: identity.actorId } });
-    }
-    await tx.telemetryConsentLog.create({
-      data: { userId, action: "ERASED", policyVersion: POLICY_VERSION, source: "settings" },
-    });
-    return older.count + own.count;
+    return older.count + ((await eraseOwnUsage(tx, userId, "settings")) ?? 0);
   });
 }
 

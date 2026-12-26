@@ -778,6 +778,44 @@ export async function refreshSnapTradeConnection(input: {
   );
 }
 
+/** Tells SnapTrade to stop reading this brokerage. */
+export async function revokeSnapTradeConnection(connection: { snapTradeAuthorizationId: string }) {
+  const { userId, userSecret } = getSnapTradeCredentials();
+  await getSnapTradeClient().connections.removeBrokerageAuthorization({
+    authorizationId: connection.snapTradeAuthorizationId,
+    userId,
+    userSecret,
+  });
+}
+
+/**
+ * Deletes a connection and everything that came from it. The ledger needs its own step:
+ * its link to an account is only cleared when the account goes, because a sync also drops
+ * accounts the brokerage stops listing, and their history still counts.
+ */
+export async function deleteSnapTradeConnection(input: { tenantId: string; connectionId: string }) {
+  const { tenantId, connectionId } = input;
+  await prisma.$transaction(
+    async (tx) => {
+      const others = await tx.snapTradeConnection.count({
+        where: { tenantId, id: { not: connectionId } },
+      });
+      // Rows without an account can't be told apart, so they go with the last brokerage.
+      const fromHere = { account: { connectionId } };
+      await tx.brokerLedgerSourceRecord.deleteMany({
+        where: others > 0 ? { tenantId, OR: [fromHere, { ledgerEntry: fromHere }] } : { tenantId },
+      });
+      await tx.brokerLedgerEntry.deleteMany({
+        where: others > 0 ? { tenantId, ...fromHere } : { tenantId },
+      });
+      // Worked out from the whole ledger. The next visit works it out again from what is left.
+      await tx.portfolioPerformanceSummary.deleteMany({ where: { tenantId } });
+      await tx.snapTradeConnection.delete({ where: { id: connectionId, tenantId } });
+    },
+    { timeout: 30_000 }
+  );
+}
+
 export async function removeSnapTradeConnection(input: { tenantId: string; connectionId: string }) {
   return withLogContext(
     {
@@ -798,14 +836,11 @@ export async function removeSnapTradeConnection(input: { tenantId: string; conne
         });
         if (!connection) throw new Error("SnapTrade connection not found.");
 
-        const { userId, userSecret } = getSnapTradeCredentials();
-        await getSnapTradeClient().connections.removeBrokerageAuthorization({
-          authorizationId: connection.snapTradeAuthorizationId,
-          userId,
-          userSecret,
+        await revokeSnapTradeConnection(connection);
+        await deleteSnapTradeConnection({
+          tenantId: input.tenantId,
+          connectionId: connection.id,
         });
-
-        await prisma.snapTradeConnection.delete({ where: { id: connection.id } });
 
         logger.info(
           {

@@ -7,7 +7,7 @@ export function AuthPanel({ title, children }: { title: string; children: ReactN
       <section className="signin-panel">
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <div className="brand-mark">WYN</div>
-          <div className="brand-name">WYN Financial Ltd.</div>
+          <div className="brand-name">WYN Financial</div>
         </div>
         <p className="eyebrow">Private workspace</p>
         <h1>{title}</h1>

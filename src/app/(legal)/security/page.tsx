@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import styles from "../legal.module.css";
 
 export const metadata: Metadata = {
-  title: "Security — WYN Financial Ltd.",
+  title: "Security — WYN Financial",
   description:
-    "How WYN Financial Ltd. protects your financial data: encryption, access control, and read-only design.",
+    "How WYN Financial protects your financial data: encryption, access control, and read-only design.",
 };
 
 export default function SecurityPage() {
@@ -16,15 +16,15 @@ export default function SecurityPage() {
         <h1>Security</h1>
         <div className={styles.meta}>
           <span>
-            Last updated <strong>25 December 2026</strong>
+            Last updated <strong>26 December 2026</strong>
           </span>
         </div>
       </header>
 
       <section className={styles.section}>
         <p className={styles.lead}>
-          WYN Financial Ltd. handles sensitive financial data, and security is a core design
-          constraint rather than an afterthought. This page describes the controls that protect your
+          WYN Financial handles sensitive financial data, and security is a core design constraint
+          rather than an afterthought. This page describes the controls that protect your
           information and the boundaries the Service deliberately does not cross.
         </p>
         <div className={styles.callout}>
@@ -116,8 +116,10 @@ export default function SecurityPage() {
         </h2>
         <p>
           Financial data is stored in a PostgreSQL database under our control. Balance snapshots are
-          immutable point-in-time records, and transactions are soft-deleted rather than destroyed,
-          which preserves a verifiable history and supports recovery from provider data corrections.
+          immutable point-in-time records, and a transaction that a provider withdraws is marked as
+          removed rather than destroyed, which preserves a verifiable history and supports recovery
+          from provider data corrections. Unlinking an institution or closing your workspace does
+          delete the data for good.
         </p>
       </section>
 

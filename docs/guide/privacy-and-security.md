@@ -4,7 +4,7 @@ category: Your data
 order: 5
 summary: What is stored, what leaves the app and what it can never do.
 routes:
-covers: src/lib/security/, src/lib/experiments/, src/lib/telemetry/, src/components/telemetry/, src/app/api/telemetry/, src/proxy.ts, src/lib/auth/, src/lib/tenant.ts, src/lib/access/, src/lib/behaviour/, src/components/features/behaviour/, src/app/admin/, src/app/(legal)/
+covers: src/lib/security/, src/lib/experiments/, src/lib/telemetry/, src/components/telemetry/, src/app/api/telemetry/, src/proxy.ts, src/lib/auth/, src/lib/tenant.ts, src/lib/workspace/, src/lib/access/, src/lib/behaviour/, src/components/features/behaviour/, src/app/admin/, src/app/(legal)/
 ---
 
 ## What the app can't do
@@ -14,6 +14,29 @@ It can't move money, trade, change your accounts or see your bank password. Acce
 ## Where your data is kept
 
 In the app's own database. Bank access keys are encrypted before they're stored. The demo is a separate workspace with sample data.
+
+## What gets deleted
+
+- **Unlinking a bank** deletes its accounts, balances and transactions from the app.
+- **Unlinking a brokerage** deletes its accounts, holdings, activity and history, and the [performance](portfolio) figures worked out from them. If another brokerage is still linked, performance is worked out again from that one. History of an account that a brokerage had already stopped listing stays until no brokerage is linked.
+- **Closing your workspace** deletes all of it. See below.
+- **Removing a teammate** keeps their workspace's data, in case they come back. They can ask whoever runs the app to delete it.
+
+Backups made earlier still hold what was in them.
+
+### Closing your workspace
+
+Go to **Settings → Data & Account → Danger zone**, type `close`, press **Close workspace** and [confirm it's you](signing-in#confirming-its-you). [Export your data](#taking-your-data-with-you) first if you want a copy, because this can't be undone. The app then:
+
+1. Disconnects every bank and brokerage. If one doesn't confirm, your data is still deleted and the app tells you which one, so you can remove access in its own settings.
+2. Deletes everything in the workspace: accounts, transactions, holdings, budgets, goals and settings.
+3. Deletes your passkeys, recovery code, sign-in records, usage records and [habits](habits), and ends your access.
+
+You'd need a new [setup link](signing-in#the-first-time) to come back, and would start with an empty workspace.
+
+If people share the owner's workspace, only the owner can close it. It then goes for everyone, along with everyone's usage records, but the others keep their own sign-in and habits.
+
+What stays: your email address in the list of who was given access, and anything outside services already received. That includes a portfolio you registered with Vala-Fi for [monitoring](supply-chain), which the app can't delete there.
 
 ## Who can see it
 
@@ -36,7 +59,7 @@ Adding someone doesn't send them anything: whoever runs the app makes them a [se
 
 ## What leaves it
 
-The services listed in [Where data comes from](data-sources) receive what they need to answer. The assistant sends nothing out unless you choose the cloud model.
+The services listed in [Where data comes from](data-sources) receive what they need to answer. The assistant sends nothing out unless you choose the [cloud model](assistant#where-your-data-goes).
 
 ## Usage tracking
 
