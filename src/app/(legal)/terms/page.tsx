@@ -3,9 +3,8 @@ import type { Metadata } from "next";
 import styles from "../legal.module.css";
 
 export const metadata: Metadata = {
-  title: "Terms of Service — WYN Financial Ltd.",
-  description:
-    "The terms governing your use of the WYN Financial Ltd. read-only finance dashboard.",
+  title: "Terms of Service — WYN Financial",
+  description: "The terms governing your use of the WYN Financial read-only finance dashboard.",
 };
 
 export default function TermsPage() {
@@ -19,7 +18,7 @@ export default function TermsPage() {
             Effective <strong>16 May 2026</strong>
           </span>
           <span>
-            Last updated <strong>25 December 2026</strong>
+            Last updated <strong>26 December 2026</strong>
           </span>
         </div>
       </header>
@@ -27,7 +26,7 @@ export default function TermsPage() {
       <section className={styles.section}>
         <p className={styles.lead}>
           These Terms of Service (&ldquo;Terms&rdquo;) govern your access to and use of the WYN
-          Financial Ltd. dashboard and related services (the &ldquo;Service&rdquo;). By accessing or
+          Financial dashboard and related services (the &ldquo;Service&rdquo;). By accessing or
           using the Service, you agree to be bound by these Terms. If you do not agree, do not use
           the Service.
         </p>

@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "WYN Financial Ltd.",
+    name: "WYN Financial",
     short_name: "WYN",
     description: "Read-only finance terminal for accounts, cash flow, markets, and holdings.",
     start_url: "/app",

@@ -13,7 +13,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
             <i />
             <i />
           </span>
-          <span>WYN FINANCIAL LTD.</span>
+          <span>WYN FINANCIAL</span>
         </Link>
         <span className={styles.spacer} />
         <Link href="/" className={styles.navBack}>
@@ -26,7 +26,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
 
       {/* ─── Footer ─── */}
       <footer className={styles.foot}>
-        <span>© 2026 WYN Financial Ltd.</span>
+        <span>© 2026 WYN Financial</span>
         <span className={styles.footSpacer} />
         <Link href="/privacy">Privacy</Link>
         <Link href="/terms">Terms</Link>

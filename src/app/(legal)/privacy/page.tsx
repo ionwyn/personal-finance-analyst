@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import styles from "../legal.module.css";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — WYN Financial Ltd.",
+  title: "Privacy Policy — WYN Financial",
   description:
-    "How WYN Financial Ltd. collects, uses, stores, and protects your financial and account information.",
+    "How WYN Financial collects, uses, stores, and protects your financial and account information.",
 };
 
 export default function PrivacyPage() {
@@ -19,17 +19,17 @@ export default function PrivacyPage() {
             Effective <strong>25 December 2026</strong>
           </span>
           <span>
-            Last updated <strong>25 December 2026</strong>
+            Last updated <strong>26 December 2026</strong>
           </span>
         </div>
       </header>
 
       <section className={styles.section}>
         <p className={styles.lead}>
-          WYN Financial Ltd. (&ldquo;WYN Financial&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;)
-          operates a read-only personal finance dashboard that aggregates your bank, card, and
-          brokerage accounts onto a single screen. This policy explains what information we process,
-          why we process it, and the controls you have over it.
+          WYN Financial (&ldquo;we&rdquo;, &ldquo;us&rdquo;) operates a read-only personal finance
+          dashboard that aggregates your bank, card, and brokerage accounts onto a single screen.
+          This policy explains what information we process, why we process it, and the controls you
+          have over it.
         </p>
         <div className={styles.callout}>
           <strong>The short version.</strong> We display your own financial data back to you. We

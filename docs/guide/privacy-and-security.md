@@ -15,6 +15,14 @@ It can't move money, trade, change your accounts or see your bank password. Acce
 
 In the app's own database. Bank access keys are encrypted before they're stored. The demo is a separate workspace with sample data.
 
+## What gets deleted
+
+- **Unlinking a bank** deletes its accounts, balances and transactions from the app.
+- **Unlinking a brokerage** removes its accounts and holdings, but keeps the history used to work out [performance](portfolio).
+- **Removing a teammate** keeps their workspace's data.
+
+There's no button that deletes a whole workspace. Ask whoever runs the app. Backups made earlier still hold what was in them.
+
 ## Who can see it
 
 Signing in takes a [passkey](signing-in) and an email address that the owner has given access. The app stores the public half of your passkey, which can check a sign-in but not make one. Your recovery code is stored in a form that can't be read back.
@@ -36,7 +44,7 @@ Adding someone doesn't send them anything: whoever runs the app makes them a [se
 
 ## What leaves it
 
-The services listed in [Where data comes from](data-sources) receive what they need to answer. The assistant sends nothing out unless you choose the cloud model.
+The services listed in [Where data comes from](data-sources) receive what they need to answer. The assistant sends nothing out unless you choose the [cloud model](assistant#where-your-data-goes).
 
 ## Usage tracking
 

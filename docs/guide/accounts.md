@@ -18,7 +18,9 @@ Total assets, total debts and net worth, then each bank with its accounts, and e
 - **Sync** to fetch the latest transactions and balances now.
 - **Re-authenticate** when a bank asks you to sign in again.
 - **Untrack** an account to leave it out of totals without deleting it.
-- **Unlink** a connection, which removes it and its data.
+- **Unlink** a connection. Unlinking a bank deletes its accounts, balances and transactions from the app.
+  Unlinking a brokerage removes its accounts, holdings and activity list, but the copy of its history
+  used to work out [performance](portfolio) is kept.
 
 Linking and unlinking ask you to [confirm it's you](signing-in#confirming-its-you) with your passkey.
 

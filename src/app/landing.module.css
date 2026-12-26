@@ -207,11 +207,6 @@
   color: var(--text);
 }
 
-.wordName .ltd {
-  color: var(--text-3);
-  font-weight: 400;
-}
-
 .tagstrip {
   display: flex;
   gap: 14px;

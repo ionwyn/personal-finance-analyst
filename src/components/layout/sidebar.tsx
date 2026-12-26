@@ -128,7 +128,7 @@ export function Sidebar({ mode, isStaff, user }: NavAudience & { user?: SidebarU
     <aside className={clsx(styles.sidebar, collapsedView && styles.collapsed)}>
       <div className={styles.brand}>
         <div className={styles.brandMark}>WYN</div>
-        <div className={styles.brandName}>WYN Financial Ltd.</div>
+        <div className={styles.brandName}>WYN Financial</div>
         <button
           className={styles.collapseBtn}
           onClick={() => setCollapsed((c) => !c)}
