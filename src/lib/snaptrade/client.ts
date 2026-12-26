@@ -2,6 +2,7 @@ import { Snaptrade } from "snaptrade-typescript-sdk";
 
 import { getBaseUrl } from "@/lib/env";
 import { elapsedMs, ensureRequestId, logger, safeError, withLogContext } from "@/lib/logger";
+import { withSafeErrors } from "@/lib/safe-provider-error";
 import { decryptToken } from "@/lib/security/token-crypto";
 
 function firstEnv(names: string[]) {
@@ -21,10 +22,12 @@ function requireFirstEnv(names: string[]) {
 }
 
 export function getSnapTradeClient() {
-  return new Snaptrade({
-    clientId: requireFirstEnv(["SNAPTRADE_CLIENT_ID", "client_id"]),
-    consumerKey: requireFirstEnv(["SNAPTRADE_CONSUMER_KEY", "consumer_key"]),
-  });
+  return withSafeErrors(
+    new Snaptrade({
+      clientId: requireFirstEnv(["SNAPTRADE_CLIENT_ID", "client_id"]),
+      consumerKey: requireFirstEnv(["SNAPTRADE_CONSUMER_KEY", "consumer_key"]),
+    })
+  );
 }
 
 export function getSnapTradeCredentials() {

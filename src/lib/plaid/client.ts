@@ -1,7 +1,9 @@
+import axios from "axios";
 import { Configuration, CountryCode, PlaidApi, PlaidEnvironments, Products } from "plaid";
 
 import { getPlaidEnv, getPlaidWebhookUrl, requireEnv } from "@/lib/env";
 import { elapsedMs, ensureRequestId, logger, safeError, withLogContext } from "@/lib/logger";
+import { stripRequestFromErrors } from "@/lib/safe-provider-error";
 
 export function getPlaidClient() {
   const env = getPlaidEnv();
@@ -15,7 +17,7 @@ export function getPlaidClient() {
     },
   });
 
-  return new PlaidApi(configuration);
+  return new PlaidApi(configuration, undefined, stripRequestFromErrors(axios.create()));
 }
 
 export async function createTransactionsLinkToken(clientUserId: string) {

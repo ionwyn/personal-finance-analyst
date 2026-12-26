@@ -96,6 +96,7 @@ vi.mock("@/lib/sync/lifecycle", () => ({
 
 vi.mock("@/lib/env", () => ({
   getPlaidEnv: () => "sandbox",
+  isPlaidRecurringEnabled: () => false,
 }));
 
 import { syncAllPlaidItems, syncPlaidItem } from "@/lib/plaid/sync";
@@ -489,6 +490,19 @@ describe("syncAllPlaidItems", () => {
     const results = await syncAllPlaidItems(SyncSource.SCHEDULED);
 
     expect(results).toEqual([]);
+  });
+
+  it("carries on to the next item when one fails", async () => {
+    mocks.plaidItemFindMany.mockResolvedValue([fakeItem({ id: "broken" }), fakeItem()]);
+    mocks.plaidItemFindUniqueOrThrow
+      .mockRejectedValueOnce(new Error("broken link"))
+      .mockResolvedValueOnce(fakeItem());
+    mocks.plaidItemUpdateMany.mockResolvedValue({ count: 0 });
+    mocks.syncRunCreate.mockResolvedValue(fakeSyncRun({ status: SyncRunStatus.SKIPPED }));
+
+    const results = await syncAllPlaidItems(SyncSource.SCHEDULED);
+
+    expect(results.map((run) => run.status)).toEqual([SyncRunStatus.ERROR, SyncRunStatus.SKIPPED]);
   });
 
   it("defaults source to SCHEDULED", async () => {
