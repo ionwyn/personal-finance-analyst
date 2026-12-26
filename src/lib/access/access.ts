@@ -34,6 +34,8 @@ export const getAccessRole = cache(
     if (!email) return null;
     const address = normalizeEmail(email);
     if (address === getOwnerEmail()) return "OWNER";
+    // With nobody in charge set up, saved grants must not open the app either.
+    if (getHouseholdEmails().length === 0) return null;
 
     const grant = await prisma.accessGrant.findFirst({
       where: { email: address, revokedAt: null },

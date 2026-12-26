@@ -1,4 +1,5 @@
 import { AppShell, type AppShellMode } from "@/components/layout/app-shell";
+import { SessionGuard } from "@/components/layout/session-guard";
 import { BrokerageProvider } from "@/components/layout/workspace-context";
 import { can } from "@/lib/access/permissions";
 import type { AppSession } from "@/lib/session";
@@ -38,11 +39,11 @@ export function SessionAppShell({
           : {
               name: session?.user?.name,
               email: session?.user?.email,
-              image: session?.user?.image,
               handle: session?.user?.email ?? undefined,
             }
       }
     >
+      {session ? <SessionGuard locksIn={session.locksIn} /> : null}
       <BrokerageProvider allowed={brokerageAllowed}>{children}</BrokerageProvider>
     </AppShell>
   );

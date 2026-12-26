@@ -42,11 +42,11 @@ function buildCsp(nonce: string): string {
     "object-src 'none'",
     `script-src ${scriptSrc}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https://avatars.githubusercontent.com https://*.amazonaws.com",
+    "img-src 'self' data: blob: https://*.amazonaws.com",
     "font-src 'self'",
     "worker-src 'self'",
     "manifest-src 'self'",
-    "connect-src 'self' https://*.plaid.com https://*.snaptrade.com https://api.github.com",
+    "connect-src 'self' https://*.plaid.com https://*.snaptrade.com",
     "frame-src https://*.plaid.com https://*.snaptrade.com",
   ].join("; ");
 }

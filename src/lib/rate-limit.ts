@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+import { clientAddress } from "@/lib/client-address";
+
 type RateLimitOptions = {
   keyPrefix: string;
   limit: number;
@@ -13,12 +15,6 @@ type Bucket = {
 
 const buckets = new Map<string, Bucket>();
 
-function clientKey(request: Request) {
-  const forwardedFor = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  return forwardedFor || realIp || "unknown";
-}
-
 function cleanupExpiredBuckets(now: number) {
   if (buckets.size < 1000) return;
 
@@ -31,7 +27,7 @@ export function rateLimitRequest(request: Request, options: RateLimitOptions) {
   const now = Date.now();
   cleanupExpiredBuckets(now);
 
-  const key = `${options.keyPrefix}:${clientKey(request)}`;
+  const key = `${options.keyPrefix}:${clientAddress(request.headers) ?? "unknown"}`;
   const current = buckets.get(key);
   const bucket =
     current && current.resetAt > now

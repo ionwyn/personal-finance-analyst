@@ -1,6 +1,7 @@
 import { SyncRunStatus, SyncSource } from "@prisma/client";
 import { NextResponse } from "next/server";
 
+import { pruneAuthRecords } from "@/lib/auth/events";
 import { isCronAuthorized } from "@/lib/cron";
 import { getDeploymentMode } from "@/lib/env";
 import { logger, safeError, withRequestLogging } from "@/lib/logger";
@@ -52,6 +53,9 @@ export async function POST(request: Request) {
         // Housekeeping rides along with the daily job; it must never fail it.
         await pruneUsage().catch((error) =>
           logger.warn({ error: safeError(error) }, "usage pruning failed")
+        );
+        await pruneAuthRecords().catch((error) =>
+          logger.warn({ error: safeError(error) }, "sign-in record pruning failed")
         );
         if (isPlatformConfigured()) {
           await drainToPlatform({ maxBatches: 20 }).catch((error) =>

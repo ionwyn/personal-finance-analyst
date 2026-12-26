@@ -1,0 +1,88 @@
+.wide {
+  width: 100%;
+  justify-content: center;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 8px;
+  font-size: 11px;
+
+  a {
+    color: var(--text-2);
+  }
+}
+
+.form,
+.step {
+  display: grid;
+  gap: 10px;
+}
+
+.step {
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+
+  h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+  }
+}
+
+.codeInput {
+  width: 100%;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+}
+
+.code {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  text-align: center;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.passkeys {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+}
+
+.added {
+  color: var(--text-3);
+  font-size: 11px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

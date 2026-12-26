@@ -58,9 +58,17 @@ export default function PrivacyPage() {
 
         <h3>Identity and account data</h3>
         <p>
-          When you sign in, we authenticate you through GitHub OAuth. We receive your name, email
-          address, GitHub account identifier, and avatar URL. Access to the private workspace is
-          further restricted to an explicit allowlist of approved email addresses.
+          You sign in with a passkey kept on your own device. We store your email address, your name
+          if we have it, and the public half of each passkey, with its type and the date it was
+          added. We never receive your face, fingerprint, or device passcode. Access to the private
+          workspace is further restricted to an explicit allowlist of approved email addresses.
+        </p>
+
+        <h3>Sign-in records</h3>
+        <p>
+          To protect your account, we record when you sign in or out, failed attempts, and changes
+          to your passkeys and recovery code, together with the time, the IP address, and the type
+          of browser and device. These records are kept for 180 days.
         </p>
 
         <h3>Financial account data</h3>
@@ -227,11 +235,12 @@ export default function PrivacyPage() {
           <span className={styles.idx}>09</span> Sessions and cookies
         </h2>
         <p>
-          We use an essential session cookie to keep you signed in after authentication, and a
-          second cookie that holds your browser&rsquo;s timezone, so that &ldquo;today&rdquo; is
-          today where you are. We do not use advertising or third-party tracking cookies, and we do
-          not run analytics that profile your activity across other sites. Pages you can open
-          without signing in load no analytics at all.
+          We use an essential session cookie to keep you signed in, for at most 24 hours. Two more
+          essential cookies exist for a few minutes while you sign in or create a passkey. Another
+          holds your browser&rsquo;s timezone, so that &ldquo;today&rdquo; is today where you are.
+          We do not use advertising or third-party tracking cookies, and we do not run analytics
+          that profile your activity across other sites. Pages you can open without signing in load
+          no analytics at all.
         </p>
         <p>
           If you agreed to usage tracking, those records are kept in the same database as your

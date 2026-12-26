@@ -8,7 +8,7 @@ Local-first personal finance dashboard. Users link bank accounts via Plaid, whic
 
 - **Framework**: Next.js 16 (App Router), React 19, TypeScript 6
 - **Database**: PostgreSQL 16, Prisma 7 ORM, `@prisma/adapter-pg`
-- **Auth**: NextAuth.js 4 (GitHub OAuth); `ADMIN_EMAILS` plus people added in Admin → Team
+- **Auth**: Better Auth 1.7, passkeys only; `ADMIN_EMAILS` plus people added in Admin → Team
 - **Banking**: Plaid (plaid-node 42), react-plaid-link 4
 - **Charts**: Recharts 3
 - **Security**: AES-256-GCM token encryption (Node.js crypto), JWT webhook verification (jose)
@@ -21,7 +21,8 @@ Local-first personal finance dashboard. Users link bank accounts via Plaid, whic
 src/
   app/
     api/
-      auth/[...nextauth]/   # NextAuth entry point
+      auth/[...all]/        # Allow-list in front of the sign-in library
+      auth/setup, recover, recovery-code, activity, passkeys/  # Our own sign-in routes
       plaid/
         link-token/         # POST: create Plaid Link token
         exchange-public-token/ # POST: exchange for access token
@@ -37,9 +38,8 @@ src/
       transactions/page.tsx # Search & filter
     demo/page.tsx           # Public sandbox demo (no login)
     admin/                  # Staff pages (role required): index, team/ and behaviour/
-    signin/page.tsx
+    signin/, setup/, recover/  # Signing in, creating a passkey, using a recovery code
   components/
-    auth-button.tsx         # Sign-in button used by /signin
     providers.tsx           # Client providers mounted from app/layout.tsx
     actions/                # Client-side action controls and menus
       account-row-menu.tsx
@@ -100,7 +100,8 @@ src/
       switch.tsx
   lib/
     analytics.ts            # getDashboardData(), getTransactionsForTenant()
-    auth.ts                 # NextAuth config
+    session.ts              # getSession(): the only way to ask who is signed in
+    auth/                   # Library setup, settings, tickets, recovery codes, events, browser client
     tenant.ts               # Tenant lookup/creation
     http.ts                 # requireUserTenant(), requireOwnedPlaidItem()
     env.ts                  # Env var validation
@@ -125,6 +126,7 @@ scripts/
   sync-plaid.ts             # Manual sync trigger
   seed-demo.ts              # Plaid Sandbox demo data seeder
   print-secret.ts           # Secret key generator
+  auth-setup-link.ts        # One-time link for creating a passkey
 ```
 
 ## Database Models
@@ -132,7 +134,12 @@ scripts/
 | Model                 | Purpose                                                        |
 | --------------------- | -------------------------------------------------------------- |
 | `Tenant`              | PERSONAL or DEMO; all data is tenant-scoped                    |
-| `User`                | NextAuth user; belongs to one Tenant                           |
+| `User`                | A person; belongs to one Tenant                                |
+| `Passkey`             | Public half of a passkey (Better Auth's table)                 |
+| `AuthSession`         | Someone signed in, with `lastActiveAt` for the idle limit      |
+| `EnrollmentTicket`    | Right to create one passkey: setup link or recovery. Hash only |
+| `RecoveryCode`        | One per person, replaced after use. Hash only                  |
+| `AuthEvent`           | Sign-ins and passkey changes, cleared after 180 days           |
 | `AccessGrant`         | Someone allowed to sign in, with a role (Admin → Team)         |
 | `AccessAudit`         | Every change to who has access; only added to                  |
 | `PlaidItem`           | A linked bank connection (encrypted access token, sync cursor) |
@@ -187,7 +194,12 @@ Positive = expense/debit. Negative = income/credit deposit. This is the Plaid co
 - Plaid access tokens: AES-256-GCM with random IV, stored as encrypted string
 - Plaid webhooks: verified via ES256 JWT against Plaid's public keys
 - Cron endpoint: `Authorization: Bearer $CRON_SECRET` or `x-cron-secret: $CRON_SECRET`
-- GitHub OAuth: `ADMIN_EMAILS` people share the `personal` tenant; people with an `AccessGrant` get their own.
+- Signing in: `getSession()` in `lib/session.ts` checks the 24-hour limit, the idle hour and the person's
+  access on every request. Don't call the library elsewhere. A new library address stays unreachable until
+  it's added to the allow-list in `api/auth/[...all]/route.ts`
+- Sensitive actions call `requireFreshPasskey()` (passkey used in the last 5 minutes)
+- `PASSKEY_DOMAIN` must never change by accident: every passkey stops working. `APP_URL` may change
+- Workspaces: `ADMIN_EMAILS` people share the `personal` tenant; people with an `AccessGrant` get their own.
   `getUserTenant()` works the tenant out from the email on every request, so don't write `User.tenantId` elsewhere
 - Roles: `lib/access/permissions.ts`. Every page under `/admin` calls `requirePagePermission()` and every
   route under `/api/admin` calls `requirePermission()`; the layout alone isn't enough
@@ -202,7 +214,8 @@ npm run db:deploy    # Run Prisma migrations
 npm run db:seed      # Seed initial data
 npm run seed:demo    # Seed Plaid Sandbox demo tenant
 npm run sync:plaid   # Manual one-off Plaid sync
-npm run secrets      # Generate NEXTAUTH_SECRET, TOKEN_ENCRYPTION_KEY, CRON_SECRET values
+npm run secrets      # Generate AUTH_SECRET, TOKEN_ENCRYPTION_KEY, CRON_SECRET values
+npm run auth:setup-link  # One-time link for creating a passkey; -- --email for someone else
 npm run typecheck    # TypeScript type check
 npm test             # Vitest unit tests
 npm run lint         # ESLint
@@ -218,11 +231,9 @@ npm run telemetry:drain     # Send it the events waiting in DATABASE_URL; -- --a
 
 ```
 DATABASE_URL=                  # PostgreSQL connection string
-NEXTAUTH_URL=http://localhost:3000
-APP_URL=                       # Optional: used before NEXTAUTH_URL for links and webhooks
-NEXTAUTH_SECRET=               # From `npm run secrets`
-GITHUB_ID=                     # GitHub OAuth app client ID
-GITHUB_SECRET=                 # GitHub OAuth app client secret
+APP_URL=http://localhost:3000  # The app's exact address; passkeys are refused from any other
+PASSKEY_DOMAIN=localhost       # The host passkeys belong to
+AUTH_SECRET=                   # From `npm run secrets`; signs the session cookies
 ADMIN_EMAILS=                  # Comma-separated; everyone here shares the owner's workspace
 OWNER_EMAIL=                   # Only needed when ADMIN_EMAILS lists several people
 PLAID_ENV=sandbox              # sandbox | development | production
@@ -370,10 +381,13 @@ as the feature, without being asked. The rules are in `AGENTS.md`, under "User g
 ## Development Notes
 
 - Always run `npm run db:deploy` after pulling schema changes
-- The `demo` tenant is public (no auth); `personal` tenants require GitHub sign-in
+- The `demo` tenant is public (no auth); `personal` tenants require a passkey
 - `PlaidItem.status` is IDLE | SYNCING | ERROR — avoid triggering syncs on ERROR items without re-auth
 - Balance snapshots accumulate; they are never updated, only inserted
 - The `raw` JSON column on `PlaidTransaction` and `BalanceSnapshot` preserves the original Plaid response
 - `SyncRun` records are the primary debugging tool for failed syncs — check `errorCode` and `errorMessage`
+- To test a page that needs signing in, use a browser's virtual passkey with `npm run auth:setup-link`. A
+  session token from the database doesn't work: the cookie is signed. Tests use `lib/auth/software-passkey.ts`
+- `Account`, `Session` and `VerificationToken` are left over from GitHub sign-in, for rolling back. Nothing uses them
 - Transactions endpoint caps at 250 results — add pagination if needed
 - `getDashboardData` loads all 6-month transactions into memory; fine for personal use, but note this if accounts grow large

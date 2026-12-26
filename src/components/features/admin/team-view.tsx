@@ -96,7 +96,7 @@ export function TeamView({
             type="email"
             required
             aria-label="Email address"
-            placeholder="Email on their GitHub account"
+            placeholder="Their email address"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
           />
@@ -114,8 +114,9 @@ export function TeamView({
         <p className={styles.detail}>
           {ROLE_INFO[role].summary} They get their own empty workspace and can&rsquo;t see the
           owner&rsquo;s finances, unless <code>ADMIN_EMAILS</code> already lists them. Anything they
-          link or ask the assistant uses this app&rsquo;s Plaid and AI accounts. No email is sent,
-          so tell them to sign in with GitHub.
+          link or ask the assistant uses this app&rsquo;s Plaid and AI accounts. No email is sent.
+          To let them in, make a setup link on the server with{" "}
+          <code>npm run auth:setup-link -- --email their@address</code> and send it to them.
         </p>
         {error ? (
           <p className="inline-error" role="alert">
@@ -136,7 +137,7 @@ export function TeamView({
                   {[
                     member.name ? member.email : null,
                     member.sharesWorkspace ? "Shares the owner's workspace" : "Own workspace",
-                    member.hasSignedIn ? null : "Hasn't signed in yet",
+                    member.hasPasskey ? null : "No passkey yet",
                   ]
                     .filter(Boolean)
                     .join(" · ")}

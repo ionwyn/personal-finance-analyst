@@ -4,7 +4,7 @@ category: Your data
 order: 5
 summary: What is stored, what leaves the app and what it can never do.
 routes:
-covers: src/lib/security/, src/lib/experiments/, src/lib/telemetry/, src/components/telemetry/, src/app/api/telemetry/, src/proxy.ts, src/lib/auth.ts, src/lib/tenant.ts, src/lib/access/, src/lib/behaviour/, src/components/features/behaviour/, src/app/admin/, src/app/(legal)/
+covers: src/lib/security/, src/lib/experiments/, src/lib/telemetry/, src/components/telemetry/, src/app/api/telemetry/, src/proxy.ts, src/lib/auth/, src/lib/tenant.ts, src/lib/access/, src/lib/behaviour/, src/components/features/behaviour/, src/app/admin/, src/app/(legal)/
 ---
 
 ## What the app can't do
@@ -17,7 +17,9 @@ In the app's own database. Bank access keys are encrypted before they're stored.
 
 ## Who can see it
 
-Signing in takes a GitHub account with an email address that the owner has approved and GitHub has verified. People listed in the app's `ADMIN_EMAILS` setting share the owner's workspace, which suits a partner. Anyone added on the **Team** page gets their own empty workspace. They can't see the owner's finances, and the owner can't see theirs in the app.
+Signing in takes a [passkey](signing-in) and an email address that the owner has given access. The app stores the public half of your passkey, which can check a sign-in but not make one. Your recovery code is stored in a form that can't be read back.
+
+People listed in the app's `ADMIN_EMAILS` setting share the owner's workspace, which suits a partner. Anyone added on the **Team** page gets their own empty workspace. They can't see the owner's finances, and the owner can't see theirs in the app.
 
 The Team page is under **Admin**, which only appears for people with a role that opens it:
 
@@ -28,7 +30,7 @@ The Team page is under **Admin**, which only appears for people with a role that
 | Admin   | Also see small groups, run experiments, and add, change and remove members and analysts |
 | Owner   | Also add, change and remove admins and other owners                                     |
 
-Removing someone signs them out straight away, but keeps their workspace's data. Every change is listed on the Team page. Whoever runs the app can still reach its database directly.
+Adding someone doesn't send them anything: whoever runs the app makes them a [setup link](signing-in#the-first-time). Removing someone signs them out straight away, but keeps their workspace's data. Every change is listed on the Team page. Whoever runs the app can still reach its database directly.
 
 ## What leaves it
 
@@ -71,6 +73,10 @@ If the app starts to record something new, tracking stops until you agree again.
 The [Habits](habits) page can note how you invest and keep a journal of your decisions. It's separate from usage tracking, off until you turn it on, and shown to nobody but you. It isn't sent to the analytics system, Vercel's page view tools or PostHog.
 
 Like everything else here, it's kept in the app's database, which whoever runs the app can reach directly.
+
+## Sign-in records
+
+The app notes when you sign in or out, wrong recovery codes, and changes to your passkeys and recovery code. Each record has the time, your network (IP) address and which browser you used. They help to spot someone else using your account, are kept for 180 days, and have nothing to do with usage tracking, so they can't be switched off.
 
 ## Taking your data with you
 

@@ -49,6 +49,22 @@ function invalidBodyResponse(error: unknown) {
   };
 }
 
+/** The page shows "Confirm it's you" when it sees this code. */
+export const passkeyRequired = () =>
+  NextResponse.json(
+    { error: "Confirm it's you with your passkey first.", code: "PASSKEY_REQUIRED" },
+    { status: 403 }
+  );
+
+/** For sensitive actions: being signed in isn't enough, the passkey was used just now. */
+export async function requireFreshPasskey() {
+  const session = await getSession();
+  if (!session) {
+    return { error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
+  }
+  return session.isFresh ? { session } : { error: passkeyRequired() };
+}
+
 export async function requireUserTenant() {
   const session = await getSession();
   if (!session?.user?.id) {

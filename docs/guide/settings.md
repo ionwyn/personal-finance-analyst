@@ -17,8 +17,8 @@ Settings are available in your own private workspace, not on the demo.
 | Budgets & Goals       | When budgets warn you                                                         |
 | Calendar              | Which calendar sources show                                                   |
 | Display & Preferences | Theme and default page                                                        |
-| App & Offline         | Installing the app and saving offline copies                                  |
-| Data & Account        | Export, sign out everywhere, and usage tracking (off unless you turn it on)   |
+| App & Offline         | Installing the app and saving offline copies, which signing out deletes       |
+| Data & Account        | Export, signing out here or everywhere, and usage tracking (off by default)   |
 
 ## Not working yet
 

@@ -26,7 +26,7 @@ budgets, forecasts, a calendar, market research and an assistant, with a public 
 - TypeScript 6
 - PostgreSQL 16
 - Prisma 7 with `@prisma/adapter-pg`
-- NextAuth.js 4 with GitHub OAuth
+- Better Auth 1.7, with passkeys as the only way to sign in
 - Plaid Transactions
 - SnapTrade
 - Recharts
@@ -36,7 +36,7 @@ budgets, forecasts, a calendar, market research and an assistant, with a public 
 ## Getting Started
 
 Pre-requisite:
-For Compliance, Safety, and Security Reasons, this app is currently usable under local circumstances only. You must obtain and generate your own secrets through affiliated third party integrators: Plaid, SnapTrade, TwelveData, and GitHub.
+For Compliance, Safety, and Security Reasons, this app is currently usable under local circumstances only. You must obtain and generate your own secrets through affiliated third party integrators: Plaid, SnapTrade, and TwelveData.
 
 Install dependencies:
 
@@ -51,7 +51,7 @@ cp .env.example .env
 npm run secrets
 ```
 
-Use separate generated values for `NEXTAUTH_SECRET`, `TOKEN_ENCRYPTION_KEY`, `CRON_SECRET`, and optionally `METRICS_TOKEN`.
+Use separate generated values for `AUTH_SECRET`, `TOKEN_ENCRYPTION_KEY`, `CRON_SECRET`, and optionally `METRICS_TOKEN`.
 
 Start Postgres and apply migrations:
 
@@ -73,9 +73,15 @@ Start the app:
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+Make yourself a passkey. This prints a link that works once, within 15 minutes:
 
-Unauthenticated users see the demo tenant at `/app`. Private settings and provider linking require GitHub OAuth.
+```bash
+npm run auth:setup-link
+```
+
+`npm run auth:setup-link -- --email someone@example.com` does the same for anyone who already has
+access. Both need `APP_URL`, `AUTH_SECRET` and `DATABASE_URL` for the app the link is for. Whoever can
+run this can sign in as anyone, so guard the database address like a password.
 
 ## Environment Variables
 
@@ -89,8 +95,7 @@ Required for local app/database startup:
 
 ```env
 DATABASE_URL="postgresql://finance:finance@localhost:5432/finance?schema=public"
-NEXTAUTH_URL="http://localhost:3000"
-NEXTAUTH_SECRET=""
+APP_URL="http://localhost:3000"
 TOKEN_ENCRYPTION_KEY=""
 CRON_SECRET=""
 ```
@@ -115,8 +120,8 @@ TOKEN_ENCRYPTION_ACTIVE_KID="2026-06"
 Auth:
 
 ```env
-GITHUB_ID=""
-GITHUB_SECRET=""
+AUTH_SECRET=""                   # At least 32 characters; signs the session cookies
+PASSKEY_DOMAIN="localhost"       # The host in APP_URL. Changing it later voids every passkey
 ADMIN_EMAILS="you@example.com"   # You, and anyone who shares your workspace
 OWNER_EMAIL=""                   # Only needed when ADMIN_EMAILS lists several people
 ```
@@ -266,6 +271,7 @@ npm run sync:plaid       # Sync all Plaid items
 npm run backfill:cycles  # Generate cycles and classify historical transactions
 npm run seed:demo        # Alias for mock demo seeding
 npm run secrets          # Print local secret values
+npm run auth:setup-link  # Print a one-time link for creating a passkey
 npm run snaptrade:encrypt-secret # Encrypt the SnapTrade user secret for .env
 npm run eval:assistant-live        # Live Ollama assistant evals against local DB
 npm run eval:assistant-live:budget # Budget-only live assistant evals
@@ -319,7 +325,9 @@ Health and metrics:
 
 Core tenant-scoped tables include:
 
-- `Tenant`, `User`, `Account`, `Session` for tenancy and auth
+- `Tenant`, `User` for tenancy
+- `Passkey`, `AuthSession`, `EnrollmentTicket`, `RecoveryCode`, `AuthEvent` for signing in, recovery and
+  a 180-day record of both
 - `AccessGrant`, `AccessAudit` for who may sign in, their role, and a record of changes
 - `PlaidItem`, `PlaidAccount`, `PlaidTransaction`, `BalanceSnapshot`, `SyncRun`
 - `SnapTradeConnection`, `SnapTradeAccount`, `SnapTradePosition`, `SnapTradeCashBalance`, `SnapTradeSyncRun`

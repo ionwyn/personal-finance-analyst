@@ -1,12 +1,18 @@
 // Runs only when TEST_DATABASE_URL points at a disposable, migrated database.
-import type { Session, User } from "next-auth";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const databaseUrl = vi.hoisted(() => {
   const url = process.env.TEST_DATABASE_URL;
   if (url) process.env.DATABASE_URL = url;
+  process.env.APP_URL = "https://finance.example.test";
+  process.env.PASSKEY_DOMAIN = "finance.example.test";
+  process.env.AUTH_SECRET = "only-for-tests-only-for-tests-only-for-tests";
   return url;
 });
+
+/** Who the sign-in library says is there. auth.integration.test.ts covers the library itself. */
+const library = vi.hoisted(() => ({ getSession: vi.fn() }));
+vi.mock("@/lib/auth/auth", () => ({ getAuth: () => ({ api: library }) }));
 
 const snaptrade = vi.hoisted(() => ({ client: vi.fn(), credentials: vi.fn() }));
 vi.mock("@/lib/snaptrade/client", () => ({
@@ -17,8 +23,9 @@ vi.mock("@/lib/snaptrade/client", () => ({
 import { getAccessRole } from "@/lib/access/access";
 import { getTeam, grantAccess, updateAccess, type Actor } from "@/lib/access/team";
 import { getDashboardData } from "@/lib/analytics";
-import { authOptions } from "@/lib/auth";
+import { createSetupLink } from "@/lib/auth/enrollment";
 import { prisma } from "@/lib/prisma";
+import { readSession } from "@/lib/session";
 import { syncSnapTradeTenant } from "@/lib/snaptrade/sync";
 import { getUserTenant, PERSONAL_TENANT_SLUG } from "@/lib/tenant";
 
@@ -32,18 +39,17 @@ const newUser = (name: string, tenantId?: string) =>
 const grantId = async (name: string) =>
   (await prisma.accessGrant.findUniqueOrThrow({ where: { email: at(name) } })).id;
 
-/** What a page would get from getServerSession for this person right now. */
+/** What a page would get for this person right now, using a new sign-in. */
 async function sessionFor(user: { id: string; email: string | null; name: string | null }) {
-  const session = { user: { name: user.name, email: user.email }, expires: "" } as Session;
-  return (await authOptions.callbacks!.session!({ session, user } as never)) as Session;
-}
-/** Signs in with a GitHub account holding these addresses. */
-function signIn(
-  user: Partial<User>,
-  emails: Array<{ email: string; verified: boolean }> = [{ email: user.email!, verified: true }]
-) {
-  vi.stubGlobal("fetch", async () => Response.json(emails));
-  return authOptions.callbacks!.signIn!({ user, account: { access_token: "test" } } as never);
+  const session = await prisma.authSession.create({
+    data: {
+      userId: user.id,
+      token: `${domain}-${Math.random()}`,
+      expiresAt: new Date(Date.now() + 60_000),
+    },
+  });
+  library.getSession.mockResolvedValue({ session, user });
+  return readSession(new Headers());
 }
 
 describe.skipIf(!databaseUrl)("access against a real database", () => {
@@ -104,56 +110,41 @@ describe.skipIf(!databaseUrl)("access against a real database", () => {
     await grantAccess(owner, { email: at("former"), role: "ANALYST" });
 
     const session = await sessionFor(former);
-    expect(session.user?.tenantId).not.toBe(shared!.id);
-    expect(session.user?.tenantSlug).toBe(`user-${former.id}`);
+    expect(session?.user.tenantId).not.toBe(shared!.id);
+    expect(session?.user.tenantSlug).toBe(`user-${former.id}`);
   });
 
   it("lets a teammate in, then out on the next request", async () => {
     const user = await newUser("analyst");
-    expect((await sessionFor(user)).user).toBeUndefined();
-    expect(await signIn({ id: user.id, email: at("analyst") })).toBe(false);
+    expect(await sessionFor(user)).toBeNull();
+    expect(await createSetupLink(at("analyst"))).toBeNull();
 
     await grantAccess(owner, { email: at("Analyst").toUpperCase(), role: "ANALYST" });
-    expect((await sessionFor(user)).user?.role).toBe("ANALYST");
-    expect(await signIn({ id: user.id, email: at("analyst") })).toBe(true);
+    expect((await sessionFor(user))?.user.role).toBe("ANALYST");
+    expect(await createSetupLink(at("analyst"))).toMatchObject({ userId: user.id });
 
-    await prisma.session.create({
-      data: { userId: user.id, sessionToken: domain, expires: new Date(Date.now() + 60_000) },
-    });
     expect(await updateAccess(owner, await grantId("analyst"), null)).toEqual({ ok: true });
-    expect((await sessionFor(user)).user).toBeUndefined();
-    expect(await prisma.session.count({ where: { userId: user.id } })).toBe(0);
-    expect(await signIn({ id: user.id, email: at("analyst") })).toBe(false);
+    expect(await prisma.authSession.count({ where: { userId: user.id } })).toBe(0);
+    expect(await prisma.enrollmentTicket.count({ where: { userId: user.id } })).toBe(0);
+    expect(await sessionFor(user)).toBeNull();
+    // The refused session is gone too, so it can't work again if they are added back.
+    expect(await prisma.authSession.count({ where: { userId: user.id } })).toBe(0);
+    expect(await createSetupLink(at("analyst"))).toBeNull();
   });
 
-  it("accepts only addresses GitHub has verified", async () => {
-    await grantAccess(owner, { email: at("analyst"), role: "ANALYST" });
-    for (const email of [at("analyst"), at("owner")]) {
-      expect(await signIn({ id: "1", email }, [{ email, verified: false }])).toBe(false);
-    }
-    // The profile can name an address that isn't on the account's own list at all.
-    expect(
-      await signIn({ id: "1", email: at("owner") }, [{ email: at("stranger"), verified: true }])
-    ).toBe(false);
-  });
-
-  it("saves the address that was let in when it isn't the main one", async () => {
-    await grantAccess(owner, { email: at("work"), role: "ANALYST" });
-    const user = await newUser("home");
-    const allowed = await signIn({ id: user.id, email: at("home") }, [
-      { email: at("home"), verified: true },
-      { email: at("work"), verified: true },
-    ]);
-    expect(allowed).toBe(true);
-    const saved = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
-    expect((await sessionFor(saved)).user).toMatchObject({ email: at("work"), role: "ANALYST" });
+  it("finds someone who used GitHub before, whatever the case of their address", async () => {
+    const user = await newUser("Owner");
+    const link = await createSetupLink(at("owner"));
+    expect(link).toMatchObject({ userId: user.id, email: at("owner") });
+    expect(link?.url).toMatch(/^https:\/\/finance\.example\.test\/setup#[\w-]{43}$/);
   });
 
   it("refuses everyone when the allowlist is empty, even with grants", async () => {
     await grantAccess(owner, { email: at("analyst"), role: "ANALYST" });
     vi.stubEnv("OWNER_EMAIL", "");
     vi.stubEnv("ADMIN_EMAILS", "");
-    expect(await signIn({ id: "1", email: at("analyst") })).toBe("/signin?error=no-allowlist");
+    expect(await getAccessRole(at("analyst"))).toBeNull();
+    expect(await createSetupLink(at("analyst"))).toBeNull();
   });
 
   it("works out the owner only when there is no doubt", async () => {
@@ -199,7 +190,7 @@ describe.skipIf(!databaseUrl)("access against a real database", () => {
     expect(members.find((member) => member.email === at("analyst"))).toMatchObject({
       role: "ANALYST",
       sharesWorkspace: false,
-      hasSignedIn: false,
+      hasPasskey: false,
     });
     const actions = audit.filter((entry) => entry.targetEmail === at("analyst"));
     expect(actions.map((entry) => entry.action)).toEqual([

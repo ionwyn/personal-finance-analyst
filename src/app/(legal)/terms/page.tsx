@@ -19,7 +19,7 @@ export default function TermsPage() {
             Effective <strong>16 May 2026</strong>
           </span>
           <span>
-            Last updated <strong>16 May 2026</strong>
+            Last updated <strong>25 December 2026</strong>
           </span>
         </div>
       </header>
@@ -67,10 +67,10 @@ export default function TermsPage() {
           <span className={styles.idx}>03</span> Accounts and authentication
         </h2>
         <p>
-          Authentication is performed through GitHub OAuth. You are responsible for maintaining the
-          security of the GitHub account you use to sign in, and for all activity that occurs under
-          your workspace. Notify us promptly if you believe your account has been accessed without
-          authorisation.
+          You sign in with a passkey. You are responsible for the security of the devices and
+          accounts that hold your passkeys, for keeping your recovery code private, and for all
+          activity that occurs under your workspace. Notify us promptly if you believe your account
+          has been accessed without authorisation.
         </p>
       </section>
 
@@ -142,10 +142,9 @@ export default function TermsPage() {
           <span className={styles.idx}>08</span> Third-party services
         </h2>
         <p>
-          The Service depends on third parties, including GitHub, Plaid, SnapTrade, and hosting
-          providers. We are not responsible for the acts, omissions, availability, or content of
-          third-party services, and your dealings with them are solely between you and that third
-          party.
+          The Service depends on third parties, including Plaid, SnapTrade, and hosting providers.
+          We are not responsible for the acts, omissions, availability, or content of third-party
+          services, and your dealings with them are solely between you and that third party.
         </p>
       </section>
 

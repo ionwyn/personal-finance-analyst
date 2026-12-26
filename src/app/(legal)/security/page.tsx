@@ -16,7 +16,7 @@ export default function SecurityPage() {
         <h1>Security</h1>
         <div className={styles.meta}>
           <span>
-            Last updated <strong>16 May 2026</strong>
+            Last updated <strong>25 December 2026</strong>
           </span>
         </div>
       </header>
@@ -65,10 +65,12 @@ export default function SecurityPage() {
           <span className={styles.idx}>03</span> Authentication and access control
         </h2>
         <p>
-          Sign-in is handled through GitHub OAuth, so WYN Financial never manages or stores a
-          password. Access to the private workspace is further limited to an explicit allowlist of
-          approved email addresses — an account that is not on the allowlist cannot reach any
-          financial data, even with valid GitHub credentials.
+          Sign-in uses <strong>passkeys</strong> and nothing else, so there is no password to steal,
+          guess, or type into a fake website. Your device must check your face, fingerprint, or
+          passcode every time, and we store only the public half of the passkey. Sessions end after
+          24 hours, or after one hour without activity. Access to the private workspace is further
+          limited to an explicit allowlist of approved email addresses — someone who is not on it
+          cannot reach any financial data, even with a passkey that used to work.
         </p>
       </section>
 
@@ -136,10 +138,10 @@ export default function SecurityPage() {
           <span className={styles.idx}>09</span> Your role in security
         </h2>
         <p>
-          Because sign-in depends on GitHub, the security of your GitHub account directly protects
-          your financial data. We strongly recommend enabling two-factor authentication on GitHub,
-          using a strong and unique password, and reviewing your connected accounts periodically.
-          Disconnect any institution you no longer wish to share.
+          Your devices, and the account that syncs your passkeys if you use one, directly protect
+          your financial data. We strongly recommend a strong device passcode, a second passkey kept
+          somewhere else, and storing your recovery code away from both. Review your connected
+          accounts periodically and disconnect any institution you no longer wish to share.
         </p>
       </section>
 
