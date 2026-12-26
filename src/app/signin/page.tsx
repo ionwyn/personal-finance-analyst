@@ -1,10 +1,9 @@
-import { getServerSession } from "next-auth";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { AuthButton } from "@/components/auth-button";
-import { authOptions } from "@/lib/auth";
 import { getDeploymentMode } from "@/lib/env";
+import { getSession } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +17,7 @@ export default async function SignInPage({
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
   if (session?.user) redirect("/app");
 
   // The public demo has no GitHub OAuth and no real data — there is nothing to

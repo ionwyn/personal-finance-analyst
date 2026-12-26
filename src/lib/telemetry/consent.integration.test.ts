@@ -8,7 +8,7 @@ const databaseUrl = vi.hoisted(() => {
 });
 
 const mocks = vi.hoisted(() => ({ session: vi.fn(), after: vi.fn() }));
-vi.mock("next-auth", () => ({ getServerSession: mocks.session }));
+vi.mock("@/lib/session", () => ({ getSession: mocks.session }));
 vi.mock("next/server", async (original) => ({
   ...(await original<typeof import("next/server")>()),
   after: mocks.after,

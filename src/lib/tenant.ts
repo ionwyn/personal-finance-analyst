@@ -1,10 +1,10 @@
 import { cache } from "react";
-import { Session } from "next-auth";
 import { TenantKind } from "@prisma/client";
 
 import { isHouseholdEmail } from "@/lib/access/access";
 import { getDeploymentMode } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
+import type { AppSession } from "@/lib/session";
 
 export const DEMO_TENANT_SLUG = "demo";
 /** The owner's workspace, shared with the people in ADMIN_EMAILS. */
@@ -66,7 +66,7 @@ export const getUserTenant = cache(async (userId: string) => {
   return tenant;
 });
 
-export async function resolveSessionTenant(session: Session | null): Promise<{
+export async function resolveSessionTenant(session: AppSession | null): Promise<{
   tenantSlug: string;
   tenantId: string | undefined;
   isDemo: boolean;

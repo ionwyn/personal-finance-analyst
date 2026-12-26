@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+import { getAppUrl } from "@/lib/env";
+
 function addUrlOrigin(origins: Set<string>, value: string | undefined) {
   if (!value) return;
 
@@ -21,7 +23,7 @@ function requestOrigin(request: Request) {
 export function allowedOriginsForRequest(request: Request) {
   const origins = new Set<string>();
 
-  addUrlOrigin(origins, process.env.NEXTAUTH_URL);
+  addUrlOrigin(origins, getAppUrl());
   if (process.env.VERCEL_URL) addUrlOrigin(origins, `https://${process.env.VERCEL_URL}`);
 
   const currentOrigin = requestOrigin(request);

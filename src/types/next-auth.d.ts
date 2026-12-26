@@ -1,17 +1,9 @@
 import "next-auth";
 
-import type { AccessRole } from "@/lib/access/permissions";
+import type { SessionUser } from "@/lib/session";
 
 declare module "next-auth" {
   interface Session {
-    user?: {
-      id: string;
-      role: AccessRole;
-      tenantId?: string;
-      tenantSlug?: string;
-      name?: string | null;
-      email?: string | null;
-      image?: string | null;
-    };
+    user?: SessionUser;
   }
 }

@@ -1,19 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  getServerSession: vi.fn(),
+  getSession: vi.fn(),
   getUserTenant: vi.fn(),
   plaidItemFindFirst: vi.fn(),
   snapTradeConnectionFindFirst: vi.fn(),
   snapTradePositionFindFirst: vi.fn(),
 }));
 
-vi.mock("next-auth", () => ({
-  getServerSession: mocks.getServerSession,
-}));
-
-vi.mock("@/lib/auth", () => ({
-  authOptions: {},
+vi.mock("@/lib/session", () => ({
+  getSession: mocks.getSession,
 }));
 
 vi.mock("@/lib/tenant", () => ({
@@ -52,12 +48,12 @@ const tenant = { id: "tenant_1", slug: "personal" };
 describe("HTTP auth and tenant guards", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.getServerSession.mockResolvedValue(session);
+    mocks.getSession.mockResolvedValue(session);
     mocks.getUserTenant.mockResolvedValue(tenant);
   });
 
   it("requires an authenticated session before resolving a tenant", async () => {
-    mocks.getServerSession.mockResolvedValue(null);
+    mocks.getSession.mockResolvedValue(null);
 
     const result = await requireUserTenant();
 
@@ -76,9 +72,9 @@ describe("HTTP auth and tenant guards", () => {
       return "error" in result ? result.error?.status : "allowed";
     };
     const as = (role: string) =>
-      mocks.getServerSession.mockResolvedValue({ user: { id: "u", email: "a@b.c", role } });
+      mocks.getSession.mockResolvedValue({ user: { id: "u", email: "a@b.c", role } });
 
-    mocks.getServerSession.mockResolvedValue(null);
+    mocks.getSession.mockResolvedValue(null);
     expect(await status()).toBe(404);
     as("ANALYST");
     expect(await status()).toBe(404);
