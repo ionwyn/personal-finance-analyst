@@ -1,11 +1,11 @@
 import { SyncSource } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
-import { getPlaidClient } from "@/lib/plaid/client";
+import { getPlaidClient, removePlaidItem } from "@/lib/plaid/client";
 import { refreshAccountsForItem, refreshBalancesForItem } from "@/lib/plaid/accounts";
 import { fetchAndCacheInstitutionLogo } from "@/lib/plaid/institution";
 import { syncPlaidItem } from "@/lib/plaid/sync";
-import { encryptToken } from "@/lib/security/token-crypto";
+import { decryptToken, encryptToken } from "@/lib/security/token-crypto";
 import {
   elapsedMs,
   ensureRequestId,
@@ -14,6 +14,20 @@ import {
   safeError,
   withLogContext,
 } from "@/lib/logger";
+
+/**
+ * Tells Plaid to stop reading this bank. Says whether that worked. It never throws, because
+ * a dead access key or an outage at Plaid mustn't keep someone from deleting their data.
+ */
+export async function revokePlaidItem(item: { id: string; accessTokenEncrypted: string }) {
+  try {
+    await removePlaidItem(decryptToken(item.accessTokenEncrypted));
+    return true;
+  } catch (error) {
+    logger.warn({ itemId: item.id, error: safeError(error) }, "plaid item not revoked");
+    return false;
+  }
+}
 
 export async function exchangeAndStorePlaidItem(input: {
   tenantId: string;

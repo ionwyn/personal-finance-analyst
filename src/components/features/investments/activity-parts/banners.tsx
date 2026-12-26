@@ -40,7 +40,7 @@ export function NoConnectionCard() {
         <ul className="bullets">
           <li>Read-only — we never place trades.</li>
           <li>Initial backfill depends on your brokerage; we pull up to 24 months of history.</li>
-          <li>Syncs every 6 hours; manual refresh on the Holdings tab.</li>
+          <li>Syncs once a day; manual refresh on the Holdings tab.</li>
         </ul>
       </div>
     </div>

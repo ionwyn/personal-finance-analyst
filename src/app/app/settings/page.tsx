@@ -11,7 +11,7 @@ import { getDashboardData } from "@/lib/analytics";
 import { getSettingsData } from "@/lib/cycles/getSettings";
 import { getSession } from "@/lib/session";
 import { getSyncRuns } from "@/lib/settings/getSyncRuns";
-import { getUserTenant } from "@/lib/tenant";
+import { getUserTenant, mayCloseWorkspace } from "@/lib/tenant";
 import { inVisitorZone } from "@/lib/visitor-zone";
 
 export const dynamic = "force-dynamic";
@@ -71,6 +71,7 @@ export default async function SettingsPage() {
         webhookPath="/api/webhooks/plaid"
         tenantLabel={tenant.slug}
         isDemo={false}
+        mayClose={mayCloseWorkspace(session.user.role, tenant)}
       />
 
       <div className="foot-note">

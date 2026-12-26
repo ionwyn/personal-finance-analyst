@@ -16,12 +16,12 @@ export const dynamic = "force-dynamic";
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string | string[]; locked?: string }>;
+  searchParams: Promise<{ next?: string | string[]; locked?: string; closed?: string }>;
 }) {
   // The public demo has no real data and no accounts: there is nothing to sign in to.
   if (getDeploymentMode() === "demo") redirect("/app");
 
-  const { next, locked } = await searchParams;
+  const { next, locked, closed } = await searchParams;
   const session = await getSession();
   if (session) {
     const code = await prisma.recoveryCode.findUnique({ where: { userId: session.user.id } });
@@ -32,11 +32,15 @@ export default async function SignInPage({
   if (problem) logger.error({ problem }, "sign-in is off until its settings are fixed");
 
   return (
-    <AuthPanel title={locked ? "Locked" : "Sign in to your finance workspace"}>
+    <AuthPanel
+      title={closed ? "Workspace closed" : locked ? "Locked" : "Sign in to your finance workspace"}
+    >
       <p>
-        {locked
-          ? "The app locks after an hour without activity, and a day after you sign in."
-          : "This app is private. Only people its owner has added can sign in."}
+        {closed
+          ? "Your data and your sign-in are deleted. You can remove this app's passkey from your device. To come back, ask the app's owner for a new setup link."
+          : locked
+            ? "The app locks after an hour without activity, and a day after you sign in."
+            : "This app is private. Only people its owner has added can sign in."}
       </p>
       {problem ? (
         <p className="form-error" role="alert">

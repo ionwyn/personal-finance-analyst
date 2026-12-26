@@ -195,6 +195,30 @@ export default function PrivacyPage() {
             the application on our behalf under confidentiality obligations
           </li>
           <li>
+            <strong>OpenAI</strong> — only if you choose the cloud model in the assistant. It
+            receives your question, the conversation so far, and the figures needed to answer, which
+            can include merchant names, amounts, and account names. We remove email addresses, phone
+            numbers, and long account numbers first, and ask OpenAI not to store the exchange. It
+            may still keep it for a limited time under{" "}
+            <a
+              href="https://openai.com/policies/privacy-policy/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              its own policy
+            </a>
+            . The local model sends nothing to anyone
+          </li>
+          <li>
+            <strong>Market data providers</strong> — Yahoo Finance, Finnhub, Financial Modeling
+            Prep, Twelve Data, Vala-Fi, and the U.S. Securities and Exchange Commission receive the
+            ticker symbols of securities you hold or look up, so that we can show prices, news, and
+            company information. They do not receive your name, your balances, or how much you hold.
+            The one exception is Vala-Fi portfolio monitoring, which you start yourself: it sends
+            your largest holdings and the share each one makes up. The Commission also receives the
+            app operator&rsquo;s email address, which it requires as a contact
+          </li>
+          <li>
             <strong>Usage analytics providers</strong> — only if you agreed to usage tracking, and
             without your name or email: Vercel, which hosts the app, and PostHog where it is
             enabled. Settings names the ones in use
@@ -212,10 +236,31 @@ export default function PrivacyPage() {
         </h2>
         <p>
           We retain your financial data for as long as the corresponding account connection remains
-          active, so that historical trends and balance snapshots stay available to you. When you
-          disconnect an account or close your workspace, the associated data and encrypted tokens
-          are deleted within a reasonable period, except where limited records must be retained to
-          meet legal obligations.
+          active, so that historical trends and balance snapshots stay available to you.
+        </p>
+        <ul>
+          <li>
+            <strong>When you unlink a bank or brokerage</strong>, its accounts, balances,
+            transactions, holdings, history, and encrypted tokens are deleted from our database
+            straight away. If a brokerage stopped listing an account before you unlinked it, that
+            account&rsquo;s history is deleted once no brokerage is linked
+          </li>
+          <li>
+            <strong>When you close your workspace</strong>, under Settings &rarr; Data &amp;
+            Account, we disconnect every institution and delete all of the workspace&rsquo;s data,
+            together with your passkeys, sign-in records, usage records, and habits. If you share
+            the owner&rsquo;s workspace, only the owner can close it
+          </li>
+          <li>
+            <strong>If your access is removed</strong>, your workspace is kept, so that it is there
+            if you return. Contact us to have it deleted
+          </li>
+        </ul>
+        <p>
+          Some things outlast this. The record of who was given access, and when it ended, keeps
+          your email address. Backups made earlier still contain your data until they are deleted.
+          Data already sent to the providers listed above is kept under their own policies, and that
+          includes a portfolio registered with Vala-Fi.
         </p>
       </section>
 
@@ -225,8 +270,9 @@ export default function PrivacyPage() {
         </h2>
         <p>
           Subject to applicable law, you may request to access, export, correct, or delete your
-          personal data, and you may disconnect any linked account at any time. To exercise any of
-          these rights, contact us using the details below. We will respond within a reasonable
+          personal data, and you may disconnect any linked account at any time. You can export your
+          data and close your workspace yourself under Settings &rarr; Data &amp; Account. For
+          anything else, contact us using the details below. We will respond within a reasonable
           timeframe.
         </p>
       </section>

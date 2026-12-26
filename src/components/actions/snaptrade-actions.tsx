@@ -94,7 +94,13 @@ export function SnapTradeConnectionActions({ connectionId }: { connectionId: str
   const [error, setError] = useState<string | null>(null);
 
   async function run(action: "sync" | "unlink") {
-    if (action === "unlink" && !window.confirm("Unlink this SnapTrade brokerage connection?")) {
+    if (
+      action === "unlink" &&
+      !window.confirm(
+        "Unlink this brokerage? This permanently deletes its accounts, holdings, activity and " +
+          "performance history, including any history you imported. This cannot be undone."
+      )
+    ) {
       return;
     }
 
