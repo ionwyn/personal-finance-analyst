@@ -1,0 +1,79 @@
+---
+title: Privacy and security
+category: Your data
+order: 5
+summary: What is stored, what leaves the app and what it can never do.
+routes:
+covers: src/lib/security/, src/lib/experiments/, src/lib/telemetry/, src/components/telemetry/, src/app/api/telemetry/, src/proxy.ts, src/lib/auth.ts, src/lib/tenant.ts, src/lib/access/, src/lib/behaviour/, src/components/features/behaviour/, src/app/admin/, src/app/(legal)/
+---
+
+## What the app can't do
+
+It can't move money, trade, change your accounts or see your bank password. Access through Plaid and SnapTrade is for reading.
+
+## Where your data is kept
+
+In the app's own database. Bank access keys are encrypted before they're stored. The demo is a separate workspace with sample data.
+
+## Who can see it
+
+Signing in takes a GitHub account with an email address that the owner has approved and GitHub has verified. People listed in the app's `ADMIN_EMAILS` setting share the owner's workspace, which suits a partner. Anyone added on the **Team** page gets their own empty workspace. They can't see the owner's finances, and the owner can't see theirs in the app.
+
+The Team page is under **Admin**, which only appears for people with a role that opens it:
+
+| Role    | Can do                                                                                  |
+| ------- | --------------------------------------------------------------------------------------- |
+| Member  | Use the app in their own workspace                                                      |
+| Analyst | Also open Admin and see how the app is used, with groups of under 5 people hidden       |
+| Admin   | Also see small groups, run experiments, and add, change and remove members and analysts |
+| Owner   | Also add, change and remove admins and other owners                                     |
+
+Removing someone signs them out straight away, but keeps their workspace's data. Every change is listed on the Team page. Whoever runs the app can still reach its database directly.
+
+## What leaves it
+
+The services listed in [Where data comes from](data-sources) receive what they need to answer. The assistant sends nothing out unless you choose the cloud model.
+
+## Usage tracking
+
+The app can record how you use it, to help improve it. **It's off until you turn it on.** Each person decides for themselves, even when two people share a workspace.
+
+You're asked once, at the top of the page. To change your mind, go to **Settings → Data & Account → Usage tracking**. There you can also:
+
+- See exactly what's recorded, and who receives it
+- Download your records, along with each choice you made
+- Delete them
+
+**What it records:**
+
+- **Pages:** the kind of page you open, how long you actively use it, roughly how far you scroll, and how fast it loads.
+- **Features:** which buttons and panels you use or see, such as "Add a category cap", and whether you finish a form or leave it.
+- **Problems:** errors, and clicks where nothing happens.
+- **Device:** whether you're on a phone, a tablet or a computer.
+- **Versions:** which version you saw, while the app is trying two versions of something.
+
+It never records amounts, merchants, holdings, account names or anything you type, and it never records your screen. Your records carry a random ID, not your name or email. Nothing is saved on your device: closing the tab forgets anything that hasn't been sent.
+
+**What it's for:** improving the app. That can include showing some people a new version of something, such as ideas in the savings goal form, to see whether it works better. It can also include suggesting a feature you haven't used, which you'd see on the [dashboard](dashboard#new-to-you). If tracking is off, you get no such tips, and you keep the usual version of everything else until a new one is ready for everyone.
+
+**Where it goes:** the app's own database, for 180 days. If the person running the app has set up its analytics system, a copy goes there too, for the same time and under the same random ID. On Vercel, which hosts the app, Vercel's page view and speed tools receive page types too. The person running the app can also send a copy to PostHog.
+
+**Who looks at it:** people with a role that opens Admin, on the **Behaviour** pages. These show totals: how many people use something or are here right now, where they stop, whether they come back, and how many may stop coming. They never show one person's records, a name or an email address. They also have a mode with made-up people, for testing.
+
+**Turning it off** stops it at once in every tab of the browser you're using. A tab open on another device stops the next time it tries to send something.
+
+**Deleting** removes your records and gives you a new random ID. Records in the app's analytics system are deleted the next time the app reaches it, usually within a minute and at most a day later if it's running. What it knows about who is here now is forgotten after 30 quiet minutes, messages still in its queue expire within 7 days, and daily totals with no IDs in them are kept. Copies already sent to Vercel or PostHog stay there, but nothing links them to you any more. Records from before December 2026 were kept for the whole workspace, so deleting removes those for everyone who shares it.
+
+If the app starts to record something new, tracking stops until you agree again. Pages you can open without signing in, and the demo, don't record anything.
+
+## Habits
+
+The [Habits](habits) page can note how you invest and keep a journal of your decisions. It's separate from usage tracking, off until you turn it on, and shown to nobody but you. It isn't sent to the analytics system, Vercel's page view tools or PostHog.
+
+Like everything else here, it's kept in the app's database, which whoever runs the app can reach directly.
+
+## Taking your data with you
+
+**Settings → Data & Account** exports transactions as CSV and other data as JSON. [Habits](habits) has its own download, because others may share your workspace.
+
+See also the [privacy policy](/privacy) and [security overview](/security).

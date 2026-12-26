@@ -1,0 +1,39 @@
+# Added to ../compose.yml when the platform runs on a server of its own: a way in from
+# the internet, and containers that come back after a restart. install.sh sets it up.
+
+x-always: &always
+  restart: unless-stopped
+  # Keeps the newest logs only. Docker's usual setting never throws any away.
+  logging: { driver: local }
+
+services:
+  # The only part the internet can reach. Handles HTTPS and gets its own certificates.
+  caddy:
+    <<: *always
+    image: caddy:2.11.9-alpine
+    environment:
+      TELEMETRY_DOMAIN: ${TELEMETRY_DOMAIN:?run server/install.sh}
+    ports: ["${TELEMETRY_HTTPS_PORT:-443}:443/tcp"]
+    volumes:
+      - ./server/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    read_only: true
+    tmpfs: ["/config"]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    cpus: 0.5
+    depends_on:
+      gateway: { condition: service_healthy }
+
+  redpanda: *always
+  clickhouse: *always
+  valkey: *always
+  gateway: *always
+  sink: *always
+  flink: *always
+  flink-worker: *always
+
+volumes:
+  caddy-data:

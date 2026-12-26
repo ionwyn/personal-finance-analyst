@@ -1,0 +1,41 @@
+---
+title: What this app does
+category: Start here
+order: 1
+summary: A private, read-only dashboard for your bank accounts and investments.
+routes:
+covers: src/app/app/layout.tsx
+---
+
+WYN Financial brings your bank accounts, credit cards and investment accounts into one place, then helps you see where money went and what's coming.
+
+It is **read-only**. It can't move money, pay a bill or place a trade.
+
+## What you can do
+
+| I want to…                                           | Go to                                  |
+| ---------------------------------------------------- | -------------------------------------- |
+| See where I stand today                              | [Dashboard](dashboard)                 |
+| Find a purchase                                      | [Transactions](transactions)           |
+| Know where my money goes                             | [Spending Insight](spending-insight)   |
+| Know what's safe to set aside before payday          | [Pay Cycles](pay-cycles)               |
+| Keep a category under control, or save for something | [Budgets and goals](budgets-and-goals) |
+| See whether I'll run short, or pay off a card        | [Planning](planning)                   |
+| Follow my investments                                | [Portfolio](portfolio)                 |
+| Ask a question in plain words                        | [Assistant](assistant)                 |
+
+## Where the information comes from
+
+- **Banks and cards:** [Plaid](https://plaid.com).
+- **Investment accounts:** [SnapTrade](https://snaptrade.com).
+- **Prices, company facts and economic figures:** public market sources, listed in [Where data comes from](data-sources).
+
+Brokerages can be linked only in the owner's workspace. See [Accounts](accounts).
+
+## The first time you sign in
+
+A card at the top asks whether the app may record how you use it. It's off unless you say yes, and it won't ask again if you say no. [Privacy and security](privacy-and-security) explains what would be recorded.
+
+## The demo
+
+The public demo shows made-up accounts and can't be changed. Buttons that would edit something are hidden or do nothing there.

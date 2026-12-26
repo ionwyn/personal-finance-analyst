@@ -63,6 +63,25 @@ enum BrokerLedgerReconciliationStatus {
   CONFLICT
 }
 
+enum AccessRole {
+  MEMBER
+  ANALYST
+  ADMIN
+  OWNER
+}
+
+enum AccessAuditAction {
+  GRANTED
+  ROLE_CHANGED
+  REVOKED
+}
+
+enum TelemetryConsentAction {
+  ENABLED
+  DISABLED
+  ERASED
+}
+
 model Tenant {
   id        String     @id @default(cuid())
   slug      String     @unique
@@ -123,7 +142,41 @@ model User {
   sessions   Session[]
   plaidItems PlaidItem[]
 
+  telemetryIdentity TelemetryIdentity?
+  telemetryConsents TelemetryConsentLog[]
+
+  habitTracking HabitTracking?
+  habitPeriods  HabitPeriod[]
+  habitEvents   HabitEvent[]
+  decisionNotes DecisionNote[]
+
   @@index([tenantId])
+}
+
+// Someone allowed to sign in, and what they may open beyond their own workspace.
+// The owner and the people in ADMIN_EMAILS come from the environment instead, so
+// a mistake here can't lock them out. Emails are stored in lower case.
+model AccessGrant {
+  id        String     @id @default(cuid())
+  email     String     @unique
+  role      AccessRole
+  invitedBy String
+  revokedAt DateTime?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+// Every change to who has access. Rows are only ever added.
+model AccessAudit {
+  id          String            @id @default(cuid())
+  action      AccessAuditAction
+  actorEmail  String
+  targetEmail String
+  fromRole    AccessRole?
+  toRole      AccessRole?
+  createdAt   DateTime          @default(now())
+
+  @@index([createdAt])
 }
 
 model Account {
@@ -939,8 +992,6 @@ model UserSettings {
   budgetWarnPct           Int       @default(85)
   budgetAlarmPct          Int       @default(100)
   budgetRollForward       Boolean   @default(false)
-  // Lets the app record which screens get used, in this database only.
-  usageAnalytics          Boolean   @default(true)
   createdAt               DateTime  @default(now())
   updatedAt               DateTime  @updatedAt
 
@@ -1005,17 +1056,119 @@ model InsightDismissal {
 // search text are never recorded.
 
 model UsageEvent {
-  id        String   @id @default(cuid())
-  tenantId  String
-  name      String
-  path      String?
-  props     Json?
-  sessionId String
-  createdAt DateTime @default(now())
+  // Made in the browser, so an event sent twice is stored once.
+  id          String    @id @default(cuid())
+  tenantId    String
+  // Null only on events from before tracking became opt-in, when they were
+  // recorded for the whole workspace and can't be tied to a person.
+  actorId     String?
+  name        String
+  path        String?
+  props       Json?
+  sessionId   String
+  // Shape of the event: 1 had none of the four fields below.
+  version     Int       @default(1)
+  // Order within the session.
+  seq         Int?
+  // When it happened, by the server's clock. createdAt is when it arrived.
+  occurredAt  DateTime  @default(now())
+  device      String?
+  createdAt   DateTime  @default(now())
+  // When the event platform confirmed it has this event. Null means still to send.
+  forwardedAt DateTime?
 
-  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  actor  TelemetryIdentity? @relation(fields: [actorId], references: [actorId], onDelete: Cascade)
 
   @@index([tenantId, createdAt])
+  @@index([forwardedAt, createdAt])
+  @@index([actorId, occurredAt])
+}
+
+// Whether one person agreed to usage tracking. No row means they were never
+// asked, which counts as no. `actorId` is the only name their events carry, and
+// this row is the only link from it back to them.
+model TelemetryIdentity {
+  userId        String    @id
+  actorId       String    @unique @default(uuid())
+  enabled       Boolean   @default(false)
+  // What they were told when they decided (POLICY_VERSION in lib/telemetry/contract/events.ts).
+  policyVersion Int
+  // When they asked not to see tips. Turning tracking off clears it.
+  tipsOffAt     DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  events UsageEvent[]
+}
+
+// Every decision about tracking. Rows are only ever added. It never holds an
+// actorId, or erasing someone's data would leave the old one behind here.
+model TelemetryConsentLog {
+  id            String                 @id @default(cuid())
+  userId        String
+  action        TelemetryConsentAction
+  policyVersion Int
+  // Where they decided: "settings" or "invitation".
+  source        String
+  createdAt     DateTime               @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+// Old ids whose copies the event platform still has to delete. By now nothing says
+// whose they were. The row goes once the platform confirms.
+model TelemetryErasure {
+  actorId   String   @id
+  createdAt DateTime @default(now())
+}
+
+enum ExperimentStatus {
+  // Everyone gets the usual version.
+  OFF
+  // Half of those taking part get the new one.
+  RUNNING
+  // Everyone gets the new one.
+  ON
+}
+
+// Whether an experiment is running. What it changes is in
+// lib/telemetry/contract/experiments.ts. No row means it was never started.
+model Experiment {
+  id        String           @id
+  status    ExperimentStatus @default(OFF)
+  // Goes up with every start, so that results never mix two runs.
+  run       Int              @default(0)
+  // Percentage of the people with usage tracking on who take part.
+  share     Int              @default(100)
+  startedAt DateTime?
+  // When this run ended, by stopping it or giving everyone the new version.
+  endedAt   DateTime?
+  changedBy String
+  updatedAt DateTime         @updatedAt
+}
+
+// How to choose which part of the app a tip suggests (lib/telemetry/tips.ts). The event
+// platform works it out, and the app keeps a copy so that tips don't wait for it.
+model ToolModel {
+  // Always "live": there is only one.
+  id          String     @id @default("live")
+  method      ToolMethod
+  // For each tool, what every input counts for. See lib/telemetry/contract/tools.ts.
+  weights     Json
+  // People times days it was worked out from.
+  learnedFrom Int
+  updatedAt   DateTime   @updatedAt
+}
+
+enum ToolMethod {
+  // From what each person uses.
+  MODEL
+  // What people start to use most, the same for everyone.
+  POPULARITY
 }
 
 // ─── Market data cache (provider-neutral) ─────────────────────────────────
@@ -1362,4 +1515,90 @@ model ValafiPortfolio {
   registeredAt DateTime @default(now())
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+// ─── Habits ───────────────────────────────────────────────────────────────
+// What someone wants to learn about themselves. It belongs to one person, never to the
+// workspace, and is never sent anywhere: usage tracking and the admin pages may not even
+// import the code that reads it (see eslint.config.mjs).
+
+model HabitTracking {
+  userId String    @id
+  // On since then. Null means off.
+  since  DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// The earlier times it was on. Without them, weeks when it was off would look like
+// weeks when nothing was done.
+model HabitPeriod {
+  id        String   @id @default(cuid())
+  userId    String
+  startedAt DateTime
+  endedAt   DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, startedAt])
+}
+
+model HabitEvent {
+  id         String         @id @default(cuid())
+  userId     String
+  kind       HabitEventKind
+  // Not for PORTFOLIO_CHECK. Without the exchange, as in BrokerLedgerEntry.symbolNorm.
+  symbol     String?
+  // Only for RESEARCH: time spent on the page, not time it was open.
+  seconds    Int?
+  occurredAt DateTime       @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, occurredAt])
+}
+
+enum HabitEventKind {
+  PORTFOLIO_CHECK
+  RESEARCH
+  WATCH_ADDED
+  WATCH_REMOVED
+}
+
+// A decision someone wrote down, and how it turned out.
+model DecisionNote {
+  id         String           @id @default(cuid())
+  userId     String
+  action     DecisionAction
+  symbol     String?
+  reason     String           @db.Text
+  sureness   DecisionSureness
+  reviewOn   DateTime         @db.Date
+  createdAt  DateTime         @default(now())
+  // Filled in when they look back at it.
+  verdict    DecisionVerdict?
+  lesson     String?          @db.Text
+  reviewedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+enum DecisionAction {
+  BUY
+  SELL
+  WAIT
+}
+
+enum DecisionSureness {
+  GUESS
+  FAIRLY
+  VERY
+}
+
+enum DecisionVerdict {
+  RIGHT
+  WRONG
+  UNCLEAR
 }

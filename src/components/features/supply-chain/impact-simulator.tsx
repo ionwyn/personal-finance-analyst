@@ -83,7 +83,13 @@ export function ImpactSimulator({
             className={styles.slider}
           />
         </label>
-        <button type="button" className={styles.runBtn} onClick={() => run(false)} disabled={busy}>
+        <button
+          type="button"
+          className={styles.runBtn}
+          data-track="supply-chain.simulate"
+          onClick={() => run(false)}
+          disabled={busy}
+        >
           <Play size={12} />
           {busy ? "Running…" : "Run cascade"}
         </button>

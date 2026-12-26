@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { parseJson, requireUserTenant } from "@/lib/http";
+import { parseJson, requireBrokerageTenant } from "@/lib/http";
 import { setLogContext, withRequestLogging } from "@/lib/logger";
 import { validateRequestOrigin } from "@/lib/origin";
 import { rateLimitRequest } from "@/lib/rate-limit";
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
       const invalidOrigin = validateRequestOrigin(request);
       if (invalidOrigin) return invalidOrigin;
 
-      const auth = await requireUserTenant();
+      const auth = await requireBrokerageTenant();
       if ("error" in auth) return auth.error;
 
       setLogContext({ tenantId: auth.tenant.id });

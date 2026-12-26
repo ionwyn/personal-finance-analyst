@@ -178,6 +178,7 @@ export function DiscoveryPanel({ candidates }: { candidates: DiscoveryCandidate[
                         label="Confirm as recurring expense"
                         variant="default"
                         disabled={isBusy}
+                        data-track="cycle.confirm-bill"
                         onClick={() => confirm(c)}
                         title="Confirm as recurring expense"
                         style={{ marginRight: 4 }}

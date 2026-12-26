@@ -16,10 +16,10 @@ export default function PrivacyPage() {
         <h1>Privacy Policy</h1>
         <div className={styles.meta}>
           <span>
-            Effective <strong>22 December 2026</strong>
+            Effective <strong>25 December 2026</strong>
           </span>
           <span>
-            Last updated <strong>16 May 2026</strong>
+            Last updated <strong>25 December 2026</strong>
           </span>
         </div>
       </header>
@@ -81,6 +81,26 @@ export default function PrivacyPage() {
           as synchronisation timestamps, record counts, connection status, and error codes returned
           by our providers.
         </p>
+
+        <h3>Usage data, only if you agree</h3>
+        <p>
+          We record how you use the app only after you turn this on yourself. It is off by default,
+          and it is a separate choice for each person, including people who share a workspace. If
+          you agree, we record which pages and features you use, when and for how long, how quickly
+          pages load, where something goes wrong, and whether you use a phone, tablet, or computer.
+          Settings lists every item. These records never include amounts, merchants, account names,
+          holdings, search text, or anything you ask the assistant, and we never record your screen.
+          They carry a random identifier instead of your name or email.
+        </p>
+
+        <h3>Your own habits, only if you turn them on</h3>
+        <p>
+          The Habits page is a separate choice, also off by default. If you turn it on, we store
+          when you open your portfolio, which securities you read about and for how long, your
+          watchlist changes, and the decisions you write down. The app shows this to you alone. It
+          is never part of usage data and is not sent to any other company beyond those that host
+          the app.
+        </p>
       </section>
 
       <section className={styles.section}>
@@ -125,6 +145,11 @@ export default function PrivacyPage() {
           <li>Calculate analytics such as net worth trends and category breakdowns</li>
           <li>Keep connected accounts synchronised on a scheduled and on-demand basis</li>
           <li>Diagnose connection failures and maintain the reliability of the service</li>
+          <li>
+            Improve features and page speed, using usage data from people who agreed to it. That
+            includes showing some of them a new version of something, to see whether it works better
+          </li>
+          <li>Suggest features you haven&rsquo;t used, if you agreed to usage tracking</li>
         </ul>
         <p>
           We do not sell or rent your personal or financial data, and we do not use it for
@@ -159,6 +184,11 @@ export default function PrivacyPage() {
           <li>
             <strong>Infrastructure providers</strong> — hosting and database services that operate
             the application on our behalf under confidentiality obligations
+          </li>
+          <li>
+            <strong>Usage analytics providers</strong> — only if you agreed to usage tracking, and
+            without your name or email: Vercel, which hosts the app, and PostHog where it is
+            enabled. Settings names the ones in use
           </li>
           <li>
             <strong>Legal compliance</strong> — where disclosure is required by applicable law,
@@ -200,15 +230,17 @@ export default function PrivacyPage() {
           We use an essential session cookie to keep you signed in after authentication, and a
           second cookie that holds your browser&rsquo;s timezone, so that &ldquo;today&rdquo; is
           today where you are. We do not use advertising or third-party tracking cookies, and we do
-          not run analytics that profile your activity across other sites.
+          not run analytics that profile your activity across other sites. Pages you can open
+          without signing in load no analytics at all.
         </p>
         <p>
-          To learn which features are useful and how fast pages load, the app records page visits, a
-          short list of actions such as &ldquo;planning tab changed&rdquo;, and load times. These
-          records never include amounts, merchants, account names, holdings, search text, or
-          anything you ask the assistant. They are kept in the same database as the rest of your
-          workspace for 180 days. You can see them, delete them, or turn them off under Settings
-          &rarr; Data.
+          If you agreed to usage tracking, those records are kept in the same database as your
+          workspace, and in our own analytics system where one is running, for 180 days. Under
+          Settings &rarr; Data &amp; Account you can see them, download them, delete them, or turn
+          tracking off at any time. Deleting covers both places, although daily totals that identify
+          nobody are kept. It also replaces your random identifier, so copies already held by an
+          analytics provider can no longer be matched to you. If we start to record something new,
+          tracking stops until you agree again.
         </p>
       </section>
 

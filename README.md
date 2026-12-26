@@ -10,18 +10,14 @@ The app syncs read-only banking data through Plaid and brokerage data through Sn
 
 <img width="2940" height="1550" alt="Screenshot 2026-05-19 at 10-16-15 WYN Financial Ltd  — Read-only finance terminal" src="https://github.com/user-attachments/assets/b21c7cfb-6e12-41ad-8f9d-d6cc6589e9c7" />
 
-## Features
+## Documentation
 
-- Plaid banking connection for Canadian transaction and balance data
-- SnapTrade brokerage connection for investment accounts, holdings, cash balances, and CAD-equivalent portfolio value
-- Dashboard with net worth, cashflow, recent transactions, category spend, and investment summary
-- Transactions view with search, date/category/account filters, CSV export, and transfer/savings/settlement exclusions
-- Spending Insight view for MTD/YTD category analysis
-- Biweekly pay-cycle tracking with recurring expense accruals and safe-to-sweep suggestions
-- Settings for paycheck anchors, employer patterns, recurring expenses, savings destinations, and settlement patterns
-- Public demo tenant seeded from local mock data
-- GitHub OAuth for private access, with optional email allowlist
-- Prometheus-style metrics, health checks, and Vercel cron sync jobs
+What each feature does, how its figures are worked out and where the data comes from is at
+**`/docs`** in the running app (also under **Other → Docs** in the menu). The pages are written in
+[`docs/guide`](docs/guide).
+
+In short: banking through Plaid, investments through SnapTrade, spending analysis, pay cycles,
+budgets, forecasts, a calendar, market research and an assistant, with a public demo on made-up data.
 
 ## Tech Stack
 
@@ -121,7 +117,8 @@ Auth:
 ```env
 GITHUB_ID=""
 GITHUB_SECRET=""
-ADMIN_EMAILS="you@example.com"
+ADMIN_EMAILS="you@example.com"   # You, and anyone who shares your workspace
+OWNER_EMAIL=""                   # Only needed when ADMIN_EMAILS lists several people
 ```
 
 Plaid:
@@ -162,7 +159,9 @@ npm run token-key:rotate -- --execute
 The rotation script re-encrypts `PlaidItem.accessTokenEncrypted` rows in Postgres and prints a new
 `SNAPTRADE_USER_SECRET_ENCRYPTED="..."` value to paste into `.env`. It never prints plaintext tokens.
 
-`ADMIN_EMAILS` is required: with an empty list, nobody can sign in.
+`ADMIN_EMAILS` is required: with an empty list, nobody can sign in. **Everyone on it sees your
+finances.** To add a teammate or another user, use Admin → Team in the app instead: they get their own
+empty workspace. Roles are defined in `src/lib/access/permissions.ts`.
 
 Optional:
 
@@ -175,18 +174,9 @@ BACKUP_PASSPHRASE=""             # Needed for npm run db:backup
 OTEL_EXPORTER_OTLP_ENDPOINT=""   # Turns on tracing
 OTEL_TRACES_SAMPLER_ARG="1"
 POSTHOG_KEY=""                   # Also send usage events to PostHog
+TELEMETRY_GATEWAY_URL=""         # Also send usage events to services/telemetry
+TELEMETRY_GATEWAY_KEY=""         # Made by npm run telemetry:up, or on its server
 ```
-
-## Planning, Recap and "For you"
-
-- **Planning** (`/app/plan`): a 30–90 day chequing forecast with a "can I afford it?" check, a debt
-  payoff comparison, and a long-term projection. Everything is an estimate from your own data, and
-  each page lists what it assumed.
-- **Monthly Recap** (`/app/recap`): a spending calendar, no-spend days and streaks, and what changed.
-- **For you** (dashboard): possible double charges, price increases, budgets running hot, a low
-  balance ahead, failing connections, and good news. Hidden items stay hidden.
-
-The forecast is only as good as its inputs: set your payday and confirm your regular bills first.
 
 ## Observability
 
@@ -201,8 +191,32 @@ Open `http://localhost:3001` and choose Explore → Tempo. Traces cover page loa
 database queries, syncs, and each step of an assistant answer. Amounts, merchants, search text and
 tokens are removed before anything leaves the app. Log lines carry the matching `trace_id`.
 
-Usage analytics (which pages and features get used, and page speed) go to your own `UsageEvent`
-table for 180 days. View, clear or turn them off in Settings → Data.
+Usage tracking (which pages and features get used, where people get stuck, and page speed) is **off until each person turns
+it on**, in Settings → Data & Account or the one-time invitation. The same switch controls Vercel Analytics,
+Speed Insights and PostHog. Events go to `UsageEvent` for 180 days under a random `actorId`; only
+`TelemetryIdentity` links that to a person, and "Delete" replaces it. When you record something new, or
+share it with someone new, raise `POLICY_VERSION` in `src/lib/telemetry/contract/events.ts`: everyone is then
+asked again.
+
+**The event platform** in `services/telemetry` is optional. It queues those events in Redpanda, which speaks Kafka's
+protocol, and stores them in ClickHouse, so that questions about millions of them stay quick. It used about 350 MB of
+memory with 350,000 events, and is limited to 3 GB. `npm run telemetry:up` starts it, and its
+[README](services/telemetry/README.md) explains the rest. Without it, events simply stay in Postgres. It can also
+[run on a server of its own](services/telemetry/server/README.md), such as Oracle's free one.
+
+`npm run telemetry:up -- --live` adds Flink, which works on events while they arrive: it joins tabs into visits, notices
+when a page suddenly gets worse, and keeps track of who is here now. It needs about 1.5 GB more, and is limited to 2.8 GB.
+
+**Admin → Behaviour** shows what those events say: who comes back, which features get used, where people drop out of a
+flow, which pages annoy them, and what is going on right now. It needs the event platform and a role that opens Admin.
+Switch it to **Simulated** to look around with made-up people. **Experiments** there shows half the people with tracking
+on a new version of something, and says whether it helped. `src/lib/telemetry/contract/experiments.ts` describes them.
+**What to do next** turns the other pages into a list of things to fix, estimates how many people may stop coming, and
+works out which part of the app to suggest to whom. Both models are tested on two weeks they haven't seen, next to a
+simple guess, and tips only use one that does better.
+
+**Habits** (`/app/habits`) is the opposite of all that: notes about how you invest that only you can see. They stay in
+Postgres, and lint rules stop the usage code and the habits code from importing each other.
 
 ## Backups
 
@@ -226,6 +240,7 @@ npm run lint:fix         # ESLint autofix
 npm run format           # Prettier write
 npm run format:check     # Prettier check
 npm run typecheck        # TypeScript check
+npm run docs:check       # Were the guides updated with the code? (compares to origin/main)
 npm test                 # Vitest test suite
 npm run test:watch       # Vitest watch mode
 npm run test:db          # Money totals against a real database (set TEST_DATABASE_URL)
@@ -259,20 +274,7 @@ npm run eval:assistant-live:budget # Budget-only live assistant evals
 Assistant live evals are opt-in because they require local Ollama, a reachable
 database, and a `personal` tenant with data. They are not part of `npm test`.
 
-## Application Routes
-
-- `/` - marketing/sign-in landing page
-- `/signin` - GitHub OAuth sign-in
-- `/app` - main dashboard
-- `/app/accounts` - Plaid and SnapTrade account status
-- `/app/transactions` - searchable transaction table
-- `/app/spending-insight` - MTD/YTD category spend analysis
-- `/app/investments` - portfolio holdings and allocation
-- `/app/cycles` - current pay cycle and safe-to-sweep view
-- `/app/cycles/history` - historical pay cycles
-- `/app/settings` - private configuration for cycle rules and patterns
-
-Legal/static pages are available at `/privacy`, `/terms`, `/security`, and `/contact`.
+Legal pages are available at `/privacy`, `/terms`, `/security`, and `/contact`.
 
 ## Sync Jobs and APIs
 
@@ -300,7 +302,10 @@ or:
 x-cron-secret: $CRON_SECRET
 ```
 
-Vercel cron runs Plaid every 6 hours on the hour and SnapTrade every 6 hours at minute 30.
+Vercel cron runs Plaid daily at 09:00 UTC and SnapTrade daily at 09:30 UTC.
+
+On the demo deployment those two do nothing, and `/api/jobs/demo-seed` (daily at 08:00 UTC) rebuilds
+the sample data. It needs `DEPLOYMENT_MODE=demo` and `CRON_SECRET`, and does nothing elsewhere.
 
 Health and metrics:
 
@@ -315,9 +320,13 @@ Health and metrics:
 Core tenant-scoped tables include:
 
 - `Tenant`, `User`, `Account`, `Session` for tenancy and auth
+- `AccessGrant`, `AccessAudit` for who may sign in, their role, and a record of changes
 - `PlaidItem`, `PlaidAccount`, `PlaidTransaction`, `BalanceSnapshot`, `SyncRun`
 - `SnapTradeConnection`, `SnapTradeAccount`, `SnapTradePosition`, `SnapTradeCashBalance`, `SnapTradeSyncRun`
-- `Debt`, `FinancialPlan`, `InsightDismissal`, `UsageEvent`
+- `Debt`, `FinancialPlan`, `InsightDismissal`
+- `UsageEvent`, `TelemetryIdentity`, `TelemetryConsentLog` for usage tracking and who agreed to it
+- `Experiment` for which experiments are running
+- `TelemetryErasure` for deletions the event platform still has to carry out
 - `PayCycle`, `RecurringExpense`, `SavingsDestination`, `SettlementPattern`, `UserSettings`
 
 Plaid access tokens and optional SnapTrade user secrets are encrypted with AES-256-GCM.
@@ -328,7 +337,7 @@ Legacy payloads use `TOKEN_ENCRYPTION_KEY`; keyed payloads use `TOKEN_ENCRYPTION
 
 - The demo seed uses local mock data, not a live Plaid sandbox item.
 - Plaid transaction amounts follow Plaid convention: positive values are outflows, negative values are inflows.
-- Private users are assigned to the shared `personal` tenant.
+- People in `ADMIN_EMAILS` share the `personal` tenant. Everyone added in Admin → Team gets their own.
 - Unauthenticated users resolve to the `demo` tenant when it exists.
 - Pay-cycle classification runs during Plaid sync and can be backfilled with `npm run backfill:cycles`.
 - Production must not run with `PLAID_VERIFY_WEBHOOKS=false`.

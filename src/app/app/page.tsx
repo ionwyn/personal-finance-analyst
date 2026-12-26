@@ -1,15 +1,28 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { ExperimentSeen } from "@/components/telemetry/experiments";
 import { DashboardView } from "@/components/features/dashboard/dashboard-view";
+import { ToolTip } from "@/components/features/dashboard/tool-tip";
 import { ForYou, ForYouFallback } from "@/components/features/insights/for-you";
 import { getDashboardData } from "@/lib/analytics";
+import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { getSessionTenant } from "@/lib/session";
 import { landingPath } from "@/lib/settings/landing";
+import { getTip } from "@/lib/telemetry/tips";
 import { inVisitorZone } from "@/lib/visitor-zone";
 
 export const dynamic = "force-dynamic";
+
+/** Loaded with the dashboard rather than after it, so that nothing jumps when it appears. */
+async function findTip(userId: string) {
+  return getTip(userId).catch((error: unknown) => {
+    // A nice-to-have: log it and leave the dashboard alone.
+    logger.error({ err: error }, "no tip");
+    return null;
+  });
+}
 
 export default async function AppPage({
   searchParams,
@@ -30,19 +43,28 @@ export default async function AppPage({
     if (target) redirect(target);
   }
 
-  const data = await inVisitorZone(() => getDashboardData(tenantSlug));
+  const [data, tip] = await Promise.all([
+    inVisitorZone(() => getDashboardData(tenantSlug)),
+    !isDemo && session?.user?.id ? findTip(session.user.id) : null,
+  ]);
 
   return (
-    <DashboardView
-      data={data}
-      mode={isDemo ? "demo" : "private"}
-      feed={
-        tenantId ? (
-          <Suspense fallback={<ForYouFallback />}>
-            <ForYou tenantId={tenantId} canDismiss={!isDemo} />
-          </Suspense>
-        ) : null
-      }
-    />
+    <>
+      <ExperimentSeen id="same-twice" />
+      <DashboardView
+        data={data}
+        mode={isDemo ? "demo" : "private"}
+        feed={
+          tenantId ? (
+            <>
+              {tip ? <ToolTip tool={tip} /> : null}
+              <Suspense fallback={<ForYouFallback />}>
+                <ForYou tenantId={tenantId} canDismiss={!isDemo} />
+              </Suspense>
+            </>
+          ) : null
+        }
+      />
+    </>
   );
 }

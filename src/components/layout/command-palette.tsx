@@ -22,7 +22,13 @@ import { MIN_QUERY_LENGTH, searchResultsHref, type GlobalSearchResult } from "@/
 import type { SyncTargets } from "@/lib/sync/health";
 import { track } from "@/lib/telemetry/client";
 
-import { OPEN_PALETTE_EVENT, TOGGLE_SIDEBAR_EVENT, goHint, navEntriesFor } from "./nav-items";
+import {
+  OPEN_PALETTE_EVENT,
+  TOGGLE_SIDEBAR_EVENT,
+  goHint,
+  navEntriesFor,
+  type NavAudience,
+} from "./nav-items";
 import styles from "./command-palette.module.scss";
 
 // Matches the `sm` breakpoint: below it the mobile shell is active and the
@@ -52,11 +58,9 @@ function matches(item: { label: string; keywords?: string }, q: string) {
 
 export function CommandPalette({
   mode,
+  isStaff,
   syncTargets,
-}: {
-  mode: "private" | "demo";
-  syncTargets?: SyncTargets;
-}) {
+}: NavAudience & { syncTargets?: SyncTargets }) {
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
   const modKey = useModKeyLabel();
@@ -170,7 +174,7 @@ export function CommandPalette({
   }, [syncTargets, router]);
 
   const commands = useMemo<PaletteItem[]>(() => {
-    const nav: PaletteItem[] = navEntriesFor(mode).map((entry) => {
+    const nav: PaletteItem[] = navEntriesFor({ mode, isStaff }).map((entry) => {
       const Icon = entry.icon;
       return {
         id: `nav:${entry.key}`,
@@ -235,7 +239,7 @@ export function CommandPalette({
     }
 
     return [...actions, ...nav, ...settings];
-  }, [mode, resolvedTheme, setTheme, close, go, syncAll, syncTargets]);
+  }, [mode, isStaff, resolvedTheme, setTheme, close, go, syncAll, syncTargets]);
 
   const items = useMemo<PaletteItem[]>(() => {
     if (!trimmed) return commands;

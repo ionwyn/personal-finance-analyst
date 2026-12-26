@@ -1,0 +1,187 @@
+# The event platform: collect, queue, store. Nothing here starts by itself, and every
+# part has a memory and CPU limit. See README.md in this folder.
+name: finance-telemetry
+
+x-service: &service
+  image: finance-telemetry
+  # Built below, once. Building it for each service at the same time can fail.
+  pull_policy: never
+  # Comes back after a crash, but not when Docker starts.
+  restart: on-failure:10
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  # Holds events until they are stored. Speaks Kafka's protocol.
+  redpanda:
+    image: redpandadata/redpanda:v26.3.2
+    command:
+      - redpanda
+      - start
+      - --smp=1
+      - --memory=512M
+      - --reserve-memory=0M
+      # Shares its machine with the rest, instead of having one to itself.
+      - --overprovisioned
+      - --lock-memory=false
+      - --check=false
+      # An event counts as received once it's on disk.
+      - --unsafe-bypass-fsync=false
+      - --kafka-addr=internal://0.0.0.0:9092
+      - --advertise-kafka-addr=internal://redpanda:9092
+      - --default-log-level=warn
+    volumes: ["redpanda-data:/var/lib/redpanda/data"]
+    mem_limit: 768m
+    cpus: 1
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health --exit-when-healthy"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+  # Stores events and answers questions about them.
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.9-alpine
+    environment:
+      CLICKHOUSE_SKIP_USER_SETUP: "1"
+      CLICKHOUSE_WRITER_PASSWORD: ${CLICKHOUSE_WRITER_PASSWORD:?run npm run telemetry:up}
+      CLICKHOUSE_READER_PASSWORD: ${CLICKHOUSE_READER_PASSWORD:?run npm run telemetry:up}
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./clickhouse/server.xml:/etc/clickhouse-server/config.d/telemetry.xml:ro
+      - ./clickhouse/users.xml:/etc/clickhouse-server/users.d/telemetry.xml:ro
+    ulimits:
+      nofile: { soft: 65536, hard: 65536 }
+    mem_limit: 1536m
+    cpus: 2
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8123/ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # What is true right now, kept in memory only. Speaks Redis's protocol.
+  valkey:
+    image: valkey/valkey:9.2-alpine
+    command:
+      ["valkey-server", "--save", "", "--maxmemory", "48mb", "--maxmemory-policy", "volatile-ttl"]
+    read_only: true
+    cap_drop: [ALL]
+    user: "999:1000"
+    mem_limit: 96m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Makes the topics and tables, then stops. Also builds the image the others share.
+  setup:
+    <<: *service
+    pull_policy: build
+    build:
+      context: ../..
+      dockerfile: services/telemetry/Dockerfile
+    command: ["node", "dist/setup.mjs"]
+    restart: "no"
+    environment: &stores
+      KAFKA_BROKERS: redpanda:9092
+      CLICKHOUSE_URL: http://clickhouse:8123
+      CLICKHOUSE_WRITER_PASSWORD: ${CLICKHOUSE_WRITER_PASSWORD:?}
+      VALKEY_URL: redis://valkey:6379
+    mem_limit: 256m
+    cpus: 0.5
+    depends_on:
+      redpanda: { condition: service_healthy }
+      clickhouse: { condition: service_healthy }
+
+  # The only part anything outside can reach.
+  gateway:
+    <<: *service
+    command: ["node", "dist/gateway.mjs"]
+    environment:
+      <<: *stores
+      CLICKHOUSE_READER_PASSWORD: ${CLICKHOUSE_READER_PASSWORD:?}
+      TELEMETRY_GATEWAY_KEY: ${TELEMETRY_GATEWAY_KEY:?run npm run telemetry:up}
+      TELEMETRY_SIMULATOR_KEY: ${TELEMETRY_SIMULATOR_KEY:-}
+      FLINK_URL: http://flink:8081
+    ports: ["127.0.0.1:${TELEMETRY_PORT:-8088}:8088"]
+    mem_limit: 384m
+    cpus: 1
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      valkey: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8088/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # Moves events from the queue into ClickHouse.
+  sink:
+    <<: *service
+    command: ["node", "dist/sink.mjs"]
+    environment: *stores
+    mem_limit: 384m
+    cpus: 1
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      valkey: { condition: service_healthy }
+
+  # Works on events while they arrive: visits, alerts and who is here now. Only runs with
+  # `npm run telemetry:up -- --live`. See flink/jobs.sql.
+  flink:
+    <<: &flink
+      profiles: [live]
+      image: finance-telemetry-flink
+      pull_policy: never
+      restart: on-failure:10
+      cap_drop: [ALL]
+      security_opt: ["no-new-privileges:true"]
+    pull_policy: build
+    build: ./flink
+    environment:
+      DATASETS: live sim
+      JOB_MANAGER_RPC_ADDRESS: flink
+      # The SQL client runs in here too, for a moment, when it hands in the jobs.
+      JVM_ARGS: -Xmx256m
+      FLINK_PROPERTIES: &flink-properties |
+        jobmanager.memory.process.size: 1024m
+        taskmanager.memory.process.size: 1200m
+        taskmanager.memory.managed.size: 192m
+        taskmanager.numberOfTaskSlots: 4
+        heartbeat.interval: 2000
+        heartbeat.timeout: 10000
+        restart-strategy.type: fixed-delay
+        restart-strategy.fixed-delay.attempts: 2147483647
+        restart-strategy.fixed-delay.delay: 2 s
+        web.submit.enable: false
+    volumes: ["flink-data:/data"]
+    mem_limit: 1500m
+    cpus: 2
+    depends_on:
+      setup: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/ready && curl -sf localhost:8081/overview"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+  flink-worker:
+    <<: *flink
+    command: ["/docker-entrypoint.sh", "taskmanager"]
+    environment:
+      JOB_MANAGER_RPC_ADDRESS: flink
+      FLINK_PROPERTIES: *flink-properties
+    volumes: ["flink-data:/data"]
+    mem_limit: 1300m
+    cpus: 2
+    depends_on:
+      setup: { condition: service_completed_successfully }
+
+volumes:
+  redpanda-data:
+  clickhouse-data:
+  flink-data:

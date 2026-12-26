@@ -78,6 +78,7 @@ export function PathView({ holdings }: { holdings: PickHolding[] }) {
           />
           <button
             type="submit"
+            data-track="supply-chain.path"
             className={styles.pickerBtn}
             disabled={busy || !a.trim() || !b.trim()}
           >

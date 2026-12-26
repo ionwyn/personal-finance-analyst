@@ -4,9 +4,11 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Plus, RefreshCw, Unlink } from "lucide-react";
 
+import { useBrokerageAllowed } from "@/components/layout/workspace-context";
 import { Button } from "@/components/ui";
 
 export function SnapTradeLinkButton({ compact = false }: { compact?: boolean }) {
+  const allowed = useBrokerageAllowed();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -25,10 +27,12 @@ export function SnapTradeLinkButton({ compact = false }: { compact?: boolean }) 
     }
   }
 
+  if (!allowed) return null;
   return (
     <>
       <Button
         variant="primary"
+        data-track="brokerage.link"
         onClick={start}
         disabled={busy}
         icon={busy ? <Loader2 size={12} className="spin" /> : <Plus size={12} />}
@@ -41,6 +45,7 @@ export function SnapTradeLinkButton({ compact = false }: { compact?: boolean }) 
 }
 
 export function SnapTradeSyncButton({ compact = false }: { compact?: boolean }) {
+  const allowed = useBrokerageAllowed();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -59,9 +64,11 @@ export function SnapTradeSyncButton({ compact = false }: { compact?: boolean }) 
     }
   }
 
+  if (!allowed) return null;
   return (
     <>
       <Button
+        data-track="brokerage.sync"
         onClick={sync}
         disabled={busy}
         icon={<RefreshCw size={compact ? 11 : 12} className={busy ? "spin" : undefined} />}
@@ -74,6 +81,7 @@ export function SnapTradeSyncButton({ compact = false }: { compact?: boolean }) 
 }
 
 export function SnapTradeConnectionActions({ connectionId }: { connectionId: string }) {
+  const allowed = useBrokerageAllowed();
   const router = useRouter();
   const [busyAction, setBusyAction] = useState<"sync" | "unlink" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -99,10 +107,12 @@ export function SnapTradeConnectionActions({ connectionId }: { connectionId: str
     }
   }
 
+  if (!allowed) return null;
   return (
     <>
       <Button
         size="sm"
+        data-track="brokerage.sync"
         onClick={() => run("sync")}
         disabled={Boolean(busyAction)}
         icon={<RefreshCw size={11} className={busyAction === "sync" ? "spin" : undefined} />}

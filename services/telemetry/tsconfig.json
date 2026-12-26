@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2024",
+    "lib": ["es2024"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "types": ["node"],
+    "paths": {
+      "@contract/*": ["../../src/lib/telemetry/contract/*"],
+      "zod": ["./node_modules/zod"]
+    }
+  },
+  "include": ["src", "vitest.config.ts"]
+}

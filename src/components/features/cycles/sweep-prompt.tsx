@@ -117,7 +117,7 @@ export function SweepPrompt({
           />
         </div>
         <div style={{ display: "flex", gap: 8 }}>
-          <Button disabled={busy || amount <= 0} onClick={confirm}>
+          <Button disabled={busy || amount <= 0} data-track="cycle.sweep" onClick={confirm}>
             Confirm sweep
           </Button>
           <Button variant="ghost" disabled={busy} onClick={skip}>

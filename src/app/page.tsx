@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const session = await getServerSession(authOptions);
-  if (session) redirect("/app");
+  if (session?.user) redirect("/app");
 
   return (
     <div className={styles.frame}>

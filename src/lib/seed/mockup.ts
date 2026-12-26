@@ -6,6 +6,10 @@ import {
   SyncRunStatus,
   SnapTradeConnectionStatus,
 } from "@prisma/client";
+import { appToday } from "../app-day";
+import { addUtcDays } from "../calendar/dates";
+import { generatePayCycles } from "../cycles/generate";
+import { reclassifyTenant } from "../cycles/reclassify";
 import { canonicalizeSnapTradeActivities } from "../investments/ledger-sync";
 import { prisma } from "../prisma";
 import { encryptToken } from "../security/token-crypto";
@@ -36,14 +40,15 @@ function encrypt(token: string): string {
   return encryptToken(token);
 }
 
-function getLastFriday(daysBack: number): Date {
-  const date = new Date();
-  date.setDate(date.getDate() - daysBack);
-  const day = date.getDay();
-  const diff = date.getDate() - day + (day === 5 ? 0 : day === 6 ? -1 : 5 - day - 7);
-  date.setDate(diff);
-  date.setHours(0, 0, 0, 0);
-  return date;
+// Paydays are every second Friday, counted from a fixed one so they don't move between runs.
+const A_PAYDAY = Date.UTC(2026, 0, 9);
+const PAY_INTERVAL_DAYS = 14;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function latestPayday(today: Date): Date {
+  const sinceFirst = Math.round((today.getTime() - A_PAYDAY) / DAY_MS);
+  const sinceLast = ((sinceFirst % PAY_INTERVAL_DAYS) + PAY_INTERVAL_DAYS) % PAY_INTERVAL_DAYS;
+  return addUtcDays(today, -sinceLast);
 }
 
 function getDateDaysAgo(n: number): Date {
@@ -107,11 +112,12 @@ export async function seedMockupDemo() {
   });
   console.log(`  ✓ Created tenant: ${tenant.slug}`);
 
-  const lastPaycheckDate = getLastFriday(7);
+  const today = appToday();
+  const lastPaycheckDate = latestPayday(today);
   await prisma.userSettings.create({
     data: {
       tenantId: tenant.id,
-      payFrequencyDays: 14,
+      payFrequencyDays: PAY_INTERVAL_DAYS,
       lastPaycheckDate,
       defaultFixedSavings: 500,
     },
@@ -176,7 +182,7 @@ export async function seedMockupDemo() {
         subtype: "credit card",
         name: "TD Visa",
         availableBalance: 23160,
-        currentBalance: -1840,
+        currentBalance: 1840,
         limit: 25000,
         officialName: "TD Visa Credit Card",
       },
@@ -190,7 +196,7 @@ export async function seedMockupDemo() {
   let txnId = 0;
 
   for (let i = 0; i < 13; i++) {
-    const date = getLastFriday(180 - i * 14);
+    const date = addUtcDays(lastPaycheckDate, -i * PAY_INTERVAL_DAYS);
     transactions.push({
       tenantId: tenant.id,
       itemId: plaidItem.id,
@@ -909,45 +915,69 @@ export async function seedMockupDemo() {
     });
   }
 
-  await prisma.plaidTransaction.createMany({ data: transactions });
-  console.log(`  ✓ Created ${transactions.length} PlaidTransactions`);
+  // The monthly rows are dated within this month, which may not have reached them yet.
+  const posted = transactions.filter((t) => new Date(t.date) < addUtcDays(today, 1));
+  await prisma.plaidTransaction.createMany({ data: posted });
+  console.log(`  ✓ Created ${posted.length} PlaidTransactions`);
 
   const snapshots: Prisma.BalanceSnapshotCreateManyInput[] = [];
   const accountTxnsByDay: Record<string, Record<string, number>> = {};
 
-  for (const txn of transactions) {
+  for (const txn of posted) {
     const dayKey = new Date(txn.date).toISOString().split("T")[0];
     accountTxnsByDay[dayKey] ??= {};
     accountTxnsByDay[dayKey][txn.accountId] ??= 0;
     accountTxnsByDay[dayKey][txn.accountId] += Number(txn.amount);
   }
 
-  const accountBalances: Record<string, number> = {
-    [chequing.id]: 8200,
-    [savings.id]: 12500,
-    [visa.id]: -1840,
-  };
+  // Work back from today's balances, undoing each day's transactions. The card
+  // balance is money owed, so charges and payments move it the other way.
+  // Today's chequing balance follows from the transactions, set so that the
+  // account's lowest point in this history is still $1,000.
+  let netSoFar = 0;
+  let lowest = 0;
+  for (const t of posted
+    .filter((t) => t.accountId === chequing.id)
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())) {
+    netSoFar -= Number(t.amount);
+    lowest = Math.min(lowest, netSoFar);
+  }
+  let chequingBalance = 1000 - lowest + netSoFar;
+  chequingBalance = Math.round(chequingBalance * 100) / 100;
+  await prisma.plaidAccount.update({
+    where: { id: chequing.id },
+    data: { currentBalance: chequingBalance, availableBalance: chequingBalance },
+  });
+  let savingsBalance = 12500;
+  let visaOwed = 1840;
 
-  for (let daysBack = 180; daysBack >= 0; daysBack--) {
+  for (let daysBack = 0; daysBack <= 180; daysBack++) {
     const date = getDateDaysAgo(daysBack);
     const dayKey = date.toISOString().split("T")[0];
 
-    if (accountTxnsByDay[dayKey]) {
-      for (const accId of Object.keys(accountBalances)) {
-        accountBalances[accId] -= accountTxnsByDay[dayKey][accId] ?? 0;
-      }
-    }
-
-    for (const accId of Object.keys(accountBalances)) {
+    for (const [accountId, balance] of [
+      [chequing.id, chequingBalance],
+      [savings.id, savingsBalance],
+      [visa.id, visaOwed],
+    ] as const) {
       snapshots.push({
         tenantId: tenant.id,
-        accountId: accId,
-        availableBalance: accountBalances[accId],
-        currentBalance: accountBalances[accId],
+        accountId,
+        availableBalance: balance,
+        currentBalance: balance,
         capturedAt: date,
         raw: {},
       });
     }
+
+    const day = accountTxnsByDay[dayKey] ?? {};
+    const cardPayments = posted
+      .filter((t) => t.merchantName === "TD VISA PAYMENT")
+      .filter((t) => new Date(t.date).toISOString().startsWith(dayKey))
+      .reduce((sum, t) => sum + Number(t.amount), 0);
+    chequingBalance += day[chequing.id] ?? 0;
+    savingsBalance += day[savings.id] ?? 0;
+    visaOwed = Math.max(0, visaOwed - (day[visa.id] ?? 0) + cardPayments);
   }
 
   await prisma.balanceSnapshot.createMany({ data: snapshots });
@@ -959,7 +989,7 @@ export async function seedMockupDemo() {
       itemId: plaidItem.id,
       source: SyncSource.SEED,
       status: SyncRunStatus.SUCCESS,
-      addedCount: transactions.length,
+      addedCount: posted.length,
       modifiedCount: 0,
       removedCount: 0,
     },
@@ -1667,25 +1697,6 @@ export async function seedMockupDemo() {
     `  ✓ Created ${activityRows.length} SnapTradeActivities and ${ledgerResult.canonicalizedCount} BrokerLedgerEntries`
   );
 
-  const cycles: Prisma.PayCycleCreateManyInput[] = [];
-  for (let i = 0; i < 13; i++) {
-    const endDate = getLastFriday(i * 14);
-    const startDate = new Date(endDate);
-    startDate.setDate(startDate.getDate() - 14);
-
-    cycles.push({
-      tenantId: tenant.id,
-      startDate,
-      endDate,
-      incomeReceived: 4650,
-      fixedSavingsPull: 2000,
-      sweptAmount: 0,
-      carryover: 0,
-    });
-  }
-  await prisma.payCycle.createMany({ data: cycles });
-  console.log(`  ✓ Created ${cycles.length} PayCycles`);
-
   // A due date on the given day-of-month in the current month; monthly projection
   // steps from here, so only the day-of-month matters.
   const dueDay = (day: number) =>
@@ -1786,10 +1797,16 @@ export async function seedMockupDemo() {
     ],
   });
 
+  // Put each transaction in its pay cycle and type it (income, savings, card
+  // payment) the way a real sync does. Cycle and savings goal totals come from this.
+  await generatePayCycles(tenant.id, lastPaycheckDate);
+  await reclassifyTenant(tenant.id);
+  console.log(`  ✓ Assigned transactions to pay cycles`);
+
   console.log("\n✅ Demo data seeded successfully!");
   console.log(`   Tenant: ${tenant.slug}`);
   console.log(
-    `   Plaid: 3 accounts, ${transactions.length} transactions, ${snapshots.length} balance snapshots`
+    `   Plaid: 3 accounts, ${posted.length} transactions, ${snapshots.length} balance snapshots`
   );
   console.log(`   SnapTrade Questrade: 3 accounts, ${positions.length} positions`);
   console.log(

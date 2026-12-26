@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 const ERROR_MESSAGES: Record<string, string> = {
   "no-allowlist": "Nobody can sign in until ADMIN_EMAILS lists at least one email address.",
-  AccessDenied: "That GitHub account isn't on this workspace's allowlist.",
+  AccessDenied: "That GitHub account hasn't been given access.",
 };
 
 export default async function SignInPage({
@@ -19,7 +19,7 @@ export default async function SignInPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const session = await getServerSession(authOptions);
-  if (session) redirect("/app");
+  if (session?.user) redirect("/app");
 
   // The public demo has no GitHub OAuth and no real data — there is nothing to
   // sign in to, so point visitors straight at the demo workspace.
@@ -40,10 +40,7 @@ export default async function SignInPage({
         </div>
         <p className="eyebrow">Private workspace</p>
         <h1>Sign in to your finance workspace</h1>
-        <p>
-          This is a private workspace. Only the GitHub accounts listed in <code>ADMIN_EMAILS</code>{" "}
-          can open it.
-        </p>
+        <p>This app is private. Only people its owner has added can sign in, using GitHub.</p>
         {errorMessage ? (
           <p className="form-error" role="alert">
             {errorMessage}

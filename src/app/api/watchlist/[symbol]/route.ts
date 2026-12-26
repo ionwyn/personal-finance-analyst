@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { recordHabit } from "@/lib/habits/store";
 import { requireUserTenant } from "@/lib/http";
 import { validateRequestOrigin } from "@/lib/origin";
 import { prisma } from "@/lib/prisma";
@@ -24,5 +25,6 @@ export async function DELETE(
     return NextResponse.json({ error: "Not on watchlist" }, { status: 404 });
   }
 
+  await recordHabit(auth.session.user!.id, { kind: "WATCH_REMOVED", symbol });
   return NextResponse.json({ ok: true });
 }

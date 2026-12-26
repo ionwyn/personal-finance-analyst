@@ -7,7 +7,7 @@ import type { DashboardData } from "./types";
 
 export function CashflowPanel({ data }: { data: DashboardData }) {
   return (
-    <div className="panel">
+    <div className="panel" data-widget="dashboard.cashflow">
       <div className="panel-head">
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <div className="panel-title">Cashflow · 6M</div>
@@ -33,7 +33,7 @@ export function CashflowPanel({ data }: { data: DashboardData }) {
 
 export function NetWorthPanel({ data }: { data: DashboardData }) {
   return (
-    <div className="panel">
+    <div className="panel" data-widget="dashboard.net-worth">
       <div className="panel-head">
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <div className="panel-title">Net worth · 6M</div>

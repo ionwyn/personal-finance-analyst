@@ -110,7 +110,7 @@ export function RecapView({ data }: { data: RecapData }) {
         </Panel>
 
         <div className={styles.stack}>
-          <Panel title="Highlights" flush>
+          <Panel title="Highlights" widget="recap.highlights" flush>
             <dl className={styles.facts}>
               <div>
                 <dt>Biggest day</dt>

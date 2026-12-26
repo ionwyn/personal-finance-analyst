@@ -19,6 +19,7 @@
     "format:check": "prettier . --check",
     "prepare": "husky",
     "typecheck": "tsc --noEmit",
+    "docs:check": "tsx scripts/check-docs.ts",
     "test": "vitest run",
     "test:assistant-evals": "vitest run src/lib/assistant/evals.test.ts",
     "eval:assistant-live": "LOG_LEVEL=silent tsx scripts/eval-assistant-live.ts",
@@ -45,6 +46,10 @@
     "seed:demo": "tsx scripts/seed-demo.ts",
     "backfill:cycles": "tsx scripts/backfill-cycles.ts",
     "backfill:logos": "tsx scripts/backfill-logos.ts",
+    "telemetry:up": "node services/telemetry/up.mjs",
+    "telemetry:down": "docker compose -f services/telemetry/compose.yml --profile live down",
+    "telemetry:drain": "tsx scripts/telemetry-drain.ts",
+    "telemetry:simulate": "npm --prefix services/telemetry run simulate --",
     "secrets": "tsx scripts/print-secret.ts",
     "snaptrade:encrypt-secret": "tsx scripts/encrypt-snaptrade-secret.ts",
     "token-key:rotate": "tsx scripts/rotate-token-encryption-key.ts"
@@ -80,9 +85,9 @@
     "pino": "^10.3.1",
     "plaid": "^42.2.0",
     "prisma": "^7.8.0",
-    "react": "^19.2.7",
+    "react": "^19.3.1",
     "react-aria-components": "^1.19.0",
-    "react-dom": "^19.2.7",
+    "react-dom": "^19.3.1",
     "react-markdown": "^10.1.0",
     "react-plaid-link": "^4.1.1",
     "recharts": "^3.8.1",
@@ -94,8 +99,8 @@
   "devDependencies": {
     "@types/node": "^26.0.0",
     "@types/pg": "^8.20.0",
-    "@types/react": "^19.2.17",
-    "@types/react-dom": "^19.2.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.4",
     "eslint-config-next": "^16.2.9",
     "eslint-config-prettier": "^10.1.8",
@@ -103,7 +108,7 @@
     "lint-staged": "^17.0.8",
     "prettier": "^3.8.4",
     "sass": "^1.101.0",
-    "tsx": "^4.22.4",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "vitest": "^4.1.9"
   },
@@ -123,5 +128,8 @@
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
+  },
+  "engines": {
+    "node": "26.x"
   }
 }

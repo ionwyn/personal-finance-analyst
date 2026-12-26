@@ -8,7 +8,7 @@ import clsx from "clsx";
 import { LogOut, Moon, Search, Sun } from "lucide-react";
 
 import { useMounted } from "@/lib/use-mounted";
-import { pageLabelsFor, phoneTabsFor } from "./nav-items";
+import { pageLabelsFor, phoneTabsFor, type NavAudience } from "./nav-items";
 import styles from "./app-shell.module.scss";
 
 const ICON = 18;
@@ -57,7 +57,7 @@ export function MobileTopbar({ mode }: { mode: "private" | "demo" }) {
   );
 }
 
-export function MobileNav({ mode }: { mode: "private" | "demo" }) {
+export function MobileNav({ mode, isStaff }: NavAudience) {
   const pathname = usePathname() ?? "/";
   const nav = useRef<HTMLElement>(null);
 
@@ -69,7 +69,7 @@ export function MobileNav({ mode }: { mode: "private" | "demo" }) {
   }, [pathname]);
 
   const tabs = [
-    ...phoneTabsFor(mode),
+    ...phoneTabsFor({ mode, isStaff }),
     ...(mode === "demo"
       ? [{ key: "signin", label: "Sign in", href: "/signin", icon: LogOut }]
       : []),

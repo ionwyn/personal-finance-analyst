@@ -108,7 +108,12 @@ export function CompanyExplorer({
             spellCheck={false}
             autoComplete="off"
           />
-          <button type="submit" className={styles.pickerBtn} disabled={!query.trim()}>
+          <button
+            type="submit"
+            className={styles.pickerBtn}
+            data-track="supply-chain.search"
+            disabled={!query.trim()}
+          >
             Map it
           </button>
         </form>

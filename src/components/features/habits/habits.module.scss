@@ -1,0 +1,230 @@
+@use "breakpoints" as *;
+
+.text {
+  margin: 0;
+  max-width: 70ch;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-3);
+
+  + * {
+    margin-top: 12px;
+  }
+}
+.finding {
+  margin: 0 0 4px;
+  max-width: 60ch;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text);
+}
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  column-gap: 16px;
+  align-items: start;
+}
+.lead {
+  padding: 14px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 16px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    color: var(--text-3);
+
+    + li {
+      border-top: 1px solid var(--border-subtle);
+    }
+    strong {
+      margin-right: 6px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    > span:last-child {
+      color: var(--text-2);
+    }
+  }
+}
+
+/* ─── A few lengths to compare ─── */
+.bars {
+  display: grid;
+  grid-template-columns: max-content 1fr max-content;
+  align-items: center;
+  gap: 8px 12px;
+  max-width: 560px;
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: var(--text-2);
+
+  > div {
+    display: contents;
+  }
+  dd {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+}
+.bars .bar {
+  height: 8px;
+  border-radius: 0 4px 4px 0;
+  background: var(--surface-3);
+
+  > i {
+    display: block;
+    height: 100%;
+    min-width: 2px;
+    border-radius: inherit;
+    background: var(--info);
+  }
+}
+
+/* ─── The journal ─── */
+.form {
+  display: grid;
+  gap: 14px;
+  padding: 14px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+}
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 11.5px;
+  color: var(--text-3);
+
+  input {
+    width: 130px;
+  }
+}
+.wide {
+  width: 100%;
+}
+.area {
+  width: 100%;
+  min-height: 68px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.5;
+  resize: vertical;
+
+  &:focus {
+    border-color: var(--border-strong);
+  }
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.notes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    display: grid;
+    gap: 6px;
+    padding: 14px;
+
+    + li {
+      border-top: 1px solid var(--border-subtle);
+    }
+  }
+}
+.noteHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-size: 12px;
+  color: var(--text-3);
+
+  strong {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+}
+.due {
+  color: var(--warn);
+}
+.reason {
+  margin: 0;
+  max-width: 75ch;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.review {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin-top: 4px;
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+
+  .area {
+    background: var(--surface);
+  }
+}
+
+/* ─── What's saved ─── */
+.saved {
+  margin: 0;
+  padding-left: 18px;
+  max-width: 70ch;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-2);
+
+  + .text {
+    margin-top: 12px;
+  }
+}
+.control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+
+  + .text {
+    margin-top: 16px;
+  }
+}
+
+@include respond-to("sm") {
+  /* Thumbs need more room than a pointer. */
+  .area {
+    font-size: 16px;
+  }
+}

@@ -6,6 +6,7 @@ import { Trash2 } from "lucide-react";
 
 import { Button, IconButton, Panel } from "@/components/ui";
 import type { SettingsData } from "@/lib/cycles/getSettings";
+import { formSubmitted } from "@/lib/telemetry/capture";
 
 import { ErrorLine, INPUT_STYLE, LABEL_STYLE, postJSON } from "./settings-form";
 import styles from "./settings.module.scss";
@@ -33,6 +34,7 @@ export function SavingsDestinationsSection({
         matchPattern: draft.matchPattern.trim(),
         label: draft.label.trim() || null,
       });
+      formSubmitted("savings-destination");
       setDraft({ accountName: "", matchPattern: "", label: "" });
       router.refresh();
     } catch (e) {
@@ -94,7 +96,7 @@ export function SavingsDestinationsSection({
         </table>
       )}
 
-      <div className={`${styles.addRow} ${styles.addRowSavings}`}>
+      <div className={`${styles.addRow} ${styles.addRowSavings}`} data-form="savings-destination">
         <label style={LABEL_STYLE}>
           Account name
           <input

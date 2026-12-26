@@ -1,15 +1,20 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { HabitRecorder } from "@/components/features/habits/habit-recorder";
 import { SessionAppShell } from "@/components/layout/session-app-shell";
 import { TimeZoneSync } from "@/components/time-zone-sync";
-import { UsageTracker } from "@/components/usage-tracker";
+import { TelemetryProvider } from "@/components/telemetry/telemetry-provider";
+import { UsageInvitation } from "@/components/telemetry/usage-invitation";
 import { appTimeZone, appToday } from "@/lib/app-day";
 import { toISODate } from "@/lib/calendar/dates";
 import { getDeploymentMode } from "@/lib/env";
+import { areHabitsOn } from "@/lib/habits/store";
 import { getSessionTenant } from "@/lib/session";
 import { getSyncTargets } from "@/lib/sync/health";
-import { isUsageAnalyticsEnabled } from "@/lib/telemetry/usage";
+import { getAssignments } from "@/lib/experiments/experiments";
+import { getConsent } from "@/lib/telemetry/consent";
+import { getUsageRecipients } from "@/lib/telemetry/usage";
 import { inVisitorZone } from "@/lib/visitor-zone";
 
 // The shell (sidebar + topbar) lives here so it stays mounted across navigation
@@ -27,11 +32,17 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     redirect("/signin");
   }
 
-  // Feeds the command palette's "Sync all"; the demo shell never offers it.
-  const [syncTargets, trackUsage] =
-    !isDemo && tenantId
-      ? await Promise.all([getSyncTargets(tenantId), isUsageAnalyticsEnabled(tenantId)])
-      : [undefined, false];
+  // The demo offers neither "Sync all" nor usage tracking: nobody there can agree to it.
+  const userId = session?.user?.id;
+  const [syncTargets, consent, assignments, habitsOn] =
+    !isDemo && tenantId && userId
+      ? await Promise.all([
+          getSyncTargets(tenantId),
+          getConsent(userId),
+          getAssignments(userId),
+          areHabitsOn(userId),
+        ])
+      : [undefined, { enabled: false, invite: false }, {}, false];
 
   const { zone, day } = await inVisitorZone(() => ({
     zone: appTimeZone(),
@@ -41,8 +52,16 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   return (
     <SessionAppShell session={session} isDemo={isDemo} syncTargets={syncTargets}>
       <TimeZoneSync zone={zone} day={day} />
-      {trackUsage ? <UsageTracker /> : null}
-      {children}
+      {/* Apart from usage tracking on purpose: this is for the person, not for us. */}
+      {habitsOn ? <HabitRecorder /> : null}
+      <TelemetryProvider
+        initial={consent}
+        recipients={getUsageRecipients()}
+        assignments={assignments}
+      >
+        <UsageInvitation />
+        {children}
+      </TelemetryProvider>
     </SessionAppShell>
   );
 }

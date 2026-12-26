@@ -8,7 +8,7 @@ Local-first personal finance dashboard. Users link bank accounts via Plaid, whic
 
 - **Framework**: Next.js 16 (App Router), React 19, TypeScript 6
 - **Database**: PostgreSQL 16, Prisma 7 ORM, `@prisma/adapter-pg`
-- **Auth**: NextAuth.js 4 (GitHub OAuth), email allowlist via `ADMIN_EMAILS`
+- **Auth**: NextAuth.js 4 (GitHub OAuth); `ADMIN_EMAILS` plus people added in Admin → Team
 - **Banking**: Plaid (plaid-node 42), react-plaid-link 4
 - **Charts**: Recharts 3
 - **Security**: AES-256-GCM token encryption (Node.js crypto), JWT webhook verification (jose)
@@ -28,13 +28,15 @@ src/
         items/[itemId]/
           sync/             # POST: manual transaction sync
           balance/          # POST: manual balance refresh
-      jobs/plaid-sync/      # GET|POST: cron endpoint (6-hourly via Vercel)
+      jobs/plaid-sync/      # GET|POST: cron endpoint (daily via Vercel)
+      jobs/demo-seed/       # GET|POST: daily reseed of the demo workspace (demo deployment only)
       webhooks/plaid/       # POST: Plaid webhook receiver
     app/                    # Protected pages (authenticated)
       page.tsx              # Dashboard
       accounts/page.tsx     # Linked accounts
       transactions/page.tsx # Search & filter
     demo/page.tsx           # Public sandbox demo (no login)
+    admin/                  # Staff pages (role required): index, team/ and behaviour/
     signin/page.tsx
   components/
     auth-button.tsx         # Sign-in button used by /signin
@@ -72,6 +74,8 @@ src/
         sweep-prompt.tsx
       investments/
         investments-view.tsx
+      behaviour/            # Dashboards about how the app is used (/admin/behaviour)
+      habits/               # Private notes about how someone invests (/app/habits)
       settings/
         settings-view.tsx
         pay-cycle-section.tsx
@@ -125,15 +129,26 @@ scripts/
 
 ## Database Models
 
-| Model              | Purpose                                                        |
-| ------------------ | -------------------------------------------------------------- |
-| `Tenant`           | PERSONAL or DEMO; all data is tenant-scoped                    |
-| `User`             | NextAuth user; belongs to one Tenant                           |
-| `PlaidItem`        | A linked bank connection (encrypted access token, sync cursor) |
-| `PlaidAccount`     | An individual account under a PlaidItem                        |
-| `PlaidTransaction` | Transaction record; soft-deleted via `removed=true`            |
-| `BalanceSnapshot`  | Point-in-time balance capture (immutable)                      |
-| `SyncRun`          | Audit log: source, status, counts, errors                      |
+| Model                 | Purpose                                                        |
+| --------------------- | -------------------------------------------------------------- |
+| `Tenant`              | PERSONAL or DEMO; all data is tenant-scoped                    |
+| `User`                | NextAuth user; belongs to one Tenant                           |
+| `AccessGrant`         | Someone allowed to sign in, with a role (Admin → Team)         |
+| `AccessAudit`         | Every change to who has access; only added to                  |
+| `PlaidItem`           | A linked bank connection (encrypted access token, sync cursor) |
+| `PlaidAccount`        | An individual account under a PlaidItem                        |
+| `PlaidTransaction`    | Transaction record; soft-deleted via `removed=true`            |
+| `BalanceSnapshot`     | Point-in-time balance capture (immutable)                      |
+| `SyncRun`             | Audit log: source, status, counts, errors                      |
+| `UsageEvent`          | Usage records, under a random `actorId`                        |
+| `TelemetryIdentity`   | Whether a person agreed to tracking, and their `actorId`       |
+| `TelemetryConsentLog` | Every tracking decision; only added to                         |
+| `TelemetryErasure`    | Old `actorId`s the event platform still has to delete          |
+| `Experiment`          | Whether each experiment is off, running or on for everyone     |
+| `HabitTracking`       | Since when habits are on; `HabitPeriod` has earlier times      |
+| `HabitEvent`          | One person's portfolio checks, reading, watchlist changes      |
+| `DecisionNote`        | A decision someone wrote down, and how it turned out           |
+| `ToolModel`           | What the platform learned about which tool to suggest to whom  |
 
 ## Key Behaviours
 
@@ -155,7 +170,7 @@ Positive = expense/debit. Negative = income/credit deposit. This is the Plaid co
 ### Sync Triggers
 
 - **Manual**: user clicks "Sync" on `/app/accounts`
-- **Scheduled**: Vercel cron → `POST /api/jobs/plaid-sync` every 6 hours
+- **Scheduled**: Vercel cron → `/api/jobs/plaid-sync` once a day (`vercel.json`)
 - **Webhook**: Plaid `SYNC_UPDATES_AVAILABLE` → `/api/webhooks/plaid`
 
 ### Dashboard Analytics (getDashboardData)
@@ -172,7 +187,11 @@ Positive = expense/debit. Negative = income/credit deposit. This is the Plaid co
 - Plaid access tokens: AES-256-GCM with random IV, stored as encrypted string
 - Plaid webhooks: verified via ES256 JWT against Plaid's public keys
 - Cron endpoint: `Authorization: Bearer $CRON_SECRET` or `x-cron-secret: $CRON_SECRET`
-- GitHub OAuth: email allowlist via `ADMIN_EMAILS` env var
+- GitHub OAuth: `ADMIN_EMAILS` people share the `personal` tenant; people with an `AccessGrant` get their own.
+  `getUserTenant()` works the tenant out from the email on every request, so don't write `User.tenantId` elsewhere
+- Roles: `lib/access/permissions.ts`. Every page under `/admin` calls `requirePagePermission()` and every
+  route under `/api/admin` calls `requirePermission()`; the layout alone isn't enough
+- SnapTrade has one app-wide login, the owner's. Check `ownsBrokerageLogin()` before using it
 
 ## Commands
 
@@ -190,6 +209,9 @@ npm run lint         # ESLint
 npm run build        # Production build (also applies migrations to DATABASE_URL)
 npm run test:db      # Integration tests; needs TEST_DATABASE_URL
 npm run db:backup    # Encrypted backup; needs BACKUP_PASSPHRASE
+npm run telemetry:up        # Start the event platform (Docker); telemetry:down stops it. -- --live adds Flink
+npm run telemetry:simulate  # Fill it with made-up people
+npm run telemetry:drain     # Send it the events waiting in DATABASE_URL; -- --all sends every event again
 ```
 
 ## Environment Variables
@@ -200,7 +222,8 @@ NEXTAUTH_URL=http://localhost:3000
 NEXTAUTH_SECRET=               # From `npm run secrets`
 GITHUB_ID=                     # GitHub OAuth app client ID
 GITHUB_SECRET=                 # GitHub OAuth app client secret
-ADMIN_EMAILS=                  # Comma-separated allowed GitHub emails
+ADMIN_EMAILS=                  # Comma-separated; everyone here shares the owner's workspace
+OWNER_EMAIL=                   # Only needed when ADMIN_EMAILS lists several people
 PLAID_ENV=sandbox              # sandbox | development | production
 PLAID_CLIENT_ID=
 PLAID_SECRET=
@@ -213,7 +236,9 @@ OLLAMA_NUM_CTX=                # Tokens the local model reads at once (default 8
 APP_TIMEZONE=                  # Timezone for scheduled work; pages use the visitor's own
 BACKUP_PASSPHRASE=             # Encrypts npm run db:backup
 OTEL_EXPORTER_OTLP_ENDPOINT=   # Turns on tracing (docker compose --profile observability)
-POSTHOG_KEY=                   # Optional: also send usage events to PostHog
+POSTHOG_KEY=                   # Optional: also send usage events to PostHog (only from people who agreed)
+TELEMETRY_GATEWAY_URL=         # Optional: event platform (services/telemetry)
+TELEMETRY_GATEWAY_KEY=         # Made by npm run telemetry:up
 OPENAI_API_KEY=                # Optional OpenAI assistant backend
 OPENAI_MODEL=                  # Optional OpenAI model (default gpt-5.4-nano)
 OPENAI_REASONING_EFFORT=       # none|minimal|low|medium|high|xhigh (default low)
@@ -296,7 +321,50 @@ never invents: the server is the source of truth.
 
 - Tracing: `src/instrumentation.ts` and `lib/telemetry/`. Use `withSpan()`; attributes hold kinds
   and counts only, never amounts, merchants or text.
-- Usage events must be declared in `lib/telemetry/events.ts`; the server rejects anything else.
+- Usage tracking is off until a person agrees (`lib/telemetry/consent.ts`), per person and not per tenant.
+  Only save events under an id from `getActorId()`. Anything that collects or sends usage, third-party
+  scripts included, is mounted inside `TelemetryProvider`, never in the root layout
+- Usage events must be declared in `lib/telemetry/contract/`, with the wording people see before agreeing;
+  the server rejects anything else. Recording or sharing something new means raising `POLICY_VERSION`
+- New buttons, panels and forms: add an id to `contract/registry.ts` and label the element with `data-track`,
+  `data-widget` (or `<Panel widget>`) or `data-form`, plus `formSubmitted()` once saved. `registry.test.ts`
+  fails if the two don't match. `data-silent` marks a button that works without changing the page
+- `contract/` is shared with `services/telemetry`, so it imports only zod and its own files
+- Events are saved in Postgres first. `lib/telemetry/platform.ts` passes them on to the event platform and marks
+  them with `forwardedAt`; they wait while it's off
+- `services/telemetry` is a separate package with its own `node_modules`, tests and CI job. Gateway → Redpanda →
+  sink → ClickHouse, plus a simulator whose planted numbers (`src/simulator/world.ts`) the dashboards should find
+- On a server, `services/telemetry/server/` adds HTTPS (Caddy) and restarts. The app's database can fill an empty platform
+  again, so only the `daily` totals are backed up. CI runs everything with that setup
+- Dashboards (`/admin/behaviour`) ask through `ask()` in `lib/behaviour/ask.ts`, which hides groups of under 5 real
+  people from analysts. A new question needs: its shape in `contract/queries.ts`, its SQL in
+  `services/telemetry/src/queries/`, a rule in `lib/behaviour/small-groups.ts`, and a slow recount in `recount.ts` that
+  the end-to-end test compares it with
+- Live processing is Flink SQL in `services/telemetry/flink/jobs.sql`, one job per dataset. Its results go through Kafka
+  topics to the sink, never straight to a store. `npm --prefix services/telemetry run test:e2e:live` compares them with
+  `src/e2e/recount-live.ts` while killing Flink. Changing the SQL starts the job with empty state
+- Experiments: described in `contract/experiments.ts`, started and stopped in Postgres (`Experiment`), judged in
+  `lib/experiments/`. Call `useExperiment(id)` in the component that differs, and mount it only when it's on screen. Only
+  people with tracking on take part. When one is over, delete its losing version and its entry in the same change
+- Predictions (`contract/predictions.ts`, `services/telemetry/src/queries/predictions.ts`) are trained by ClickHouse when
+  asked, on older weeks, and tested on the latest two. Never learn from what the app itself caused: people who followed a
+  tip are left out. The daily job copies the tips' weights to `ToolModel`, and `lib/telemetry/tips.ts` picks a tip
+- "What to do next" (`lib/behaviour/suggestions.ts`) has to find every problem planted in the simulator and nothing else.
+  A new part of the app worth suggesting goes in `contract/tools.ts`
+- Anything new that is stored per person has to be deleted by the gateway's `erase` too (`PERSONAL_TABLES`, `now.forget`)
+
+## Habits (`/app/habits`)
+
+- For one person, about themselves. Off until they turn it on. Found by `userId`, never by tenant: partners share a tenant
+- It must never reach usage tracking, `/admin`, the assistant or the workspace backup. `eslint.config.mjs` blocks imports both
+  ways, `isPrivatePage()` keeps the tracker off the page, and `habits-stay-private.test.ts` checks both. So no `data-track` labels here
+- `lib/habits/habits.ts` is pure and says "too early" until there's enough to go by. `store.ts` and `notes.ts` do the
+  reading and writing. `HabitPeriod` keeps when it was on, so time it was off isn't taken for doing nothing
+
+## User Guides
+
+`docs/guide/*.md` is the public documentation at `/docs`. Update the matching guide in the same change
+as the feature, without being asked. The rules are in `AGENTS.md`, under "User guides must stay current".
 
 ## Development Notes
 

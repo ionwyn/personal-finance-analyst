@@ -126,6 +126,7 @@ export function WatchlistPanel({ rows, canEdit }: { rows: WatchlistRow[]; canEdi
                   key={r.symbol}
                   className="mkt-watch-result"
                   disabled={busy === r.symbol}
+                  data-track="watchlist.add"
                   onClick={() => add(r)}
                 >
                   <span className="sym">{r.symbol}</span>
@@ -200,6 +201,7 @@ export function WatchlistPanel({ rows, canEdit }: { rows: WatchlistRow[]; canEdi
                       className="mkt-watch-del"
                       aria-label={`Remove ${r.symbol} from watchlist`}
                       disabled={busy === r.symbol}
+                      data-track="watchlist.remove"
                       onClick={() => remove(r.symbol)}
                     >
                       <X size={11} />

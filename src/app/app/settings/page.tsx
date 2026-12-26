@@ -2,10 +2,8 @@ import { redirect } from "next/navigation";
 
 import {
   SettingsShell,
-  type SectionId,
   type SettingsConnections,
 } from "@/components/features/settings/settings-shell";
-import { SETTINGS_SECTION_IDS } from "@/components/features/settings/sections";
 import { getCalendarSettings } from "@/lib/calendar/get-calendar-settings";
 import { getDashboardData } from "@/lib/analytics";
 import { getSettingsData } from "@/lib/cycles/getSettings";
@@ -16,11 +14,7 @@ import { inVisitorZone } from "@/lib/visitor-zone";
 
 export const dynamic = "force-dynamic";
 
-export default async function SettingsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ s?: string }>;
-}) {
+export default async function SettingsPage() {
   const session = await getSession();
   if (!session?.user?.id) redirect("/signin");
 
@@ -59,11 +53,6 @@ export default async function SettingsPage({
     hasSnaptrade,
   };
 
-  const sp = await searchParams;
-  const initialSection: SectionId = SETTINGS_SECTION_IDS.includes(sp.s as SectionId)
-    ? (sp.s as SectionId)
-    : "pay-cycle";
-
   return (
     <>
       <SettingsShell
@@ -74,7 +63,6 @@ export default async function SettingsPage({
         webhookPath="/api/webhooks/plaid"
         tenantLabel={tenant.slug}
         isDemo={false}
-        initialSection={initialSection}
       />
 
       <div className="foot-note">

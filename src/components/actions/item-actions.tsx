@@ -88,6 +88,7 @@ export function ItemActions({ itemId, status }: { itemId: string; status: string
     <>
       <Button
         size="sm"
+        data-track="account.sync"
         onClick={sync}
         disabled={Boolean(busy)}
         icon={<RefreshCcw size={11} className={isSyncing ? "spin" : undefined} />}

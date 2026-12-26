@@ -1,6 +1,7 @@
 import {
   Activity,
   ArrowLeftRight,
+  BookOpen,
   Calculator,
   CalendarClock,
   CalendarDays,
@@ -9,8 +10,10 @@ import {
   LayoutGrid,
   LineChart,
   Network,
+  NotebookPen,
   PieChart,
   Settings,
+  ShieldCheck,
   Sparkles,
   Target,
   TrendingUp,
@@ -34,7 +37,12 @@ export type NavEntry = {
   goKey?: string;
   /** Hidden on the public demo deployment. */
   privateOnly?: boolean;
+  /** Shown only to people with a role that opens /admin. */
+  staffOnly?: boolean;
 };
+
+/** Who the menu is for. */
+export type NavAudience = { mode: "private" | "demo"; isStaff?: boolean };
 
 /**
  * Single source of truth for app navigation — the sidebar, the command palette
@@ -154,6 +162,15 @@ export const NAV_ENTRIES: NavEntry[] = [
     goKey: "n",
   },
   {
+    key: "habits",
+    label: "Habits",
+    href: "/app/habits",
+    icon: NotebookPen,
+    section: "Investing",
+    goKey: "j",
+    privateOnly: true,
+  },
+  {
     key: "sync",
     label: "Sync Health",
     href: "/app/sync",
@@ -170,10 +187,29 @@ export const NAV_ENTRIES: NavEntry[] = [
     goKey: ",",
     privateOnly: true,
   },
+  {
+    key: "admin",
+    label: "Admin",
+    href: "/admin",
+    icon: ShieldCheck,
+    section: "Other",
+    privateOnly: true,
+    staffOnly: true,
+  },
+  {
+    key: "docs",
+    label: "Docs",
+    href: "/docs",
+    icon: BookOpen,
+    section: "Other",
+    goKey: "u",
+  },
 ];
 
-export function navEntriesFor(mode: "private" | "demo") {
-  return NAV_ENTRIES.filter((e) => mode === "private" || !e.privateOnly);
+export function navEntriesFor({ mode, isStaff = false }: NavAudience) {
+  return NAV_ENTRIES.filter(
+    (e) => (mode === "private" || !e.privateOnly) && (isStaff || !e.staffOnly)
+  );
 }
 
 // Every page in the navigation names itself; these are the ones that aren't there.
@@ -214,14 +250,16 @@ const PHONE_TABS: [key: string, label: string][] = [
   ["calendar", "Calendar"],
   ["calculator", "Calc"],
   ["supply-chain", "Chain"],
+  ["habits", "Habits"],
   ["sync", "Sync"],
+  ["docs", "Docs"],
 ];
 
-export function phoneTabsFor(mode: "private" | "demo") {
+export function phoneTabsFor(audience: NavAudience) {
   const order = new Map(PHONE_TABS.map(([key], index) => [key, index]));
   const labels = new Map(PHONE_TABS);
   const place = (entry: NavEntry) => order.get(entry.key) ?? PHONE_TABS.length;
-  return navEntriesFor(mode)
+  return navEntriesFor(audience)
     .sort((a, b) => place(a) - place(b))
     .map((entry) => ({ ...entry, label: labels.get(entry.key) ?? entry.label }));
 }

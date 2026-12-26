@@ -15,6 +15,7 @@ import { getDashboardData } from "@/lib/analytics";
 import { institutionKeyMatches, normalizeInstitutionName } from "@/lib/analytics/duplicates";
 import { formatMoney, formatRelativeTime, formatYearMonth } from "@/lib/format";
 import { getSessionTenant } from "@/lib/session";
+import { ownsBrokerageLogin } from "@/lib/tenant";
 import { inVisitorZone } from "@/lib/visitor-zone";
 
 import styles from "./accounts.module.scss";
@@ -126,6 +127,7 @@ export default async function AccountsPage() {
       <InvestmentsSection
         data={data.investments}
         isDemo={isDemo}
+        canLink={!isDemo && ownsBrokerageLogin({ slug: tenantSlug })}
         duplicateInstitutionKeys={duplicateInstitutionKeys}
       />
 
@@ -140,10 +142,12 @@ export default async function AccountsPage() {
 function InvestmentsSection({
   data,
   isDemo,
+  canLink,
   duplicateInstitutionKeys,
 }: {
   data: Awaited<ReturnType<typeof getDashboardData>>["investments"];
   isDemo: boolean;
+  canLink: boolean;
   duplicateInstitutionKeys: Set<string>;
 }) {
   const { summary, accounts } = data;
@@ -291,7 +295,7 @@ function InvestmentsSection({
         </div>
       ) : null}
 
-      {!isDemo && (
+      {canLink && (
         <div className={styles.addInstCard}>
           <SnapTradeLinkButton />
         </div>

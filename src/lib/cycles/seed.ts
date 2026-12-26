@@ -11,11 +11,7 @@ const DEFAULT_SETTLEMENT_PATTERNS = [
 ];
 
 export async function seedCycleDefaultsForTenant(tenantId: string) {
-  await prisma.userSettings.upsert({
-    where: { tenantId },
-    update: {},
-    create: { tenantId },
-  });
+  await prisma.userSettings.createMany({ data: { tenantId }, skipDuplicates: true });
 
   for (const dest of DEFAULT_SAVINGS_DESTINATIONS) {
     const existing = await prisma.savingsDestination.findFirst({
