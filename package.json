@@ -1,6 +1,6 @@
 {
   "name": "td-personal-finance-analysis",
-  "version": "1.0.0",
+  "version": "1.10.0",
   "description": "Local-first personal finance analytics with Plaid, Postgres, and Next.js.",
   "private": true,
   "sideEffects": [
