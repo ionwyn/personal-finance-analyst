@@ -114,6 +114,18 @@ export async function drainToPlatform({ maxBatches = Infinity } = {}) {
   return { events, erasures: await sendErasures() };
 }
 
+/**
+ * Marks every event as waiting again. For a platform that lost its data or has moved:
+ * this database keeps events just as long as the platform does.
+ */
+export async function sendAllAgain() {
+  const { count } = await prisma.usageEvent.updateMany({
+    where: { forwardedAt: { not: null } },
+    data: { forwardedAt: null },
+  });
+  return count;
+}
+
 /** After a failure, requests from people using the app leave the platform alone for a while. */
 const PAUSE_MS = 60_000;
 let pausedUntil = 0;

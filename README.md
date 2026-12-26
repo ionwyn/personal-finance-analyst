@@ -175,7 +175,7 @@ OTEL_EXPORTER_OTLP_ENDPOINT=""   # Turns on tracing
 OTEL_TRACES_SAMPLER_ARG="1"
 POSTHOG_KEY=""                   # Also send usage events to PostHog
 TELEMETRY_GATEWAY_URL=""         # Also send usage events to services/telemetry
-TELEMETRY_GATEWAY_KEY=""         # Made by npm run telemetry:up
+TELEMETRY_GATEWAY_KEY=""         # Made by npm run telemetry:up, or on its server
 ```
 
 ## Observability
@@ -201,7 +201,8 @@ asked again.
 **The event platform** in `services/telemetry` is optional. It queues those events in Redpanda, which speaks Kafka's
 protocol, and stores them in ClickHouse, so that questions about millions of them stay quick. It used about 350 MB of
 memory with 350,000 events, and is limited to 3 GB. `npm run telemetry:up` starts it, and its
-[README](services/telemetry/README.md) explains the rest. Without it, events simply stay in Postgres.
+[README](services/telemetry/README.md) explains the rest. Without it, events simply stay in Postgres. It can also
+[run on a server of its own](services/telemetry/server/README.md), such as Oracle's free one.
 
 `npm run telemetry:up -- --live` adds Flink, which works on events while they arrive: it joins tabs into visits, notices
 when a page suddenly gets worse, and keeps track of who is here now. It needs about 1.5 GB more, and is limited to 2.8 GB.

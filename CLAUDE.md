@@ -211,7 +211,7 @@ npm run test:db      # Integration tests; needs TEST_DATABASE_URL
 npm run db:backup    # Encrypted backup; needs BACKUP_PASSPHRASE
 npm run telemetry:up        # Start the event platform (Docker); telemetry:down stops it. -- --live adds Flink
 npm run telemetry:simulate  # Fill it with made-up people
-npm run telemetry:drain     # Send it the events waiting in DATABASE_URL
+npm run telemetry:drain     # Send it the events waiting in DATABASE_URL; -- --all sends every event again
 ```
 
 ## Environment Variables
@@ -334,6 +334,8 @@ never invents: the server is the source of truth.
   them with `forwardedAt`; they wait while it's off
 - `services/telemetry` is a separate package with its own `node_modules`, tests and CI job. Gateway → Redpanda →
   sink → ClickHouse, plus a simulator whose planted numbers (`src/simulator/world.ts`) the dashboards should find
+- On a server, `services/telemetry/server/` adds HTTPS (Caddy) and restarts. The app's database can fill an empty platform
+  again, so only the `daily` totals are backed up. CI runs everything with that setup
 - Dashboards (`/admin/behaviour`) ask through `ask()` in `lib/behaviour/ask.ts`, which hides groups of under 5 real
   people from analysts. A new question needs: its shape in `contract/queries.ts`, its SQL in
   `services/telemetry/src/queries/`, a rule in `lib/behaviour/small-groups.ts`, and a slow recount in `recount.ts` that

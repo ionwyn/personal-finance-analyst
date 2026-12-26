@@ -49,3 +49,19 @@ updates:
     labels:
       - dependencies
       - "needs: review"
+  - package-ecosystem: docker-compose
+    directories:
+      - /services/telemetry
+      - /services/telemetry/server
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: America/Los_Angeles
+    groups:
+      event-platform-images:
+        patterns:
+          - "*"
+    labels:
+      - dependencies
+      - "needs: review"

@@ -19,10 +19,15 @@ services:
     command:
       - redpanda
       - start
-      - --mode=dev-container
       - --smp=1
       - --memory=512M
       - --reserve-memory=0M
+      # Shares its machine with the rest, instead of having one to itself.
+      - --overprovisioned
+      - --lock-memory=false
+      - --check=false
+      # An event counts as received once it's on disk.
+      - --unsafe-bypass-fsync=false
       - --kafka-addr=internal://0.0.0.0:9092
       - --advertise-kafka-addr=internal://redpanda:9092
       - --default-log-level=warn

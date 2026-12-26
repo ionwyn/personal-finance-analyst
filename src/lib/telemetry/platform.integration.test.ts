@@ -14,13 +14,21 @@ import { prisma } from "@/lib/prisma";
 import { eraseUsage, getActorId, setConsent } from "@/lib/telemetry/consent";
 import { platformEventSchema } from "@/lib/telemetry/contract/schema";
 import { verifyRequest } from "@/lib/telemetry/contract/signing";
-import { drainToPlatform, forwardSoon, PlatformUnavailable } from "@/lib/telemetry/platform";
+import {
+  drainToPlatform,
+  forwardSoon,
+  PlatformUnavailable,
+  sendAllAgain,
+} from "@/lib/telemetry/platform";
 import { recordUsage, type UsageRecord } from "@/lib/telemetry/usage";
 
 const domain = `platform-${randomUUID().slice(0, 8)}.test`;
 const KEY = "test-gateway-key";
 
-type Request = { path: string; body: { events?: { actor: string }[]; actors?: string[] } };
+type Request = {
+  path: string;
+  body: { events?: { id: string; actor: string }[]; actors?: string[] };
+};
 
 describe.skipIf(!databaseUrl)("sending events to the platform", () => {
   let tenantId: string;
@@ -111,6 +119,17 @@ describe.skipIf(!databaseUrl)("sending events to the platform", () => {
 
     answer = () => Response.json({ accepted: 1, rejected: 0 });
     await forwardSoon(now + 61_000);
+    expect(await waiting()).toBe(0);
+  });
+
+  it("can send everything again, for a platform that lost its data", async () => {
+    await recordUsage({ tenantId, actorId }, [record(), record()]);
+    await drainToPlatform();
+    await sendAllAgain();
+    await drainToPlatform();
+    const ids = sentFor(actorId).map((event) => event.id);
+    expect(ids).toHaveLength(4);
+    expect(new Set(ids).size).toBe(2);
     expect(await waiting()).toBe(0);
   });
 

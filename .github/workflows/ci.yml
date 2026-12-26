@@ -66,10 +66,14 @@ jobs:
       - run: npm run build
       - run: npm run test:db
 
-  # The event platform is its own package. Runs the real broker and database.
+  # The event platform is its own package. Runs the real broker and database, set up the
+  # way they are on a server.
   event-platform:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      COMPOSE_FILE: compose.yml:server/compose.yml
+      TELEMETRY_DOMAIN: localhost
     defaults:
       run:
         working-directory: services/telemetry
@@ -84,7 +88,9 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm audit --audit-level=high
+      - run: shellcheck server/*.sh
       - run: node up.mjs
+      - run: curl --fail --insecure --silent --show-error --retry 10 --retry-all-errors https://localhost/health
       - run: npm run test:e2e -- --people 1500 --days 56
       - run: node up.mjs --live
       - run: npm run test:e2e:live
