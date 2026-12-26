@@ -78,7 +78,7 @@ export function DiscoveryPanel({ candidates }: { candidates: DiscoveryCandidate[
     <div className="panel" style={{ borderColor: "var(--accent-dim)" }}>
       <div className="panel-head">
         <div className="panel-title" style={{ display: "flex", alignItems: "center", gap: 6 }}>
-          <Sparkles size={13} style={{ color: "var(--accent)" }} />
+          <Sparkles size={13} style={{ color: "var(--accent-text)" }} />
           Discovered recurring expenses
         </div>
         <Button size="sm" variant="ghost" onClick={() => setOpen((o) => !o)}>
@@ -96,7 +96,7 @@ export function DiscoveryPanel({ candidates }: { candidates: DiscoveryCandidate[
               style={{
                 padding: "6px 14px",
                 fontFamily: "var(--font-mono)",
-                fontSize: 10,
+                fontSize: 12,
                 color: "var(--text-4)",
                 background: "var(--bg-2, rgba(0,0,0,0.03))",
                 borderBottom: "1px dashed var(--border)",
@@ -130,11 +130,11 @@ export function DiscoveryPanel({ candidates }: { candidates: DiscoveryCandidate[
                           alignItems: "center",
                           gap: 6,
                           marginTop: 2,
-                          fontSize: 10,
+                          fontSize: 12,
                         }}
                       >
                         {c.source === "plaid" ? (
-                          <span style={{ color: "var(--accent)" }}>
+                          <span style={{ color: "var(--accent-text)" }}>
                             Plaid
                             {c.plaidStatus === "EARLY_DETECTION" ? " · early" : ""}
                           </span>
@@ -152,7 +152,7 @@ export function DiscoveryPanel({ candidates }: { candidates: DiscoveryCandidate[
                         <div
                           style={{
                             fontFamily: "var(--font-mono)",
-                            fontSize: 9,
+                            fontSize: 12,
                             color: "var(--text-4)",
                             marginTop: 2,
                           }}
@@ -164,13 +164,13 @@ export function DiscoveryPanel({ candidates }: { candidates: DiscoveryCandidate[
                         </div>
                       ) : null}
                     </td>
-                    <td style={{ color: "var(--text-3)", fontSize: 11 }}>
+                    <td style={{ color: "var(--text-3)", fontSize: 12 }}>
                       {c.frequency}{" "}
                       <span style={{ color: "var(--text-4)" }}>· ~{c.medianIntervalDays}d</span>
                     </td>
                     <td className="num mono">{formatMoney(c.medianAmount)}</td>
                     <td className="num mono">{formatMoney(c.accrualPerCycle)}</td>
-                    <td className="num" style={{ color: "var(--text-3)", fontSize: 11 }}>
+                    <td className="num" style={{ color: "var(--text-3)", fontSize: 12 }}>
                       {c.occurrences}×
                     </td>
                     <td className="num">

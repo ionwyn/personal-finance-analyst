@@ -40,13 +40,13 @@ export function IncomeChart({ data }: { data: IncomeChartPoint[] }) {
             dataKey="label"
             tickLine={false}
             axisLine={false}
-            tick={{ fontSize: 9, fill: "var(--text-4)" }}
+            tick={{ fontSize: 12, fill: "var(--text-4)" }}
           />
           <YAxis
             tickLine={false}
             axisLine={false}
-            width={40}
-            tick={{ fontSize: 9, fill: "var(--text-4)" }}
+            width={48}
+            tick={{ fontSize: 12, fill: "var(--text-4)" }}
             tickFormatter={(v: number) => "$" + v.toFixed(0)}
           />
           <Tooltip content={<IncomeTip />} cursor={{ fill: "var(--hover)" }} />

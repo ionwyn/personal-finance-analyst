@@ -150,7 +150,7 @@ export default async function TransactionsPage({ searchParams }: Props) {
                 const excluded =
                   t.bucket === "transfer" || t.bucket === "settlement" || t.bucket === "savings";
                 return (
-                  <tr key={t.id} style={excluded ? { opacity: 0.6 } : undefined}>
+                  <tr key={t.id} style={excluded ? { opacity: 0.8 } : undefined}>
                     <td className="t-date">{formatPlaidDate(t.authorizedDate ?? t.date)}</td>
                     <td className="t-merchant">
                       {t.name}
@@ -158,7 +158,7 @@ export default async function TransactionsPage({ searchParams }: Props) {
                         <span
                           style={{
                             marginLeft: 8,
-                            fontSize: 10,
+                            fontSize: 12,
                             fontFamily: "var(--font-mono)",
                             color: "var(--text-4)",
                             textTransform: "uppercase",
@@ -172,7 +172,7 @@ export default async function TransactionsPage({ searchParams }: Props) {
                         <span
                           style={{
                             marginLeft: 8,
-                            fontSize: 10,
+                            fontSize: 12,
                             fontFamily: "var(--font-mono)",
                             color: "var(--text-4)",
                             textTransform: "uppercase",
@@ -209,7 +209,7 @@ export default async function TransactionsPage({ searchParams }: Props) {
                       padding: "40px",
                       color: "var(--text-4)",
                       fontFamily: "var(--font-mono)",
-                      fontSize: 11,
+                      fontSize: 12,
                     }}
                   >
                     NO MATCHING TRANSACTIONS

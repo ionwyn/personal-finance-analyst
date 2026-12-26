@@ -40,7 +40,7 @@ export function LinkedItemsPanel({ data }: { data: DashboardData }) {
               <div
                 style={{
                   fontFamily: "var(--font-mono)",
-                  fontSize: 11,
+                  fontSize: 12,
                   color: "var(--text-4)",
                   marginTop: 2,
                 }}

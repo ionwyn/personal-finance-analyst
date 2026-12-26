@@ -17,7 +17,7 @@
   font-family: var(--font-mono);
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-3);
 }
 
@@ -25,7 +25,7 @@
 .storageNote,
 .emptySaved {
   color: var(--text-3);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.45;
   margin: 5px 0 14px;
 }
@@ -39,7 +39,7 @@
 .variableGroup h2,
 .savedHead h2 {
   color: var(--text-2);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   margin: 0 0 7px;
 }
@@ -78,7 +78,7 @@
   display: grid;
   gap: 2px;
   min-width: 0;
-  font-size: 11px;
+  font-size: 12px;
 
   > span {
     overflow: hidden;
@@ -87,24 +87,21 @@
   }
   small {
     color: var(--text-3);
-    font-size: 9px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-size: 12px;
   }
 }
 
 .variableValue {
-  color: var(--accent);
+  color: var(--accent-text);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   grid-column: 2 / -1;
 }
 
 .source {
   color: var(--text-4);
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 12px;
   grid-column: 2 / -1;
   text-transform: uppercase;
 
@@ -149,14 +146,14 @@
 .operatorToken {
   border-radius: 3px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   padding: 6px 8px;
 }
 
 .valueToken {
   background: var(--accent-bg);
   border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .operatorToken {
   color: var(--text-2);
@@ -190,7 +187,7 @@
   color: var(--text-3);
   display: block;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   margin-bottom: 5px;
 }
 .numberEntry > div {
@@ -222,7 +219,7 @@
   background: var(--surface-2);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
-  color: var(--accent);
+  color: var(--accent-text);
   cursor: pointer;
   font-family: var(--font-mono);
   font-size: 15px;
@@ -244,7 +241,7 @@
 .resultLabel {
   color: var(--text-3);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
 }
 .result strong {
@@ -258,13 +255,13 @@
 }
 .result > span:last-child {
   color: var(--text-3);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .notice,
 .warning {
   border-radius: var(--radius);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.45;
   padding: 9px 11px;
 }
@@ -306,7 +303,7 @@
 .savedHead > span {
   color: var(--text-3);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .savedCard {
@@ -332,18 +329,18 @@
   text-align: left;
 }
 .loadSaved > span {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 .loadSaved strong {
-  color: var(--accent);
+  color: var(--accent-text);
   font-family: var(--font-mono);
   font-size: 12px;
 }
 .loadSaved small {
   color: var(--text-3);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

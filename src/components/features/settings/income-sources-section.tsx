@@ -56,7 +56,7 @@ export function IncomeSourcesSection({ sources }: { sources: SettingsData["incom
       title="Income sources"
       meta={`${sources.length} TOTAL · CREDITS MATCHING THESE = INCOME`}
     >
-      <div style={{ fontSize: 11, color: "var(--text-3)", marginBottom: 10, lineHeight: 1.5 }}>
+      <div style={{ fontSize: 12, color: "var(--text-3)", marginBottom: 10, lineHeight: 1.5 }}>
         Each pattern is a case-insensitive substring match against the transaction description
         (Plaid &quot;name&quot;) plus merchant name. Matching deposits are classified as income and
         roll into pay-cycle income and the Spending Insight income total — so multiple paychecks or

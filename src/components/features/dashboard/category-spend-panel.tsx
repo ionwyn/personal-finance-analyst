@@ -48,7 +48,7 @@ export function CategorySpendPanel({
           <div className={chartStyles.pieRow}>
             <CategoryDonut data={data} total={total} />
             <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 11, color: "var(--text-3)", marginBottom: 6 }}>
+              <div style={{ fontSize: 12, color: "var(--text-3)", marginBottom: 6 }}>
                 Top category
               </div>
               <div style={{ fontSize: 15, fontWeight: 600, letterSpacing: "-0.01em" }}>

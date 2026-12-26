@@ -95,9 +95,9 @@ export function CycleView({
       {!settingsConfigured ? (
         <section className="panel" style={{ marginBottom: 16, borderColor: "var(--accent-dim)" }}>
           <div className="panel-body" style={{ fontSize: 13, lineHeight: 1.6 }}>
-            <strong style={{ color: "var(--accent)" }}>When were you last paid?</strong> Set it in{" "}
-            <Link href={"/app/settings" as never}>Settings → Pay cycle</Link>. Until then, the dates
-            and totals on this page are a guess.
+            <strong style={{ color: "var(--accent-text)" }}>When were you last paid?</strong> Set it
+            in <Link href={"/app/settings" as never}>Settings → Pay cycle</Link>. Until then, the
+            dates and totals on this page are a guess.
           </div>
         </section>
       ) : null}
@@ -222,7 +222,7 @@ export function CycleView({
               >
                 <span
                   style={{
-                    fontSize: 11,
+                    fontSize: 12,
                     textTransform: "uppercase",
                     letterSpacing: "0.08em",
                     color: "var(--text-3)",
@@ -380,7 +380,7 @@ function Row({
         className="mono"
         style={{
           fontVariantNumeric: "tabular-nums",
-          color: accent ? "var(--accent)" : negative ? "var(--neg)" : "var(--text)",
+          color: accent ? "var(--accent-text)" : negative ? "var(--neg)" : "var(--text)",
           fontWeight: accent ? 600 : 400,
         }}
       >

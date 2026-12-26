@@ -31,7 +31,7 @@
 }
 .railSub {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--text-4);
   letter-spacing: 0.04em;
   margin-top: 4px;
@@ -70,11 +70,11 @@
 }
 .railNum {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-4);
 }
 .railItem.on .railNum {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .railLabel {
   white-space: nowrap;
@@ -87,7 +87,7 @@
   padding: 12px 10px 0;
   border-top: 1px solid var(--border-subtle);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--text-4);
   letter-spacing: 0.04em;
 }
@@ -152,7 +152,7 @@
   letter-spacing: -0.005em;
 }
 .rowDesc {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-3);
   margin-top: 3px;
   max-width: 540px;
@@ -230,7 +230,7 @@
   }
 }
 .payFreqCard.on .payFreqDays {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .payFreqLabel {
   font-size: 13px;
@@ -240,7 +240,7 @@
 }
 .payFreqHint {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--text-4);
   margin-top: 2px;
 }
@@ -248,8 +248,8 @@
   position: absolute;
   top: 10px;
   right: 12px;
-  color: var(--accent);
-  font-size: 10px;
+  color: var(--accent-text);
+  font-size: 12px;
 }
 
 // ─── Add-form rows (bottom of list-style panels) ───
@@ -285,13 +285,13 @@
   place-items: center;
   font-family: var(--font-mono);
   font-weight: 700;
-  font-size: 10.5px;
+  font-size: 12px;
   color: #fff;
   letter-spacing: -0.03em;
 }
 .connErr {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--neg);
   margin-top: 2px;
   letter-spacing: 0.04em;
@@ -302,7 +302,7 @@
 .runDot {
   display: inline-block;
   margin-right: 6px;
-  font-size: 10px;
+  font-size: 12px;
 
   &.pos {
     color: var(--pos);
@@ -325,7 +325,7 @@
   border-radius: var(--radius);
   background: var(--surface-2);
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-2);
 
   code {
@@ -363,14 +363,14 @@
   color: var(--text);
 }
 .exportDesc {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-3);
   margin-top: 3px;
   line-height: 1.4;
 }
 .exportSize {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--text-4);
   margin-top: 6px;
   letter-spacing: 0.04em;
@@ -379,7 +379,7 @@
 // ─── Data & Account: tenant chip + deleting the account ───
 .tenantChip {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-3);
   letter-spacing: 0.02em;
 }
@@ -422,7 +422,7 @@
   letter-spacing: -0.005em;
 }
 .dangerRowDesc {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-3);
   margin-top: 3px;
   line-height: 1.45;
@@ -436,7 +436,7 @@
 }
 .dangerConfirmLabel {
   font-family: var(--font-sans);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-4);
@@ -448,7 +448,7 @@
   background: var(--neg-bg);
   padding: 1px 6px;
   border-radius: 3px;
-  font-size: 11px;
+  font-size: 12px;
   text-transform: none;
   letter-spacing: 0;
 }
@@ -478,10 +478,10 @@
 .placeholderTag {
   display: inline-block;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--accent-bg);
   border: 1px solid rgba(245, 165, 36, 0.3);
   border-radius: 3px;
@@ -585,7 +585,7 @@
 }
 .themeHint {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--text-4);
   margin-top: 2px;
   letter-spacing: 0.02em;
@@ -594,8 +594,8 @@
   position: absolute;
   top: 8px;
   right: 10px;
-  color: var(--accent);
-  font-size: 10px;
+  color: var(--accent-text);
+  font-size: 12px;
 }
 
 @media (max-width: 860px) {
@@ -728,12 +728,12 @@
 }
 
 .healthLink {
-  font-size: 11px;
+  font-size: 12px;
   font-family: var(--font-mono);
   color: var(--text-3);
 
   &:hover {
-    color: var(--accent);
+    color: var(--accent-text);
   }
 }
 
@@ -779,7 +779,7 @@
 }
 
 .usageHead {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-3);
   margin-bottom: 8px;
 }

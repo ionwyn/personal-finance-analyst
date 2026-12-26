@@ -74,7 +74,7 @@ function BalanceTooltip({ active, payload, label }: RechartsTooltipProps) {
   );
 }
 
-const AXIS_TICK = { fontSize: 10, fill: "var(--text-3)", fontFamily: "var(--font-mono)" } as const;
+const AXIS_TICK = { fontSize: 12, fill: "var(--text-3)", fontFamily: "var(--font-mono)" } as const;
 
 export function CashflowChart({ data }: { data: CashflowDatum[] }) {
   return (
@@ -87,7 +87,7 @@ export function CashflowChart({ data }: { data: CashflowDatum[] }) {
           axisLine={false}
           tickFormatter={(v: number) => "$" + (v / 1000).toFixed(0) + "k"}
           tick={AXIS_TICK}
-          width={42}
+          width={50}
         />
         <Tooltip content={<CashflowTooltip />} cursor={{ fill: "rgba(255,255,255,0.03)" }} />
         <Bar dataKey="income" fill="var(--pos)" radius={[2, 2, 0, 0]} />
@@ -114,7 +114,7 @@ export function BalanceChart({ data }: { data: BalanceDatum[] }) {
           axisLine={false}
           tickFormatter={(v: number) => "$" + (v / 1000).toFixed(0) + "k"}
           tick={AXIS_TICK}
-          width={42}
+          width={50}
           domain={["dataMin - 2000", "dataMax + 2000"]}
         />
         <Tooltip
@@ -179,7 +179,7 @@ export function CategoryDonut({ data, total }: { data: CategoryDatum[]; total: n
           </div>
           <div
             style={{
-              fontSize: 9,
+              fontSize: 12,
               color: "var(--text-4)",
               textTransform: "uppercase",
               letterSpacing: "0.08em",

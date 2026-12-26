@@ -82,7 +82,7 @@ export function SweepPrompt({
     >
       <div className="panel-head">
         <div className="panel-title" style={{ display: "flex", alignItems: "center", gap: 6 }}>
-          <Wallet size={13} style={{ color: "var(--accent)" }} />
+          <Wallet size={13} style={{ color: "var(--accent-text)" }} />
           End-of-cycle sweep
         </div>
       </div>
@@ -97,7 +97,7 @@ export function SweepPrompt({
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
           <label
             style={{
-              fontSize: 11,
+              fontSize: 12,
               color: "var(--text-3)",
               textTransform: "uppercase",
               letterSpacing: "0.06em",

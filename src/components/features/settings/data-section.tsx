@@ -220,7 +220,7 @@ export function DataSection({
             </div>
           </div>
           <div className={styles.rowControl}>
-            <span className="mono" style={{ fontSize: 11, color: "var(--text-3)" }}>
+            <span className="mono" style={{ fontSize: 12, color: "var(--text-3)" }}>
               AES-256-GCM
             </span>
             <button

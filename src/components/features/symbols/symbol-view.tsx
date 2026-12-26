@@ -117,7 +117,10 @@ export function SymbolView({ data, canEdit }: { data: SymbolDetail; canEdit: boo
               Back to Watch &amp; Intel
             </Link>
             <div className="pos-id-row">
-              <div className="pos-logo" style={{ background: "var(--surface-3)" }}>
+              <div
+                className="pos-logo"
+                style={{ background: "var(--surface-3)", color: "var(--text)" }}
+              >
                 {data.symbol.replace(/\..*$/, "").slice(0, 4)}
               </div>
               <div className="pos-symbol">{data.symbol}</div>

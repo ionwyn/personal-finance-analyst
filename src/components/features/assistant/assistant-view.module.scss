@@ -166,7 +166,7 @@
   }
 
   a {
-    color: var(--accent);
+    color: var(--accent-text);
     text-decoration: underline;
     text-underline-offset: 2px;
   }
@@ -279,7 +279,7 @@
   cursor: pointer;
   padding: 2px 0;
   color: var(--text-3);
-  font-size: 11px;
+  font-size: 12px;
   font-family: var(--font-mono);
 
   &:hover {
@@ -467,10 +467,10 @@
 }
 
 .actionBtnActive {
-  color: var(--accent);
+  color: var(--accent-text);
 
   &:hover {
-    color: var(--accent);
+    color: var(--accent-text);
   }
 }
 

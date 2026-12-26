@@ -78,7 +78,7 @@ export default async function CycleHistoryPage() {
                           {formatUtcDate(row.startDate)} – {formatUtcDate(row.endDate)}
                         </Link>
                       </td>
-                      <td style={{ fontSize: 11, color: "var(--text-3)" }}>
+                      <td style={{ fontSize: 12, color: "var(--text-3)" }}>
                         {row.closedAt ? "Closed" : "Open"}
                       </td>
                       <td className="num mono">{formatMoney(toNumber(row.incomeReceived))}</td>

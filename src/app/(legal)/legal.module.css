@@ -30,7 +30,7 @@
   border-bottom: 1px solid var(--border);
   gap: 16px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-4);
@@ -113,10 +113,10 @@
 
 .eyebrow {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-text);
   margin-bottom: 16px;
 }
 
@@ -134,7 +134,7 @@
   gap: 18px;
   flex-wrap: wrap;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--text-4);
@@ -166,7 +166,7 @@
 }
 
 .section h2 .idx {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .section h3 {
@@ -195,7 +195,7 @@
 }
 
 .section a {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: none;
   border-bottom: 1px solid rgba(245, 165, 36, 0.32);
   transition: border-color 100ms ease;
@@ -275,7 +275,7 @@
 
 .card .kicker {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-4);
@@ -300,7 +300,7 @@
 .card a {
   font-family: var(--font-mono);
   font-size: 12px;
-  color: var(--accent);
+  color: var(--accent-text);
   border-bottom: 1px solid rgba(245, 165, 36, 0.32);
   align-self: flex-start;
   transition: border-color 100ms ease;
@@ -318,7 +318,7 @@
   align-items: center;
   gap: 18px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-4);

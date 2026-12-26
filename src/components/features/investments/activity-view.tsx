@@ -190,7 +190,7 @@ export function ActivityView({
               <div className="lbl">Trades</div>
               <div className="val">
                 {summary.trades}
-                <span style={{ color: "var(--text-4)", fontSize: 11, marginLeft: 6 }}>
+                <span style={{ color: "var(--text-4)", fontSize: 12, marginLeft: 6 }}>
                   BUY+SELL
                 </span>
               </div>

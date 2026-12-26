@@ -77,7 +77,12 @@ export function MacroPanel({
             return (
               <div key={m.id} className="mkt-macro-cell">
                 <div className="head">
-                  <span className="grp" style={{ color: GROUP_COLOR[m.group] }}>
+                  <span
+                    className="grp"
+                    style={{
+                      color: `color-mix(in srgb, ${GROUP_COLOR[m.group]} 45%, var(--text))`,
+                    }}
+                  >
                     {GROUP_LABEL[m.group]}
                   </span>
                   <span className="asof">{asOfLabel(m.asOf)}</span>

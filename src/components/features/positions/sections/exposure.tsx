@@ -16,7 +16,7 @@ export function Exposure({ p }: { p: PositionDetail }) {
       lbl: "Portfolio weight",
       v: ex.weight,
       max: 15,
-      color: "var(--accent)",
+      color: "var(--accent-text)",
       delta: undefined as number | undefined,
     },
     {

@@ -1,3 +1,5 @@
+import { textOn } from "@/lib/investments/shared/logo";
+
 export function SymLogo({
   symbol,
   bg,
@@ -9,7 +11,8 @@ export function SymLogo({
   size?: number;
   logoId?: string | null;
 }) {
-  const txt = symbol.replace(/\..*$/, "").slice(0, 4);
+  // Two letters fit at a readable size. The whole symbol is always written next to it.
+  const txt = symbol.replace(/\..*$/, "").slice(0, 2);
   const hasLogo = Boolean(logoId);
 
   return (
@@ -23,7 +26,7 @@ export function SymLogo({
         backgroundPosition: "center",
         width: size,
         height: size,
-        fontSize: size <= 22 ? 9.5 : 10,
+        color: bg ? textOn(bg) : undefined,
       }}
     >
       {hasLogo ? null : txt}

@@ -14,14 +14,15 @@
   --border-strong: #2a2a30;
   --border-subtle: #18181b;
 
-  /* Text */
+  /* Text — each at least 4.5:1 on every surface above, the standard for small text */
   --text: #e8e8ea;
-  --text-2: #a1a1aa;
-  --text-3: #71717a;
-  --text-4: #52525a;
+  --text-2: #b4b4bd;
+  --text-3: #9a9aa4;
+  --text-4: #88888f;
 
   /* Accent — Bloomberg amber */
   --accent: #f5a524;
+  --accent-text: #f5a524; /* the accent as the colour of words */
   --accent-dim: #b8780f;
   --accent-bg: rgba(245, 165, 36, 0.08);
 
@@ -55,7 +56,8 @@
     var(--font-geist-sans), "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: var(--font-geist-mono), "JetBrains Mono", "SF Mono", ui-monospace, monospace;
   /* Condensed — used by the position detail page for eyebrows/labels */
-  --font-cond: var(--font-cond-family), "IBM Plex Sans Condensed", "IBM Plex Sans", var(--font-sans);
+  --font-cond:
+    var(--font-cond-family), "IBM Plex Sans Condensed", "IBM Plex Sans", var(--font-sans);
 
   /* Sizing */
   --sidebar-w: 220px;
@@ -88,27 +90,28 @@
   /* Text — warm near-blacks */
   --text: #181610;
   --text-2: #3a372a;
-  --text-3: #6c6857;
-  --text-4: #95907c;
+  --text-3: #4b4838;
+  --text-4: #5a5645;
 
-  /* Accent — UNCHANGED Bloomberg amber */
+  /* Accent — UNCHANGED Bloomberg amber, except as words: it's too pale to read on cream */
   --accent: #f5a524;
+  --accent-text: #734a04;
   --accent-dim: #b8780f;
   --accent-bg: rgba(245, 165, 36, 0.18);
 
-  /* Data — same vibrance, one shade darker to hold on cream */
-  --pos: #16a34a;
-  --pos-dim: #15803d;
+  /* Data — dark enough to read as small figures on every cream surface */
+  --pos: #14602f;
+  --pos-dim: #14532d;
   --pos-bg: rgba(22, 163, 74, 0.14);
-  --neg: #dc2626;
-  --neg-dim: #b91c1c;
+  --neg: #a31515;
+  --neg-dim: #8a1212;
   --neg-bg: rgba(220, 38, 38, 0.14);
-  --info: #2563eb;
-  --warn: #d97706;
+  --info: #1d45b8;
+  --warn: #8a3c0d;
 
   /* Investments — non-directional accent */
-  --invest: #0d9488;
-  --invest-dim: #0f766e;
+  --invest: #0f5c55;
+  --invest-dim: #115e59;
   --invest-bg: rgba(13, 148, 136, 0.14);
 
   /* Categorical palette — saturated for cream bgs */

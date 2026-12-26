@@ -61,7 +61,7 @@ export function SavingsDestinationsSection({
       title="Savings destinations"
       meta={`${destinations.length} TOTAL · DEBITS TO THESE = SAVINGS`}
     >
-      <div style={{ fontSize: 11, color: "var(--text-3)", marginBottom: 10, lineHeight: 1.5 }}>
+      <div style={{ fontSize: 12, color: "var(--text-3)", marginBottom: 10, lineHeight: 1.5 }}>
         Patterns are case-insensitive substring matches against the transaction description (Plaid
         &quot;name&quot;, always present) plus the merchant name (if Plaid set one). e.g.{" "}
         <span className="mono">WEALTHSIMPLE</span> matches &quot;Wealthsimple Transfer 1234&quot;

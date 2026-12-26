@@ -117,7 +117,7 @@ export function HoldingsTable({
                         className="ccy-tag"
                         style={{
                           marginLeft: "auto",
-                          fontSize: 9.5,
+                          fontSize: 12,
                           padding: "1px 4px",
                         }}
                       >

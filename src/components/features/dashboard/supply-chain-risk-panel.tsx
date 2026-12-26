@@ -96,7 +96,7 @@ export function SupplyChainRiskPanel() {
               textDecoration: "none",
             }}
           >
-            <Network size={18} style={{ color: "var(--accent)", flexShrink: 0 }} />
+            <Network size={18} style={{ color: "var(--accent-text)", flexShrink: 0 }} />
             <span style={{ fontSize: 12, color: "var(--text-3)", lineHeight: 1.5 }}>
               Map shared suppliers &amp; concentration risk across your holdings →
             </span>
@@ -147,7 +147,7 @@ export function SupplyChainRiskPanel() {
               </span>
             )}
 
-            <div style={{ fontSize: 11, color: alertCount ? "var(--warn)" : "var(--text-4)" }}>
+            <div style={{ fontSize: 12, color: alertCount ? "var(--warn)" : "var(--text-4)" }}>
               {alertCount} active alert{alertCount === 1 ? "" : "s"}
             </div>
           </div>

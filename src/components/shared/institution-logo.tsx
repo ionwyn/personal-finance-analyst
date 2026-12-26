@@ -1,4 +1,4 @@
-import { hashColor, logoText } from "@/lib/investments/shared/logo";
+import { hashColor, logoText, textOn } from "@/lib/investments/shared/logo";
 
 type Props = {
   name: string;
@@ -63,8 +63,8 @@ export function InstitutionLogo({
         placeItems: "center",
         fontFamily: "var(--font-mono)",
         fontWeight: 700,
-        fontSize: Math.round(size * 0.36),
-        color: "#fff",
+        fontSize: Math.max(12, Math.round(size * 0.36)),
+        color: textOn(background),
         letterSpacing: "-0.04em",
       }}
     >

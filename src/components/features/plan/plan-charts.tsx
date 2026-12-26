@@ -19,7 +19,7 @@ import type { PayoffResult, PayoffStrategy } from "@/lib/planning/debt";
 import type { ForecastPoint } from "@/lib/planning/forecast";
 import type { LongTermResult } from "@/lib/planning/longterm";
 
-const AXIS_TICK = { fontSize: 10, fill: "var(--text-3)", fontFamily: "var(--font-mono)" } as const;
+const AXIS_TICK = { fontSize: 12, fill: "var(--text-3)", fontFamily: "var(--font-mono)" } as const;
 const CURSOR = { stroke: "var(--border-strong)" } as const;
 
 /** Labels come from "YYYY-MM-DD"; noon keeps them on the same day in any timezone. */
@@ -106,7 +106,7 @@ export function ForecastChart({ points, cushion }: { points: ForecastPoint[]; cu
               value: "Your cushion",
               position: "insideBottomLeft",
               fill: "var(--text-3)",
-              fontSize: 10,
+              fontSize: 12,
             }}
           />
         ) : null}
@@ -242,7 +242,7 @@ export function FutureChart({ result, age }: { result: LongTermResult; age: numb
               value: "Work-optional amount",
               position: "insideTopLeft",
               fill: "var(--text-3)",
-              fontSize: 10,
+              fontSize: 12,
             }}
           />
         ) : null}

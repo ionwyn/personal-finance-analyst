@@ -147,7 +147,7 @@ export function TransactionsToolbar({
         size="sm"
         icon={<Filter size={12} />}
         style={{
-          color: extraFilterCount > 0 ? "var(--accent)" : "var(--text-3)",
+          color: extraFilterCount > 0 ? "var(--accent-text)" : "var(--text-3)",
           fontWeight: extraFilterCount > 0 ? 600 : undefined,
         }}
         data-track={showMore ? undefined : "transactions.filter"}
@@ -158,7 +158,7 @@ export function TransactionsToolbar({
           <span
             style={{
               marginLeft: 4,
-              fontSize: 10,
+              fontSize: 12,
               fontFamily: "var(--font-mono)",
               background: "var(--accent)",
               color: "#fff",

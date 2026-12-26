@@ -36,7 +36,7 @@
   font-size: 16px;
 }
 .invest-total .l {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-4);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -57,7 +57,7 @@
   display: inline-block;
   padding: 1px 6px;
   border-radius: 3px;
-  font-size: 11px;
+  font-size: 12px;
   margin-left: 4px;
 }
 .invest-pl .pct.pos {
@@ -69,7 +69,7 @@
   background: var(--neg-bg);
 }
 .invest-pl .l {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-4);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -99,7 +99,7 @@
 }
 .hld-row .desc {
   color: var(--text-3);
-  font-size: 11.5px;
+  font-size: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -116,7 +116,7 @@
   font-variant-numeric: tabular-nums;
   min-width: 56px;
   text-align: right;
-  font-size: 11px;
+  font-size: 12px;
   padding: 1px 6px;
   border-radius: 3px;
 }
@@ -133,7 +133,7 @@
   display: block;
   padding: 8px 14px;
   border-top: 1px solid var(--border-subtle);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-3);
   font-family: var(--font-mono);
   text-decoration: none;
@@ -152,7 +152,7 @@
   place-items: center;
   font-family: var(--font-mono);
   font-weight: 700;
-  font-size: 9.5px;
+  font-size: 12px;
   letter-spacing: 0;
   color: #0a0a0b;
   flex-shrink: 0;
@@ -207,7 +207,7 @@
 .alloc-row .pct {
   color: var(--text-3);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   min-width: 40px;
   text-align: right;
 }
@@ -222,7 +222,7 @@
 .fx-note {
   margin-top: 10px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--text-4);
   display: flex;
   align-items: center;
@@ -248,11 +248,11 @@
   display: inline-block;
   margin-left: 4px;
   opacity: 0.45;
-  font-size: 9px;
+  font-size: 12px;
 }
 .hold-table th.active .sort-i {
   opacity: 1;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .hold-table .sym-cell {
@@ -269,12 +269,12 @@
 }
 .hold-table .desc-cell {
   color: var(--text-3);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .hold-table .ccy-tag {
   display: inline-block;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   color: var(--text-3);
   padding: 1px 5px;
@@ -291,7 +291,7 @@
   display: inline-block;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: 11px;
+  font-size: 12px;
   padding: 1px 6px;
   border-radius: 3px;
 }
@@ -327,12 +327,12 @@
 .brok-row .meta {
   color: var(--text-4);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 .brok-row .opened {
   color: var(--text-4);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 .brok-row .val {
   font-family: var(--font-mono);
@@ -353,13 +353,13 @@
 .brok-foot .lbl {
   color: var(--text-4);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 .brok-foot .meta {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 .brok-foot .val {
   margin-left: auto;
@@ -390,7 +390,7 @@
     td {
       padding-top: 6px;
       padding-bottom: 6px;
-      font-size: 11.5px;
+      font-size: 12px;
     }
     &:hover td {
       background: var(--hover);
@@ -421,7 +421,7 @@
     font-weight: 600;
   }
   .contrib-expand {
-    font-size: 9px;
+    font-size: 12px;
     color: var(--text-4);
     padding-right: 14px;
     text-align: center;
@@ -442,7 +442,9 @@
   border-bottom: 1px solid var(--border-subtle);
   font-size: 12px;
 
-  &:last-child { border-bottom: none; }
+  &:last-child {
+    border-bottom: none;
+  }
 
   .nm {
     font-weight: 500;
@@ -452,30 +454,32 @@
   .meta {
     color: var(--text-4);
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 12px;
     margin-top: 2px;
   }
   .sub-err {
     color: var(--neg);
-    font-size: 10.5px;
+    font-size: 12px;
     margin-top: 3px;
   }
   .sub-info {
     color: var(--text-3);
-    font-size: 10.5px;
+    font-size: 12px;
     margin-top: 3px;
   }
 }
 .conn-link {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   color: var(--text-4);
   text-decoration: none;
   white-space: nowrap;
   transition: color 80ms ease;
 
-  &:hover { color: var(--text); }
+  &:hover {
+    color: var(--text);
+  }
 }
 
 /* ── Holdings heatmap ────────────────────────────────────────────────────── */

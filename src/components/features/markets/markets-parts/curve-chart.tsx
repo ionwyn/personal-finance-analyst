@@ -61,14 +61,14 @@ export function CurveChart({
             dataKey="tenor"
             tickLine={false}
             axisLine={false}
-            tick={{ fontSize: 10, fill: "var(--text-3)" }}
+            tick={{ fontSize: 12, fill: "var(--text-3)" }}
           />
           <YAxis
             domain={domain}
             tickLine={false}
             axisLine={false}
             width={44}
-            tick={{ fontSize: 10, fill: "var(--text-3)" }}
+            tick={{ fontSize: 12, fill: "var(--text-3)" }}
             tickFormatter={(v: number) => v.toFixed(1) + "%"}
           />
           <Tooltip content={<CurveTooltip />} />

@@ -326,6 +326,13 @@ never invents: the server is the source of truth.
   (`lib/assistant/planning.ts`). `lib/assistant/grounding.ts` checks every figure in an answer
   against the data the model was given; `stream-protocol.ts` defines the stream both sides read.
 
+## Readable Text
+
+- Text is at least 12px, and at least 4.5:1 against what's behind it in both themes. `src/styles/readable-text.test.ts`
+  checks the sizes and colour tokens. Never fade text with `opacity`; use `--text-4`, the quietest that's still readable
+- The amber accent as the colour of words is `--accent-text`; `--accent` is for lines, fills and dots. Category colours
+  are for shapes. As words, mix them: `color-mix(in srgb, var(--cat-7) 45%, var(--text))`
+
 ## Dates and Money Rules
 
 - "Today" comes from `lib/app-day.ts`, never `new Date()`. Pages and routes load dated data inside

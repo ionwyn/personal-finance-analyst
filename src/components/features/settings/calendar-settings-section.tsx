@@ -47,10 +47,7 @@ export function CalendarSettingsSection({ data }: { data: CalendarSettingsData }
           title={cat.label}
           meta={cat.disabled ? "HIDDEN" : `${cat.items.length} ITEMS`}
           actions={
-            <Switch
-              isSelected={!cat.disabled}
-              onChange={(on) => toggleCategory(cat.category, on)}
-            >
+            <Switch isSelected={!cat.disabled} onChange={(on) => toggleCategory(cat.category, on)}>
               {cat.disabled ? "Off" : "On"}
             </Switch>
           }
@@ -92,7 +89,7 @@ export function CalendarSettingsSection({ data }: { data: CalendarSettingsData }
         </Panel>
       ))}
 
-      <p style={{ fontSize: 11, color: "var(--text-4)", marginTop: 4 }} aria-hidden={busy}>
+      <p style={{ fontSize: 12, color: "var(--text-4)", marginTop: 4 }} aria-hidden={busy}>
         Removing a category hides it entirely; hiding an item removes just that item from the
         calendar. The calendar window is fixed at 3 months back and 6 months forward.
       </p>

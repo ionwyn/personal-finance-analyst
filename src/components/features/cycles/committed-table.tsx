@@ -59,7 +59,7 @@ function StatusBadge({ row }: { row: CommittedRow }) {
         display: "inline-flex",
         alignItems: "center",
         gap: 4,
-        fontSize: 11,
+        fontSize: 12,
         color,
         fontFamily: "var(--font-mono)",
       }}
@@ -307,7 +307,7 @@ function FragmentRow({
             />
           ) : null}
         </td>
-        <td style={{ color: "var(--text-3)", fontSize: 11 }}>{row.frequency}</td>
+        <td style={{ color: "var(--text-3)", fontSize: 12 }}>{row.frequency}</td>
         <td>
           <StatusBadge row={row} />
         </td>
@@ -320,7 +320,7 @@ function FragmentRow({
               className="btn btn-sm"
               onClick={onUndo}
               disabled={busy}
-              style={{ fontSize: 11 }}
+              style={{ fontSize: 12 }}
             >
               Undo
             </button>
@@ -330,7 +330,7 @@ function FragmentRow({
               className="btn btn-sm"
               onClick={onToggle}
               disabled={busy}
-              style={{ fontSize: 11 }}
+              style={{ fontSize: 12 }}
             >
               {open ? "Close" : "Settle"}
             </button>
@@ -386,7 +386,7 @@ function SettlePicker({
       <div>
         <div
           style={{
-            fontSize: 11,
+            fontSize: 12,
             textTransform: "uppercase",
             letterSpacing: "0.08em",
             color: "var(--text-3)",
@@ -422,7 +422,7 @@ function SettlePicker({
               >
                 <span style={{ display: "flex", flexDirection: "column" }}>
                   <span style={{ color: "var(--text)" }}>{c.name}</span>
-                  <span style={{ color: "var(--text-3)", fontSize: 11 }}>
+                  <span style={{ color: "var(--text-3)", fontSize: 12 }}>
                     {formatUtcDate(new Date(c.date))}
                     {c.pending ? " · pending" : ""}
                   </span>
@@ -439,7 +439,7 @@ function SettlePicker({
       <div style={{ borderTop: "1px solid var(--border)", paddingTop: 10 }}>
         <div
           style={{
-            fontSize: 11,
+            fontSize: 12,
             textTransform: "uppercase",
             letterSpacing: "0.08em",
             color: "var(--text-3)",
@@ -457,7 +457,7 @@ function SettlePicker({
               data-track="cycle.mark-paid"
               onClick={() => onMarkPaid(m)}
               disabled={busy}
-              style={{ fontSize: 11, textTransform: "capitalize" }}
+              style={{ fontSize: 12, textTransform: "capitalize" }}
             >
               {m}
             </button>
@@ -513,7 +513,7 @@ function RuleNudge({
           className="btn btn-sm btn-primary"
           onClick={() => onSave(pattern.trim())}
           disabled={busy || pattern.trim().length === 0}
-          style={{ fontSize: 11 }}
+          style={{ fontSize: 12 }}
         >
           Save rule
         </button>
@@ -522,7 +522,7 @@ function RuleNudge({
           className="btn btn-sm"
           onClick={onDismiss}
           disabled={busy}
-          style={{ fontSize: 11 }}
+          style={{ fontSize: 12 }}
         >
           Not now
         </button>
@@ -558,7 +558,7 @@ function PlaidSuggestionNudge({
             display: "flex",
             alignItems: "center",
             gap: 6,
-            fontSize: 11,
+            fontSize: 12,
             color: "var(--info)",
           }}
         >
@@ -571,7 +571,7 @@ function PlaidSuggestionNudge({
             className="btn btn-sm"
             onClick={() => onApply({ nextDueDate: suggestion.nextDueDate })}
             disabled={busy}
-            style={{ fontSize: 10, padding: "1px 8px" }}
+            style={{ fontSize: 12, padding: "1px 8px" }}
           >
             Apply
           </button>
@@ -583,7 +583,7 @@ function PlaidSuggestionNudge({
             display: "flex",
             alignItems: "center",
             gap: 6,
-            fontSize: 11,
+            fontSize: 12,
             color: "var(--info)",
           }}
         >
@@ -594,7 +594,7 @@ function PlaidSuggestionNudge({
             className="btn btn-sm"
             onClick={() => onApply({ amount: suggestion.amount })}
             disabled={busy}
-            style={{ fontSize: 10, padding: "1px 8px" }}
+            style={{ fontSize: 12, padding: "1px 8px" }}
           >
             Apply
           </button>
@@ -602,7 +602,7 @@ function PlaidSuggestionNudge({
       ) : null}
       {/* DEBUG:recurring remove after rollout */}
       {RECURRING_DEBUG ? (
-        <div style={{ fontFamily: "var(--font-mono)", fontSize: 9, color: "var(--text-4)" }}>
+        <div style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--text-4)" }}>
           [DEBUG:recurring] suggest nextDueDate={suggestion.nextDueDate ?? "—"} amount=
           {suggestion.amount ?? "—"}
         </div>
