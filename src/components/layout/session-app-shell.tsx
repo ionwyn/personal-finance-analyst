@@ -1,13 +1,12 @@
-import type { Session } from "next-auth";
-
 import { AppShell, type AppShellMode } from "@/components/layout/app-shell";
 import { BrokerageProvider } from "@/components/layout/workspace-context";
 import { can } from "@/lib/access/permissions";
+import type { AppSession } from "@/lib/session";
 import type { SyncTargets } from "@/lib/sync/health";
 import { ownsBrokerageLogin } from "@/lib/tenant";
 
 /**
- * AppShell pre-wired from a NextAuth session. Demo tenants render without a
+ * AppShell pre-wired from the session. Demo tenants render without a
  * user (anonymous sidebar); private tenants surface the signed-in user. This
  * keeps the session→sidebar mapping in one place instead of being copy-pasted
  * across every protected page.
@@ -19,7 +18,7 @@ export function SessionAppShell({
   syncTargets,
   children,
 }: {
-  session: Session | null;
+  session: AppSession | null;
   isDemo: boolean;
   topbarMeta?: { dbSize?: string };
   syncTargets?: SyncTargets;

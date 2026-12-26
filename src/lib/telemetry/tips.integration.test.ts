@@ -10,7 +10,7 @@ const databaseUrl = vi.hoisted(() => {
 });
 
 const mocks = vi.hoisted(() => ({ session: vi.fn() }));
-vi.mock("next-auth", () => ({ getServerSession: mocks.session }));
+vi.mock("@/lib/session", () => ({ getSession: mocks.session }));
 
 import { DELETE } from "@/app/api/telemetry/tips/route";
 import { changeExperiment } from "@/lib/experiments/experiments";

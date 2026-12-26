@@ -141,10 +141,14 @@ export function getOpenAIReasoningEffort(): OpenAIReasoningEffort {
   return "low";
 }
 
+/** The app's own address, when one is set. */
+export function getAppUrl(): string | undefined {
+  return process.env.APP_URL || process.env.NEXTAUTH_URL || undefined;
+}
+
 export function getBaseUrl(): string {
-  if (process.env.NEXTAUTH_URL) {
-    return process.env.NEXTAUTH_URL.replace(/\/$/, "");
-  }
+  const appUrl = getAppUrl();
+  if (appUrl) return appUrl.replace(/\/$/, "");
 
   if (process.env.VERCEL_URL) {
     return `https://${process.env.VERCEL_URL}`;

@@ -1,11 +1,10 @@
-import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import type { z } from "zod";
 
 import { can, type Permission } from "@/lib/access/permissions";
-import { authOptions } from "@/lib/auth";
 import { getDeploymentMode } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
+import { getSession } from "@/lib/session";
 import { getUserTenant, ownsBrokerageLogin } from "@/lib/tenant";
 
 type ParseJsonOptions = {
@@ -51,7 +50,7 @@ function invalidBodyResponse(error: unknown) {
 }
 
 export async function requireUserTenant() {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
   if (!session?.user?.id) {
     return { error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
   }
@@ -72,7 +71,7 @@ export async function requirePermission(permission: Permission) {
   const refused = { error: NextResponse.json({ error: "Not found" }, { status: 404 }) };
   if (getDeploymentMode() === "demo") return refused;
 
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
   const { email, role } = session?.user ?? {};
   if (!email || !role || !can(role, permission)) return refused;
   return { actor: { email, role } };

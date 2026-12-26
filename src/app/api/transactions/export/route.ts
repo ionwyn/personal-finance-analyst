@@ -1,8 +1,6 @@
-import { getServerSession } from "next-auth";
-
-import { authOptions } from "@/lib/auth";
 import { addUtcDays, toISODate } from "@/lib/calendar/dates";
 import { getDeploymentMode } from "@/lib/env";
+import { getSession } from "@/lib/session";
 import { getTransactionExportRows, transactionRowsToCsv } from "@/lib/transaction-export";
 import { resolveSessionTenant } from "@/lib/tenant";
 import { visitorToday } from "@/lib/visitor-zone";
@@ -19,7 +17,7 @@ function filterValue(params: URLSearchParams, key: string) {
 }
 
 export async function GET(request: Request) {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
 
   // Private deployment: an unauthenticated caller has no tenant — refuse rather
   // than letting resolveSessionTenant's fail-closed empty slug return an empty CSV.

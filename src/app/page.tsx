@@ -1,14 +1,13 @@
-import { getServerSession } from "next-auth";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { authOptions } from "@/lib/auth";
+import { getSession } from "@/lib/session";
 import styles from "./landing.module.css";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
   if (session?.user) redirect("/app");
 
   return (

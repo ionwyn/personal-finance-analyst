@@ -1,4 +1,3 @@
-import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -16,12 +15,12 @@ import {
   EVIDENCE_SEP,
   TRAILER_SEP,
 } from "@/lib/assistant/stream-protocol";
-import { authOptions } from "@/lib/auth";
 import { parseJson } from "@/lib/http";
 import { setLogContext, withRequestLogging } from "@/lib/logger";
 import { recordAssistantPhase } from "@/lib/metrics";
 import { validateRequestOrigin } from "@/lib/origin";
 import { rateLimitRequest } from "@/lib/rate-limit";
+import { getSession } from "@/lib/session";
 import { resolveSessionTenant } from "@/lib/tenant";
 import { inVisitorZone } from "@/lib/visitor-zone";
 
@@ -126,7 +125,7 @@ export async function POST(request: Request) {
     const invalidOrigin = validateRequestOrigin(request);
     if (invalidOrigin) return invalidOrigin;
 
-    const session = await getServerSession(authOptions);
+    const session = await getSession();
     const { tenantId, tenantSlug } = await resolveSessionTenant(session);
     if (!tenantId) {
       return NextResponse.json({ error: "No tenant found" }, { status: 404 });

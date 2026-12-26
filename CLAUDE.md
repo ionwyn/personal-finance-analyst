@@ -219,6 +219,7 @@ npm run telemetry:drain     # Send it the events waiting in DATABASE_URL; -- --a
 ```
 DATABASE_URL=                  # PostgreSQL connection string
 NEXTAUTH_URL=http://localhost:3000
+APP_URL=                       # Optional: used before NEXTAUTH_URL for links and webhooks
 NEXTAUTH_SECRET=               # From `npm run secrets`
 GITHUB_ID=                     # GitHub OAuth app client ID
 GITHUB_SECRET=                 # GitHub OAuth app client secret

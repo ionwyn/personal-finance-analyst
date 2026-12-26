@@ -10,7 +10,7 @@ const databaseUrl = vi.hoisted(() => {
 });
 
 const mocks = vi.hoisted(() => ({ session: vi.fn() }));
-vi.mock("next-auth", () => ({ getServerSession: mocks.session }));
+vi.mock("@/lib/session", () => ({ getSession: mocks.session }));
 vi.mock("@/lib/market-data", () => ({
   getMarketDataService: () => ({ getQuote: async () => ({ price: 1 }) }),
 }));

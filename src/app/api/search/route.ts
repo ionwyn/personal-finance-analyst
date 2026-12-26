@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
 
-import { authOptions } from "@/lib/auth";
 import { getDeploymentMode } from "@/lib/env";
 import { rateLimitRequest } from "@/lib/rate-limit";
 import { searchTenant } from "@/lib/search/global-search";
+import { getSession } from "@/lib/session";
 import { resolveSessionTenant } from "@/lib/tenant";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +16,7 @@ export async function GET(request: Request) {
   const limited = rateLimitRequest(request, { keyPrefix: "search", limit: 120, windowMs: 60_000 });
   if (limited) return limited;
 
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
   if (getDeploymentMode() === "private" && !session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
