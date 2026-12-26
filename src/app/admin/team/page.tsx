@@ -9,6 +9,7 @@ import { formatRelativeTime } from "@/lib/format";
 function describe({ action, targetEmail, fromRole, toRole }: Team["audit"][number]) {
   const label = (role: typeof toRole) => (role ? ROLE_INFO[role].label.toLowerCase() : "");
   if (action === "GRANTED") return `added ${targetEmail} as ${label(toRole)}`;
+  if (action === "INVITED") return `made a setup link for ${targetEmail}`;
   if (action === "REVOKED") return `removed ${targetEmail}`;
   return `changed ${targetEmail} from ${label(fromRole)} to ${label(toRole)}`;
 }
@@ -26,6 +27,7 @@ export default async function TeamPage() {
       <TeamView
         members={members}
         assignable={assignableRoles(actor.role)}
+        actorRole={actor.role}
         self={actor.email.toLowerCase()}
       />
       <Panel title="Recent changes">

@@ -79,8 +79,8 @@ Make yourself a passkey. This prints a link that works once, within 15 minutes:
 npm run auth:setup-link
 ```
 
-`npm run auth:setup-link -- --email someone@example.com` does the same for anyone who already has
-access. Both need `APP_URL`, `AUTH_SECRET` and `DATABASE_URL` for the app the link is for. Whoever can
+Everyone else gets their link from **Admin → Team**. If someone has lost both their passkeys and their
+recovery code, `npm run auth:setup-link -- --email someone@example.com` makes them a new one. Both need `APP_URL`, `AUTH_SECRET` and `DATABASE_URL` for the app the link is for. Whoever can
 run this can sign in as anyone, so guard the database address like a password.
 
 ## Environment Variables

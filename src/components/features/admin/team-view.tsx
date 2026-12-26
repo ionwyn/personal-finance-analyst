@@ -4,8 +4,9 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 
 import { useConfirmIdentity } from "@/components/actions/confirm-identity";
+import { CopyButton } from "@/components/actions/copy-button";
 import { Button, Input, Panel } from "@/components/ui";
-import { ROLE_INFO, type AccessRole } from "@/lib/access/permissions";
+import { mayInvite, ROLE_INFO, type AccessRole } from "@/lib/access/permissions";
 import type { TeamMember } from "@/lib/access/team";
 import { requestApi } from "@/lib/client-api";
 
@@ -46,10 +47,12 @@ function RoleSelect({
 export function TeamView({
   members,
   assignable,
+  actorRole,
   self,
 }: {
   members: TeamMember[];
   assignable: readonly AccessRole[];
+  actorRole: AccessRole;
   self: string;
 }) {
   const router = useRouter();
@@ -59,25 +62,27 @@ export function TeamView({
   const [saving, setSaving] = useState(false);
   const [refreshing, startRefresh] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [invite, setInvite] = useState<{ email: string; url: string } | null>(null);
   const busy = saving || refreshing;
 
+  /** The server's answer, or null when nothing was saved. */
   async function send(url: string, method: "POST" | "PATCH" | "DELETE", body?: object) {
     setSaving(true);
     setError(null);
+    setInvite(null);
     try {
-      const done = await confirmThen(() =>
+      const response = await confirmThen(() =>
         requestApi(url, {
           method,
           headers: { "Content-Type": "application/json" },
           body: body ? JSON.stringify(body) : undefined,
         })
       );
-      if (!done) return false;
-      startRefresh(() => router.refresh());
-      return true;
+      if (response) startRefresh(() => router.refresh());
+      return response;
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Couldn't save that. Try again.");
-      return false;
+      return null;
     } finally {
       setSaving(false);
     }
@@ -85,7 +90,16 @@ export function TeamView({
 
   async function add(event: FormEvent) {
     event.preventDefault();
-    if (await send(TEAM_API, "POST", { email, role })) setEmail("");
+    if (!(await send(TEAM_API, "POST", { email, role }))) return;
+    setEmail("");
+    await makeInvite(email);
+  }
+
+  async function makeInvite(address: string) {
+    const response = await send(`${TEAM_API}/invite`, "POST", { email: address });
+    if (!response) return;
+    const { url } = (await response.json()) as { url: string };
+    setInvite({ email: address, url });
   }
 
   function remove(member: TeamMember) {
@@ -119,10 +133,27 @@ export function TeamView({
         <p className={styles.detail}>
           {ROLE_INFO[role].summary} They get their own empty workspace and can&rsquo;t see the
           owner&rsquo;s finances, unless <code>ADMIN_EMAILS</code> already lists them. Anything they
-          link or ask the assistant uses this app&rsquo;s Plaid and AI accounts. No email is sent.
-          To let them in, make a setup link on the server with{" "}
-          <code>npm run auth:setup-link -- --email their@address</code> and send it to them.
+          link or ask the assistant uses this app&rsquo;s Plaid and AI accounts. No email is sent:
+          you get a setup link to send them yourself.
         </p>
+        {invite ? (
+          <div className={styles.invite} role="status">
+            <div className={styles.name}>Setup link for {invite.email}</div>
+            <div className={styles.inviteLink}>
+              <input
+                readOnly
+                aria-label={`Setup link for ${invite.email}`}
+                value={invite.url}
+                onFocus={(event) => event.target.select()}
+              />
+              <CopyButton value={invite.url} label="Copy link" />
+            </div>
+            <p className={styles.detail}>
+              Works once, within 24 hours, and is only shown here now. Whoever opens it gets into
+              the account, so send it privately.
+            </p>
+          </div>
+        ) : null}
         {error ? (
           <p className="inline-error" role="alert">
             {error}
@@ -149,6 +180,11 @@ export function TeamView({
                 </div>
               </div>
               <div className={styles.controls}>
+                {!member.hasPasskey && member.email !== self && mayInvite(actorRole, member) ? (
+                  <Button size="sm" disabled={busy} onClick={() => void makeInvite(member.email)}>
+                    Get setup link
+                  </Button>
+                ) : null}
                 {editable ? (
                   <>
                     <RoleSelect

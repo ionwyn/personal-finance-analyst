@@ -1,21 +1,53 @@
-import type { Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 
-import { getHouseholdEmails, getOwnerEmail, normalizeEmail } from "@/lib/access/access";
-import { assignableRoles, type AccessRole } from "@/lib/access/permissions";
+import {
+  getAccessRole,
+  getHouseholdEmails,
+  getOwnerEmail,
+  isHouseholdEmail,
+  normalizeEmail,
+} from "@/lib/access/access";
+import { assignableRoles, mayInvite, type AccessRole } from "@/lib/access/permissions";
+import { createSetupLink, INVITE_HOURS } from "@/lib/auth/enrollment";
+import { recordAuthEvent } from "@/lib/auth/events";
 import { endSignIns } from "@/lib/auth/passkeys";
 import { prisma } from "@/lib/prisma";
 
 /** The signed-in person making a change. */
 export type Actor = { email: string; role: AccessRole };
 
-export type TeamError = "forbidden" | "not-found" | "self" | "owner" | "exists";
-export type TeamResult = { ok: true } | { ok: false; reason: TeamError };
+export type TeamError =
+  | "forbidden"
+  | "not-found"
+  | "self"
+  | "owner"
+  | "exists"
+  | "has-passkey"
+  | "has-data";
+type Refusal = { ok: false; reason: TeamError };
+export type TeamResult = { ok: true } | Refusal;
 
-const refuse = (reason: TeamError): TeamResult => ({ ok: false, reason });
+const refuse = (reason: TeamError): Refusal => ({ ok: false, reason });
 
-/** Serializable, so two people changing the same grant can't both act on the old role. */
-const inTransaction = (run: (tx: Prisma.TransactionClient) => Promise<TeamResult>) =>
-  prisma.$transaction(run, { isolationLevel: "Serializable" });
+const ATTEMPTS = 5;
+
+/**
+ * Serializable, so two people changing the same grant can't both act on the old role. The
+ * database then turns one of them away, sometimes over an unrelated change, so try again.
+ */
+async function inTransaction(
+  run: (tx: Prisma.TransactionClient) => Promise<TeamResult>
+): Promise<TeamResult> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await prisma.$transaction(run, { isolationLevel: "Serializable" });
+    } catch (error) {
+      const conflict =
+        error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034";
+      if (!conflict || attempt === ATTEMPTS) throw error;
+    }
+  }
+}
 
 export async function grantAccess(
   actor: Actor,
@@ -81,6 +113,51 @@ export async function updateAccess(
     }
     return { ok: true };
   });
+}
+
+/**
+ * A link that lets someone create their first passkey. Never for an account that is
+ * already in use: whoever makes the link could open it and see that person's finances.
+ */
+export async function createInvite(
+  actor: Actor,
+  address: string
+): Promise<{ ok: true; url: string } | Refusal> {
+  const email = normalizeEmail(address);
+  if (email === normalizeEmail(actor.email)) return refuse("self");
+
+  const role = await getAccessRole(email);
+  if (!role) return refuse("not-found");
+  const sharesWorkspace = isHouseholdEmail(email);
+  if (!mayInvite(actor.role, { role, sharesWorkspace })) return refuse("forbidden");
+
+  const user = await prisma.user.findFirst({
+    where: { email: { equals: email, mode: "insensitive" } },
+    select: { id: true, tenantId: true, _count: { select: { passkeys: true } } },
+  });
+  if (user?._count.passkeys) return refuse("has-passkey");
+  // From before passkeys, or restored from a backup.
+  if (user?.tenantId && !sharesWorkspace) {
+    const linked = { where: { tenantId: user.tenantId } };
+    const [banks, brokerages] = await Promise.all([
+      prisma.plaidItem.count(linked),
+      prisma.snapTradeConnection.count(linked),
+    ]);
+    if (banks + brokerages > 0) return refuse("has-data");
+  }
+
+  const link = await createSetupLink(email, INVITE_HOURS * 60);
+  if (!link) return refuse("not-found");
+  await prisma.accessAudit.create({
+    data: {
+      action: "INVITED",
+      actorEmail: normalizeEmail(actor.email),
+      targetEmail: email,
+      toRole: role,
+    },
+  });
+  await recordAuthEvent("SETUP_LINK_CREATED", { userId: link.userId });
+  return { ok: true, url: link.url };
 }
 
 export type TeamMember = {

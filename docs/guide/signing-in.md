@@ -13,7 +13,7 @@ The public demo needs no sign-in.
 
 ## The first time
 
-1. Whoever runs the app gives you access and sends you a **setup link**. It works once, within 15 minutes.
+1. Whoever runs the app gives you access and sends you a **setup link**. It works once, within 24 hours. If they made it on the server, it lasts 15 minutes.
 2. Open it on the device you want to use, and press **Create a passkey**.
 3. Save your **recovery code**. It's shown once.
 4. Add a second passkey if you can, kept somewhere other than the first, such as on a security key. Passkeys that sync through the same account count as one.
@@ -24,7 +24,7 @@ It lets you back in if you lose your passkeys. Keep it somewhere other than wher
 
 To use it, press **Can't use your passkey?** on the sign-in page and type the code. You then create a new passkey. After that the code stops working, you're signed out everywhere else, and you get a new code. Remove the passkey of any device you lost: it's on the same page.
 
-After five wrong codes you have to wait 15 minutes. If you've lost the code as well, ask whoever runs the app for a new setup link.
+After five wrong codes you have to wait 15 minutes. If you've lost the code as well, ask whoever runs the app for a new setup link. They have to make this one on the server, because the Team page only makes links for people who have never had a passkey.
 
 If you ever sign in without having a recovery code, the app asks you to make one first.
 

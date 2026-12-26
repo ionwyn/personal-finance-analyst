@@ -50,6 +50,7 @@ const KNOWN_SEGMENTS = new Set([
   "insiders",
   "insights",
   "intel",
+  "invite",
   "items",
   "jobs",
   "journeys",

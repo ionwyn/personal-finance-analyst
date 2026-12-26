@@ -39,6 +39,18 @@ export function assignableRoles(role: AccessRole): readonly AccessRole[] {
   return ASSIGNABLE[role];
 }
 
+/**
+ * Whoever holds a setup link can open the account it's for, so an admin may not make one
+ * for the people who share the owner's workspace.
+ */
+export function mayInvite(
+  actor: AccessRole,
+  person: { role: AccessRole; sharesWorkspace: boolean }
+): boolean {
+  if (person.sharesWorkspace && actor !== "OWNER") return false;
+  return assignableRoles(actor).includes(person.role);
+}
+
 export const ROLE_INFO: Record<AccessRole, { label: string; summary: string }> = {
   MEMBER: { label: "Member", summary: "Uses the app, and can't open Admin." },
   ANALYST: {

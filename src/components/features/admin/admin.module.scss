@@ -44,6 +44,29 @@
     width: auto;
   }
 }
+.invite {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+}
+.inviteLink {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+
+  > input {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+}
 .select {
   padding: 6px 8px;
   border: 1px solid var(--border);

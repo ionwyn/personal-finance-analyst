@@ -6,7 +6,7 @@ import { SnapTradeConnectionActions } from "@/components/actions/snaptrade-actio
 import { formatDateTime, formatRelativeTime } from "@/lib/format";
 import type { SyncRunRow } from "@/lib/settings/getSyncRuns";
 
-import { CopyButton } from "./copy-button";
+import { CopyButton } from "@/components/actions/copy-button";
 import styles from "./settings.module.scss";
 
 export type ConnectionItem = {

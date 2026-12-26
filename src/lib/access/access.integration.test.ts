@@ -21,9 +21,9 @@ vi.mock("@/lib/snaptrade/client", () => ({
 }));
 
 import { getAccessRole } from "@/lib/access/access";
-import { getTeam, grantAccess, updateAccess, type Actor } from "@/lib/access/team";
+import { createInvite, getTeam, grantAccess, updateAccess, type Actor } from "@/lib/access/team";
 import { getDashboardData } from "@/lib/analytics";
-import { createSetupLink } from "@/lib/auth/enrollment";
+import { createSetupLink, findTicketHolder } from "@/lib/auth/enrollment";
 import { prisma } from "@/lib/prisma";
 import { readSession } from "@/lib/session";
 import { syncSnapTradeTenant } from "@/lib/snaptrade/sync";
@@ -139,6 +139,53 @@ describe.skipIf(!databaseUrl)("access against a real database", () => {
     expect(link?.url).toMatch(/^https:\/\/finance\.example\.test\/setup#[\w-]{43}$/);
   });
 
+  it("invites only people who have never used the app", async () => {
+    await grantAccess(owner, { email: at("admin"), role: "ADMIN" });
+    await grantAccess(admin, { email: at("new"), role: "MEMBER" });
+    const refused = (reason: string) => ({ ok: false, reason });
+
+    const invite = await createInvite(admin, at("New").toUpperCase());
+    if (!invite.ok) throw new Error(invite.reason);
+    const holder = await findTicketHolder(invite.url.split("#")[1]);
+    expect(holder?.email).toBe(at("new"));
+    const ticket = await prisma.enrollmentTicket.findUniqueOrThrow({
+      where: { userId: holder!.id },
+    });
+    const hours = (ticket.expiresAt.getTime() - Date.now()) / 3_600_000;
+    expect(hours).toBeGreaterThan(23.9);
+    expect(hours).toBeLessThanOrEqual(24);
+    expect((await getTeam()).audit).toContainEqual(
+      expect.objectContaining({ action: "INVITED", targetEmail: at("new") })
+    );
+
+    // Once there's something of theirs to see, a link would let the admin see it.
+    const own = await getUserTenant(holder!.id);
+    const slug = `invite-${domain}`;
+    await prisma.plaidItem.create({
+      data: { tenantId: own!.id, plaidItemId: slug, accessTokenEncrypted: "test" },
+    });
+    expect(await createInvite(owner, at("new"))).toEqual(refused("has-data"));
+    await prisma.plaidItem.delete({ where: { plaidItemId: slug } });
+    await prisma.passkey.create({
+      data: {
+        userId: holder!.id,
+        publicKey: "test",
+        credentialID: slug,
+        counter: 0,
+        deviceType: "singleDevice",
+        backedUp: false,
+      },
+    });
+    expect(await createInvite(owner, at("new"))).toEqual(refused("has-passkey"));
+
+    // The owner's partner shares the owner's finances, so that link is the owner's to make.
+    expect(await createInvite(admin, at("partner"))).toEqual(refused("forbidden"));
+    expect(await createInvite(owner, at("partner"))).toMatchObject({ ok: true });
+    expect(await createInvite(admin, at("owner"))).toEqual(refused("forbidden"));
+    expect(await createInvite(admin, at("admin"))).toEqual(refused("self"));
+    expect(await createInvite(owner, at("stranger"))).toEqual(refused("not-found"));
+  });
+
   it("refuses everyone when the allowlist is empty, even with grants", async () => {
     await grantAccess(owner, { email: at("analyst"), role: "ANALYST" });
     vi.stubEnv("OWNER_EMAIL", "");
@@ -199,6 +246,14 @@ describe.skipIf(!databaseUrl)("access against a real database", () => {
       "ROLE_CHANGED",
       "GRANTED",
     ]);
+  });
+
+  it("saves changes made at the same moment", async () => {
+    const names = ["a", "b", "c", "d"];
+    const results = await Promise.all(
+      names.map((name) => grantAccess(owner, { email: at(name), role: "MEMBER" }))
+    );
+    expect(results).toEqual(names.map(() => ({ ok: true })));
   });
 
   it("never syncs the owner's brokerage into another workspace", async () => {

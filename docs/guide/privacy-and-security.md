@@ -32,7 +32,7 @@ The Team page is under **Admin**, which only appears for people with a role that
 | Admin   | Also see small groups, run experiments, and add, change and remove members and analysts |
 | Owner   | Also add, change and remove admins and other owners                                     |
 
-Adding someone doesn't send them anything: whoever runs the app makes them a [setup link](signing-in#the-first-time). Removing someone signs them out straight away, but keeps their workspace's data. Every change is listed on the Team page. Whoever runs the app can still reach its database directly.
+Adding someone doesn't send them anything. The Team page shows you a [setup link](signing-in#the-first-time) to pass on yourself, which works once, within 24 hours. Whoever opens it gets into the account, so send it privately. If it runs out, press **Get setup link** for a new one. Nobody can make a link for an account that already has a passkey or linked accounts, and only the owner can make one for someone who shares the owner's workspace. Removing someone signs them out straight away, but keeps their workspace's data. Every change is listed on the Team page. Whoever runs the app can still reach its database directly.
 
 ## What leaves it
 
