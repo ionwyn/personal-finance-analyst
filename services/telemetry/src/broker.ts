@@ -83,6 +83,8 @@ export async function createTopics() {
           { name: "retention.ms", value: String(keep.hours * HOUR) },
           { name: "retention.bytes", value: String(keep.bytes) },
           { name: "segment.bytes", value: String(16 * MB) },
+          // Confirms messages once they're on disk, not while they're still in memory.
+          { name: "write.caching", value: "false" },
         ],
       });
     }

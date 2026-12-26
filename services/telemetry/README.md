@@ -33,7 +33,10 @@ After 15 minutes it breaks the Planning page for 10 minutes, and an alert should
 
 To connect the app, copy `TELEMETRY_GATEWAY_URL` and `TELEMETRY_GATEWAY_KEY` from `services/telemetry/.env`
 into the app's `.env`. While the platform runs on your own computer, the deployed app can't reach it, so its
-events wait in Postgres. `npm run telemetry:drain` collects them from the database in `DATABASE_URL`.
+events wait in Postgres. `npm run telemetry:drain` collects them from the database in `DATABASE_URL`. With `-- --all` it
+sends every event again, which fills a platform that is new or has lost its data.
+
+To keep it on all the time, for free, see [Running it on a server](server/README.md).
 
 To delete the stored data as well: `docker compose -f services/telemetry/compose.yml down --volumes`.
 
@@ -52,8 +55,9 @@ Nothing starts by itself, and only the gateway has a port, on `127.0.0.1:8088`.
 
 ## Promises, and what keeps them
 
-- **Nothing is lost.** Each step confirms only once the next one has the events. If one stops, events wait in
-  the step before it: in Postgres for up to 180 days, or in the queue for 7 days or 384 MB per topic.
+- **Nothing is lost.** Each step confirms only once the next one has the events, and the queue only once they are on
+  disk. If one stops, events wait in the step before it: in Postgres for up to 180 days, or in the queue for 7 days or
+  384 MB per topic.
 - **Nothing counts twice.** Each event has an ID made in the browser. Steps may repeat work after a crash, and
   the `events` table keeps one row for each ID. Read it with `FINAL`.
 - **Real and simulated data can't mix.** The key a caller signs with decides the topic and the database. The
