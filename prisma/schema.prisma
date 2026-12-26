@@ -137,10 +137,22 @@ model User {
   image         String?
   tenantId      String?
 
+  // The sign-in library's name for this is "emailVerified", which GitHub sign-in used for a date.
+  emailConfirmed Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now()) @updatedAt
+
   tenant     Tenant?     @relation(fields: [tenantId], references: [id], onDelete: SetNull)
   accounts   Account[]
   sessions   Session[]
   plaidItems PlaidItem[]
+
+  passkeys         Passkey[]
+  authSessions     AuthSession[]
+  authAccounts     AuthAccount[]
+  enrollmentTicket EnrollmentTicket?
+  recoveryCode     RecoveryCode?
+  authEvents       AuthEvent[]
 
   telemetryIdentity TelemetryIdentity?
   telemetryConsents TelemetryConsentLog[]
@@ -179,6 +191,143 @@ model AccessAudit {
   @@index([createdAt])
 }
 
+// ─── Signing in ──────────────────────────────────────────────────────────────
+// Passkey, AuthSession, AuthAccount, AuthVerification and AuthRateLimit belong to
+// the sign-in library (Better Auth), which decides their fields.
+
+// The public half of a passkey. The private half never leaves the person's device.
+model Passkey {
+  id           String    @id @default(cuid())
+  name         String?
+  publicKey    String
+  userId       String
+  credentialID String    @unique
+  counter      Int
+  deviceType   String
+  backedUp     Boolean
+  transports   String?
+  createdAt    DateTime? @default(now())
+  aaguid       String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// `token` alone doesn't sign anyone in: the cookie also carries a signature made with AUTH_SECRET.
+model AuthSession {
+  id           String   @id @default(cuid())
+  token        String   @unique
+  userId       String
+  expiresAt    DateTime
+  lastActiveAt DateTime @default(now())
+  ipAddress    String?
+  userAgent    String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// For sign-in through another service. The library needs the table; nothing here uses it.
+model AuthAccount {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// The random challenge a passkey signs. Each is used once and lasts five minutes.
+model AuthVerification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+model AuthRateLimit {
+  id          String @id @default(cuid())
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+}
+
+enum EnrollmentPurpose {
+  SETUP
+  RECOVERY
+}
+
+// Lets someone who isn't signed in create one passkey: from a setup link, or after
+// typing their recovery code. One per person, deleted when used. Only a hash is kept.
+model EnrollmentTicket {
+  userId    String            @id
+  tokenHash String            @unique
+  purpose   EnrollmentPurpose
+  expiresAt DateTime
+  createdAt DateTime          @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// One per person, replaced after each use. Only a hash is kept.
+model RecoveryCode {
+  userId    String   @id
+  codeHash  String   @unique
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum AuthEventType {
+  SIGNED_IN
+  SIGN_IN_FAILED
+  SIGNED_OUT
+  SIGNED_OUT_EVERYWHERE
+  PASSKEY_ADDED
+  PASSKEY_REMOVED
+  SETUP_LINK_CREATED
+  RECOVERY_CODE_CREATED
+  RECOVERY_CODE_USED
+  RECOVERY_FAILED
+}
+
+// What happened to someone's sign-in, and from where. Kept for 180 days.
+model AuthEvent {
+  id        String        @id @default(cuid())
+  type      AuthEventType
+  // Missing when a failed attempt matches nobody.
+  userId    String?
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime      @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+}
+
+// Account, Session and VerificationToken belonged to GitHub sign-in. Nothing reads them
+// now. They stay for a while so that the previous version still works after a rollback.
 model Account {
   id                String  @id @default(cuid())
   userId            String

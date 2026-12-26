@@ -18,7 +18,8 @@ This project integrates with financial-data providers and stores linked-account 
 
 - Plaid access tokens, item IDs, webhook payloads, and account identifiers.
 - SnapTrade user secrets, authorization IDs, holdings, balances, and account identifiers.
-- `NEXTAUTH_SECRET`, `TOKEN_ENCRYPTION_KEY`, `CRON_SECRET`, database URLs, and provider credentials.
+- Setup links, recovery codes and session cookies.
+- `AUTH_SECRET`, `TOKEN_ENCRYPTION_KEY`, `CRON_SECRET`, database URLs, and provider credentials.
 - Raw transaction descriptions, balances, account names, institution names, and screenshots that reveal personal financial activity.
 
 ## Local Development Expectations

@@ -1,7 +1,7 @@
 ---
 title: Getting around
 category: Start here
-order: 2
+order: 3
 summary: The menu, keyboard shortcuts, search and using the app on a phone.
 routes: /app/search
 covers: src/components/layout/nav-items.ts, src/components/layout/command-palette.tsx, src/components/features/search/, src/lib/search/, src/lib/pwa/
@@ -23,7 +23,7 @@ On a phone, the magnifier opens a search page instead.
 
 ## Installing it as an app
 
-Most browsers can install the site like an app. On an iPhone use Safari's **Add to Home Screen**. You can also choose, under **Settings → App & Offline**, to keep read-only copies of some summaries in your browser so they can be viewed without a connection.
+Most browsers can install the site like an app. On an iPhone use Safari's **Add to Home Screen**. You can also choose, under **Settings → App & Offline**, to keep read-only copies of some summaries in your browser so they can be viewed without a connection. [Signing out](signing-in#signing-out) deletes them.
 
 ## Your timezone
 

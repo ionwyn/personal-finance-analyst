@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 
 import { getHouseholdEmails, getOwnerEmail, normalizeEmail } from "@/lib/access/access";
 import { assignableRoles, type AccessRole } from "@/lib/access/permissions";
+import { endSignIns } from "@/lib/auth/passkeys";
 import { prisma } from "@/lib/prisma";
 
 /** The signed-in person making a change. */
@@ -76,9 +77,7 @@ export async function updateAccess(
     });
     // Access is checked on every request; this also clears the leftover sign-ins.
     if (!role && !getHouseholdEmails().includes(grant.email)) {
-      await tx.session.deleteMany({
-        where: { user: { email: { equals: grant.email, mode: "insensitive" } } },
-      });
+      await endSignIns(tx, { email: { equals: grant.email, mode: "insensitive" } });
     }
     return { ok: true };
   });
@@ -91,7 +90,7 @@ export type TeamMember = {
   name: string | null;
   role: AccessRole;
   sharesWorkspace: boolean;
-  hasSignedIn: boolean;
+  hasPasskey: boolean;
 };
 
 export async function getTeam() {
@@ -105,7 +104,7 @@ export async function getTeam() {
   const emails = [...new Set([...household, ...grants.map((grant) => grant.email)])];
   const users = await prisma.user.findMany({
     where: { email: { in: emails, mode: "insensitive" } },
-    select: { email: true, name: true },
+    select: { email: true, name: true, _count: { select: { passkeys: true } } },
   });
   const byEmail = new Map(users.map((user) => [normalizeEmail(user.email ?? ""), user]));
 
@@ -118,7 +117,7 @@ export async function getTeam() {
       name: byEmail.get(email)?.name ?? null,
       role: isOwner ? "OWNER" : (grant?.role ?? "MEMBER"),
       sharesWorkspace: household.includes(email),
-      hasSignedIn: byEmail.has(email),
+      hasPasskey: Boolean(byEmail.get(email)?._count.passkeys),
     };
   });
 

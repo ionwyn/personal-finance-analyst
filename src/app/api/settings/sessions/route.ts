@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+import { recordAuthEvent } from "@/lib/auth/events";
+import { endSignIns } from "@/lib/auth/passkeys";
 import { requireUserTenant } from "@/lib/http";
 import { validateRequestOrigin } from "@/lib/origin";
 import { prisma } from "@/lib/prisma";
@@ -12,8 +14,8 @@ export async function DELETE(request: Request) {
   const auth = await requireUserTenant();
   if ("error" in auth) return auth.error;
 
-  const { count } = await prisma.session.deleteMany({
-    where: { userId: auth.session.user!.id },
-  });
+  const userId = auth.session.user.id;
+  const { count } = await endSignIns(prisma, { id: userId });
+  await recordAuthEvent("SIGNED_OUT_EVERYWHERE", { userId, headers: request.headers });
   return NextResponse.json({ signedOut: count });
 }

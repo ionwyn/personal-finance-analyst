@@ -4,6 +4,7 @@ import type { InvestmentDashboardData } from "@/lib/investments/types";
 
 export const OFFLINE_SNAPSHOTS_ENABLED_KEY = "wyn:pwa:offlineSnapshotsEnabled";
 
+const SNAPSHOT_OWNER_KEY = "wyn:pwa:offlineSnapshotsOwner";
 const DB_NAME = "wyn-pwa";
 const DB_VERSION = 1;
 const SNAPSHOT_STORE = "snapshots";
@@ -186,6 +187,16 @@ export async function listOfflineSnapshotMeta(): Promise<OfflineSnapshotMeta[]> 
 
 export async function clearOfflineSnapshots() {
   await withStore("readwrite", (store) => store.clear());
+}
+
+/**
+ * Called when someone signs in. Copies saved by anyone else are deleted, and so are
+ * copies from before the app noted whose they are.
+ */
+export async function claimOfflineSnapshots(userId: string) {
+  if (localStorage.getItem(SNAPSHOT_OWNER_KEY) === userId) return;
+  await clearOfflineSnapshots();
+  localStorage.setItem(SNAPSHOT_OWNER_KEY, userId);
 }
 
 export function buildDashboardSnapshot(data: DashboardData): DashboardSnapshot {

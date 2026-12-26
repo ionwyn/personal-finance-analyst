@@ -5,7 +5,9 @@ import { Download, KeyRound, Unlink } from "lucide-react";
 import { useState } from "react";
 
 import { Panel, SegmentedControl } from "@/components/ui";
+import { signOut } from "@/lib/auth/client";
 import { requestApi } from "@/lib/client-api";
+import { clearOfflineSnapshots } from "@/lib/pwa/offline-snapshots";
 import { track } from "@/lib/telemetry/client";
 
 import { ErrorLine, INPUT_STYLE } from "./settings-form";
@@ -15,8 +17,8 @@ import { UsageAnalyticsPanel } from "./usage-analytics-panel";
 /*
  * Data & Account.
  *
- * Wired: transaction CSV, JSON export of holdings / rules / everything, sign out
- * everywhere, and usage analytics. Still previews: XLSX and OFX, token-key
+ * Wired: transaction CSV, JSON export of holdings / rules / everything, signing
+ * out here or everywhere, and usage analytics. Still previews: XLSX and OFX, token-key
  * rotation (offline script), and the danger zone.
  */
 
@@ -94,16 +96,21 @@ export function DataSection({ tenantLabel, isDemo }: { tenantLabel: string; isDe
     return format === "json" ? `/api/settings/backup?dataset=${dataset}` : null;
   }
 
-  async function signOutEverywhere() {
+  async function leave(how: () => Promise<void>) {
     setSigningOut(true);
     setError(null);
     try {
-      await requestApi("/api/settings/sessions", { method: "DELETE" });
-      window.location.assign("/signin");
+      await how();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't sign out. Try again.");
       setSigningOut(false);
     }
+  }
+
+  async function signOutEverywhere() {
+    await requestApi("/api/settings/sessions", { method: "DELETE" });
+    await clearOfflineSnapshots().catch(() => undefined);
+    window.location.assign("/signin");
   }
 
   return (
@@ -225,7 +232,7 @@ export function DataSection({ tenantLabel, isDemo }: { tenantLabel: string; isDe
           <div className={styles.rowLabel}>
             <div className={styles.rowTitle}>Sessions</div>
             <div className={styles.rowDesc}>
-              Ends your session on every device, including this one. Your data and bank connections
+              Sign out here, or on every device including this one. Your data and bank connections
               stay as they are.
             </div>
           </div>
@@ -234,9 +241,17 @@ export function DataSection({ tenantLabel, isDemo }: { tenantLabel: string; isDe
               className="btn btn-sm"
               type="button"
               disabled={isDemo || signingOut}
-              onClick={signOutEverywhere}
+              onClick={() => leave(signOut)}
             >
-              {signingOut ? "Signing out…" : "Sign out all"}
+              Sign out
+            </button>
+            <button
+              className="btn btn-sm"
+              type="button"
+              disabled={isDemo || signingOut}
+              onClick={() => leave(signOutEverywhere)}
+            >
+              Sign out all
             </button>
           </div>
         </div>

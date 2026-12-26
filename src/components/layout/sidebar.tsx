@@ -3,10 +3,10 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { signOut } from "next-auth/react";
 import clsx from "clsx";
 import { ChevronLeft, ChevronRight, LogOut } from "lucide-react";
 
+import { signOut } from "@/lib/auth/client";
 import { useMounted } from "@/lib/use-mounted";
 
 import {
@@ -26,7 +26,6 @@ const COLLAPSED_W = "48px";
 export type SidebarUser = {
   name?: string | null;
   email?: string | null;
-  image?: string | null;
   handle?: string | null;
 };
 
@@ -158,21 +157,14 @@ export function Sidebar({ mode, isStaff, user }: NavAudience & { user?: SidebarU
 
       {mode === "private" && user ? (
         <div className={styles.sidebarFooter}>
-          <div className={styles.avatar}>
-            {user.image ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={user.image} alt="" />
-            ) : (
-              initials
-            )}
-          </div>
+          <div className={styles.avatar}>{initials}</div>
           <div className={styles.userMeta}>
             <div className={styles.userName}>{user.name ?? "User"}</div>
             <div className={styles.userHandle}>{user.handle ?? user.email ?? ""}</div>
           </div>
           <button
             className={styles.signout}
-            onClick={() => signOut({ callbackUrl: "/signin" })}
+            onClick={() => signOut().catch((error: Error) => window.alert(error.message))}
             type="button"
             aria-label="Sign out"
             title="Sign out"
