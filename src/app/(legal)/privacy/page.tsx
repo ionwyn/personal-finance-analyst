@@ -66,9 +66,10 @@ export default function PrivacyPage() {
 
         <h3>Sign-in records</h3>
         <p>
-          To protect your account, we record when you sign in or out, failed attempts, and changes
-          to your passkeys and recovery code, together with the time, the IP address, and the type
-          of browser and device. These records are kept for 180 days.
+          To protect your account, we record when you sign in or out, confirm it&rsquo;s you or
+          download your data, failed attempts, and changes to your passkeys and recovery code,
+          together with the time, the IP address, and the type of browser and device. These records
+          are kept for 180 days.
         </p>
 
         <h3>Financial account data</h3>
@@ -241,6 +242,10 @@ export default function PrivacyPage() {
           We do not use advertising or third-party tracking cookies, and we do not run analytics
           that profile your activity across other sites. Pages you can open without signing in load
           no analytics at all.
+        </p>
+        <p>
+          If you turn on offline copies, summaries of some pages are kept on that device only. They
+          are encrypted, and only your passkey opens them. Signing out deletes them.
         </p>
         <p>
           If you agreed to usage tracking, those records are kept in the same database as your

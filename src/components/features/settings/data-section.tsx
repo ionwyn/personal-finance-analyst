@@ -4,6 +4,7 @@ import clsx from "clsx";
 import { Download, KeyRound, Unlink } from "lucide-react";
 import { useState } from "react";
 
+import { useDownload } from "@/components/actions/confirm-identity";
 import { Panel, SegmentedControl } from "@/components/ui";
 import { signOut } from "@/lib/auth/client";
 import { requestApi } from "@/lib/client-api";
@@ -83,6 +84,7 @@ export function DataSection({ tenantLabel, isDemo }: { tenantLabel: string; isDe
 
   const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { download, error: exportError } = useDownload();
 
   const { from, to } = rangeFor(period);
 
@@ -182,26 +184,24 @@ export function DataSection({ tenantLabel, isDemo }: { tenantLabel: string; isDe
                     {!href ? note : d.id === "transactions" ? `${from} → ${to}` : "All time"}
                   </div>
                 </div>
-                {href ? (
-                  <a
-                    className="btn btn-sm"
-                    href={href}
-                    download
-                    onClick={() => track("export_downloaded", { dataset: d.id })}
-                  >
-                    <Download size={11} />
-                    Export
-                  </a>
-                ) : (
-                  <button className="btn btn-sm" type="button" disabled title={note}>
-                    <Download size={11} />
-                    Export
-                  </button>
-                )}
+                <button
+                  className="btn btn-sm"
+                  type="button"
+                  disabled={!href}
+                  title={href ? undefined : note}
+                  onClick={async () => {
+                    if (href && (await download(href)))
+                      track("export_downloaded", { dataset: d.id });
+                  }}
+                >
+                  <Download size={11} />
+                  Export
+                </button>
               </div>
             );
           })}
         </div>
+        <ErrorLine error={exportError} />
       </Panel>
 
       <Panel title="Security">

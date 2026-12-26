@@ -8,14 +8,15 @@ import styles from "./switch.module.scss";
 export type SwitchProps = {
   isSelected: boolean;
   onChange: (isSelected: boolean) => void;
+  isDisabled?: boolean;
   /** Visible label text. */
   children: ReactNode;
 };
 
 /** Toggle switch built on react-aria's Switch — keyboard, focus and ARIA handled. */
-export function Switch({ isSelected, onChange, children }: SwitchProps) {
+export function Switch({ children, ...props }: SwitchProps) {
   return (
-    <AriaSwitch isSelected={isSelected} onChange={onChange} className={styles.switch}>
+    <AriaSwitch {...props} className={styles.switch}>
       <span className={styles.track} />
       {children}
     </AriaSwitch>

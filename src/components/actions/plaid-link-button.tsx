@@ -17,6 +17,9 @@ import type { PlaidLinkOnSuccess } from "react-plaid-link";
 // Not from the "ui" index: this is mounted on every page, and the index would bring the
 // date picker and its calendars along.
 import { Button } from "@/components/ui/button";
+import { requestApi } from "@/lib/client-api";
+
+import { useConfirmIdentity } from "./confirm-identity";
 
 // react-plaid-link only loads once a link token is requested (on click).
 const PlaidLinkLauncher = dynamic(
@@ -42,6 +45,7 @@ const PlaidLinkContext = createContext<PlaidLinkContextValue | null>(null);
 
 export function PlaidLinkProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const confirmThen = useConfirmIdentity();
   const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -73,21 +77,26 @@ export function PlaidLinkProvider({ children }: { children: ReactNode }) {
     [router]
   );
 
-  const startLink = useCallback(async (buttonId: string) => {
-    setLoading(true);
-    setError(null);
-    setActiveButtonId(buttonId);
-    try {
-      const response = await fetch("/api/plaid/link-token", { method: "POST" });
-      if (!response.ok) throw new Error("Could not create a Plaid Link token.");
-      const body = (await response.json()) as { link_token: string };
-      setToken(body.link_token);
-    } catch (linkError) {
-      setError(linkError instanceof Error ? linkError.message : "Plaid Link failed.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const startLink = useCallback(
+    async (buttonId: string) => {
+      setLoading(true);
+      setError(null);
+      setActiveButtonId(buttonId);
+      try {
+        const response = await confirmThen(() =>
+          requestApi("/api/plaid/link-token", { method: "POST" })
+        );
+        if (!response) return;
+        const body = (await response.json()) as { link_token: string };
+        setToken(body.link_token);
+      } catch (linkError) {
+        setError(linkError instanceof Error ? linkError.message : "Plaid Link failed.");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [confirmThen]
+  );
 
   const value = useMemo(
     () => ({ activeButtonId, error, loading, startLink }),

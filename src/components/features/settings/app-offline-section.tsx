@@ -1,19 +1,21 @@
 "use client";
 
 import { Download, HardDriveDownload, Trash2, WifiOff } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { Button, Panel, Switch } from "@/components/ui";
 import { formatRelativeTime } from "@/lib/format";
+import { canLockOfflineCopies, type OfflineLock } from "@/lib/pwa/offline-lock";
 import {
   clearOfflineSnapshots,
+  getOfflineLock,
   listOfflineSnapshotMeta,
-  OFFLINE_SNAPSHOTS_ENABLED_KEY,
-  offlineSnapshotsEnabled,
-  setOfflineSnapshotsEnabled,
+  turnOffOfflineCopies,
+  turnOnOfflineCopies,
   type OfflineSnapshotMeta,
 } from "@/lib/pwa/offline-snapshots";
 
+import { ErrorLine } from "./settings-form";
 import styles from "./settings.module.scss";
 
 type BeforeInstallPromptEvent = Event & {
@@ -41,29 +43,40 @@ function Row({
   );
 }
 
-export function AppOfflineSection() {
-  const [standalone] = useState(
-    () => typeof window !== "undefined" && window.matchMedia("(display-mode: standalone)").matches
+const never = () => () => {};
+
+async function serviceWorkerState(): Promise<string> {
+  if (!("serviceWorker" in navigator)) return "Unsupported";
+  const registration = await navigator.serviceWorker.ready;
+  return registration.active ? "Ready" : "Registered";
+}
+
+const NOT_SUPPORTED =
+  "This browser can’t lock copies with a passkey, so it doesn’t keep any. Update it, or try another one.";
+
+export function AppOfflineSection({
+  owner,
+}: {
+  owner: Pick<OfflineLock, "userId" | "passkeyDomain">;
+}) {
+  const standalone = useSyncExternalStore(
+    never,
+    () => window.matchMedia("(display-mode: standalone)").matches,
+    () => false
   );
-  const [swState, setSwState] = useState(() =>
-    typeof navigator !== "undefined" && "serviceWorker" in navigator ? "Checking" : "Unsupported"
-  );
+  const [swState, setSwState] = useState("Checking");
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [snapshotsEnabled, setSnapshotsEnabled] = useState(
-    () => typeof window !== "undefined" && offlineSnapshotsEnabled()
-  );
+  /** Null until this device has answered. */
+  const [supported, setSupported] = useState<boolean | null>(null);
+  const [copiesOn, setCopiesOn] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [snapshotMeta, setSnapshotMeta] = useState<OfflineSnapshotMeta[]>([]);
 
   useEffect(() => {
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.ready
-        .then((registration) => {
-          setSwState(registration.active ? "Ready" : "Registered");
-        })
-        .catch(() => setSwState("Unavailable"));
-    }
-
-    void refreshSnapshotMeta();
+    void serviceWorkerState().then(setSwState);
+    void canLockOfflineCopies().then(setSupported);
+    void refreshCopies();
 
     const onBeforeInstallPrompt = (event: Event) => {
       event.preventDefault();
@@ -73,11 +86,13 @@ export function AppOfflineSection() {
     return () => window.removeEventListener("beforeinstallprompt", onBeforeInstallPrompt);
   }, []);
 
-  async function refreshSnapshotMeta() {
+  async function refreshCopies() {
     try {
-      setSnapshotMeta(await listOfflineSnapshotMeta());
+      const [lock, meta] = await Promise.all([getOfflineLock(), listOfflineSnapshotMeta()]);
+      setCopiesOn(lock !== undefined);
+      setSnapshotMeta(meta);
     } catch {
-      setSnapshotMeta([]);
+      setSupported(false);
     }
   }
 
@@ -88,15 +103,16 @@ export function AppOfflineSection() {
     setInstallPrompt(null);
   }
 
-  function toggleSnapshots(enabled: boolean) {
-    setOfflineSnapshotsEnabled(enabled);
-    setSnapshotsEnabled(enabled);
-    window.dispatchEvent(new StorageEvent("storage", { key: OFFLINE_SNAPSHOTS_ENABLED_KEY }));
-  }
-
-  async function clear() {
-    await clearOfflineSnapshots();
-    await refreshSnapshotMeta();
+  async function change(work: () => Promise<void>) {
+    setBusy(true);
+    setError(null);
+    try {
+      await work();
+    } catch (cause) {
+      setError((cause as Error).message);
+    }
+    await refreshCopies();
+    setBusy(false);
   }
 
   const latest = snapshotMeta
@@ -131,25 +147,42 @@ export function AppOfflineSection() {
         </Row>
       </Panel>
 
-      <Panel title="Offline snapshots" meta={snapshotsEnabled ? "LOCAL · ENABLED" : "LOCAL · OFF"}>
+      <Panel title="Offline copies" meta={copiesOn ? "LOCKED · ON" : "OFF"}>
         <Row
-          title="Save read-only snapshots"
-          desc="Stores dashboard, holdings, and calendar summaries in this browser only. No provider tokens or API responses are cached."
+          title="Keep offline copies"
+          desc={
+            supported === false
+              ? NOT_SUPPORTED
+              : "Keeps the last dashboard, holdings and calendar you opened on this device, to read without a connection. Only the passkey you turn this on with opens them."
+          }
         >
-          <Switch isSelected={snapshotsEnabled} onChange={toggleSnapshots}>
-            {snapshotsEnabled ? "Enabled" : "Disabled"}
+          <Switch
+            isSelected={copiesOn}
+            isDisabled={busy || (!supported && !copiesOn)}
+            onChange={(on) =>
+              void change(on ? () => turnOnOfflineCopies(owner) : turnOffOfflineCopies)
+            }
+          >
+            {copiesOn ? "On" : "Off"}
           </Switch>
         </Row>
+        <ErrorLine error={error} />
         <Row
           title="Saved data"
           desc={
             latest
               ? `Last saved ${formatRelativeTime(latest)}`
-              : "No snapshots saved on this device."
+              : copiesOn
+                ? "Nothing saved yet. Open the dashboard, holdings or calendar to save it."
+                : "Nothing saved on this device."
           }
         >
-          <Button onClick={clear} disabled={snapshotMeta.length === 0} icon={<Trash2 size={12} />}>
-            Clear offline data
+          <Button
+            onClick={() => void change(clearOfflineSnapshots)}
+            disabled={busy || snapshotMeta.length === 0}
+            icon={<Trash2 size={12} />}
+          >
+            Delete copies
           </Button>
         </Row>
         {snapshotMeta.length ? (

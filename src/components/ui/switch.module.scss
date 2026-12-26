@@ -51,3 +51,8 @@
   background: var(--accent);
   transform: translateX(12px);
 }
+
+.switch[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

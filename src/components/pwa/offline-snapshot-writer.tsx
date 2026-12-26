@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-import type { DashboardData, DashboardMode } from "@/components/features/dashboard/types";
+import type { DashboardData } from "@/components/features/dashboard/types";
 import type { CalendarData } from "@/lib/calendar/get-calendar-events";
 import type { InvestmentDashboardData } from "@/lib/investments/types";
 import {
@@ -13,31 +13,25 @@ import {
 } from "@/lib/pwa/offline-snapshots";
 
 type Props =
-  | { kind: "dashboard"; data: DashboardData; mode: DashboardMode }
-  | { kind: "holdings"; data: InvestmentDashboardData; mode?: DashboardMode | "unknown" }
-  | { kind: "calendar"; data: CalendarData; mode?: DashboardMode | "unknown" };
+  | { kind: "dashboard"; data: DashboardData }
+  | { kind: "holdings"; data: InvestmentDashboardData }
+  | { kind: "calendar"; data: CalendarData };
 
+function save(props: Props) {
+  if (props.kind === "dashboard") {
+    return saveOfflineSnapshot("dashboard", buildDashboardSnapshot(props.data));
+  }
+  if (props.kind === "holdings") {
+    return saveOfflineSnapshot("holdings", buildHoldingsSnapshot(props.data));
+  }
+  return saveOfflineSnapshot("calendar", buildCalendarSnapshot(props.data));
+}
+
+/** Saves a locked copy of the page, if the person turned offline copies on. */
 export function OfflineSnapshotWriter(props: Props) {
   useEffect(() => {
-    if (props.kind === "dashboard") {
-      void saveOfflineSnapshot("dashboard", buildDashboardSnapshot(props.data), props.mode);
-      return;
-    }
-
-    if (props.kind === "holdings") {
-      void saveOfflineSnapshot(
-        "holdings",
-        buildHoldingsSnapshot(props.data),
-        props.mode ?? "unknown"
-      );
-      return;
-    }
-
-    void saveOfflineSnapshot(
-      "calendar",
-      buildCalendarSnapshot(props.data),
-      props.mode ?? "unknown"
-    );
+    // Private windows can refuse storage. The page itself works without it.
+    save(props).catch(() => undefined);
   }, [props]);
 
   return null;

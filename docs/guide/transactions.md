@@ -11,7 +11,7 @@ covers: src/lib/analytics.ts, src/app/app/transactions/, src/components/features
 
 - Filter by **dates**, **category**, **account** and, under **More filters**, **amount**. The list starts with the last 30 days.
 - **Search** by merchant, category or account.
-- **Export CSV** of exactly what you've filtered to.
+- **Export CSV** of exactly what you've filtered to. In your own workspace, this asks you to [confirm it's you](signing-in#confirming-its-you).
 
 The top of the page totals income, spending and the net for the rows shown. Long results are split into pages of 250.
 

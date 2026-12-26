@@ -1,102 +1,124 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Button, Panel } from "@/components/ui";
+import { IDLE_MS } from "@/lib/auth/limits";
 import { formatMoney, formatRelativeTime } from "@/lib/format";
+import type { OfflineLock } from "@/lib/pwa/offline-lock";
 import {
   clearOfflineSnapshots,
-  getOfflineSnapshot,
-  type OfflineSnapshotRecord,
+  getOfflineLock,
+  listOfflineSnapshotMeta,
+  openOfflineSnapshots,
+  type OpenedSnapshots,
 } from "@/lib/pwa/offline-snapshots";
 
-type SnapshotState = {
-  dashboard: OfflineSnapshotRecord<"dashboard"> | null;
-  holdings: OfflineSnapshotRecord<"holdings"> | null;
-  calendar: OfflineSnapshotRecord<"calendar"> | null;
-};
+/** Copies on this device, still locked. */
+type Saved = { lock: OfflineLock; latest: string };
 
-const EMPTY: SnapshotState = { dashboard: null, holdings: null, calendar: null };
+const text = { color: "var(--text-3)", fontSize: 12 } as const;
+const metrics = {
+  display: "grid",
+  gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))",
+  gap: 12,
+} as const;
+const row = { ...text, display: "flex", justifyContent: "space-between", gap: 12 } as const;
 
 export function OfflineSnapshotViewer() {
-  const [snapshots, setSnapshots] = useState<SnapshotState>(EMPTY);
-  const [loading, setLoading] = useState(true);
+  /** Undefined until this device has been checked, null when there are none. */
+  const [saved, setSaved] = useState<Saved | null>();
+  const [snapshots, setSnapshots] = useState<OpenedSnapshots | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
-    Promise.all([
-      getOfflineSnapshot("dashboard"),
-      getOfflineSnapshot("holdings"),
-      getOfflineSnapshot("calendar"),
-    ])
-      .then(([dashboard, holdings, calendar]) => {
-        if (!cancelled) setSnapshots({ dashboard, holdings, calendar });
-      })
-      .catch(() => {
-        if (!cancelled) setSnapshots(EMPTY);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
+    Promise.all([getOfflineLock(), listOfflineSnapshotMeta()])
+      .then(([lock, [newest]]) =>
+        setSaved(lock && newest ? { lock, latest: newest.savedAt } : null)
+      )
+      .catch(() => setSaved(null));
   }, []);
 
-  const latest = useMemo(
-    () =>
-      [
-        snapshots.dashboard?.meta.savedAt,
-        snapshots.holdings?.meta.savedAt,
-        snapshots.calendar?.meta.savedAt,
-      ]
-        .filter((value): value is string => Boolean(value))
-        .sort()
-        .pop(),
-    [snapshots]
-  );
+  // The same limit as the app itself, an hour, but counted from opening them.
+  useEffect(() => {
+    if (!snapshots) return;
+    const closeAt = Date.now() + IDLE_MS;
+    const check = () => {
+      if (Date.now() >= closeAt) setSnapshots(null);
+    };
+    const timer = window.setTimeout(check, IDLE_MS);
+    // Phones pause apps in the background, so the timer alone isn't enough.
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [snapshots]);
+
+  async function open(lock: OfflineLock) {
+    setBusy(true);
+    setError(null);
+    try {
+      setSnapshots(await openOfflineSnapshots(lock));
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Couldn't open these copies.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function clear() {
     await clearOfflineSnapshots();
-    setSnapshots(EMPTY);
+    setSnapshots(null);
+    setSaved(null);
   }
 
-  if (loading) {
+  if (saved === undefined) return <p style={text}>Checking this device for offline copies.</p>;
+
+  if (!saved) {
     return (
-      <p style={{ color: "var(--text-3)", fontSize: 12 }}>
-        Checking this device for saved snapshots.
+      <p style={text}>
+        No offline copies are saved on this device. Reconnect, turn them on in Settings → App &amp;
+        Offline, and open the pages you want to keep.
       </p>
     );
   }
 
-  if (!latest) {
+  if (!snapshots) {
     return (
-      <div style={{ display: "grid", gap: 12 }}>
-        <p style={{ color: "var(--text-3)", fontSize: 12 }}>
-          No offline snapshot is saved on this device. Reconnect, enable offline snapshots in
-          Settings, and open the views you want available offline.
+      <div style={{ display: "grid", justifyItems: "center", gap: 12, maxWidth: 420 }}>
+        <p style={{ ...text, textAlign: "center" }}>
+          Copies from {formatRelativeTime(saved.latest)} are on this device, locked with your
+          passkey.
         </p>
+        <Button variant="primary" disabled={busy} onClick={() => void open(saved.lock)}>
+          Open with your passkey
+        </Button>
+        {error ? (
+          <p className="form-error" role="alert" style={{ textAlign: "center" }}>
+            {error} If you no longer have the passkey you turned them on with, delete them.
+          </p>
+        ) : null}
+        <Button size="sm" variant="ghost" onClick={() => void clear()}>
+          Delete them
+        </Button>
       </div>
     );
   }
 
   return (
     <div style={{ display: "grid", gap: 14, width: "min(960px, 100%)" }}>
-      <div className="foot-note" style={{ margin: 0 }}>
-        <span>Offline snapshot saved {formatRelativeTime(latest)}</span>
-        <Button size="sm" variant="ghost" onClick={clear}>
-          Clear offline data
+      <div style={{ ...row, alignItems: "center" }}>
+        <span>Saved {formatRelativeTime(saved.latest)}</span>
+        <Button size="sm" variant="ghost" onClick={() => void clear()}>
+          Delete them
         </Button>
       </div>
 
       {snapshots.dashboard ? (
-        <Panel
-          title="Dashboard"
-          meta={`SAVED ${formatRelativeTime(snapshots.dashboard.meta.savedAt)}`}
-        >
-          <div
-            style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12 }}
-          >
+        <Panel title="Dashboard" meta={`SAVED ${formatRelativeTime(snapshots.dashboard.savedAt)}`}>
+          <div style={metrics}>
             <OfflineMetric
               label="Net worth"
               value={formatMoney(snapshots.dashboard.data.totals.currentBalance)}
@@ -122,13 +144,8 @@ export function OfflineSnapshotViewer() {
       ) : null}
 
       {snapshots.holdings ? (
-        <Panel
-          title="Holdings"
-          meta={`SAVED ${formatRelativeTime(snapshots.holdings.meta.savedAt)}`}
-        >
-          <div
-            style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12 }}
-          >
+        <Panel title="Holdings" meta={`SAVED ${formatRelativeTime(snapshots.holdings.savedAt)}`}>
+          <div style={metrics}>
             <OfflineMetric
               label="Portfolio"
               value={formatMoney(snapshots.holdings.data.summary.portfolioCAD)}
@@ -153,10 +170,7 @@ export function OfflineSnapshotViewer() {
       ) : null}
 
       {snapshots.calendar ? (
-        <Panel
-          title="Calendar"
-          meta={`SAVED ${formatRelativeTime(snapshots.calendar.meta.savedAt)}`}
-        >
+        <Panel title="Calendar" meta={`SAVED ${formatRelativeTime(snapshots.calendar.savedAt)}`}>
           <OfflineList
             title="Upcoming"
             rows={snapshots.calendar.data.upcomingEvents.slice(0, 10).map((event) => ({
@@ -194,10 +208,10 @@ function OfflineList({
         {title}
       </div>
       <div style={{ display: "grid", gap: 6 }}>
-        {rows.map((row) => (
-          <div key={row.key} className="foot-note" style={{ margin: 0 }}>
-            <span>{row.label}</span>
-            <span>{row.value}</span>
+        {rows.map((item) => (
+          <div key={item.key} style={row}>
+            <span>{item.label}</span>
+            <span>{item.value}</span>
           </div>
         ))}
       </div>

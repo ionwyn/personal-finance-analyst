@@ -4,6 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ChevronDown, ChevronUp, Download, Filter, Search } from "lucide-react";
 
+import { useDownload } from "@/components/actions/confirm-identity";
 import { Button, DateRangePicker, FilterSelect } from "@/components/ui";
 import { formatCategoryName } from "@/lib/spending/category";
 
@@ -262,29 +263,32 @@ export function TransactionsToolbar({
 
 export function ExportCsvButton({ from, to }: { from: string; to: string }) {
   const searchParams = useSearchParams();
+  const { download, error } = useDownload();
 
   function exportCsv() {
     const params = new URLSearchParams(searchParams?.toString() ?? "");
     if (!params.has("from")) params.set("from", from);
     if (!params.has("to")) params.set("to", to);
 
-    const link = document.createElement("a");
-    link.href = `/api/transactions/export?${params.toString()}`;
-    link.download = "";
-    document.body.append(link);
-    link.click();
-    link.remove();
+    void download(`/api/transactions/export?${params.toString()}`);
   }
 
   return (
-    <Button
-      icon={<Download size={12} />}
-      title="Export filtered transactions as CSV"
-      data-track="transactions.export"
-      data-silent
-      onClick={exportCsv}
-    >
-      Export CSV
-    </Button>
+    <>
+      <Button
+        icon={<Download size={12} />}
+        title="Export filtered transactions as CSV"
+        data-track="transactions.export"
+        data-silent
+        onClick={exportCsv}
+      >
+        Export CSV
+      </Button>
+      {error ? (
+        <span className="inline-error" role="alert">
+          {error}
+        </span>
+      ) : null}
+    </>
   );
 }

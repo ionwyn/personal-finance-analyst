@@ -4,7 +4,7 @@ import { z } from "zod";
 import { ACCESS_ROLES } from "@/lib/access/permissions";
 import { teamResponse } from "@/lib/access/response";
 import { grantAccess } from "@/lib/access/team";
-import { parseJson, requirePermission } from "@/lib/http";
+import { parseJson, passkeyRequired, requirePermission } from "@/lib/http";
 import { validateRequestOrigin } from "@/lib/origin";
 import { rateLimitRequest } from "@/lib/rate-limit";
 
@@ -27,6 +27,7 @@ export async function POST(request: Request) {
 
   const auth = await requirePermission("team:manage");
   if ("error" in auth) return auth.error;
+  if (!auth.session.isFresh) return passkeyRequired();
 
   const parsed = await parseJson(request, bodySchema);
   if ("error" in parsed) {

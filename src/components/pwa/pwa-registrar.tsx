@@ -18,8 +18,8 @@ export function PwaRegistrar() {
 
     navigator.serviceWorker
       .register(SERVICE_WORKER_URL, { scope: "/", updateViaCache: "none" })
-      .then((registration) => {
-        if (!cancelled) void registration.update();
+      .then(async (registration) => {
+        if (!cancelled) await registration.update();
       })
       .catch(() => {
         // Registration is progressive enhancement; the app stays fully usable.

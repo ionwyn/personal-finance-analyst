@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { requireOwnedPlaidItem } from "@/lib/http";
+import { passkeyRequired, requireOwnedPlaidItem } from "@/lib/http";
 import { logger, safeError, setLogContext, withRequestLogging } from "@/lib/logger";
 import { validateRequestOrigin } from "@/lib/origin";
 import { removePlaidItem } from "@/lib/plaid/client";
@@ -34,6 +34,7 @@ export async function DELETE(request: Request, context: { params: Promise<{ item
       const { itemId } = await context.params;
       const auth = await requireOwnedPlaidItem(itemId);
       if (!("item" in auth)) return auth.error;
+      if (!auth.session.isFresh) return passkeyRequired();
 
       setLogContext({ tenantId: auth.tenant.id });
 

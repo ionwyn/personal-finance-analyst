@@ -56,7 +56,10 @@ export const passkeyRequired = () =>
     { status: 403 }
   );
 
-/** For sensitive actions: being signed in isn't enough, the passkey was used just now. */
+/**
+ * For sensitive actions: being signed in isn't enough, the passkey was used just now.
+ * Routes that already hold a session check `isFresh` on it instead.
+ */
 export async function requireFreshPasskey() {
   const session = await getSession();
   if (!session) {
@@ -88,9 +91,10 @@ export async function requirePermission(permission: Permission) {
   if (getDeploymentMode() === "demo") return refused;
 
   const session = await getSession();
-  const { email, role } = session?.user ?? {};
-  if (!email || !role || !can(role, permission)) return refused;
-  return { actor: { email, role } };
+  if (!session) return refused;
+  const { email, role } = session.user;
+  if (!email || !can(role, permission)) return refused;
+  return { session, actor: { email, role } };
 }
 
 /** SnapTrade has one login for the whole app, and it is the owner's. */

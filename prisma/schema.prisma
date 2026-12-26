@@ -308,6 +308,7 @@ enum AuthEventType {
   RECOVERY_CODE_CREATED
   RECOVERY_CODE_USED
   RECOVERY_FAILED
+  DATA_EXPORTED
 }
 
 // What happened to someone's sign-in, and from where. Kept for 180 days.

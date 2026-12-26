@@ -1,6 +1,7 @@
+import { recordAuthEvent } from "@/lib/auth/events";
 import { toISODate } from "@/lib/calendar/dates";
 import { exportHabits } from "@/lib/habits/store";
-import { requireUserTenant } from "@/lib/http";
+import { passkeyRequired, requireUserTenant } from "@/lib/http";
 import { rateLimitRequest } from "@/lib/rate-limit";
 import { visitorToday } from "@/lib/visitor-zone";
 
@@ -16,8 +17,11 @@ export async function GET(request: Request) {
 
   const auth = await requireUserTenant();
   if ("error" in auth) return auth.error;
+  if (!auth.session.isFresh) return passkeyRequired();
 
-  const data = await exportHabits(auth.session.user!.id);
+  const userId = auth.session.user.id;
+  const data = await exportHabits(userId);
+  await recordAuthEvent("DATA_EXPORTED", { userId, headers: request.headers });
   return new Response(JSON.stringify(data, null, 2), {
     headers: {
       "Cache-Control": "private, no-store",

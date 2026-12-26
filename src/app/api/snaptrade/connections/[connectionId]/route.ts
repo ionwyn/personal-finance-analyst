@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { requireOwnedSnapTradeConnection } from "@/lib/http";
+import { passkeyRequired, requireOwnedSnapTradeConnection } from "@/lib/http";
 import { setLogContext, withRequestLogging } from "@/lib/logger";
 import { validateRequestOrigin } from "@/lib/origin";
 import { rateLimitRequest } from "@/lib/rate-limit";
@@ -27,6 +27,7 @@ export async function DELETE(
       const { connectionId } = await context.params;
       const auth = await requireOwnedSnapTradeConnection(connectionId);
       if (!("connection" in auth)) return auth.error;
+      if (!auth.session.isFresh) return passkeyRequired();
 
       setLogContext({ tenantId: auth.tenant.id });
 

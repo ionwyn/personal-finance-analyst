@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 
 import { PlaidLinkButton } from "@/components/actions/plaid-link-button";
 import { SyncAllButton } from "@/components/actions/sync-all-button";
+import type { SecurityOverview } from "@/lib/auth/overview";
 import type { CalendarSettingsData } from "@/lib/calendar/get-calendar-settings";
 import type { SettingsData } from "@/lib/cycles/getSettings";
 import type { SyncRunRow } from "@/lib/settings/getSyncRuns";
@@ -23,6 +24,7 @@ import { IncomeSourcesSection } from "./income-sources-section";
 import { PayCycleSection } from "./pay-cycle-section";
 import { RecurringExpensesSection } from "./recurring-expenses-section";
 import { SavingsDestinationsSection } from "./savings-destinations-section";
+import { SecuritySection } from "./security-section";
 import { SettlementPatternsSection } from "./settlement-patterns-section";
 import { SETTINGS_SECTIONS, SETTINGS_SECTION_IDS, type SectionId } from "./sections";
 import styles from "./settings.module.scss";
@@ -56,7 +58,11 @@ const META: Record<SectionId, { title: string; sub: string }> = {
   },
   "app-offline": {
     title: "App & Offline",
-    sub: "Install the app, inspect service-worker status, and control local read-only offline snapshots.",
+    sub: "Install the app, inspect service-worker status, and keep offline copies that only your passkey opens.",
+  },
+  security: {
+    title: "Security",
+    sub: "Your passkeys and recovery code, where you’re signed in, and what happened lately.",
   },
   data: {
     title: "Data & Account",
@@ -75,6 +81,8 @@ export function SettingsShell({
   calendarSettings,
   syncRuns,
   connections,
+  security,
+  offlineOwner,
   webhookPath,
   tenantLabel,
   isDemo,
@@ -83,6 +91,9 @@ export function SettingsShell({
   calendarSettings: CalendarSettingsData;
   syncRuns: SyncRunRow[];
   connections: SettingsConnections;
+  security: SecurityOverview;
+  /** Who offline copies on this device would belong to, and what their passkeys belong to. */
+  offlineOwner: { userId: string; passkeyDomain: string };
   webhookPath: string;
   tenantLabel: string;
   isDemo: boolean;
@@ -177,7 +188,8 @@ export function SettingsShell({
 
         {active === "calendar" ? <CalendarSettingsSection data={calendarSettings} /> : null}
         {active === "display" ? <DisplaySection settings={data.settings} /> : null}
-        {active === "app-offline" ? <AppOfflineSection /> : null}
+        {active === "app-offline" ? <AppOfflineSection owner={offlineOwner} /> : null}
+        {active === "security" ? <SecuritySection {...security} /> : null}
         {active === "data" ? <DataSection tenantLabel={tenantLabel} isDemo={isDemo} /> : null}
       </section>
     </div>

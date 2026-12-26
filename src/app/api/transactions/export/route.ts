@@ -1,5 +1,7 @@
+import { recordAuthEvent } from "@/lib/auth/events";
 import { addUtcDays, toISODate } from "@/lib/calendar/dates";
 import { getDeploymentMode } from "@/lib/env";
+import { passkeyRequired } from "@/lib/http";
 import { getSession } from "@/lib/session";
 import { getTransactionExportRows, transactionRowsToCsv } from "@/lib/transaction-export";
 import { resolveSessionTenant } from "@/lib/tenant";
@@ -24,6 +26,7 @@ export async function GET(request: Request) {
   if (getDeploymentMode() === "private" && !session?.user?.id) {
     return new Response("Unauthorized", { status: 401 });
   }
+  if (session && !session.isFresh) return passkeyRequired();
 
   const { tenantSlug } = await resolveSessionTenant(session);
   const params = new URL(request.url).searchParams;
@@ -44,6 +47,12 @@ export async function GET(request: Request) {
     includeUntracked: params.get("untracked") === "include",
   });
 
+  if (session) {
+    await recordAuthEvent("DATA_EXPORTED", {
+      userId: session.user.id,
+      headers: request.headers,
+    });
+  }
   return new Response(transactionRowsToCsv(rows), {
     headers: {
       "Cache-Control": "private, no-store",

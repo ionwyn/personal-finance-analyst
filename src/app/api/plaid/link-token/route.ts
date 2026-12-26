@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { requireUserTenant } from "@/lib/http";
+import { passkeyRequired, requireUserTenant } from "@/lib/http";
 import { setLogContext, withRequestLogging } from "@/lib/logger";
 import { validateRequestOrigin } from "@/lib/origin";
 import { createTransactionsLinkToken } from "@/lib/plaid/client";
@@ -23,6 +23,7 @@ export async function POST(request: Request) {
 
       const auth = await requireUserTenant();
       if ("error" in auth) return auth.error;
+      if (!auth.session.isFresh) return passkeyRequired();
 
       setLogContext({ tenantId: auth.tenant.id });
 

@@ -7,6 +7,9 @@ import { KeyRound, RefreshCcw, Unlink } from "lucide-react";
 import type { PlaidLinkOnSuccess } from "react-plaid-link";
 
 import { Button } from "@/components/ui";
+import { requestApi } from "@/lib/client-api";
+
+import { useConfirmIdentity } from "./confirm-identity";
 
 // react-plaid-link only loads when a re-auth (update mode) flow starts.
 const PlaidLinkLauncher = dynamic(
@@ -16,6 +19,7 @@ const PlaidLinkLauncher = dynamic(
 
 export function ItemActions({ itemId, status }: { itemId: string; status: string }) {
   const router = useRouter();
+  const confirmThen = useConfirmIdentity();
   const [busy, setBusy] = useState<"sync" | "unlink" | "reauth" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reauthToken, setReauthToken] = useState<string | null>(null);
@@ -73,9 +77,11 @@ export function ItemActions({ itemId, status }: { itemId: string; status: string
     setBusy("unlink");
     setError(null);
     try {
-      const response = await fetch(`/api/plaid/items/${itemId}`, { method: "DELETE" });
-      if (!response.ok) throw new Error("Could not unlink.");
-      router.refresh();
+      const done = await confirmThen(() =>
+        requestApi(`/api/plaid/items/${itemId}`, { method: "DELETE" })
+      );
+      if (done) router.refresh();
+      else setBusy(null);
     } catch (unlinkError) {
       setError(unlinkError instanceof Error ? unlinkError.message : "Unlink failed.");
       setBusy(null);

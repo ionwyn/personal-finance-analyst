@@ -20,6 +20,8 @@ Total assets, total debts and net worth, then each bank with its accounts, and e
 - **Untrack** an account to leave it out of totals without deleting it.
 - **Unlink** a connection, which removes it and its data.
 
+Linking and unlinking ask you to [confirm it's you](signing-in#confirming-its-you) with your passkey.
+
 ## Where the data comes from
 
 Plaid for banks and cards, SnapTrade for brokerages. Besides manual syncs, the app syncs once a day, and Plaid can notify it when new transactions arrive. Banks often post transactions a day or two late.

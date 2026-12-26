@@ -66,7 +66,7 @@ export function DashboardView({
 
   return (
     <>
-      <OfflineSnapshotWriter kind="dashboard" data={data} mode={mode} />
+      <OfflineSnapshotWriter kind="dashboard" data={data} />
       <PageHeader
         title="Overview"
         subtitle={subLine}

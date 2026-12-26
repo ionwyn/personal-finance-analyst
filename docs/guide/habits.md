@@ -39,6 +39,6 @@ Page visits, watchlist changes and decisions are saved from the moment you turn 
 
 ## Your records
 
-Under **Your records** you can download or delete everything. Turning habits off stops recording and keeps what you have.
+Under **Your records** you can download or delete everything. Downloading asks you to [confirm it's you](signing-in#confirming-its-you). Turning habits off stops recording and keeps what you have.
 
 These are descriptions of what you did, not advice.
