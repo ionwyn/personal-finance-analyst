@@ -992,9 +992,6 @@ model UserSettings {
   budgetWarnPct           Int       @default(85)
   budgetAlarmPct          Int       @default(100)
   budgetRollForward       Boolean   @default(false)
-  // Replaced by TelemetryIdentity, which is per person and off by default. Hidden
-  // from the client so nothing can read it; drop it in a later release.
-  usageAnalytics          Boolean   @default(true) @ignore
   createdAt               DateTime  @default(now())
   updatedAt               DateTime  @updatedAt
 

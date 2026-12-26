@@ -1,4 +1,6 @@
 // Runs only when TEST_DATABASE_URL points at a disposable, migrated database.
+import { randomUUID } from "node:crypto";
+
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const databaseUrl = vi.hoisted(() => {
@@ -38,12 +40,13 @@ const NOTE = {
 describe.skipIf(!databaseUrl)("habits", () => {
   let tenantId: string;
   // They share a workspace. That must not be enough.
-  const me = "habits-me";
-  const partner = "habits-partner";
+  const run = randomUUID().slice(0, 8);
+  const me = `habits-me-${run}`;
+  const partner = `habits-partner-${run}`;
 
   beforeAll(async () => {
     const tenant = await prisma.tenant.create({
-      data: { slug: `habits-${process.pid}`, name: "Habits test", kind: "PERSONAL" },
+      data: { slug: `habits-${run}`, name: "Habits test", kind: "PERSONAL" },
     });
     tenantId = tenant.id;
   });
@@ -55,7 +58,9 @@ describe.skipIf(!databaseUrl)("habits", () => {
   });
   afterAll(async () => {
     await prisma.user.deleteMany({ where: { id: { in: [me, partner] } } });
-    await prisma.tenant.delete({ where: { id: tenantId } });
+    // The routes give each of them a workspace too.
+    const slugs = [`habits-${run}`, `user-${me}`, `user-${partner}`];
+    await prisma.tenant.deleteMany({ where: { slug: { in: slugs } } });
     await prisma.$disconnect();
   });
 
