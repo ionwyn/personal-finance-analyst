@@ -12,7 +12,8 @@
     "build": "node build.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "tsx --env-file-if-exists=.env src/e2e.ts",
+    "test:e2e": "tsx --env-file-if-exists=.env src/e2e/history.ts",
+    "test:e2e:live": "tsx --env-file-if-exists=.env src/e2e/live.ts",
     "simulate": "tsx --env-file-if-exists=.env src/simulator/index.ts"
   },
   "dependencies": {
@@ -20,6 +21,7 @@
     "@hono/node-server": "^2.2.0",
     "@platformatic/kafka": "^2.24.0",
     "hono": "^5.0.5",
+    "iovalkey": "^0.4.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

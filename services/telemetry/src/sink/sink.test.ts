@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { type RawMessage, readMessages } from "./batch";
 import { createBuffer } from "./buffer";
+import { readDerived } from "./derived";
 
 const good = {
   id: "3f0f4f0e-8f4b-4c39-9d3e-2a8f1c1f0a11",
@@ -103,5 +104,45 @@ describe("buffer", () => {
     await buffer.add(1);
     await vi.advanceTimersByTimeAsync(100);
     await expect(buffer.add(2)).rejects.toThrow("lost");
+  });
+});
+
+describe("reading what Flink sends", () => {
+  const visit = {
+    actor: good.actor,
+    started: good.at,
+    ended: good.at + 1_000,
+    tabs: 2,
+    pages: 3,
+    events: 9,
+    troubles: 0,
+    seconds: 80,
+  };
+  const profile = { ...visit, at: good.at, path: "/app", device: "phone" };
+
+  it("sorts messages by dataset and kind", () => {
+    const { rows, dead } = readDerived([
+      message(visit, "visits.sim.v1"),
+      message(profile, "profiles.live.v1"),
+    ]);
+    expect(dead).toEqual([]);
+    expect(rows.sim.visits).toEqual([visit]);
+    expect(rows.live.profiles).toEqual([expect.objectContaining({ path: "/app", pages: 3 })]);
+    expect(rows.live.visits).toEqual([]);
+  });
+
+  it("skips people Flink forgot and sets aside what it can't read", () => {
+    const { rows, dead } = readDerived([
+      { ...message("", "profiles.sim.v1"), value: null } as unknown as RawMessage,
+      message({ ...visit, actor: "someone@example.com" }, "visits.sim.v1"),
+      message("{", "alerts.sim.v1"),
+      message(visit, "visits.other.v1"),
+    ]);
+    expect(Object.values(rows.sim).flat()).toEqual([]);
+    expect(dead.map((letter) => letter.reason)).toEqual([
+      "breaks the contract",
+      "not JSON",
+      "unknown topic",
+    ]);
   });
 });

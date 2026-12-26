@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { fillDays, reachedSteps, retentionTable } from "./shape";
+import { fillDays, fillMinutes, groupAlerts, reachedSteps, retentionTable } from "./shape";
 
 const at = (text: string) => Date.parse(text);
 
@@ -51,4 +51,41 @@ describe("retention", () => {
       },
     ]);
   });
+});
+
+describe("alerts", () => {
+  const MINUTE = 60_000;
+  const minute = (n: number, times: number, path = "/app/plan") => ({
+    minute: n * MINUTE,
+    kind: "error" as const,
+    path,
+    times,
+    usual: 1,
+    people: times,
+  });
+
+  it("joins the minutes of one incident and keeps its worst moment", () => {
+    const found = groupAlerts([minute(12, 9), minute(10, 5), minute(11, 14), minute(16, 6)]);
+    expect(found).toEqual([
+      expect.objectContaining({ from: 10 * MINUTE, to: 16 * MINUTE, times: 14, people: 14 }),
+    ]);
+  });
+
+  it("keeps pages and later incidents apart, newest first", () => {
+    const found = groupAlerts([minute(10, 5), minute(11, 5, "/app"), minute(30, 8)]);
+    expect(found.map(({ path, from }) => [path, from / MINUTE])).toEqual([
+      ["/app/plan", 30],
+      ["/app", 11],
+      ["/app/plan", 10],
+    ]);
+  });
+});
+
+it("shows quiet minutes as zero", () => {
+  const to = Date.parse("2026-12-25T12:00:30Z");
+  const now = Date.parse("2026-12-25T12:00:00Z");
+  const minutes = fillMinutes([{ minute: now - 60_000, events: 7 }], to);
+  expect(minutes).toHaveLength(60);
+  expect(minutes.slice(-3).map((row) => row.events)).toEqual([0, 7, 0]);
+  expect(minutes[59].minute).toBe(now);
 });

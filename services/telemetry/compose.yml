@@ -56,6 +56,22 @@ services:
       timeout: 5s
       retries: 20
 
+  # What is true right now, kept in memory only. Speaks Redis's protocol.
+  valkey:
+    image: valkey/valkey:9.2-alpine
+    command:
+      ["valkey-server", "--save", "", "--maxmemory", "48mb", "--maxmemory-policy", "volatile-ttl"]
+    read_only: true
+    cap_drop: [ALL]
+    user: "999:1000"
+    mem_limit: 96m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   # Makes the topics and tables, then stops. Also builds the image the others share.
   setup:
     <<: *service
@@ -69,6 +85,7 @@ services:
       KAFKA_BROKERS: redpanda:9092
       CLICKHOUSE_URL: http://clickhouse:8123
       CLICKHOUSE_WRITER_PASSWORD: ${CLICKHOUSE_WRITER_PASSWORD:?}
+      VALKEY_URL: redis://valkey:6379
     mem_limit: 256m
     cpus: 0.5
     depends_on:
@@ -84,11 +101,13 @@ services:
       CLICKHOUSE_READER_PASSWORD: ${CLICKHOUSE_READER_PASSWORD:?}
       TELEMETRY_GATEWAY_KEY: ${TELEMETRY_GATEWAY_KEY:?run npm run telemetry:up}
       TELEMETRY_SIMULATOR_KEY: ${TELEMETRY_SIMULATOR_KEY:-}
+      FLINK_URL: http://flink:8081
     ports: ["127.0.0.1:${TELEMETRY_PORT:-8088}:8088"]
     mem_limit: 384m
     cpus: 1
     depends_on:
       setup: { condition: service_completed_successfully }
+      valkey: { condition: service_healthy }
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8088/health"]
       interval: 5s
@@ -104,7 +123,60 @@ services:
     cpus: 1
     depends_on:
       setup: { condition: service_completed_successfully }
+      valkey: { condition: service_healthy }
+
+  # Works on events while they arrive: visits, alerts and who is here now. Only runs with
+  # `npm run telemetry:up -- --live`. See flink/jobs.sql.
+  flink:
+    <<: &flink
+      profiles: [live]
+      image: finance-telemetry-flink
+      pull_policy: never
+      restart: on-failure:10
+      cap_drop: [ALL]
+      security_opt: ["no-new-privileges:true"]
+    pull_policy: build
+    build: ./flink
+    environment:
+      DATASETS: live sim
+      JOB_MANAGER_RPC_ADDRESS: flink
+      # The SQL client runs in here too, for a moment, when it hands in the jobs.
+      JVM_ARGS: -Xmx256m
+      FLINK_PROPERTIES: &flink-properties |
+        jobmanager.memory.process.size: 1024m
+        taskmanager.memory.process.size: 1200m
+        taskmanager.memory.managed.size: 192m
+        taskmanager.numberOfTaskSlots: 4
+        heartbeat.interval: 2000
+        heartbeat.timeout: 10000
+        restart-strategy.type: fixed-delay
+        restart-strategy.fixed-delay.attempts: 2147483647
+        restart-strategy.fixed-delay.delay: 2 s
+        web.submit.enable: false
+    volumes: ["flink-data:/data"]
+    mem_limit: 1500m
+    cpus: 2
+    depends_on:
+      setup: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/ready && curl -sf localhost:8081/overview"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+  flink-worker:
+    <<: *flink
+    command: ["/docker-entrypoint.sh", "taskmanager"]
+    environment:
+      JOB_MANAGER_RPC_ADDRESS: flink
+      FLINK_PROPERTIES: *flink-properties
+    volumes: ["flink-data:/data"]
+    mem_limit: 1300m
+    cpus: 2
+    depends_on:
+      setup: { condition: service_completed_successfully }
 
 volumes:
   redpanda-data:
   clickhouse-data:
+  flink-data:

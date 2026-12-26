@@ -44,6 +44,7 @@ export const QUERY_PARAMS = {
       .max(24 * 30),
   }),
   pipeline: z.object({ to: z.int().positive() }),
+  live: z.object({ to: z.int().positive() }),
 } as const;
 
 export type QueryName = keyof typeof QUERY_PARAMS;
@@ -69,6 +70,19 @@ export type PeriodTotals = {
   returning: People;
   /** Middle value of active seconds per visit. */
   secondsPerSession: number;
+};
+
+export type Alert = {
+  kind: "error" | "rage_click" | "dead_click";
+  path: string;
+  from: number;
+  /** The last minute in which it was still true. */
+  to: number;
+  /** In the worst 10 minutes. */
+  times: number;
+  /** How many there would have been if those were like the hour before. */
+  usual: number;
+  people: People;
 };
 
 export type QueryResults = {
@@ -125,7 +139,32 @@ export type QueryResults = {
     steps: People[];
     devices: { device: Device; steps: People[] }[];
   };
+  live: {
+    /** Whether anything works on events while they arrive. Without it, only `minutes` is filled. */
+    processing: boolean;
+    /** Seen in the last 5 minutes. */
+    people: People;
+    pages: { path: string; people: People }[];
+    /** Seen in the last hour. */
+    lastHour: People;
+    /** The last hour, one row for every minute. */
+    minutes: { minute: number; events: number }[];
+    /** Times in the last day when a page suddenly got much worse, newest first. */
+    alerts: Alert[];
+    /** Visits that ended in the last day. */
+    visits: {
+      finished: number;
+      people: People;
+      /** Middle values. */
+      seconds: number;
+      pages: number;
+      /** With more than one tab open. */
+      severalTabs: number;
+    };
+  };
   pipeline: {
+    /** Whether Flink is working on events while they arrive. */
+    processing: boolean;
     events: number;
     people: People;
     lastEventAt: number | null;

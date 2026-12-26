@@ -2,7 +2,7 @@ import { DAY_MS } from "@contract/events";
 import { type FunnelStep, periodStart, type QueryResults } from "@contract/queries";
 import type { PlatformEvent } from "@contract/schema";
 
-import { fillDays, reachedSteps, retentionTable } from "./shape";
+import { fillDays, reachedSteps, retentionTable } from "../queries/shape";
 
 // ─── The same answers, worked out the slow way ──────────────────────────────
 // Only for tests. Goes through every event in plain TypeScript, so that a mistake in

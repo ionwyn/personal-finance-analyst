@@ -50,26 +50,26 @@ export type SimulationOptions = {
   until?: number;
 };
 
-function createPeople({ seed, people, days }: SimulationOptions): Person[] {
-  const shares = Object.fromEntries(
-    Object.entries(PERSONAS).map(([id, persona]) => [id, persona.share])
-  ) as Record<PersonaId, number>;
+const PERSONA_SHARES = Object.fromEntries(
+  Object.entries(PERSONAS).map(([id, persona]) => [id, persona.share])
+) as Record<PersonaId, number>;
 
-  return Array.from({ length: people }, (_, index) => {
+export const createPerson = (random: Random, days = 1): Person => ({
+  id: random.uuid(),
+  persona: random.pick(PERSONA_SHARES),
+  device: random.pick(DEVICE_SHARE),
+  joined: random.int(0, days - 1),
+  left: null,
+  triedGoal: false,
+  savedGoalOn: null,
+  random,
+});
+
+const createPeople = ({ seed, people, days }: SimulationOptions) =>
+  Array.from({ length: people }, (_, index) =>
     // Everyone has their own numbers, so adding a person leaves the others unchanged.
-    const random = createRandom(seed * 1_000_003 + index);
-    return {
-      id: random.uuid(),
-      persona: random.pick(shares),
-      device: random.pick(DEVICE_SHARE),
-      joined: random.int(0, days - 1),
-      left: null,
-      triedGoal: false,
-      savedGoalOn: null,
-      random,
-    };
-  });
-}
+    createPerson(createRandom(seed * 1_000_003 + index), days)
+  );
 
 /** Once a week after joining, some people stop coming. */
 function mayLeave(person: Person, day: number) {
@@ -86,7 +86,12 @@ const scrollFor = (random: Random): ScrollDepth =>
   SCROLL_DEPTHS[random.int(1, SCROLL_DEPTHS.length - 1)];
 
 /** Everything one person does in one visit. */
-function simulateSession(person: Person, day: number, startsAt: number): PlatformEvent[] {
+export function simulateSession(
+  person: Person,
+  day: number,
+  startsAt: number,
+  errorChance: (path: PagePath, at: number) => number = () => BASELINE.error
+): PlatformEvent[] {
   const { random } = person;
   const events: PlatformEvent[] = [];
   const session = random.hex(32);
@@ -152,7 +157,7 @@ function simulateSession(person: Person, day: number, startsAt: number): Platfor
     if (random.chance(page.rageClick ?? BASELINE.rageClick)) {
       add("rage_click", path, { on: "other" });
     }
-    if (random.chance(BASELINE.error)) add("error_seen", path, { kind: "server" });
+    if (random.chance(errorChance(path, at))) add("error_seen", path, { kind: "server" });
     pass(step);
     add("page_left", path, { seconds: Math.round(seconds), scroll: scrollFor(random) });
     pass(1);

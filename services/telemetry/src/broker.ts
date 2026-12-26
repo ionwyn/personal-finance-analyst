@@ -8,7 +8,14 @@ import {
   stringSerializers,
 } from "@platformatic/kafka";
 
-import { DATASETS, DEAD_LETTERS, EVENT_TOPICS, requireEnv, SINK_GROUP } from "./platform";
+import {
+  DATASETS,
+  DEAD_LETTERS,
+  derivedTopic,
+  EVENT_TOPICS,
+  requireEnv,
+  SINK_GROUP,
+} from "./platform";
 
 const connection = (clientId: string) => ({
   clientId,
@@ -46,6 +53,20 @@ const TOPICS = [
     // The size limit is per partition: at most 384 MB of disk for each topic.
     keep: { hours: 7 * 24, bytes: 64 * MB },
   })),
+  ...DATASETS.flatMap((dataset) => [
+    {
+      name: derivedTopic("visits", dataset),
+      partitions: 1,
+      keep: { hours: 7 * 24, bytes: 32 * MB },
+    },
+    {
+      name: derivedTopic("alerts", dataset),
+      partitions: 1,
+      keep: { hours: 7 * 24, bytes: 16 * MB },
+    },
+    // Only the latest line about each person matters, and only for half an hour.
+    { name: derivedTopic("profiles", dataset), partitions: 1, keep: { hours: 1, bytes: 32 * MB } },
+  ]),
   { name: DEAD_LETTERS, partitions: 1, keep: { hours: 7 * 24, bytes: 32 * MB } },
 ];
 

@@ -47,6 +47,18 @@ export function Lead({ children }: { children: ReactNode }) {
   );
 }
 
+export function Figure({ label, value, meta }: { label: string; value: string; meta: ReactNode }) {
+  return (
+    <div className="kpi">
+      <div className="kpi-label">{label}</div>
+      <div className="kpi-value">{value}</div>
+      <div className="kpi-meta">
+        <span>{meta}</span>
+      </div>
+    </div>
+  );
+}
+
 /** A bar as long as the share. Decorative: the number is always beside it. */
 export function Meter({ share }: { share: number | null }) {
   return (

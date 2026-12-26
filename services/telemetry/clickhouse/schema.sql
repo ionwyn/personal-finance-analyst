@@ -63,3 +63,36 @@ CREATE TABLE IF NOT EXISTS {database}.erased
 ENGINE = ReplacingMergeTree(at)
 ORDER BY actor
 TTL at + INTERVAL 10 DAY;
+
+-- What Flink works out while events arrive. It may send a row again after a crash; the
+-- key is the same, so it still counts once.
+CREATE TABLE IF NOT EXISTS {database}.visits
+(
+    actor    UUID,
+    started  DateTime64(3, 'UTC'),
+    ended    DateTime64(3, 'UTC'),
+    tabs     UInt16,
+    pages    UInt32,
+    events   UInt32,
+    troubles UInt32,
+    -- Of active use, over all tabs.
+    seconds  UInt32
+)
+ENGINE = ReplacingMergeTree
+PARTITION BY toYYYYMM(started)
+ORDER BY (actor, started)
+TTL toDateTime(started) + INTERVAL 180 DAY;
+
+CREATE TABLE IF NOT EXISTS {database}.alerts
+(
+    minute DateTime('UTC'),
+    kind   LowCardinality(String),
+    path   LowCardinality(String),
+    times  UInt32,
+    people UInt32,
+    views  UInt32,
+    usual  Float64
+)
+ENGINE = ReplacingMergeTree
+ORDER BY (minute, kind, path)
+TTL minute + INTERVAL 180 DAY;

@@ -4,6 +4,7 @@ import { parseArgs } from "node:util";
 import type { PlatformEvent } from "@contract/schema";
 
 import { createGatewayClient } from "./client";
+import { simulateNow } from "./live";
 import { DAY, simulate } from "./simulate";
 
 // ─── Made-up people, for learning and for testing ───────────────────────────
@@ -17,10 +18,20 @@ const { values } = parseArgs({
     seed: { type: "string", default: "1" },
     /** Adds to the simulated data instead of replacing it. */
     keep: { type: "boolean", default: false },
+    /** Adds people who are here now, until stopped. */
+    live: { type: "boolean", default: false },
+    /** With --live: how many are here at any time. */
+    at: { type: "string", default: "150" },
   },
 });
 
 const gateway = createGatewayClient();
+
+if (values.live) {
+  await simulateNow(gateway, Number(values.at));
+  process.exit(0);
+}
+
 const BATCH = 1_000;
 /** Requests on their way at once. */
 const PARALLEL = 4;

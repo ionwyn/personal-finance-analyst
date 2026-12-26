@@ -203,7 +203,7 @@ npm run lint         # ESLint
 npm run build        # Production build (also applies migrations to DATABASE_URL)
 npm run test:db      # Integration tests; needs TEST_DATABASE_URL
 npm run db:backup    # Encrypted backup; needs BACKUP_PASSPHRASE
-npm run telemetry:up        # Start the event platform (Docker); telemetry:down stops it
+npm run telemetry:up        # Start the event platform (Docker); telemetry:down stops it. -- --live adds Flink
 npm run telemetry:simulate  # Fill it with made-up people
 npm run telemetry:drain     # Send it the events waiting in DATABASE_URL
 ```
@@ -332,6 +332,10 @@ never invents: the server is the source of truth.
   people from analysts. A new question needs: its shape in `contract/queries.ts`, its SQL in
   `services/telemetry/src/queries/`, a rule in `lib/behaviour/small-groups.ts`, and a slow recount in `recount.ts` that
   the end-to-end test compares it with
+- Live processing is Flink SQL in `services/telemetry/flink/jobs.sql`, one job per dataset. Its results go through Kafka
+  topics to the sink, never straight to a store. `npm --prefix services/telemetry run test:e2e:live` compares them with
+  `src/e2e/recount-live.ts` while killing Flink. Changing the SQL starts the job with empty state
+- Anything new that is stored per person has to be deleted by the gateway's `erase` too (`PERSONAL_TABLES`, `now.forget`)
 
 ## User Guides
 

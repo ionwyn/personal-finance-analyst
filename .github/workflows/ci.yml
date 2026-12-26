@@ -86,8 +86,10 @@ jobs:
       - run: npm audit --audit-level=high
       - run: node up.mjs
       - run: npm run test:e2e -- --people 1500 --days 56
+      - run: node up.mjs --live
+      - run: npm run test:e2e:live
       - if: failure()
-        run: docker compose logs --tail 100
+        run: docker compose --profile live logs --tail 100
 
   audit:
     runs-on: ubuntu-latest

@@ -1,26 +1,12 @@
-import type { ReactNode } from "react";
-
 import { Panel } from "@/components/ui";
 import type { QueryResults } from "@/lib/telemetry/contract/queries";
 
 import styles from "./behaviour.module.scss";
 import { DailyPeopleChart } from "./daily-chart";
 import { formatCount, formatSeconds, formatShare, shareOf } from "./format";
-import { Change, NothingYet, ShareCells, Table } from "./parts";
+import { Change, Figure, NothingYet, ShareCells, Table } from "./parts";
 
 const DEVICE_LABEL = { phone: "Phone", tablet: "Tablet", desktop: "Computer" };
-
-function Figure({ label, value, meta }: { label: string; value: string; meta: ReactNode }) {
-  return (
-    <div className="kpi">
-      <div className="kpi-label">{label}</div>
-      <div className="kpi-value">{value}</div>
-      <div className="kpi-meta">
-        <span>{meta}</span>
-      </div>
-    </div>
-  );
-}
 
 export function OverviewView({ data }: { data: QueryResults["overview"] }) {
   const { current, previous, daily, devices } = data;
