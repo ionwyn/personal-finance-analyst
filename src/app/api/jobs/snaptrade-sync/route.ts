@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 
 import { isCronAuthorized } from "@/lib/cron";
 import { getDeploymentMode } from "@/lib/env";
+import { sendHeartbeat } from "@/lib/heartbeat";
 import { withRequestLogging } from "@/lib/logger";
 import { recordSyncJob, recordSyncRunStatuses } from "@/lib/metrics";
 import { rateLimitRequest } from "@/lib/rate-limit";
@@ -46,6 +47,8 @@ export async function POST(request: Request) {
           source: SyncSource.SCHEDULED,
         });
 
+        await sendHeartbeat(process.env.SNAPTRADE_SYNC_HEARTBEAT_URL, result === "success");
+
         return NextResponse.json({
           ok: true,
           runs: runs.length,
@@ -57,6 +60,7 @@ export async function POST(request: Request) {
           result: "error",
           source: SyncSource.SCHEDULED,
         });
+        await sendHeartbeat(process.env.SNAPTRADE_SYNC_HEARTBEAT_URL, false);
         throw error;
       }
     }
