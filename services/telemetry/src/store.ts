@@ -63,6 +63,11 @@ const COLUMNS: Record<UsageEventName, (props: Props) => Columns> = {
   insight_dismissed: (p) => ({ target: text(p.kind) }),
   plan_changed: (p) => ({ target: text(p.section) }),
   export_downloaded: (p) => ({ target: text(p.dataset) }),
+  experiment_seen: (p) => ({
+    target: text(p.experiment),
+    detail: text(p.variant),
+    value: Number(p.run),
+  }),
 };
 
 /** "2026-12-25 22:59:14.123", in UTC. */

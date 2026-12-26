@@ -7,6 +7,8 @@ import {
   type UsageEventName,
   type UsageEventProps,
 } from "@contract/events";
+import { assignVariant } from "@contract/assign";
+import { type ExperimentId, SIMULATED_RUN } from "@contract/experiments";
 import type { FeatureId } from "@contract/registry";
 import type { PlatformEvent } from "@contract/schema";
 
@@ -15,6 +17,7 @@ import {
   BASELINE,
   DEVICE_SHARE,
   GOAL_FUNNEL,
+  GOAL_IDEAS_SAVE_MORE,
   GOAL_KEEPS_PEOPLE,
   HOURS,
   type PagePath,
@@ -111,6 +114,12 @@ export function simulateSession(
       path,
       props,
     });
+  /** Notes which version they see, by the same rule as the app. */
+  const see = (experiment: ExperimentId, path: PagePath) => {
+    const variant = assignVariant(person.id, experiment, SIMULATED_RUN)!;
+    add("experiment_seen", path, { experiment, variant, run: SIMULATED_RUN });
+    return variant;
+  };
   const pass = (seconds: number) => {
     at += seconds * 1000;
   };
@@ -123,6 +132,7 @@ export function simulateSession(
     const step = seconds / 6;
 
     add("page_view", path, {});
+    if (index === 0) see("same-twice", path);
     if (index === 0 || page.loads) {
       const loads = random.around((page.loads ?? BASELINE.loads) * (device === "phone" ? 1.2 : 1));
       add("web_vital", path, { metric: "LCP", value: Math.round(loads) });
@@ -141,11 +151,14 @@ export function simulateSession(
       person.triedGoal = true;
       if (random.chance(GOAL_FUNNEL.opens)) {
         add("feature_used", path, { feature: "goal.new" });
+        const hasIdeas = see("goal-ideas", path) === "new";
         pass(step / 2);
         if (random.chance(GOAL_FUNNEL.starts)) {
           add("form_step", path, { form: "goal", step: "started" });
           pass(random.around(30));
-          const saved = random.chance(GOAL_FUNNEL.saves[device]);
+          const saved = random.chance(
+            GOAL_FUNNEL.saves[device] + (hasIdeas ? GOAL_IDEAS_SAVE_MORE : 0)
+          );
           add("form_step", path, { form: "goal", step: saved ? "submitted" : "abandoned" });
           if (saved) person.savedGoalOn = day;
         }

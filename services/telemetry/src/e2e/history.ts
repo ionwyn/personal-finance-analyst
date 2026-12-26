@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
 
+import { EXPERIMENT_IDS, SIMULATED_RUN } from "@contract/experiments";
 import { type FunnelStep, periodStart } from "@contract/queries";
 import type { PlatformEvent } from "@contract/schema";
 
@@ -141,6 +142,16 @@ const share = (step: number) => Number(funnel.steps[step]) / Number(funnel.steps
 const near = (value: number, planted: number, margin: number) =>
   Math.abs(value - planted) <= margin ? planted : value.toFixed(3);
 check("the planted drop is there", near(share(2), GOAL_FUNNEL.starts, 0.06), GOAL_FUNNEL.starts);
+
+const everything = { run: SIMULATED_RUN, from: Math.min(...events.map((e) => e.at)), to: now, now };
+for (const experiment of EXPERIMENT_IDS) {
+  const params = { ...everything, experiment };
+  same(
+    `experiment ${experiment}`,
+    await gateway.ask("experiment", params),
+    recount.experiment(events, params)
+  );
+}
 
 const features = await gateway.ask("features", period);
 const recent = events.filter((e) => e.at >= periodStart(period) && e.at < period.to);

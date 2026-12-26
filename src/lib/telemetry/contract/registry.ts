@@ -20,6 +20,7 @@ export const FEATURES = {
   "cycle.sweep": "Move money to savings after payday",
   "debt.new": "Start adding a debt",
   "goal.edit": "Edit a savings goal",
+  "goal.idea": "Pick an idea for a savings goal",
   "goal.new": "Start a savings goal",
   "supply-chain.path": "Find a path between two companies",
   "supply-chain.search": "Look up a company's suppliers",

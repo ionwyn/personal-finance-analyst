@@ -11,6 +11,7 @@ import { formSubmitted } from "@/lib/telemetry/capture";
 import type { BudgetGoalData, BudgetProgress, GoalProgress } from "@/lib/budgets/getBudgetGoalData";
 
 import styles from "./budgets.module.scss";
+import { GoalIdeas } from "./goal-ideas";
 
 async function api(url: string, method: string, body?: unknown) {
   const res = await fetch(url, {
@@ -368,6 +369,7 @@ export function BudgetsView({ data }: { data: BudgetGoalData }) {
 
           {goal ? (
             <div className={styles.goalForm} data-form="goal">
+              {goal.id ? null : <GoalIdeas onPick={(name) => setGoal({ ...goal, name })} />}
               <div className={styles.goalFormRow}>
                 <label className={styles.field} style={{ flex: "2 1 200px" }}>
                   Name

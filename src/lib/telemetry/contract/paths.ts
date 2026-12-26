@@ -35,6 +35,7 @@ const KNOWN_SEGMENTS = new Set([
   "explorer",
   "export",
   "exposure",
+  "experiments",
   "features",
   "feed",
   "friction",

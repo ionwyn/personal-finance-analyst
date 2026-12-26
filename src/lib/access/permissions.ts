@@ -47,7 +47,7 @@ export const ROLE_INFO: Record<AccessRole, { label: string; summary: string }> =
   },
   ADMIN: {
     label: "Admin",
-    summary: "Can open Admin, and add or remove members and analysts.",
+    summary: "Can open Admin, run experiments, and add or remove members and analysts.",
   },
   OWNER: { label: "Owner", summary: "Can do everything, including adding admins." },
 };

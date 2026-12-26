@@ -1122,6 +1122,31 @@ model TelemetryErasure {
   createdAt DateTime @default(now())
 }
 
+enum ExperimentStatus {
+  // Everyone gets the usual version.
+  OFF
+  // Half of those taking part get the new one.
+  RUNNING
+  // Everyone gets the new one.
+  ON
+}
+
+// Whether an experiment is running. What it changes is in
+// lib/telemetry/contract/experiments.ts. No row means it was never started.
+model Experiment {
+  id        String           @id
+  status    ExperimentStatus @default(OFF)
+  // Goes up with every start, so that results never mix two runs.
+  run       Int              @default(0)
+  // Percentage of the people with usage tracking on who take part.
+  share     Int              @default(100)
+  startedAt DateTime?
+  // When this run ended, by stopping it or giving everyone the new version.
+  endedAt   DateTime?
+  changedBy String
+  updatedAt DateTime         @updatedAt
+}
+
 // ─── Market data cache (provider-neutral) ─────────────────────────────────
 // Populated by MarketDataService on first position-page load, refreshed on a
 // staleness TTL. The provider field records which API sourced the row so stale

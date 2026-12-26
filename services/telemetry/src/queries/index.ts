@@ -1,8 +1,15 @@
 import type { ClickHouseClient } from "@clickhouse/client";
 import { DAY_MS, type Device } from "@contract/events";
 import {
+  experimentInfo,
+  JUDGED_AFTER_DAYS,
+  SLOW_LOAD_MS,
+  type Variant,
+} from "@contract/experiments";
+import {
   type Alert,
   type Dataset,
+  type FunnelStep,
   periodStart,
   QUERY_PARAMS,
   type QueryName,
@@ -258,24 +265,29 @@ const retention: Answer<"retention"> = async (rows, params) => {
   };
 };
 
-const funnel: Answer<"funnel"> = async (rows, params) => {
-  const { steps, withinHours } = params;
-  const conditions = steps.map((_, i) =>
-    [
+/** Whether an event is this step. An empty field matches anything. */
+function matchStep({ name, target = "", detail = "", path = "" }: Step, i = 0) {
+  const fields = { target, detail, path };
+  return {
+    sql: [
       `name = {name${i}: String}`,
-      ...["target", "detail", "path"].map(
+      ...Object.keys(fields).map(
         (field) => `({${field}${i}: String} = '' OR ${field} = {${field}${i}: String})`
       ),
-    ].join(" AND ")
-  );
-  const values = Object.fromEntries(
-    steps.flatMap(({ name, target = "", detail = "", path = "" }, i) => [
-      [`name${i}`, name],
-      [`target${i}`, target],
-      [`detail${i}`, detail],
-      [`path${i}`, path],
-    ])
-  );
+    ].join(" AND "),
+    values: {
+      [`name${i}`]: name,
+      ...Object.fromEntries(Object.entries(fields).map(([field, value]) => [field + i, value])),
+    },
+  };
+}
+type Step = Partial<FunnelStep> & Pick<FunnelStep, "name">;
+
+const funnel: Answer<"funnel"> = async (rows, params) => {
+  const { steps, withinHours } = params;
+  const matches = steps.map(matchStep);
+  const conditions = matches.map((match) => match.sql);
+  const values = Object.assign({}, ...matches.map((match) => match.values));
   const found = await rows<{ device: Device; reached: number; people: string }>(
     `SELECT started_on AS device, reached, count() AS people
      FROM (SELECT actor, argMinIf(device, at, ${conditions[0]}) AS started_on,
@@ -294,6 +306,65 @@ const funnel: Answer<"funnel"> = async (rows, params) => {
     found.map((row) => ({ ...row, reached: Number(row.reached), people: number(row.people) })),
     steps.length
   );
+};
+
+const experiment: Answer<"experiment"> = async (rows, params) => {
+  const goal = matchStep(experimentInfo(params.experiment).reached);
+  type Row = Record<"people" | "judged" | "goals" | "errors" | "slow", string> & {
+    variant: Variant;
+    mixed: number;
+  };
+  // First one row per person: which version, since when, and what happened in the week
+  // after. Then the people are counted.
+  const found = await rows<Row>(
+    `WITH seen AS (
+       SELECT actor, toUnixTimestamp64Milli(min(at)) AS since, argMin(detail, at) AS variant,
+              uniqExact(detail) > 1 AS mixed
+       FROM events FINAL
+       WHERE name = 'experiment_seen' AND target = {experiment: String} AND value = {run: UInt32}
+         AND ${IN_PERIOD}
+       GROUP BY actor)
+     SELECT variant, mixed, count() AS people, countIf(week_over) AS judged,
+            countIf(week_over AND had_goal) AS goals, countIf(week_over AND had_error) AS errors,
+            countIf(week_over AND had_slow) AS slow
+     FROM (SELECT actor, variant, mixed, since + {week: Int64} <= {now: Int64} AS week_over,
+                  max(in_week AND ${goal.sql}) AS had_goal,
+                  max(in_week AND name = 'error_seen') AS had_error,
+                  max(in_week AND name = 'web_vital' AND target = 'LCP'
+                      AND value > {slowLoad: UInt32}) AS had_slow
+           FROM (SELECT *, toUnixTimestamp64Milli(at) >= since
+                           AND toUnixTimestamp64Milli(at) < since + {week: Int64} AS in_week
+                 FROM events FINAL INNER JOIN seen USING (actor)
+                 WHERE at >= ${FROM})
+           GROUP BY actor, variant, mixed, since)
+     GROUP BY variant, mixed`,
+    {
+      ...goal.values,
+      experiment: params.experiment,
+      run: params.run,
+      from: params.from,
+      to: params.to,
+      now: params.now,
+      week: JUDGED_AFTER_DAYS * DAY_MS,
+      slowLoad: SLOW_LOAD_MS,
+    }
+  );
+  const group = (variant: Variant) => {
+    const row = found.find((item) => item.variant === variant && !Number(item.mixed));
+    return {
+      people: number(row?.people),
+      judged: number(row?.judged),
+      reached: number(row?.goals),
+      errors: number(row?.errors),
+      slow: number(row?.slow),
+    };
+  };
+  return {
+    variants: { usual: group("usual"), new: group("new") },
+    mixed: found
+      .filter((row) => Number(row.mixed))
+      .reduce((sum, row) => sum + number(row.people), 0),
+  };
 };
 
 type StoredAnswers = Omit<
@@ -405,6 +476,7 @@ const ANSWERS: { [N in Exclude<QueryName, "pipeline" | "live">]: Answer<N> } = {
   journeys,
   retention,
   funnel,
+  experiment,
 };
 export type StoredQuery = keyof typeof ANSWERS;
 

@@ -1,3 +1,4 @@
+import type { ExperimentId, Variant } from "./experiments";
 import type { FeatureId, FormId, WidgetId } from "./registry";
 
 // ─── Usage events ───────────────────────────────────────────────────────────
@@ -49,6 +50,7 @@ export type UsageEventProps = {
   insight_dismissed: { kind: string };
   plan_changed: { section: "forecast" | "debt" | "future" };
   export_downloaded: { dataset: string };
+  experiment_seen: { experiment: ExperimentId; variant: Variant; run: number };
 };
 
 export type UsageEventName = keyof UsageEventProps;
@@ -74,6 +76,7 @@ export const USAGE_EVENT_INFO: Record<UsageEventName, string> = {
   insight_dismissed: "Which kind of dashboard tip you hide.",
   plan_changed: "Which Planning tab you change. Never the figures.",
   export_downloaded: "Which kind of export you download.",
+  experiment_seen: "Which version you saw, when the app is trying two versions of something.",
 };
 
 /**
@@ -84,8 +87,9 @@ export const USAGE_EVENT_INFO: Record<UsageEventName, string> = {
  *
  * 1: page views, page speed and a few actions.
  * 2: time on page, scrolling, panels, forms, frustrated clicks, errors, kind of device.
+ * 3: trying two versions of something, and suggesting features based on what someone used.
  */
-export const POLICY_VERSION = 2;
+export const POLICY_VERSION = 3;
 
 /** The shape of an event. Goes up when the shape changes, whatever people agreed to. */
 export const EVENT_VERSION = 2;

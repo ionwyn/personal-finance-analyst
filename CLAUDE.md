@@ -143,6 +143,7 @@ scripts/
 | `TelemetryIdentity`   | Whether a person agreed to tracking, and their `actorId`       |
 | `TelemetryConsentLog` | Every tracking decision; only added to                         |
 | `TelemetryErasure`    | Old `actorId`s the event platform still has to delete          |
+| `Experiment`          | Whether each experiment is off, running or on for everyone     |
 
 ## Key Behaviours
 
@@ -335,6 +336,9 @@ never invents: the server is the source of truth.
 - Live processing is Flink SQL in `services/telemetry/flink/jobs.sql`, one job per dataset. Its results go through Kafka
   topics to the sink, never straight to a store. `npm --prefix services/telemetry run test:e2e:live` compares them with
   `src/e2e/recount-live.ts` while killing Flink. Changing the SQL starts the job with empty state
+- Experiments: described in `contract/experiments.ts`, started and stopped in Postgres (`Experiment`), judged in
+  `lib/experiments/`. Call `useExperiment(id)` in the component that differs, and mount it only when it's on screen. Only
+  people with tracking on take part. When one is over, delete its losing version and its entry in the same change
 - Anything new that is stored per person has to be deleted by the gateway's `erase` too (`PERSONAL_TABLES`, `now.forget`)
 
 ## User Guides
