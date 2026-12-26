@@ -26,6 +26,7 @@ The app does all the arithmetic. The model only reads the figures it's given and
 ## Where your data goes
 
 - **Local** (the default) uses a model running through [Ollama](https://ollama.com) on the machine that runs the app. Nothing is sent elsewhere.
-- **Cloud** sends the question and the supporting figures, with sensitive details removed where possible, to OpenAI.
+- **Cloud** sends the question and the supporting figures to OpenAI. That can include merchant names, amounts and
+  account names from the rows used. Email addresses, phone numbers and long account numbers are removed first.
 
 The assistant needs one of those two to be set up, so it may not answer on the public demo. It isn't a financial adviser.

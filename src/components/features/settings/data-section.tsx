@@ -4,12 +4,12 @@ import clsx from "clsx";
 import { Download, KeyRound, Unlink } from "lucide-react";
 import { useState } from "react";
 
-import { useDownload } from "@/components/actions/confirm-identity";
+import { useConfirmIdentity, useDownload } from "@/components/actions/confirm-identity";
 import { Panel, SegmentedControl } from "@/components/ui";
 import { signOut } from "@/lib/auth/client";
 import { requestApi } from "@/lib/client-api";
-import { clearOfflineSnapshots } from "@/lib/pwa/offline-snapshots";
-import { track } from "@/lib/telemetry/client";
+import { clearOfflineSnapshots, turnOffOfflineCopies } from "@/lib/pwa/offline-snapshots";
+import { dropQueue, track } from "@/lib/telemetry/client";
 
 import { ErrorLine, INPUT_STYLE } from "./settings-form";
 import styles from "./settings.module.scss";
@@ -19,8 +19,8 @@ import { UsageAnalyticsPanel } from "./usage-analytics-panel";
  * Data & Account.
  *
  * Wired: transaction CSV, JSON export of holdings / rules / everything, signing
- * out here or everywhere, and usage analytics. Still previews: XLSX and OFX, token-key
- * rotation (offline script), and the danger zone.
+ * out here or everywhere, usage analytics, and closing the workspace. Still previews: XLSX
+ * and OFX, token-key rotation (offline script), and unlinking everything at once.
  */
 
 type Period = "30D" | "90D" | "ytd" | "12M" | "all";
@@ -77,10 +77,22 @@ const DATASETS = [
   },
 ] as const;
 
-export function DataSection({ tenantLabel, isDemo }: { tenantLabel: string; isDemo: boolean }) {
+export function DataSection({
+  tenantLabel,
+  isDemo,
+  mayClose,
+}: {
+  tenantLabel: string;
+  isDemo: boolean;
+  /** False for people who share the owner's workspace. */
+  mayClose: boolean;
+}) {
   const [period, setPeriod] = useState<Period>("ytd");
   const [format, setFormat] = useState<Format>("csv");
   const [confirm, setConfirm] = useState("");
+  const [closing, setClosing] = useState(false);
+  const [closeError, setCloseError] = useState<string | null>(null);
+  const confirmThen = useConfirmIdentity();
 
   const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -113,6 +125,33 @@ export function DataSection({ tenantLabel, isDemo }: { tenantLabel: string; isDe
     await requestApi("/api/settings/sessions", { method: "DELETE" });
     await clearOfflineSnapshots().catch(() => undefined);
     window.location.assign("/signin");
+  }
+
+  async function closeWorkspace() {
+    setClosing(true);
+    setCloseError(null);
+    try {
+      const response = await confirmThen(() =>
+        requestApi("/api/settings/workspace", { method: "DELETE" })
+      );
+      if (!response) {
+        setClosing(false);
+        return;
+      }
+      const { notRevoked } = (await response.json()) as { notRevoked: string[] };
+      dropQueue();
+      await turnOffOfflineCopies().catch(() => undefined);
+      if (notRevoked.length > 0) {
+        window.alert(
+          `Your data is deleted, but these didn't confirm that they were disconnected: ${notRevoked.join(", ")}. ` +
+            "To be sure, remove this app's access in their own settings."
+        );
+      }
+      window.location.assign("/signin?closed=1");
+    } catch (err) {
+      setCloseError(err instanceof Error ? err.message : "Couldn't close it. Try again.");
+      setClosing(false);
+    }
   }
 
   return (
@@ -266,9 +305,7 @@ export function DataSection({ tenantLabel, isDemo }: { tenantLabel: string; isDe
         <div className={styles.dangerHead}>
           <div>
             <div className={styles.dangerTitle}>Danger zone</div>
-            <div className={styles.dangerSub}>
-              Destructive, irreversible actions. Preview only — not wired up yet.
-            </div>
+            <div className={styles.dangerSub}>Destructive, irreversible actions.</div>
           </div>
           <div className={styles.dangerBadge}>IRREVERSIBLE</div>
         </div>
@@ -277,7 +314,8 @@ export function DataSection({ tenantLabel, isDemo }: { tenantLabel: string; isDe
           <div className={styles.dangerRowInfo}>
             <div className={styles.dangerRowTitle}>Unlink all institutions</div>
             <div className={styles.dangerRowDesc}>
-              Revoke and remove every linked Plaid bank and SnapTrade brokerage in one go.
+              Revoke and remove every linked Plaid bank and SnapTrade brokerage in one go. Not
+              available yet.
             </div>
           </div>
           <button
@@ -293,32 +331,44 @@ export function DataSection({ tenantLabel, isDemo }: { tenantLabel: string; isDe
 
         <div className={clsx(styles.dangerRow, styles.dangerRowTall)}>
           <div className={styles.dangerRowInfo}>
-            <div className={styles.dangerRowTitle}>Purge tenant data</div>
-            <div className={styles.dangerRowDesc}>
-              Deletes every transaction, holding, rule, goal, and budget for this tenant. Cannot be
-              undone.
-            </div>
-            <div className={styles.dangerConfirm}>
-              <span className={styles.dangerConfirmLabel}>
-                Type <code>purge</code> to enable:
-              </span>
-              <input
-                type="text"
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                placeholder="purge"
-                style={{ ...INPUT_STYLE, width: 120 }}
-                disabled={isDemo}
-              />
-            </div>
+            <div className={styles.dangerRowTitle}>Close workspace</div>
+            {mayClose ? (
+              <>
+                <div className={styles.dangerRowDesc}>
+                  Disconnects every bank and brokerage, then deletes all the data in this workspace,
+                  your passkeys and your access, and signs you out. Anyone who shares the workspace
+                  loses its data too. Export first if you want a copy. Cannot be undone.
+                </div>
+                <div className={styles.dangerConfirm}>
+                  <label className={styles.dangerConfirmLabel} htmlFor="close-workspace">
+                    Type <code>close</code> to enable:
+                  </label>
+                  <input
+                    id="close-workspace"
+                    type="text"
+                    autoComplete="off"
+                    value={confirm}
+                    onChange={(e) => setConfirm(e.target.value)}
+                    placeholder="close"
+                    style={{ ...INPUT_STYLE, width: 120 }}
+                    disabled={isDemo || closing}
+                  />
+                </div>
+              </>
+            ) : (
+              <div className={styles.dangerRowDesc}>
+                You share this workspace with its owner, so only they can close it.
+              </div>
+            )}
+            <ErrorLine error={closeError} />
           </div>
           <button
             className={clsx("btn", "btn-sm", styles.btnDangerSolid)}
             type="button"
-            disabled={isDemo || confirm !== "purge"}
-            title="Preview — not wired yet"
+            disabled={isDemo || !mayClose || closing || confirm !== "close"}
+            onClick={closeWorkspace}
           >
-            Purge everything
+            {closing ? "Closing…" : "Close workspace"}
           </button>
         </div>
       </div>

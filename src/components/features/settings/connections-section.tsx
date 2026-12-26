@@ -80,14 +80,14 @@ export function ConnectionsSection({
           <div className={styles.rowLabel}>
             <div className={styles.rowTitle}>Background sync</div>
             <div className={styles.rowDesc}>
-              Runs every 6 hours via a global scheduled job, plus on-demand when Plaid sends a
-              webhook. Per-item intervals are not configurable yet (deferred — see roadmap).
+              Runs once a day via a global scheduled job, plus on-demand when Plaid sends a webhook.
+              Per-item intervals are not configurable yet (deferred — see roadmap).
             </div>
           </div>
           <div className={styles.rowControl}>
             <span className="status idle">
               <i className="pulse" />
-              EVERY 6H
+              DAILY
             </span>
           </div>
         </div>

@@ -46,6 +46,7 @@ Some actions ask for your passkey again, unless you used it in the last five min
 - Download transactions, a backup or your habits
 - Add or remove a passkey, or make a new recovery code
 - Change who has access, on the Team page
+- [Close your workspace](privacy-and-security#closing-your-workspace)
 
 Syncing, reconnecting a bank and signing out don't ask.
 

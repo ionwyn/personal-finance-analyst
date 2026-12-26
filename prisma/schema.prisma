@@ -1260,7 +1260,8 @@ model TelemetryConsentLog {
   userId        String
   action        TelemetryConsentAction
   policyVersion Int
-  // Where they decided: "settings" or "invitation".
+  // Where they decided: "settings" or "invitation". "workspace-closed" when closing a
+  // workspace erased their records.
   source        String
   createdAt     DateTime               @default(now())
 

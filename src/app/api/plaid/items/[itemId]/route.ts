@@ -1,12 +1,11 @@
 import { NextResponse } from "next/server";
 
 import { passkeyRequired, requireOwnedPlaidItem } from "@/lib/http";
-import { logger, safeError, setLogContext, withRequestLogging } from "@/lib/logger";
+import { setLogContext, withRequestLogging } from "@/lib/logger";
 import { validateRequestOrigin } from "@/lib/origin";
-import { removePlaidItem } from "@/lib/plaid/client";
+import { revokePlaidItem } from "@/lib/plaid/items";
 import { prisma } from "@/lib/prisma";
 import { rateLimitRequest } from "@/lib/rate-limit";
-import { decryptToken } from "@/lib/security/token-crypto";
 
 /**
  * Unlink a Plaid item: revoke the access token with Plaid (`/item/remove`),
@@ -38,17 +37,7 @@ export async function DELETE(request: Request, context: { params: Promise<{ item
 
       setLogContext({ tenantId: auth.tenant.id });
 
-      try {
-        const accessToken = decryptToken(auth.item.accessTokenEncrypted);
-        await removePlaidItem(accessToken);
-      } catch (error) {
-        // Token already invalid / Plaid unreachable — proceed with local purge.
-        logger.warn(
-          { itemId: auth.item.id, error: safeError(error) },
-          "plaid item remove failed; deleting local data anyway"
-        );
-      }
-
+      await revokePlaidItem(auth.item);
       await prisma.plaidItem.delete({ where: { id: auth.item.id } });
 
       return NextResponse.json({ ok: true });

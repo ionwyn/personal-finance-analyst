@@ -109,6 +109,7 @@ const KNOWN_SEGMENTS = new Set([
   "valafi",
   "watchlist",
   "webhooks",
+  "workspace",
 ]);
 
 const MAX_SEGMENTS = 5;

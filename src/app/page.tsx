@@ -20,7 +20,7 @@ export default async function HomePage() {
             <i />
             <i />
           </span>
-          <span>WYN FINANCIAL LTD.</span>
+          <span>WYN FINANCIAL</span>
         </div>
       </nav>
 
@@ -44,9 +44,7 @@ export default async function HomePage() {
             </i>
           </div>
           <div className={styles.word}>
-            <div className={styles.wordName}>
-              WYN Financial <span className={styles.ltd}>Ltd.</span>
-            </div>
+            <div className={styles.wordName}>WYN Financial</div>
             <div className={styles.tagstrip}>
               <span>Personal</span>
               <span>·</span>
@@ -130,7 +128,7 @@ export default async function HomePage() {
 
       {/* ─── Footer ─── */}
       <footer className={styles.foot}>
-        <span>© 2026 WYN Financial Ltd.</span>
+        <span>© 2026 WYN Financial</span>
         <Link href="/privacy" className={styles.dataBtn}>
           ↗ How we handle your data
         </Link>
