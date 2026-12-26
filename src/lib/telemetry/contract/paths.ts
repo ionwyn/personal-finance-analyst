@@ -39,6 +39,7 @@ const KNOWN_SEGMENTS = new Set([
   "features",
   "feed",
   "finish",
+  "fresh",
   "friction",
   "funnels",
   "health",

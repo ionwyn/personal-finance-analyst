@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { parseJson, requireBrokerageTenant } from "@/lib/http";
+import { parseJson, passkeyRequired, requireBrokerageTenant } from "@/lib/http";
 import { setLogContext, withRequestLogging } from "@/lib/logger";
 import { validateRequestOrigin } from "@/lib/origin";
 import { rateLimitRequest } from "@/lib/rate-limit";
@@ -30,6 +30,7 @@ export async function POST(request: Request) {
 
       const auth = await requireBrokerageTenant();
       if ("error" in auth) return auth.error;
+      if (!auth.session.isFresh) return passkeyRequired();
 
       setLogContext({ tenantId: auth.tenant.id });
 

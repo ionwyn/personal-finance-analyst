@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 
+import { useConfirmIdentity } from "@/components/actions/confirm-identity";
 import { Button, Input, Panel } from "@/components/ui";
 import { ROLE_INFO, type AccessRole } from "@/lib/access/permissions";
 import type { TeamMember } from "@/lib/access/team";
@@ -52,6 +53,7 @@ export function TeamView({
   self: string;
 }) {
   const router = useRouter();
+  const confirmThen = useConfirmIdentity();
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<AccessRole>("ANALYST");
   const [saving, setSaving] = useState(false);
@@ -63,11 +65,14 @@ export function TeamView({
     setSaving(true);
     setError(null);
     try {
-      await requestApi(url, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: body ? JSON.stringify(body) : undefined,
-      });
+      const done = await confirmThen(() =>
+        requestApi(url, {
+          method,
+          headers: { "Content-Type": "application/json" },
+          body: body ? JSON.stringify(body) : undefined,
+        })
+      );
+      if (!done) return false;
       startRefresh(() => router.refresh());
       return true;
     } catch (cause) {

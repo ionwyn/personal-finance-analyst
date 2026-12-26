@@ -23,7 +23,7 @@ On a phone, the magnifier opens a search page instead.
 
 ## Installing it as an app
 
-Most browsers can install the site like an app. On an iPhone use Safari's **Add to Home Screen**. You can also choose, under **Settings → App & Offline**, to keep read-only copies of some summaries in your browser so they can be viewed without a connection. [Signing out](signing-in#signing-out) deletes them.
+Most browsers can install the site like an app. On an iPhone use Safari's **Add to Home Screen**. You can also choose, under **Settings → App & Offline**, to keep copies of some pages to read without a connection. Only your passkey opens them. See [Offline copies](signing-in#offline-copies).
 
 ## Your timezone
 

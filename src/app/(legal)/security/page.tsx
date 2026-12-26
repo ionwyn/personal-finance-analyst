@@ -68,9 +68,10 @@ export default function SecurityPage() {
           Sign-in uses <strong>passkeys</strong> and nothing else, so there is no password to steal,
           guess, or type into a fake website. Your device must check your face, fingerprint, or
           passcode every time, and we store only the public half of the passkey. Sessions end after
-          24 hours, or after one hour without activity. Access to the private workspace is further
-          limited to an explicit allowlist of approved email addresses — someone who is not on it
-          cannot reach any financial data, even with a passkey that used to work.
+          24 hours, or after one hour without activity. Sensitive actions, such as linking a bank or
+          downloading your data, ask for your passkey again. Access to the private workspace is
+          further limited to an explicit allowlist of approved email addresses — someone who is not
+          on it cannot reach any financial data, even with a passkey that used to work.
         </p>
       </section>
 

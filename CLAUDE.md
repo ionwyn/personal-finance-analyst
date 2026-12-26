@@ -22,7 +22,7 @@ src/
   app/
     api/
       auth/[...all]/        # Allow-list in front of the sign-in library
-      auth/setup, recover, recovery-code, activity, passkeys/  # Our own sign-in routes
+      auth/setup, recover, recovery-code, activity, passkeys, fresh/  # Our own sign-in routes
       plaid/
         link-token/         # POST: create Plaid Link token
         exchange-public-token/ # POST: exchange for access token
@@ -139,7 +139,7 @@ scripts/
 | `AuthSession`         | Someone signed in, with `lastActiveAt` for the idle limit      |
 | `EnrollmentTicket`    | Right to create one passkey: setup link or recovery. Hash only |
 | `RecoveryCode`        | One per person, replaced after use. Hash only                  |
-| `AuthEvent`           | Sign-ins and passkey changes, cleared after 180 days           |
+| `AuthEvent`           | Sign-ins, passkey changes, exports; cleared after 180 days     |
 | `AccessGrant`         | Someone allowed to sign in, with a role (Admin → Team)         |
 | `AccessAudit`         | Every change to who has access; only added to                  |
 | `PlaidItem`           | A linked bank connection (encrypted access token, sync cursor) |
@@ -197,7 +197,10 @@ Positive = expense/debit. Negative = income/credit deposit. This is the Plaid co
 - Signing in: `getSession()` in `lib/session.ts` checks the 24-hour limit, the idle hour and the person's
   access on every request. Don't call the library elsewhere. A new library address stays unreachable until
   it's added to the allow-list in `api/auth/[...all]/route.ts`
-- Sensitive actions call `requireFreshPasskey()` (passkey used in the last 5 minutes)
+- Sensitive actions need a passkey used in the last 5 minutes: `requireFreshPasskey()`, or `session.isFresh`
+  with `passkeyRequired()`. In the browser, wrap the call in `useConfirmIdentity()`, or use `useDownload()`
+- Offline copies are encrypted with a key that only the person's passkey opens (`lib/pwa/offline-lock.ts`).
+  Raise `CACHE_NAME` in `public/sw.js` whenever what they store changes
 - `PASSKEY_DOMAIN` must never change by accident: every passkey stops working. `APP_URL` may change
 - Workspaces: `ADMIN_EMAILS` people share the `personal` tenant; people with an `AccessGrant` get their own.
   `getUserTenant()` works the tenant out from the email on every request, so don't write `User.tenantId` elsewhere

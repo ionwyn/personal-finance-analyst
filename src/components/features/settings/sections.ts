@@ -8,7 +8,8 @@ export const SETTINGS_SECTIONS = [
   { id: "calendar", num: "05", label: "Calendar" },
   { id: "display", num: "06", label: "Display & Preferences" },
   { id: "app-offline", num: "07", label: "App & Offline" },
-  { id: "data", num: "08", label: "Data & Account" },
+  { id: "security", num: "08", label: "Security" },
+  { id: "data", num: "09", label: "Data & Account" },
 ] as const;
 
 export type SectionId = (typeof SETTINGS_SECTIONS)[number]["id"];

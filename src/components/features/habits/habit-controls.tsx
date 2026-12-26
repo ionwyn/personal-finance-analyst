@@ -4,6 +4,7 @@ import { Download } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import { useDownload } from "@/components/actions/confirm-identity";
 import { Button, Panel, Switch } from "@/components/ui";
 import { requestApi } from "@/lib/client-api";
 
@@ -22,6 +23,7 @@ export function HabitControls({
   const [refreshing, startRefresh] = useTransition();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { download, error: downloadError } = useDownload();
 
   async function run(init: RequestInit, failure: string) {
     if (saving || refreshing) return;
@@ -68,10 +70,13 @@ export function HabitControls({
         </Switch>
         {hasRecords ? (
           <div className={styles.actions}>
-            <a className="btn btn-sm" href="/api/habits/export" download>
-              <Download size={11} />
+            <Button
+              size="sm"
+              icon={<Download size={11} />}
+              onClick={() => void download("/api/habits/export")}
+            >
               Download
-            </a>
+            </Button>
             <Button size="sm" disabled={saving || refreshing} onClick={erase}>
               Delete everything
             </Button>
@@ -91,9 +96,9 @@ export function HabitControls({
         backup file.
         {on ? " Turning it off stops recording and keeps what you have." : null}
       </p>
-      {error ? (
+      {(error ?? downloadError) ? (
         <p className="inline-error" role="alert">
-          {error}
+          {error ?? downloadError}
         </p>
       ) : null}
     </Panel>

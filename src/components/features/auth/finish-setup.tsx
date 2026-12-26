@@ -1,67 +1,18 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Button } from "@/components/ui";
-import { createPasskey, signInWithPasskey } from "@/lib/auth/client";
-import { ApiError, requestApi } from "@/lib/client-api";
+import type { SignInMethods } from "@/lib/auth/overview";
 
 import styles from "./auth.module.scss";
-
-type Action = () => Promise<void>;
+import { RecoveryCode } from "./recovery-code";
+import { useSignInMethods } from "./use-sign-in-methods";
 
 /** The recovery code and the passkeys: what someone needs to never be locked out. */
-export function FinishSetup({
-  codeMadeOn,
-  passkeys,
-}: {
-  /** Null when there is no recovery code yet. */
-  codeMadeOn: string | null;
-  passkeys: { id: string; name: string; addedOn: string }[];
-}) {
-  const router = useRouter();
-  const [code, setCode] = useState<string | null>(null);
+export function FinishSetup({ codeMadeOn, passkeys }: SignInMethods) {
+  const { code, busy, error, makeCode, addPasskey, removePasskey } = useSignInMethods();
   const [saved, setSaved] = useState(codeMadeOn !== null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  /** Waiting for the person to confirm it's them, after which it runs. */
-  const [held, setHeld] = useState<{ action: Action } | null>(null);
-
-  async function run(action: Action) {
-    setBusy(true);
-    setError(null);
-    try {
-      await action();
-      setHeld(null);
-    } catch (cause) {
-      if (cause instanceof ApiError && cause.code === "PASSKEY_REQUIRED") setHeld({ action });
-      else setError((cause as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const makeCode = () =>
-    run(async () => {
-      const response = await requestApi("/api/auth/recovery-code", { method: "POST" });
-      setCode(((await response.json()) as { code: string }).code);
-      setSaved(false);
-    });
-
-  const addPasskey = () =>
-    run(async () => {
-      await createPasskey({ signIn: false });
-      router.refresh();
-    });
-
-  const removePasskey = (passkey: { id: string; name: string }) => {
-    if (!window.confirm(`Remove "${passkey.name}"? You'll be signed out everywhere else.`)) return;
-    void run(async () => {
-      await requestApi(`/api/auth/passkeys/${passkey.id}`, { method: "DELETE" });
-      router.refresh();
-    });
-  };
 
   return (
     <>
@@ -69,16 +20,7 @@ export function FinishSetup({
         <h2>1. Save your recovery code</h2>
         {code ? (
           <>
-            <p>
-              This is shown once. Keep it somewhere other than where your passkey is kept, such as
-              on paper. It lets you back in if you lose your passkeys.
-            </p>
-            <output className={styles.code}>{code}</output>
-            <div className={styles.actions}>
-              <Button size="sm" onClick={() => void navigator.clipboard?.writeText(code)}>
-                Copy
-              </Button>
-            </div>
+            <RecoveryCode code={code} />
             <label className={styles.check}>
               <input
                 type="checkbox"
@@ -99,7 +41,9 @@ export function FinishSetup({
               <Button
                 variant={codeMadeOn ? "default" : "primary"}
                 disabled={busy}
-                onClick={makeCode}
+                onClick={async () => {
+                  if (await makeCode()) setSaved(false);
+                }}
               >
                 {codeMadeOn ? "Make a new code" : "Show my recovery code"}
               </Button>
@@ -121,7 +65,7 @@ export function FinishSetup({
                 {passkey.name} <span className={styles.added}>added {passkey.addedOn}</span>
               </span>
               {passkeys.length > 1 ? (
-                <Button size="sm" disabled={busy} onClick={() => removePasskey(passkey)}>
+                <Button size="sm" disabled={busy} onClick={() => void removePasskey(passkey)}>
                   Remove
                 </Button>
               ) : null}
@@ -129,30 +73,12 @@ export function FinishSetup({
           ))}
         </ul>
         <div className={styles.actions}>
-          <Button disabled={busy} onClick={addPasskey}>
+          <Button disabled={busy} onClick={() => void addPasskey()}>
             Add another passkey
           </Button>
         </div>
       </div>
 
-      {held ? (
-        <div role="alert" className={styles.form}>
-          <p>Confirm it&rsquo;s you to continue.</p>
-          <Button
-            variant="primary"
-            className={styles.wide}
-            disabled={busy}
-            onClick={() =>
-              run(async () => {
-                await signInWithPasskey();
-                await held.action();
-              })
-            }
-          >
-            Confirm with your passkey
-          </Button>
-        </div>
-      ) : null}
       {error ? (
         <p className="form-error" role="alert">
           {error}

@@ -14,18 +14,32 @@ const databaseUrl = vi.hoisted(() => {
 });
 /** What `headers()` returns in a route: the request being handled. */
 const incoming = vi.hoisted(() => ({ headers: new Headers() }));
-vi.mock("next/headers", () => ({ headers: async () => incoming.headers }));
+vi.mock("next/headers", () => ({
+  headers: async () => incoming.headers,
+  cookies: async () => new Map(),
+}));
 
+import * as teamRoute from "@/app/api/admin/team/route";
+import * as memberRoute from "@/app/api/admin/team/[grantId]/route";
 import * as libraryRoute from "@/app/api/auth/[...all]/route";
 import * as activityRoute from "@/app/api/auth/activity/route";
+import * as freshRoute from "@/app/api/auth/fresh/route";
 import * as passkeyRoute from "@/app/api/auth/passkeys/[id]/route";
 import * as recoverRoute from "@/app/api/auth/recover/route";
 import * as recoveryCodeRoute from "@/app/api/auth/recovery-code/route";
 import * as setupRoute from "@/app/api/auth/setup/route";
+import * as habitsExportRoute from "@/app/api/habits/export/route";
+import * as plaidItemRoute from "@/app/api/plaid/items/[itemId]/route";
+import * as linkTokenRoute from "@/app/api/plaid/link-token/route";
+import * as backupRoute from "@/app/api/settings/backup/route";
 import * as sessionsRoute from "@/app/api/settings/sessions/route";
+import * as connectionRoute from "@/app/api/snaptrade/connections/[connectionId]/route";
+import * as brokerageLoginRoute from "@/app/api/snaptrade/login/route";
+import * as transactionsExportRoute from "@/app/api/transactions/export/route";
 import { grantAccess, updateAccess } from "@/lib/access/team";
 import { createSetupLink } from "@/lib/auth/enrollment";
 import { AUTH_EVENT_DAYS, pruneAuthRecords } from "@/lib/auth/events";
+import { getSecurityOverview } from "@/lib/auth/overview";
 import { SoftwarePasskey } from "@/lib/auth/software-passkey";
 import { prisma } from "@/lib/prisma";
 import { readSession } from "@/lib/session";
@@ -40,6 +54,15 @@ const network = `2001:db8:${(0x1000 + Math.floor(Math.random() * 0xefff)).toStri
 
 type Handler = (request: Request) => Promise<Response | undefined>;
 let visitors = 0;
+
+/** For routes with a part like [id] in their address. */
+const withParams =
+  <T>(
+    handler: (request: Request, context: { params: Promise<T> }) => ReturnType<Handler>,
+    params: T
+  ): Handler =>
+  (request) =>
+    handler(request, { params: Promise.resolve(params) });
 
 /** One browser: keeps its cookies, and has its own address for the rate limits. */
 class Browser {
@@ -96,11 +119,9 @@ class Browser {
   makeCode = () => this.send(recoveryCodeRoute.POST, "POST", "auth/recovery-code");
   touch = () => this.send(activityRoute.POST, "POST", "auth/activity");
   removePasskey = (id: string) =>
-    this.send(
-      (request) => passkeyRoute.DELETE(request, { params: Promise.resolve({ id }) }),
-      "DELETE",
-      `auth/passkeys/${id}`
-    );
+    this.send(withParams(passkeyRoute.DELETE, { id }), "DELETE", `auth/passkeys/${id}`);
+  renamePasskey = (id: string, name: string) =>
+    this.send(withParams(passkeyRoute.PATCH, { id }), "PATCH", `auth/passkeys/${id}`, { name });
 }
 
 /** Someone who has opened their setup link and made a passkey. */
@@ -491,6 +512,118 @@ describe.skipIf(!databaseUrl)("passkeys against a real database", () => {
       expect((await new Browser().signIn(gone)).status).toBe(401);
     });
 
+    it("refuses every other sensitive action after five minutes, and changes nothing", async () => {
+      const { browser, passkey, userId } = await newMember();
+      await grantAccess(
+        { email: at("owner"), role: "OWNER" },
+        { email: at("analyst"), role: "ANALYST" }
+      );
+      const grant = await prisma.accessGrant.findFirstOrThrow({ where: { email: at("analyst") } });
+      const tenantId = (await browser.session())!.user.tenantId!;
+      const bank = await prisma.plaidItem.create({
+        data: { tenantId, plaidItemId: domain, accessTokenEncrypted: "unused" },
+      });
+      const brokerage = await prisma.snapTradeConnection.create({
+        data: { tenantId, snapTradeAuthorizationId: domain },
+      });
+
+      const actions: [Handler, string, string, object?][] = [
+        [linkTokenRoute.POST, "POST", "plaid/link-token"],
+        [withParams(plaidItemRoute.DELETE, { itemId: bank.id }), "DELETE", "plaid/items/x"],
+        [brokerageLoginRoute.POST, "POST", "snaptrade/login"],
+        [
+          withParams(connectionRoute.DELETE, { connectionId: brokerage.id }),
+          "DELETE",
+          "snaptrade/connections/x",
+        ],
+        [transactionsExportRoute.GET, "GET", "transactions/export"],
+        [backupRoute.GET, "GET", "settings/backup"],
+        [habitsExportRoute.GET, "GET", "habits/export"],
+        [freshRoute.GET, "GET", "auth/fresh"],
+        [teamRoute.POST, "POST", "admin/team", { email: at("new"), role: "ADMIN" }],
+        [
+          withParams(memberRoute.PATCH, { grantId: grant.id }),
+          "PATCH",
+          "admin/team/x",
+          { role: "ADMIN" },
+        ],
+        [withParams(memberRoute.DELETE, { grantId: grant.id }), "DELETE", "admin/team/x"],
+      ];
+      try {
+        await changeSession(userId, { createdAt: ago(5 * 60_000) });
+        for (const [handler, method, path, body] of actions) {
+          const response = await browser.send(handler, method, path, body);
+          expect([path, response.status]).toEqual([path, 403]);
+          expect(await response.json()).toMatchObject({ code: "PASSKEY_REQUIRED" });
+        }
+        expect(await prisma.plaidItem.count({ where: { id: bank.id } })).toBe(1);
+        expect(await prisma.snapTradeConnection.count({ where: { id: brokerage.id } })).toBe(1);
+        const grants = await prisma.accessGrant.findMany({
+          where: { email: { endsWith: domain } },
+        });
+        expect(grants.map(({ email, role }) => [email, role])).toEqual([
+          [at("analyst"), "ANALYST"],
+        ]);
+        expect(await eventsOf(userId)).not.toContain("DATA_EXPORTED");
+
+        await browser.signIn(passkey);
+        for (const [handler, method, path] of actions.slice(4, 8)) {
+          expect([path, (await browser.send(handler, method, path)).status]).toEqual([path, 200]);
+        }
+        const exported = (await eventsOf(userId)).filter((type) => type === "DATA_EXPORTED");
+        expect(exported).toHaveLength(3);
+      } finally {
+        await prisma.plaidItem.delete({ where: { id: bank.id } });
+        await prisma.snapTradeConnection.delete({ where: { id: brokerage.id } });
+      }
+    });
+
+    it("still answers not found to someone who may not manage the team", async () => {
+      await grantAccess(
+        { email: at("owner"), role: "OWNER" },
+        { email: at("analyst"), role: "ANALYST" }
+      );
+      const { browser, userId } = await newMember("analyst");
+      await changeSession(userId, { createdAt: ago(5 * 60_000) });
+      const body = { email: at("new"), role: "ANALYST" };
+      expect((await browser.send(teamRoute.POST, "POST", "admin/team", body)).status).toBe(404);
+    });
+
+    it("renames only your own passkeys", async () => {
+      const owner = await newMember();
+      await grantAccess(
+        { email: at("owner"), role: "OWNER" },
+        { email: at("analyst"), role: "ANALYST" }
+      );
+      const analyst = await newMember("analyst");
+      const [{ id }] = await passkeysOf(owner.userId);
+
+      expect((await analyst.browser.renamePasskey(id, "Mine now")).status).toBe(404);
+      expect((await owner.browser.renamePasskey(id, "  ")).status).toBe(400);
+      expect((await owner.browser.renamePasskey(id, "x".repeat(61))).status).toBe(400);
+      expect((await owner.browser.renamePasskey(id, " My phone ")).status).toBe(200);
+      expect((await passkeysOf(owner.userId))[0].name).toBe("My phone");
+    });
+
+    it("lists only your own devices and activity, without the ones that have locked", async () => {
+      const { browser, passkey, userId } = await newMember();
+      await grantAccess(
+        { email: at("owner"), role: "OWNER" },
+        { email: at("analyst"), role: "ANALYST" }
+      );
+      await newMember("analyst");
+      await changeSession(userId, { lastActiveAt: ago(HOUR_MS) });
+      await browser.signIn(passkey);
+      const elsewhere = new Browser();
+      await elsewhere.signIn(passkey);
+
+      const overview = await getSecurityOverview((await browser.session())!);
+      expect(overview.passkeys).toHaveLength(1);
+      expect(overview.codeMadeOn).toBeNull();
+      expect(overview.devices.map((device) => device.isThisOne).sort()).toEqual([false, true]);
+      expect(overview.events).toHaveLength((await eventsOf(userId)).length);
+    });
+
     it("can't remove someone else's passkey", async () => {
       const owner = await newMember();
       await grantAccess(
@@ -536,6 +669,8 @@ describe.skipIf(!databaseUrl)("passkeys against a real database", () => {
     expect(await browser.session()).toBeNull();
     const asked = await browser.library("GET", "passkey/generate-authenticate-options");
     expect(asked.status).toBe(404);
+    // Its data is made up, so downloads there need no passkey.
+    expect((await browser.send(freshRoute.GET, "GET", "auth/fresh")).status).toBe(200);
   });
 
   it("clears old records but keeps recent ones", async () => {

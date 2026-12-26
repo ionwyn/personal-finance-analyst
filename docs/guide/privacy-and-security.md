@@ -21,6 +21,8 @@ Signing in takes a [passkey](signing-in) and an email address that the owner has
 
 People listed in the app's `ADMIN_EMAILS` setting share the owner's workspace, which suits a partner. Anyone added on the **Team** page gets their own empty workspace. They can't see the owner's finances, and the owner can't see theirs in the app.
 
+Linking a bank, downloading your data and other sensitive actions [ask for your passkey again](signing-in#confirming-its-you). Copies kept on your device to read offline are encrypted, and [only your passkey opens them](signing-in#offline-copies).
+
 The Team page is under **Admin**, which only appears for people with a role that opens it:
 
 | Role    | Can do                                                                                  |
@@ -76,10 +78,10 @@ Like everything else here, it's kept in the app's database, which whoever runs t
 
 ## Sign-in records
 
-The app notes when you sign in or out, wrong recovery codes, and changes to your passkeys and recovery code. Each record has the time, your network (IP) address and which browser you used. They help to spot someone else using your account, are kept for 180 days, and have nothing to do with usage tracking, so they can't be switched off.
+The app notes when you sign in or out, confirm it's you or download your data, wrong recovery codes, and changes to your passkeys and recovery code. Each record has the time, your network (IP) address and which browser you used. They help to spot someone else using your account, are kept for 180 days, and have nothing to do with usage tracking, so they can't be switched off. Your latest ones are under **Settings → Security**.
 
 ## Taking your data with you
 
-**Settings → Data & Account** exports transactions as CSV and other data as JSON. [Habits](habits) has its own download, because others may share your workspace.
+**Settings → Data & Account** exports transactions as CSV and other data as JSON, after you [confirm it's you](signing-in#confirming-its-you). [Habits](habits) has its own download, because others may share your workspace.
 
 See also the [privacy policy](/privacy) and [security overview](/security).

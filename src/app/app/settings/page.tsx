@@ -4,6 +4,8 @@ import {
   SettingsShell,
   type SettingsConnections,
 } from "@/components/features/settings/settings-shell";
+import { getSecurityOverview } from "@/lib/auth/overview";
+import { getAuthSettings } from "@/lib/auth/settings";
 import { getCalendarSettings } from "@/lib/calendar/get-calendar-settings";
 import { getDashboardData } from "@/lib/analytics";
 import { getSettingsData } from "@/lib/cycles/getSettings";
@@ -21,11 +23,12 @@ export default async function SettingsPage() {
   const tenant = await getUserTenant(session.user.id);
   if (!tenant) redirect("/signin");
 
-  const [data, calendarSettings, dashboard, syncRuns] = await Promise.all([
+  const [data, calendarSettings, dashboard, syncRuns, security] = await Promise.all([
     getSettingsData(tenant.id),
     inVisitorZone(() => getCalendarSettings(tenant.id)),
     inVisitorZone(() => getDashboardData(tenant.slug)),
     getSyncRuns(tenant.id),
+    inVisitorZone(() => getSecurityOverview(session)),
   ]);
 
   const investAccounts = dashboard.investments.accounts;
@@ -60,6 +63,11 @@ export default async function SettingsPage() {
         calendarSettings={calendarSettings}
         syncRuns={syncRuns}
         connections={connections}
+        security={security}
+        offlineOwner={{
+          userId: session.user.id,
+          passkeyDomain: getAuthSettings().passkeyDomain,
+        }}
         webhookPath="/api/webhooks/plaid"
         tenantLabel={tenant.slug}
         isDemo={false}

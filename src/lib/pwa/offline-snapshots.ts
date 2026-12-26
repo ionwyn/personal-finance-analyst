@@ -1,23 +1,26 @@
-import type { DashboardData, DashboardMode } from "@/components/features/dashboard/types";
+import type { DashboardData } from "@/components/features/dashboard/types";
 import type { CalendarData } from "@/lib/calendar/get-calendar-events";
 import type { InvestmentDashboardData } from "@/lib/investments/types";
+import {
+  createLock,
+  openLock,
+  readCopy,
+  sealCopy,
+  type OfflineLock,
+  type SealedCopy,
+} from "@/lib/pwa/offline-lock";
 
-export const OFFLINE_SNAPSHOTS_ENABLED_KEY = "wyn:pwa:offlineSnapshotsEnabled";
-
-const SNAPSHOT_OWNER_KEY = "wyn:pwa:offlineSnapshotsOwner";
 const DB_NAME = "wyn-pwa";
-const DB_VERSION = 1;
-const SNAPSHOT_STORE = "snapshots";
+/** Raise this when what's stored changes, and CACHE_NAME in public/sw.js with it. */
+const DB_VERSION = 2;
+const LOCK_STORE = "lock";
+const COPY_STORE = "copies";
+const LOCK_KEY = "lock";
 
 export type OfflineSnapshotKind = "dashboard" | "holdings" | "calendar";
 
-export type OfflineSnapshotMeta = {
-  version: 1;
-  kind: OfflineSnapshotKind;
-  savedAt: string;
-  sourcePath: string;
-  mode: DashboardMode | "unknown";
-};
+/** The only part of a copy that can be read without the passkey. */
+export type OfflineSnapshotMeta = { kind: OfflineSnapshotKind; savedAt: string };
 
 export type DashboardSnapshot = {
   totals: DashboardData["totals"];
@@ -81,19 +84,15 @@ export type OfflineSnapshotData = {
   calendar: CalendarSnapshot;
 };
 
-export type OfflineSnapshotRecord<K extends OfflineSnapshotKind = OfflineSnapshotKind> = {
-  kind: K;
-  meta: OfflineSnapshotMeta;
-  data: OfflineSnapshotData[K];
-};
+type StoredCopy = OfflineSnapshotMeta & { sealed: SealedCopy };
 
-function isBrowser() {
-  return typeof window !== "undefined" && typeof indexedDB !== "undefined";
-}
+export type OpenedSnapshots = {
+  [K in OfflineSnapshotKind]?: { savedAt: string; data: OfflineSnapshotData[K] };
+};
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    if (!isBrowser()) {
+    if (typeof indexedDB === "undefined") {
       reject(new Error("IndexedDB is not available."));
       return;
     }
@@ -101,102 +100,103 @@ function openDb(): Promise<IDBDatabase> {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
     request.onupgradeneeded = () => {
       const db = request.result;
-      if (!db.objectStoreNames.contains(SNAPSHOT_STORE)) {
-        db.createObjectStore(SNAPSHOT_STORE, { keyPath: "kind" });
-      }
+      // Version 1 kept copies that anyone holding the device could read.
+      for (const name of [...db.objectStoreNames]) db.deleteObjectStore(name);
+      localStorage.removeItem("wyn:pwa:offlineSnapshotsEnabled");
+      localStorage.removeItem("wyn:pwa:offlineSnapshotsOwner");
+      db.createObjectStore(LOCK_STORE);
+      db.createObjectStore(COPY_STORE, { keyPath: "kind" });
     };
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error("Could not open offline cache."));
+    request.onerror = () => reject(request.error ?? new Error("Could not open offline copies."));
   });
 }
 
-async function withStore<T>(
+/** Runs `work` in one transaction. Its request's result, if any, is the answer. */
+async function inDb<T>(
   mode: IDBTransactionMode,
-  run: (store: IDBObjectStore) => IDBRequest<T> | void
+  work: (stores: { lock: IDBObjectStore; copies: IDBObjectStore }) => IDBRequest<T> | void
 ): Promise<T | undefined> {
   const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(SNAPSHOT_STORE, mode);
-    const store = tx.objectStore(SNAPSHOT_STORE);
-    const request = run(store);
-    let result: T | undefined;
+  try {
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction([LOCK_STORE, COPY_STORE], mode);
+      const request = work({
+        lock: tx.objectStore(LOCK_STORE),
+        copies: tx.objectStore(COPY_STORE),
+      });
+      tx.oncomplete = () => resolve(request?.result);
+      tx.onabort = () => reject(tx.error ?? new Error("Could not use offline copies."));
+    });
+  } finally {
+    db.close();
+  }
+}
 
-    if (request) {
-      request.onsuccess = () => {
-        result = request.result;
-      };
-      request.onerror = () => reject(request.error ?? new Error("Offline cache request failed."));
-    }
+const labelOf = ({ kind, savedAt }: OfflineSnapshotMeta) => `${kind} ${savedAt}`;
 
-    tx.oncomplete = () => {
-      db.close();
-      resolve(result);
-    };
-    tx.onerror = () => {
-      db.close();
-      reject(tx.error ?? new Error("Offline cache transaction failed."));
-    };
+/** The lock, or nothing when offline copies are off. */
+export const getOfflineLock = () =>
+  inDb<OfflineLock | undefined>("readonly", ({ lock }) => lock.get(LOCK_KEY));
+
+const listCopies = async () =>
+  (await inDb<StoredCopy[]>("readonly", ({ copies }) => copies.getAll())) ?? [];
+
+/** Asks for a passkey. Without one that can lock them, copies stay off and nothing is saved. */
+export async function turnOnOfflineCopies(owner: Pick<OfflineLock, "userId" | "passkeyDomain">) {
+  const created = await createLock(owner);
+  await inDb("readwrite", ({ lock, copies }) => {
+    copies.clear();
+    lock.put(created, LOCK_KEY);
   });
 }
 
-export function offlineSnapshotsEnabled() {
-  return (
-    typeof window !== "undefined" && localStorage.getItem(OFFLINE_SNAPSHOTS_ENABLED_KEY) === "1"
-  );
-}
-
-export function setOfflineSnapshotsEnabled(enabled: boolean) {
-  localStorage.setItem(OFFLINE_SNAPSHOTS_ENABLED_KEY, enabled ? "1" : "0");
+export async function turnOffOfflineCopies() {
+  await inDb("readwrite", ({ lock, copies }) => {
+    copies.clear();
+    lock.clear();
+  });
 }
 
 export async function saveOfflineSnapshot<K extends OfflineSnapshotKind>(
   kind: K,
-  data: OfflineSnapshotData[K],
-  mode: OfflineSnapshotMeta["mode"] = "unknown"
+  data: OfflineSnapshotData[K]
 ) {
-  if (!offlineSnapshotsEnabled()) return;
+  const lock = await getOfflineLock();
+  if (!lock) return;
 
-  const record: OfflineSnapshotRecord<K> = {
-    kind,
-    meta: {
-      version: 1,
-      kind,
-      savedAt: new Date().toISOString(),
-      sourcePath: window.location.pathname + window.location.search,
-      mode,
-    },
-    data,
-  };
-
-  await withStore("readwrite", (store) => store.put(record));
-}
-
-export async function getOfflineSnapshot<K extends OfflineSnapshotKind>(
-  kind: K
-): Promise<OfflineSnapshotRecord<K> | null> {
-  const result = await withStore<OfflineSnapshotRecord<K>>("readonly", (store) => store.get(kind));
-  return result ?? null;
+  const meta: OfflineSnapshotMeta = { kind, savedAt: new Date().toISOString() };
+  const copy: StoredCopy = { ...meta, sealed: await sealCopy(lock, labelOf(meta), data) };
+  await inDb("readwrite", ({ copies }) => copies.put(copy));
 }
 
 export async function listOfflineSnapshotMeta(): Promise<OfflineSnapshotMeta[]> {
-  const result = await withStore<OfflineSnapshotRecord[]>("readonly", (store) => store.getAll());
-  return (result ?? [])
-    .map((record) => record.meta)
+  return (await listCopies())
+    .map(({ kind, savedAt }) => ({ kind, savedAt }))
     .sort((a, b) => b.savedAt.localeCompare(a.savedAt));
 }
 
-export async function clearOfflineSnapshots() {
-  await withStore("readwrite", (store) => store.clear());
+/** Asks for the passkey. Takes the lock, because reading it first would lose the click. */
+export async function openOfflineSnapshots(lock: OfflineLock): Promise<OpenedSnapshots> {
+  const privateKey = await openLock(lock);
+  const copies = await Promise.all(
+    (await listCopies()).map(async (copy) => {
+      const data = await readCopy(privateKey, labelOf(copy), copy.sealed);
+      return [copy.kind, { savedAt: copy.savedAt, data }];
+    })
+  );
+  return Object.fromEntries(copies) as OpenedSnapshots;
 }
 
-/**
- * Called when someone signs in. Copies saved by anyone else are deleted, and so are
- * copies from before the app noted whose they are.
- */
+/** Deletes the copies but leaves the setting on. */
+export async function clearOfflineSnapshots() {
+  await inDb("readwrite", ({ copies }) => copies.clear());
+}
+
+/** Called when someone signs in. Another person's copies are deleted, and their lock with them. */
 export async function claimOfflineSnapshots(userId: string) {
-  if (localStorage.getItem(SNAPSHOT_OWNER_KEY) === userId) return;
-  await clearOfflineSnapshots();
-  localStorage.setItem(SNAPSHOT_OWNER_KEY, userId);
+  const lock = await getOfflineLock();
+  if (lock && lock.userId !== userId) await turnOffOfflineCopies();
 }
 
 export function buildDashboardSnapshot(data: DashboardData): DashboardSnapshot {

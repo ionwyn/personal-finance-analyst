@@ -3,7 +3,7 @@ import { z } from "zod";
 import { ACCESS_ROLES, type AccessRole } from "@/lib/access/permissions";
 import { teamResponse } from "@/lib/access/response";
 import { updateAccess } from "@/lib/access/team";
-import { parseJson, requirePermission } from "@/lib/http";
+import { parseJson, passkeyRequired, requirePermission } from "@/lib/http";
 import { validateRequestOrigin } from "@/lib/origin";
 
 type Context = { params: Promise<{ grantId: string }> };
@@ -20,6 +20,7 @@ async function change(
 
   const auth = await requirePermission("team:manage");
   if ("error" in auth) return auth.error;
+  if (!auth.session.isFresh) return passkeyRequired();
 
   const parsed = await readRole();
   if ("error" in parsed) return parsed.error;
