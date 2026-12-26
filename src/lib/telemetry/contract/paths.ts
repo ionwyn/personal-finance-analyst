@@ -107,6 +107,12 @@ const KNOWN_SEGMENTS = new Set([
 
 const MAX_SEGMENTS = 5;
 
+/** Pages that nothing at all is recorded on. They promise to be seen by one person only. */
+const PRIVATE_PAGES = ["/app/habits"];
+
+export const isPrivatePage = (pathname: string) =>
+  PRIVATE_PAGES.some((page) => pathname === page || pathname.startsWith(`${page}/`));
+
 export function normalizePath(pathname: string): string {
   const segments = pathname.split(/[?#]/, 1)[0].split("/").filter(Boolean).slice(0, MAX_SEGMENTS);
   return `/${segments.map((s) => (KNOWN_SEGMENTS.has(s) ? s : "[id]")).join("/")}`;

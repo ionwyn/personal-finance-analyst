@@ -1,7 +1,8 @@
+import { ACTIVITY_EVENTS, createActiveTimer } from "@/lib/active-timer";
 import { flushOnLeave, track } from "@/lib/telemetry/client";
 import type { ClickTarget, ScrollDepth } from "@/lib/telemetry/contract/events";
 import { type FormId, isFeature, isForm, isWidget } from "@/lib/telemetry/contract/registry";
-import { createActiveTimer, createClickJudge, scrollDepth } from "@/lib/telemetry/signals";
+import { createClickJudge, scrollDepth } from "@/lib/telemetry/signals";
 
 // ─── Watching the page ──────────────────────────────────────────────────────
 // Reads labels (`data-track`, `data-widget`, `data-form`), counts and timings.
@@ -121,7 +122,7 @@ export function startCapture() {
     if (now > depth) depth = now;
   };
   const active = () => timer.active(Date.now());
-  for (const type of ["pointermove", "pointerdown", "keydown", "wheel", "touchmove"]) {
+  for (const type of ACTIVITY_EVENTS) {
     window.addEventListener(type, active, passive);
   }
   window.addEventListener(

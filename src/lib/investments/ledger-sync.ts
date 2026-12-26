@@ -11,6 +11,7 @@ import {
   type SnapTradeActivity,
 } from "@prisma/client";
 
+import { ledgerSymbol } from "@/lib/investments/ledger-symbol";
 import { getHistoricalUsdCad } from "@/lib/market-data";
 import { prisma } from "@/lib/prisma";
 import { classifySnapTradeAccount } from "@/lib/snaptrade/normalize";
@@ -122,10 +123,7 @@ function businessDayDifference(left: Date, right: Date): number {
 }
 
 function normalizeSymbol(value: string | null | undefined): string | null {
-  const raw = value?.trim().toUpperCase() ?? "";
-  if (!raw) return null;
-  const withoutExchange = raw.replace(/\.TO$/, "").replace(/\.VN$/, "");
-  return withoutExchange === "ABR.V" ? "ABR" : withoutExchange;
+  return value ? ledgerSymbol(value) || null : null;
 }
 
 function rawObject(value: Prisma.JsonValue | null): Record<string, unknown> | null {

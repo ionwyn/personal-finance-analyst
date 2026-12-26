@@ -20,9 +20,11 @@ describe("normalizePath", () => {
   });
 
   it("knows every static segment in the app, so real routes stay readable", () => {
+    // Nothing is recorded on the habits page, so its name has no business being readable.
+    const isRoute = (name: string) => !name.startsWith("[") && name !== "habits";
     const walk = (dir: string): string[] =>
       readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
-        entry.isDirectory() && !entry.name.startsWith("[")
+        entry.isDirectory() && isRoute(entry.name)
           ? [
               ...(entry.name.startsWith("(") ? [] : [entry.name]),
               ...walk(path.join(dir, entry.name)),

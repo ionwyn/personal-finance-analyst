@@ -66,8 +66,14 @@ It never records amounts, merchants, holdings, account names or anything you typ
 
 If the app starts to record something new, tracking stops until you agree again. Pages you can open without signing in, and the demo, don't record anything.
 
+## Habits
+
+The [Habits](habits) page can note how you invest and keep a journal of your decisions. It's separate from usage tracking, off until you turn it on, and shown to nobody but you. It isn't sent to the analytics system, Vercel's page view tools or PostHog.
+
+Like everything else here, it's kept in the app's database, which whoever runs the app can reach directly.
+
 ## Taking your data with you
 
-**Settings → Data & Account** exports transactions as CSV and other data as JSON.
+**Settings → Data & Account** exports transactions as CSV and other data as JSON. [Habits](habits) has its own download, because others may share your workspace.
 
 See also the [privacy policy](/privacy) and [security overview](/security).

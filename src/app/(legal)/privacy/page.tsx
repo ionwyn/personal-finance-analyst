@@ -92,6 +92,15 @@ export default function PrivacyPage() {
           holdings, search text, or anything you ask the assistant, and we never record your screen.
           They carry a random identifier instead of your name or email.
         </p>
+
+        <h3>Your own habits, only if you turn them on</h3>
+        <p>
+          The Habits page is a separate choice, also off by default. If you turn it on, we store
+          when you open your portfolio, which securities you read about and for how long, your
+          watchlist changes, and the decisions you write down. The app shows this to you alone. It
+          is never part of usage data and is not sent to any other company beyond those that host
+          the app.
+        </p>
       </section>
 
       <section className={styles.section}>

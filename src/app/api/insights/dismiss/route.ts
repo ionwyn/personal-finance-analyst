@@ -17,11 +17,9 @@ export async function POST(request: Request) {
   const parsed = await parseJson(request, bodySchema);
   if ("error" in parsed) return parsed.error;
 
-  const where = { tenantId: auth.tenant.id, key: parsed.data.key };
-  await prisma.insightDismissal.upsert({
-    where: { tenantId_key: where },
-    update: {},
-    create: where,
+  await prisma.insightDismissal.createMany({
+    data: { tenantId: auth.tenant.id, key: parsed.data.key },
+    skipDuplicates: true,
   });
   return NextResponse.json({ ok: true });
 }

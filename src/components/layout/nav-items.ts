@@ -10,6 +10,7 @@ import {
   LayoutGrid,
   LineChart,
   Network,
+  NotebookPen,
   PieChart,
   Settings,
   ShieldCheck,
@@ -161,6 +162,15 @@ export const NAV_ENTRIES: NavEntry[] = [
     goKey: "n",
   },
   {
+    key: "habits",
+    label: "Habits",
+    href: "/app/habits",
+    icon: NotebookPen,
+    section: "Investing",
+    goKey: "j",
+    privateOnly: true,
+  },
+  {
     key: "sync",
     label: "Sync Health",
     href: "/app/sync",
@@ -240,6 +250,7 @@ const PHONE_TABS: [key: string, label: string][] = [
   ["calendar", "Calendar"],
   ["calculator", "Calc"],
   ["supply-chain", "Chain"],
+  ["habits", "Habits"],
   ["sync", "Sync"],
   ["docs", "Docs"],
 ];
