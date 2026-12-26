@@ -16,12 +16,12 @@ export const dynamic = "force-dynamic";
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string | string[]; locked?: string }>;
+  searchParams: Promise<{ next?: string | string[]; locked?: string; deleted?: string }>;
 }) {
   // The public demo has no real data and no accounts: there is nothing to sign in to.
   if (getDeploymentMode() === "demo") redirect("/app");
 
-  const { next, locked } = await searchParams;
+  const { next, locked, deleted } = await searchParams;
   const session = await getSession();
   if (session) {
     const code = await prisma.recoveryCode.findUnique({ where: { userId: session.user.id } });
@@ -33,6 +33,9 @@ export default async function SignInPage({
 
   return (
     <AuthPanel title={locked ? "Locked" : "Sign in to your finance workspace"}>
+      {deleted ? (
+        <p role="status">Your account and everything in it that was yours is deleted.</p>
+      ) : null}
       <p>
         {locked
           ? "The app locks after an hour without activity, and a day after you sign in."

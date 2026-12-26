@@ -328,6 +328,12 @@ function InstitutionCard({ institution, isDemo }: { institution: Institution; is
             </span>
             <span className={styles.instSubSep}>·</span>
             <span>Last sync {inst.lastSyncAt ? formatRelativeTime(inst.lastSyncAt) : "never"}</span>
+            {inst.status === "DISCONNECTED" ? (
+              <>
+                <span className={styles.instSubSep}>·</span>
+                <span>Link this bank again to keep it up to date. Your history stays.</span>
+              </>
+            ) : null}
             {inst.errorCode ? (
               <>
                 <span className={styles.instSubSep}>·</span>

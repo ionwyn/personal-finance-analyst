@@ -49,9 +49,14 @@ function logoFor(name: string) {
   return { bg: LOGO_PALETTE[Math.abs(h) % LOGO_PALETTE.length], text };
 }
 
+const STATUS_PILLS: Record<string, [className: string, label: string]> = {
+  SYNCING: ["syncing", "SYNCING"],
+  ERROR: ["error", "RE-AUTH"],
+  DISCONNECTED: ["error", "DISCONNECTED"],
+};
+
 function statusPill(status: string) {
-  const cls = status === "SYNCING" ? "syncing" : status === "ERROR" ? "error" : "success";
-  const label = status === "ERROR" ? "RE-AUTH" : status === "SYNCING" ? "SYNCING" : "HEALTHY";
+  const [cls, label] = STATUS_PILLS[status] ?? ["success", "HEALTHY"];
   return (
     <span className={`status ${cls}`}>
       <i className="pulse" />

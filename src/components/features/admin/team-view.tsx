@@ -6,7 +6,7 @@ import { useState, useTransition, type FormEvent } from "react";
 import { useConfirmIdentity } from "@/components/actions/confirm-identity";
 import { CopyButton } from "@/components/actions/copy-button";
 import { Button, Input, Panel } from "@/components/ui";
-import { mayInvite, ROLE_INFO, type AccessRole } from "@/lib/access/permissions";
+import { KEEP_DAYS, mayInvite, ROLE_INFO, type AccessRole } from "@/lib/access/permissions";
 import type { TeamMember } from "@/lib/access/team";
 import { requestApi } from "@/lib/client-api";
 
@@ -103,7 +103,10 @@ export function TeamView({
   }
 
   function remove(member: TeamMember) {
-    if (!window.confirm(`Remove ${member.email}? They will be signed out.`)) return;
+    const consequence = member.sharesWorkspace
+      ? "They keep using the owner's workspace, because ADMIN_EMAILS lists them."
+      : `They're signed out and their banks are disconnected now. Their data is deleted in ${KEEP_DAYS} days, unless you add them back before then.`;
+    if (!window.confirm(`Remove ${member.email}? ${consequence}`)) return;
     void send(`${TEAM_API}/${member.grantId}`, "DELETE");
   }
 

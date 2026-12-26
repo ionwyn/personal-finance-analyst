@@ -4,6 +4,7 @@
 // allowlist on purpose: a segment nobody listed is hidden, not leaked.
 
 const KNOWN_SEGMENTS = new Set([
+  "account",
   "accounts",
   "activity",
   "admin",

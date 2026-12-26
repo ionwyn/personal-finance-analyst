@@ -19,6 +19,7 @@ import { AlertThresholdsSection } from "./alert-thresholds-section";
 import { AppOfflineSection } from "./app-offline-section";
 import { CalendarSettingsSection } from "./calendar-settings-section";
 import { DataSection } from "./data-section";
+import type { AccountKind } from "./delete-account";
 import { DisplaySection } from "./display-section";
 import { IncomeSourcesSection } from "./income-sources-section";
 import { PayCycleSection } from "./pay-cycle-section";
@@ -66,7 +67,7 @@ const META: Record<SectionId, { title: string; sub: string }> = {
   },
   data: {
     title: "Data & Account",
-    sub: "Export your data, or perform destructive admin actions on this tenant.",
+    sub: "Download your data, sign out, choose whether your usage is recorded, or delete your account.",
   },
 };
 
@@ -85,6 +86,7 @@ export function SettingsShell({
   offlineOwner,
   webhookPath,
   tenantLabel,
+  accountKind,
   isDemo,
 }: {
   data: SettingsData;
@@ -96,6 +98,7 @@ export function SettingsShell({
   offlineOwner: { userId: string; passkeyDomain: string };
   webhookPath: string;
   tenantLabel: string;
+  accountKind: AccountKind;
   isDemo: boolean;
 }) {
   // The address decides, so links to another section work while this page is open.
@@ -190,7 +193,9 @@ export function SettingsShell({
         {active === "display" ? <DisplaySection settings={data.settings} /> : null}
         {active === "app-offline" ? <AppOfflineSection owner={offlineOwner} /> : null}
         {active === "security" ? <SecuritySection {...security} /> : null}
-        {active === "data" ? <DataSection tenantLabel={tenantLabel} isDemo={isDemo} /> : null}
+        {active === "data" ? (
+          <DataSection tenantLabel={tenantLabel} accountKind={accountKind} isDemo={isDemo} />
+        ) : null}
       </section>
     </div>
   );

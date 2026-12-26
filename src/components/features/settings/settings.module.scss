@@ -376,7 +376,7 @@
   letter-spacing: 0.04em;
 }
 
-// ─── Data & Account: tenant chip + danger zone (ported from the design) ───
+// ─── Data & Account: tenant chip + deleting the account ───
 .tenantChip {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -396,37 +396,6 @@
   border-radius: var(--radius-lg);
   background: linear-gradient(180deg, rgba(248, 113, 113, 0.04), transparent 40%);
   overflow: hidden;
-}
-.dangerHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 16px 12px;
-  border-bottom: 1px solid rgba(248, 113, 113, 0.18);
-  background: rgba(248, 113, 113, 0.05);
-}
-.dangerTitle {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--neg);
-  letter-spacing: -0.01em;
-}
-.dangerSub {
-  font-size: 11.5px;
-  color: var(--text-3);
-  margin-top: 2px;
-}
-.dangerBadge {
-  font-family: var(--font-sans);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--neg);
-  background: var(--neg-bg);
-  border: 1px solid rgba(248, 113, 113, 0.3);
-  padding: 3px 8px;
-  border-radius: 3px;
-  font-weight: 600;
 }
 .dangerRow {
   display: flex;

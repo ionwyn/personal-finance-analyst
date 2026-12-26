@@ -8,9 +8,11 @@ import {
   normalizeEmail,
 } from "@/lib/access/access";
 import { assignableRoles, mayInvite, type AccessRole } from "@/lib/access/permissions";
+import { deletionDate, disconnectPerson } from "@/lib/access/leaving";
 import { createSetupLink, INVITE_HOURS } from "@/lib/auth/enrollment";
 import { recordAuthEvent } from "@/lib/auth/events";
 import { endSignIns } from "@/lib/auth/passkeys";
+import { endPlaidAccess } from "@/lib/plaid/disconnect";
 import { prisma } from "@/lib/prisma";
 
 /** The signed-in person making a change. */
@@ -31,6 +33,11 @@ const refuse = (reason: TeamError): Refusal => ({ ok: false, reason });
 
 const ATTEMPTS = 5;
 
+/** The database found the conflict during a query, or only when saving at the end. */
+const isConflict = (error: unknown) =>
+  (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034") ||
+  (error instanceof Error && error.message === "TransactionWriteConflict");
+
 /**
  * Serializable, so two people changing the same grant can't both act on the old role. The
  * database then turns one of them away, sometimes over an unrelated change, so try again.
@@ -42,9 +49,7 @@ async function inTransaction(
     try {
       return await prisma.$transaction(run, { isolationLevel: "Serializable" });
     } catch (error) {
-      const conflict =
-        error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034";
-      if (!conflict || attempt === ATTEMPTS) throw error;
+      if (!isConflict(error) || attempt === ATTEMPTS) throw error;
     }
   }
 }
@@ -62,7 +67,12 @@ export async function grantAccess(
     const existing = await tx.accessGrant.findUnique({ where: { email } });
     if (existing && !existing.revokedAt) return refuse("exists");
 
-    const data = { role: input.role, invitedBy: normalizeEmail(actor.email), revokedAt: null };
+    const data = {
+      role: input.role,
+      invitedBy: normalizeEmail(actor.email),
+      revokedAt: null,
+      deleteAfter: null,
+    };
     await tx.accessGrant.upsert({ where: { email }, create: { email, ...data }, update: data });
     await tx.accessAudit.create({
       data: {
@@ -76,7 +86,10 @@ export async function grantAccess(
   });
 }
 
-/** `role: null` takes access away. */
+/**
+ * `role: null` takes access away. Their banks are disconnected at once, and the daily job
+ * deletes their data when `deleteAfter` has passed.
+ */
 export async function updateAccess(
   actor: Actor,
   grantId: string,
@@ -84,7 +97,7 @@ export async function updateAccess(
 ): Promise<TeamResult> {
   const allowed = assignableRoles(actor.role);
 
-  return inTransaction(async (tx) => {
+  const result = await inTransaction(async (tx) => {
     const grant = await tx.accessGrant.findFirst({ where: { id: grantId, revokedAt: null } });
     if (!grant) return refuse("not-found");
     if (grant.email === normalizeEmail(actor.email)) return refuse("self");
@@ -94,9 +107,12 @@ export async function updateAccess(
     }
     if (role === grant.role) return { ok: true };
 
+    const keepsAccess = isHouseholdEmail(grant.email);
     await tx.accessGrant.update({
       where: { id: grant.id },
-      data: role ? { role } : { revokedAt: new Date() },
+      data: role
+        ? { role }
+        : { revokedAt: new Date(), deleteAfter: keepsAccess ? null : deletionDate() },
     });
     await tx.accessAudit.create({
       data: {
@@ -108,11 +124,14 @@ export async function updateAccess(
       },
     });
     // Access is checked on every request; this also clears the leftover sign-ins.
-    if (!role && !getHouseholdEmails().includes(grant.email)) {
+    if (!role && !keepsAccess) {
       await endSignIns(tx, { email: { equals: grant.email, mode: "insensitive" } });
+      await disconnectPerson(tx, grant.email);
     }
     return { ok: true };
   });
+  if (result.ok && !role) await endPlaidAccess();
+  return result;
 }
 
 /**
@@ -173,8 +192,12 @@ export type TeamMember = {
 export async function getTeam() {
   const household = getHouseholdEmails();
   const owner = getOwnerEmail();
-  const [grants, audit] = await Promise.all([
+  const [grants, leaving, audit] = await Promise.all([
     prisma.accessGrant.findMany({ where: { revokedAt: null }, orderBy: { createdAt: "asc" } }),
+    prisma.accessGrant.findMany({
+      where: { revokedAt: { not: null }, deleteAfter: { not: null } },
+      orderBy: { deleteAfter: "asc" },
+    }),
     prisma.accessAudit.findMany({ orderBy: { createdAt: "desc" }, take: 20 }),
   ]);
 
@@ -200,6 +223,12 @@ export async function getTeam() {
 
   return {
     members,
+    /** Removed, with their data still here for now. */
+    leaving: leaving.flatMap(({ email, deleteAfter }) =>
+      deleteAfter && !household.includes(email)
+        ? [{ email, deleteAfter: deleteAfter.toISOString() }]
+        : []
+    ),
     audit: audit.map((entry) => ({ ...entry, createdAt: entry.createdAt.toISOString() })),
   };
 }

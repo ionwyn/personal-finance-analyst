@@ -30,11 +30,14 @@ export async function getOrCreateDemoTenant() {
   });
 }
 
+/** The workspace that belongs to this person alone. */
+export const ownWorkspaceSlug = (userId: string) => `user-${userId}`;
+
 /** Only one workspace holds the owner's finances; everyone else gets their own. */
 function workspaceFor(user: { id: string; email: string | null }) {
   return isHouseholdEmail(user.email)
     ? { slug: PERSONAL_TENANT_SLUG, name: "Personal" }
-    : { slug: `user-${user.id}`, name: "Personal" };
+    : { slug: ownWorkspaceSlug(user.id), name: "Personal" };
 }
 
 /**

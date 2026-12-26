@@ -32,7 +32,16 @@ The Team page is under **Admin**, which only appears for people with a role that
 | Admin   | Also see small groups, run experiments, and add, change and remove members and analysts |
 | Owner   | Also add, change and remove admins and other owners                                     |
 
-Adding someone doesn't send them anything. The Team page shows you a [setup link](signing-in#the-first-time) to pass on yourself, which works once, within 24 hours. Whoever opens it gets into the account, so send it privately. If it runs out, press **Get setup link** for a new one. Nobody can make a link for an account that already has a passkey or linked accounts, and only the owner can make one for someone who shares the owner's workspace. Removing someone signs them out straight away, but keeps their workspace's data. Every change is listed on the Team page. Whoever runs the app can still reach its database directly.
+Adding someone doesn't send them anything. The Team page shows you a [setup link](signing-in#the-first-time) to pass on yourself, which works once, within 24 hours. Whoever opens it gets into the account, so send it privately. If it runs out, press **Get setup link** for a new one. Nobody can make a link for an account that already has a passkey or linked accounts, and only the owner can make one for someone who shares the owner's workspace. Removing someone signs them out and disconnects their banks straight away. [Their data follows 30 days later](#leaving). Every change is listed on the Team page. Whoever runs the app can still reach its database directly.
+
+## Leaving
+
+- **You delete your account** in [Settings](settings#deleting-your-account). Your banks are disconnected, and your transactions, budgets, notes, passkeys and usage history are deleted at once. If you share the owner's workspace, its accounts and transactions stay, because they're the owner's too.
+- **You're removed from the Team page.** You're signed out and your banks are disconnected at once. Everything else is deleted 30 days later. If you're added back before then, you find your history as it was. Link your banks again, and they carry on from there without counting anything twice.
+
+The list of changes on the Team page keeps your email address and when you were added and left. Backups made earlier still contain your data until whoever runs the app deletes them. The owner's account can't be deleted in the app.
+
+If the bank service can't be reached when a bank is disconnected, the app tries again every day until it confirms. Nothing is collected in the meantime.
 
 ## What leaves it
 

@@ -29,6 +29,7 @@ import {
   safeError,
   withLogContext,
 } from "@/lib/logger";
+import { dropReplacedTransactions } from "@/lib/plaid/relink";
 import { ACTIVE_LOCK_MS, recoverStuckSyncEntities } from "@/lib/sync/lifecycle";
 
 const PAGE_SIZE = 500;
@@ -221,6 +222,8 @@ export async function syncPlaidItem(itemId: string, source: SyncSource) {
 async function syncPlaidItemWithContext(item: PlaidItemWithTenant, source: SyncSource) {
   const startedAt = performance.now();
   logger.info({ itemId: item.id }, "plaid sync started");
+  // It can be disconnected while this runs, and must then stay that way.
+  const stillConnected = { id: item.id, status: { not: PlaidItemStatus.DISCONNECTED } };
 
   const lockResult = await prisma.plaidItem.updateMany({
     where: {
@@ -342,6 +345,8 @@ async function syncPlaidItemWithContext(item: PlaidItemWithTenant, source: SyncS
       }
     }
 
+    await dropReplacedTransactions(item.id);
+
     if (cycleState && cycleState.affectedCycleIds.size > 0) {
       for (const cycleId of cycleState.affectedCycleIds) {
         try {
@@ -362,8 +367,8 @@ async function syncPlaidItemWithContext(item: PlaidItemWithTenant, source: SyncS
       }
     }
 
-    await prisma.plaidItem.update({
-      where: { id: item.id },
+    await prisma.plaidItem.updateMany({
+      where: stillConnected,
       data: {
         syncCursor: nextCursor,
         lastSyncAt: new Date(),
@@ -405,8 +410,8 @@ async function syncPlaidItemWithContext(item: PlaidItemWithTenant, source: SyncS
     return updatedRun;
   } catch (error) {
     const code = getPlaidErrorCode(error);
-    await prisma.plaidItem.update({
-      where: { id: item.id },
+    await prisma.plaidItem.updateMany({
+      where: stillConnected,
       data: {
         status: PlaidItemStatus.ERROR,
         errorCode: code,
@@ -464,14 +469,22 @@ async function recoverStuckSyncRuns() {
 
 async function syncAllPlaidItemsForTenant(tenantId: string, source: SyncSource) {
   const items = await prisma.plaidItem.findMany({
-    where: { tenantId },
+    where: { tenantId, status: { not: PlaidItemStatus.DISCONNECTED } },
     include: { tenant: true },
     orderBy: { createdAt: "asc" },
   });
 
   const results = [];
   for (const item of items) {
-    const syncRun = await syncPlaidItem(item.id, source);
+    let syncRun;
+    try {
+      syncRun = await syncPlaidItem(item.id, source);
+    } catch (error) {
+      // Its owner may have deleted it a moment ago. That mustn't stop everyone else's syncs.
+      if (await prisma.plaidItem.count({ where: { id: item.id } })) throw error;
+      logger.info({ itemId: item.id }, "bank was removed while it synced");
+      continue;
+    }
     if (
       shouldRefreshBalance({
         tenantKind: item.tenant.kind,

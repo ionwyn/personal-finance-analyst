@@ -142,6 +142,7 @@ scripts/
 | `AuthEvent`           | Sign-ins, passkey changes, exports; cleared after 180 days     |
 | `AccessGrant`         | Someone allowed to sign in, with a role (Admin → Team)         |
 | `AccessAudit`         | Every change to who has access; only added to                  |
+| `PlaidRevocation`     | Bank tokens Plaid still has to end; retried by the daily job   |
 | `PlaidItem`           | A linked bank connection (encrypted access token, sync cursor) |
 | `PlaidAccount`        | An individual account under a PlaidItem                        |
 | `PlaidTransaction`    | Transaction record; soft-deleted via `removed=true`            |
@@ -204,6 +205,8 @@ Positive = expense/debit. Negative = income/credit deposit. This is the Plaid co
 - `PASSKEY_DOMAIN` must never change by accident: every passkey stops working. `APP_URL` may change
 - Workspaces: `ADMIN_EMAILS` people share the `personal` tenant; people with an `AccessGrant` get their own.
   `getUserTenant()` works the tenant out from the email on every request, so don't write `User.tenantId` elsewhere
+- Leaving: `lib/access/leaving.ts` deletes a person and the workspace that's theirs alone, never the shared one. Anything new
+  that is stored per person or tenant needs a cascade to `User` or `Tenant`, or a line there
 - Roles: `lib/access/permissions.ts`. Every page under `/admin` calls `requirePagePermission()` and every
   route under `/api/admin` calls `requirePermission()`; the layout alone isn't enough
 - SnapTrade has one app-wide login, the owner's. Check `ownsBrokerageLogin()` before using it
@@ -385,7 +388,8 @@ as the feature, without being asked. The rules are in `AGENTS.md`, under "User g
 
 - Always run `npm run db:deploy` after pulling schema changes
 - The `demo` tenant is public (no auth); `personal` tenants require a passkey
-- `PlaidItem.status` is IDLE | SYNCING | ERROR — avoid triggering syncs on ERROR items without re-auth
+- `PlaidItem.status` is IDLE | SYNCING | ERROR | DISCONNECTED — avoid triggering syncs on ERROR items without re-auth.
+  DISCONNECTED keeps the history but has no token; linking the bank again revives the same row (`lib/plaid/relink.ts`)
 - Balance snapshots accumulate; they are never updated, only inserted
 - The `raw` JSON column on `PlaidTransaction` and `BalanceSnapshot` preserves the original Plaid response
 - `SyncRun` records are the primary debugging tool for failed syncs — check `errorCode` and `errorMessage`

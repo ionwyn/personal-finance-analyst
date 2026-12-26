@@ -1,7 +1,6 @@
 "use client";
 
-import clsx from "clsx";
-import { Download, KeyRound, Unlink } from "lucide-react";
+import { Download, KeyRound } from "lucide-react";
 import { useState } from "react";
 
 import { useDownload } from "@/components/actions/confirm-identity";
@@ -11,16 +10,17 @@ import { requestApi } from "@/lib/client-api";
 import { clearOfflineSnapshots } from "@/lib/pwa/offline-snapshots";
 import { track } from "@/lib/telemetry/client";
 
-import { ErrorLine, INPUT_STYLE } from "./settings-form";
+import { DeleteAccount, type AccountKind } from "./delete-account";
+import { ErrorLine } from "./settings-form";
 import styles from "./settings.module.scss";
 import { UsageAnalyticsPanel } from "./usage-analytics-panel";
 
 /*
  * Data & Account.
  *
- * Wired: transaction CSV, JSON export of holdings / rules / everything, signing
- * out here or everywhere, and usage analytics. Still previews: XLSX and OFX, token-key
- * rotation (offline script), and the danger zone.
+ * Wired: transaction CSV, JSON export of holdings / rules / everything, signing out
+ * here or everywhere, usage analytics and deleting the account. Still previews: XLSX
+ * and OFX, and token-key rotation (offline script).
  */
 
 type Period = "30D" | "90D" | "ytd" | "12M" | "all";
@@ -77,11 +77,17 @@ const DATASETS = [
   },
 ] as const;
 
-export function DataSection({ tenantLabel, isDemo }: { tenantLabel: string; isDemo: boolean }) {
+export function DataSection({
+  tenantLabel,
+  accountKind,
+  isDemo,
+}: {
+  tenantLabel: string;
+  accountKind: AccountKind;
+  isDemo: boolean;
+}) {
   const [period, setPeriod] = useState<Period>("ytd");
   const [format, setFormat] = useState<Format>("csv");
-  const [confirm, setConfirm] = useState("");
-
   const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { download, error: exportError } = useDownload();
@@ -262,66 +268,7 @@ export function DataSection({ tenantLabel, isDemo }: { tenantLabel: string; isDe
         <UsageAnalyticsPanel />
       </div>
 
-      <div className={styles.dangerZone}>
-        <div className={styles.dangerHead}>
-          <div>
-            <div className={styles.dangerTitle}>Danger zone</div>
-            <div className={styles.dangerSub}>
-              Destructive, irreversible actions. Preview only — not wired up yet.
-            </div>
-          </div>
-          <div className={styles.dangerBadge}>IRREVERSIBLE</div>
-        </div>
-
-        <div className={styles.dangerRow}>
-          <div className={styles.dangerRowInfo}>
-            <div className={styles.dangerRowTitle}>Unlink all institutions</div>
-            <div className={styles.dangerRowDesc}>
-              Revoke and remove every linked Plaid bank and SnapTrade brokerage in one go.
-            </div>
-          </div>
-          <button
-            className={clsx("btn", "btn-sm", styles.btnDangerSolid)}
-            type="button"
-            disabled
-            title="Not available yet"
-          >
-            <Unlink size={11} />
-            Unlink all
-          </button>
-        </div>
-
-        <div className={clsx(styles.dangerRow, styles.dangerRowTall)}>
-          <div className={styles.dangerRowInfo}>
-            <div className={styles.dangerRowTitle}>Purge tenant data</div>
-            <div className={styles.dangerRowDesc}>
-              Deletes every transaction, holding, rule, goal, and budget for this tenant. Cannot be
-              undone.
-            </div>
-            <div className={styles.dangerConfirm}>
-              <span className={styles.dangerConfirmLabel}>
-                Type <code>purge</code> to enable:
-              </span>
-              <input
-                type="text"
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                placeholder="purge"
-                style={{ ...INPUT_STYLE, width: 120 }}
-                disabled={isDemo}
-              />
-            </div>
-          </div>
-          <button
-            className={clsx("btn", "btn-sm", styles.btnDangerSolid)}
-            type="button"
-            disabled={isDemo || confirm !== "purge"}
-            title="Preview — not wired yet"
-          >
-            Purge everything
-          </button>
-        </div>
-      </div>
+      <DeleteAccount kind={accountKind} />
     </div>
   );
 }

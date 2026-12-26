@@ -5,7 +5,7 @@ const mocks = vi.hoisted(() => ({
   plaidItemFindUniqueOrThrow: vi.fn(),
   plaidItemFindMany: vi.fn(),
   plaidItemUpdateMany: vi.fn(),
-  plaidItemUpdate: vi.fn(),
+  plaidItemCount: vi.fn(),
   syncRunCreate: vi.fn(),
   syncRunUpdate: vi.fn(),
   plaidAccountFindUnique: vi.fn(),
@@ -31,7 +31,7 @@ vi.mock("@/lib/prisma", () => ({
       findUniqueOrThrow: mocks.plaidItemFindUniqueOrThrow,
       findMany: mocks.plaidItemFindMany,
       updateMany: mocks.plaidItemUpdateMany,
-      update: mocks.plaidItemUpdate,
+      count: mocks.plaidItemCount,
     },
     syncRun: {
       create: mocks.syncRunCreate,
@@ -59,6 +59,8 @@ vi.mock("@/lib/plaid/accounts", () => ({
   refreshAccountsForItem: mocks.refreshAccountsForItem,
   refreshBalancesForItem: mocks.refreshBalancesForItem,
 }));
+
+vi.mock("@/lib/plaid/relink", () => ({ dropReplacedTransactions: vi.fn() }));
 
 vi.mock("@/lib/cycles/classify", () => ({
   classifyTransaction: mocks.classifyTransaction,
@@ -189,7 +191,6 @@ describe("syncPlaidItem", () => {
     vi.clearAllMocks();
     mocks.plaidItemFindUniqueOrThrow.mockResolvedValue(fakeItem());
     mocks.plaidItemUpdateMany.mockResolvedValue({ count: 1 });
-    mocks.plaidItemUpdate.mockResolvedValue(fakeItem());
     mocks.syncRunCreate.mockResolvedValue(fakeSyncRun());
     mocks.syncRunUpdate.mockResolvedValue(fakeSyncRun({ status: SyncRunStatus.SUCCESS }));
     mocks.transactionsSync.mockResolvedValue(emptyPage());
@@ -249,7 +250,7 @@ describe("syncPlaidItem", () => {
       const result = await syncPlaidItem(ITEM_ID, SyncSource.MANUAL);
 
       expect(result.status).toBe(SyncRunStatus.SUCCESS);
-      expect(mocks.plaidItemUpdate).toHaveBeenCalledWith(
+      expect(mocks.plaidItemUpdateMany).toHaveBeenCalledWith(
         expect.objectContaining({
           data: expect.objectContaining({
             syncCursor: "cursor_next",
@@ -276,7 +277,7 @@ describe("syncPlaidItem", () => {
       await syncPlaidItem(ITEM_ID, SyncSource.MANUAL);
 
       expect(mocks.transactionsSync).toHaveBeenCalledTimes(2);
-      expect(mocks.plaidItemUpdate).toHaveBeenCalledWith(
+      expect(mocks.plaidItemUpdateMany).toHaveBeenCalledWith(
         expect.objectContaining({
           data: expect.objectContaining({ syncCursor: "cursor_p3" }),
         })
@@ -375,7 +376,7 @@ describe("syncPlaidItem", () => {
       const result = await syncPlaidItem(ITEM_ID, SyncSource.MANUAL);
 
       expect(result.status).toBe(SyncRunStatus.ERROR);
-      expect(mocks.plaidItemUpdate).toHaveBeenCalledWith(
+      expect(mocks.plaidItemUpdateMany).toHaveBeenCalledWith(
         expect.objectContaining({
           data: expect.objectContaining({
             status: PlaidItemStatus.ERROR,
@@ -424,7 +425,7 @@ describe("syncPlaidItem", () => {
 
       expect(mocks.transactionsSync).toHaveBeenCalledTimes(3);
       expect(result.status).toBe(SyncRunStatus.ERROR);
-      expect(mocks.plaidItemUpdate).toHaveBeenCalledWith(
+      expect(mocks.plaidItemUpdateMany).toHaveBeenCalledWith(
         expect.objectContaining({
           data: expect.objectContaining({ status: PlaidItemStatus.ERROR }),
         })

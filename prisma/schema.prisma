@@ -15,6 +15,8 @@ enum PlaidItemStatus {
   IDLE
   SYNCING
   ERROR
+  // Access has ended and the token is gone, but the history is still here.
+  DISCONNECTED
 }
 
 enum SyncSource {
@@ -75,6 +77,10 @@ enum AccessAuditAction {
   INVITED
   ROLE_CHANGED
   REVOKED
+  // They deleted their own account.
+  ACCOUNT_DELETED
+  // The 30 days after losing access were over.
+  DATA_DELETED
 }
 
 enum TelemetryConsentAction {
@@ -175,6 +181,8 @@ model AccessGrant {
   role      AccessRole
   invitedBy String
   revokedAt DateTime?
+  // When a removed person's data goes. Adding them back before then clears it.
+  deleteAfter DateTime?
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
 }
@@ -398,6 +406,14 @@ model PlaidItem {
   @@index([tenantId])
   @@index([status])
   @@index([createdById])
+}
+
+// A bank connection that is gone here, but that Plaid still has to end. Not tied to
+// anyone, so it can outlive the person. Deleted once Plaid confirms.
+model PlaidRevocation {
+  id                   String   @id @default(cuid())
+  accessTokenEncrypted String   @db.Text
+  createdAt            DateTime @default(now())
 }
 
 model PlaidAccount {

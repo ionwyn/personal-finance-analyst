@@ -7,7 +7,7 @@ import { RefreshCcw } from "lucide-react";
 import { Button } from "@/components/ui";
 
 export function SyncAllButton({
-  items,
+  items: all,
   hasSnaptrade = false,
 }: {
   items: Array<{ id: string; status: string }>;
@@ -17,6 +17,7 @@ export function SyncAllButton({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const items = all.filter((item) => item.status !== "DISCONNECTED");
   if (items.length === 0 && !hasSnaptrade) return null;
 
   async function syncAll() {

@@ -152,6 +152,9 @@ export function classifyConnection(input: {
   if (input.disabled || input.status === "DISABLED") {
     return { level: "disabled", reason: "Connection disabled" };
   }
+  if (input.status === "DISCONNECTED") {
+    return { level: "disabled", reason: "Disconnected — link this bank again to carry on" };
+  }
   if (input.status === "ERROR") {
     return { level: "error", reason: "Needs attention — re-authenticate or retry" };
   }
@@ -377,7 +380,10 @@ export async function getSyncHealth(tenantId: string, now = new Date()): Promise
 /** Lightweight list of sync targets for the command palette's "Sync all". */
 export async function getSyncTargets(tenantId: string) {
   const [items, snaptradeCount] = await Promise.all([
-    prisma.plaidItem.findMany({ where: { tenantId }, select: { id: true, status: true } }),
+    prisma.plaidItem.findMany({
+      where: { tenantId, status: { not: "DISCONNECTED" } },
+      select: { id: true, status: true },
+    }),
     prisma.snapTradeConnection.count({ where: { tenantId, disabled: false } }),
   ]);
   return { items, hasSnaptrade: snaptradeCount > 0 };

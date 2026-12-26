@@ -5,6 +5,9 @@
 export const ACCESS_ROLES = ["MEMBER", "ANALYST", "ADMIN", "OWNER"] as const;
 export type AccessRole = (typeof ACCESS_ROLES)[number];
 
+/** How long a removed person's data is kept, in case they're added back. */
+export const KEEP_DAYS = 30;
+
 export type Permission =
   | "admin:open"
   | "analytics:read"

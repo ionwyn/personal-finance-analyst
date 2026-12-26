@@ -43,6 +43,7 @@ When the app locks, it hides your figures and asks for your passkey. Using one t
 Some actions ask for your passkey again, unless you used it in the last five minutes. That way, someone who picks up your unlocked phone or computer can't:
 
 - Link or unlink a bank or brokerage
+- Delete your account
 - Download transactions, a backup or your habits
 - Add or remove a passkey, or make a new recovery code
 - Change who has access, on the Team page

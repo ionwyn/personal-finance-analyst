@@ -19,6 +19,7 @@ Total assets, total debts and net worth, then each bank with its accounts, and e
 - **Re-authenticate** when a bank asks you to sign in again.
 - **Untrack** an account to leave it out of totals without deleting it.
 - **Unlink** a connection, which removes it and its data.
+- Link a **disconnected** bank again. Banks are disconnected when someone [loses access](privacy-and-security#leaving). The accounts you share again keep their history. Any you leave out stay visible, but no longer count in your totals.
 
 Linking and unlinking ask you to [confirm it's you](signing-in#confirming-its-you) with your passkey.
 
