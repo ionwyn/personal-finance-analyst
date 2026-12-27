@@ -18,6 +18,8 @@ Set a target and dates. You may see a few names to pick from: the app is [trying
 - **Automatically**, from transfers to a place you save to, such as your brokerage. Add those under **Settings → Categories & Rules**.
 - **By hand**, where you update the saved amount yourself.
 
+Several goals can track the same place. Each transfer then counts for one goal only: the one due soonest fills up first, then the next. Money you take back out comes off in the opposite order.
+
 ## Where the data comes from
 
-Spending comes from your Plaid transactions, counted the same way as everywhere else. Automatic goals add up transfers that match the destination since the goal's start date. They track money moved, not what it's worth today.
+Spending comes from your Plaid transactions, counted the same way as everywhere else. Automatic goals add up transfers that match the destination since the goal's start date, less what came back from it. Interest and other income from there doesn't count as money coming back. They track money moved, not what it's worth today.

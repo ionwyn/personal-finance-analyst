@@ -15,7 +15,7 @@ export async function getInsights(tenantId: string, now: Date = new Date()): Pro
   const today = appToday(now);
   const todayIso = toISODate(today);
 
-  const [plan, budgetData, transactions, cards, items, dismissed] = await Promise.all([
+  const [plan, budgetData, transactions, cards, items, brokerages, dismissed] = await Promise.all([
     getPlanData(tenantId, now),
     getBudgetGoalData(tenantId, now),
     prisma.plaidTransaction.findMany({
@@ -37,7 +37,18 @@ export async function getInsights(tenantId: string, now: Date = new Date()): Pro
     }),
     prisma.plaidItem.findMany({
       where: { tenantId },
-      select: { id: true, institutionName: true, status: true, lastSyncAt: true },
+      select: {
+        id: true,
+        institutionName: true,
+        status: true,
+        lastSyncAt: true,
+        disconnectsAt: true,
+        newAccountsAt: true,
+      },
+    }),
+    prisma.snapTradeConnection.findMany({
+      where: { tenantId },
+      select: { id: true, brokerageName: true, name: true, status: true, lastSyncAt: true },
     }),
     prisma.insightDismissal.findMany({ where: { tenantId }, select: { key: true } }),
   ]);
@@ -55,6 +66,8 @@ export async function getInsights(tenantId: string, now: Date = new Date()): Pro
     : null;
   const weekEnd = toISODate(addUtcDays(fromISODate(todayIso), 7));
   const hidden = new Set(dismissed.map((d) => d.key));
+  const hoursSince = (sync: Date | null) =>
+    sync ? (now.getTime() - sync.getTime()) / 3_600_000 : null;
 
   return findInsights({
     today: todayIso,
@@ -86,14 +99,23 @@ export async function getInsights(tenantId: string, now: Date = new Date()): Pro
       owed: Math.abs(Number(c.currentBalance ?? 0)),
       limit: Number(c.limit ?? 0),
     })),
-    connections: items.map((item) => ({
-      id: item.id,
-      name: item.institutionName ?? "A bank connection",
-      failing: item.status === "ERROR",
-      hoursSinceSync: item.lastSyncAt
-        ? (now.getTime() - item.lastSyncAt.getTime()) / 3_600_000
-        : null,
-    })),
+    connections: [
+      ...items.map((item) => ({
+        id: item.id,
+        name: item.institutionName ?? "A bank connection",
+        failing: item.status === "ERROR",
+        disconnected: item.status === "DISCONNECTED",
+        stopsOn: item.disconnectsAt && toISODate(item.disconnectsAt),
+        newAccountsOn: item.newAccountsAt && toISODate(item.newAccountsAt),
+        hoursSinceSync: hoursSince(item.lastSyncAt),
+      })),
+      ...brokerages.map((brokerage) => ({
+        id: brokerage.id,
+        name: brokerage.brokerageName ?? brokerage.name ?? "A brokerage connection",
+        failing: brokerage.status === "ERROR" || brokerage.status === "DISABLED",
+        hoursSinceSync: hoursSince(brokerage.lastSyncAt),
+      })),
+    ],
     categoryLabel: formatCategoryName,
   }).filter((insight) => !hidden.has(insight.key));
 }

@@ -69,6 +69,8 @@ Adding someone doesn't send them anything. The Team page shows you a [setup link
 The list of changes on the Team page keeps your email address and when you were added and left.
 If the bank service can't be reached when a bank is unlinked or disconnected, the app tries again every day until it confirms. Nothing is collected in the meantime.
 
+You can also take away the app's permission at your bank or at Plaid. The bank is then disconnected here, and what was already collected stays until you unlink it.
+
 ## What leaves it
 
 The services listed in [Where data comes from](data-sources) receive what they need to answer. If you turn on [notifications](notifications), the company that makes your browser passes them on, encrypted so that it can't read them. The assistant sends nothing out unless you choose the [cloud model](assistant#where-your-data-goes).

@@ -114,6 +114,7 @@ describe.skipIf(!databaseUrl)("telling people what's new", () => {
     );
   });
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
   });
@@ -246,31 +247,31 @@ describe.skipIf(!databaseUrl)("telling people what's new", () => {
     expect(await addDevice(ann.userId, new SoftwareBrowser().address, from)).toBe(false);
   });
 
-  it("hears from Plaid at once when a bank needs signing in again", async () => {
-    const { bank } = await person();
-    const post = (body: object) =>
-      webhook(
+  it("tells people right after Plaid says that a bank needs signing in again", async () => {
+    // Checked when Plaid's message comes in, so it has to be daytime for them now.
+    vi.useFakeTimers({ now: noon, toFake: ["Date"] });
+    const { bank, browser } = await person();
+    const plaidSays = async (error_code: string) => {
+      push.mockClear();
+      const { status } = await webhook(
         new Request("https://finance.example.test/api/webhooks/plaid", {
           method: "POST",
           headers: { "x-forwarded-for": `test-${randomBytes(4).toString("hex")}` },
-          body: JSON.stringify({ webhook_type: "ITEM", webhook_code: "ERROR", ...body }),
+          body: JSON.stringify({
+            webhook_type: "ITEM",
+            webhook_code: "ERROR",
+            item_id: bank.plaidItemId,
+            error: { error_code },
+          }),
         })
       );
-    const statusNow = async () =>
-      (await prisma.plaidItem.findUniqueOrThrow({ where: { id: bank.id } })).status;
-    const about = (error_code: string) => ({ item_id: bank.plaidItemId, error: { error_code } });
-    afterwards.length = 0;
-
-    expect((await post(about("INTERNAL_SERVER_ERROR"))).status).toBe(200);
-    expect(await statusNow()).toBe("IDLE");
-    expect((await post(about("ITEM_LOGIN_REQUIRED"))).status).toBe(200);
-    expect(await statusNow()).toBe("ERROR");
-    expect(afterwards).toHaveLength(1);
-
-    // Someone disconnected it: there's nothing left to sign in to.
-    await prisma.plaidItem.update({ where: { id: bank.id }, data: { status: "DISCONNECTED" } });
-    await post(about("ITEM_LOGIN_REQUIRED"));
-    expect(await statusNow()).toBe("DISCONNECTED");
-    expect(afterwards).toHaveLength(1);
+      expect(status).toBe(200);
+      for (const work of afterwards.splice(0)) await work();
+      return push.mock.calls.map(([, request]) => browser.read(request.body).title);
+    };
+    // Often over by the next sync, so it can wait.
+    expect(await plaidSays("INTERNAL_SERVER_ERROR")).toEqual([]);
+    expect(await plaidSays("ITEM_LOGIN_REQUIRED")).toEqual(["A bank needs you to sign in again"]);
+    expect(await plaidSays("ITEM_LOGIN_REQUIRED")).toEqual([]);
   });
 });

@@ -25,9 +25,13 @@ export async function queueRevocations(
   });
 }
 
-/** Stops every bank in a workspace from syncing and keeps what was already collected. */
-export async function disconnectBanks(db: Prisma.TransactionClient, tenantId: string) {
-  const connected = { tenantId, status: { not: "DISCONNECTED" as const } };
+/** Stops every bank in a workspace, or just one, from syncing and keeps what was already collected. */
+export async function disconnectBanks(
+  db: Prisma.TransactionClient,
+  tenantId: string,
+  itemId?: string
+) {
+  const connected = { tenantId, id: itemId, status: { not: "DISCONNECTED" as const } };
   const items = await db.plaidItem.findMany({
     where: connected,
     select: { accessTokenEncrypted: true },
@@ -41,6 +45,8 @@ export async function disconnectBanks(db: Prisma.TransactionClient, tenantId: st
       syncCursor: null,
       errorCode: null,
       errorMessage: null,
+      disconnectsAt: null,
+      newAccountsAt: null,
     },
   });
 }

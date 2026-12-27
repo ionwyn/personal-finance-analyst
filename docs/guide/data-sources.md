@@ -36,6 +36,6 @@ SnapTrade works only in the owner's workspace, because the app has a single Snap
 
 ## How fresh it is
 
-Banks and brokerages: once a day, plus whenever you press **Sync**. Market quotes: about 15 minutes. Economic series: about 12 hours. Company research is saved for longer to stay within free limits. See [Sync Health](sync-health).
+Banks and brokerages: once a day, plus whenever you press **Sync**, and right after you link or reconnect one. Plaid also tells the app when a bank has new transactions or accounts, or wants you to sign in again. Market quotes: about 15 minutes. Economic series: about 12 hours. Company research is saved for longer to stay within free limits. See [Sync Health](sync-health).
 
 The demo's bank and brokerage records are made up, and are rebuilt every day so they stay current.

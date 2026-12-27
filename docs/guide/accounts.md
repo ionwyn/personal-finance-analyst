@@ -9,7 +9,7 @@ covers: src/app/app/accounts/, src/components/actions/, src/lib/plaid/, src/lib/
 
 ## What you see
 
-Total assets, total debts and net worth, then each bank with its accounts, and each investment account with its value and the gain or loss on open positions.
+Total assets, total debts and net worth, then each bank with its accounts, and each brokerage with its investment accounts, their value and the gain or loss on open positions.
 
 An account in another currency shows its balance in Canadian dollars, with the bank's own figure below it. [How totals are worked out](how-totals-work#other-currencies) explains the rates.
 
@@ -18,15 +18,17 @@ An account in another currency shows its balance in Canadian dollars, with the b
 - **Link a bank** through Plaid's secure window. Your bank password goes to Plaid and never to this app.
 - **Add a brokerage** through SnapTrade. This works only in the owner's workspace, because the app has a single SnapTrade login.
 - **Sync** to fetch the latest transactions and balances now.
-- **Re-authenticate** when a bank asks you to sign in again. The app can [tell you](notifications) when that happens.
+- **Re-authenticate** when a bank asks you to sign in again. Banks sometimes announce this about a week ahead. The bank then shows the day it stops updating, and so does the [dashboard](dashboard). Do it before then and nothing is missed. Once a bank has stopped, the app can also [send you a message](notifications).
+- **Reconnect** a brokerage that signed you out. Its figures stay as they were until you do. The accounts and their history carry on.
+- **Choose accounts** to change which of a bank's accounts the app can read. It says **Add accounts** when the bank reports new ones. An account you leave out stays visible, but no longer counts in your totals. If you share it again later, turn it back on with **Track**.
 - **Untrack** an account to leave it out of totals without deleting it.
 - **Unlink** a connection. This deletes everything that came from it: accounts, balances and transactions
   for a bank; accounts, holdings, activity and [performance](portfolio) history for a brokerage, including
   history that was imported from a file. It can't be undone. If you only need to fix a connection, use
-  **Re-authenticate** instead for a bank.
-- Link a **disconnected** bank again. Banks are disconnected when someone [loses access](privacy-and-security#leaving). The accounts you share again keep their history. Any you leave out stay visible, but no longer count in your totals.
+  **Re-authenticate** for a bank or **Reconnect** for a brokerage.
+- Link a **disconnected** bank again. Banks are disconnected when someone [loses access](privacy-and-security#leaving), or when you take away the app's permission at the bank or at Plaid. The accounts you share again keep their history. Any you leave out stay visible, but no longer count in your totals.
 
-Linking and unlinking ask you to [confirm it's you](signing-in#confirming-its-you) with your passkey.
+Linking, reconnecting, choosing accounts and unlinking ask you to [confirm it's you](signing-in#confirming-its-you) with your passkey.
 
 ## Where the data comes from
 

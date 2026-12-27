@@ -1,12 +1,17 @@
 import { SyncSource } from "@prisma/client";
 import { NextResponse } from "next/server";
+import { z } from "zod";
 
-import { requireOwnedPlaidItem } from "@/lib/http";
+import { parseJson, requireOwnedPlaidItem } from "@/lib/http";
 import { setLogContext, withRequestLogging } from "@/lib/logger";
 import { validateRequestOrigin } from "@/lib/origin";
 import { refreshBalancesForItem } from "@/lib/plaid/accounts";
+import { bankSignedInAgain } from "@/lib/plaid/item-events";
 import { syncPlaidItem } from "@/lib/plaid/sync";
 import { rateLimitRequest } from "@/lib/rate-limit";
+
+/** `signedInAgain`: they just finished signing in to the bank, or choosing its accounts. */
+const bodySchema = z.object({ signedInAgain: z.boolean().optional() }).optional();
 
 export async function POST(request: Request, context: { params: Promise<{ itemId: string }> }) {
   return withRequestLogging(
@@ -28,6 +33,10 @@ export async function POST(request: Request, context: { params: Promise<{ itemId
       if (!("item" in auth)) return auth.error;
 
       setLogContext({ tenantId: auth.tenant.id });
+
+      const parsed = await parseJson(request, bodySchema, { allowEmpty: true });
+      if ("error" in parsed) return parsed.error;
+      if (parsed.data?.signedInAgain) await bankSignedInAgain(auth.item.id);
 
       const run = await syncPlaidItem(auth.item.id, SyncSource.MANUAL);
       await refreshBalancesForItem(auth.item.id);

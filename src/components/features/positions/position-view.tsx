@@ -80,7 +80,7 @@ export function PositionView({ data: p }: { data: PositionDetail }) {
             meta={
               p.marketData?.series.length
                 ? `${p.marketData.series.length} trading days of history`
-                : "market chart activates once a price feed is connected"
+                : "no price history for this one"
             }
           >
             <div className="panel">
@@ -98,7 +98,7 @@ export function PositionView({ data: p }: { data: PositionDetail }) {
             id="performance"
             eyebrow="02 · PERSONAL PERFORMANCE"
             title="How this position has performed for me"
-            meta="all amounts CAD · open + dividends − fees"
+            meta="all amounts CAD"
           >
             <Performance p={p} periods={p.marketData?.periods ?? null} />
           </Section>

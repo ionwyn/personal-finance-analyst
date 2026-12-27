@@ -9,7 +9,11 @@ const databaseUrl = vi.hoisted(() => {
   return url;
 });
 
-import { getTransactionsForTenant, TRANSACTIONS_PAGE_SIZE } from "@/lib/analytics";
+import {
+  getTransactionFilterOptions,
+  getTransactionsForTenant,
+  TRANSACTIONS_PAGE_SIZE,
+} from "@/lib/analytics";
 import { prisma } from "@/lib/prisma";
 import {
   bucketWhere,
@@ -128,6 +132,35 @@ describe.skipIf(!databaseUrl)("totals against a real database", () => {
       },
     });
     expect(rows).toHaveLength(1);
+  });
+
+  it("offers every category the other filters match, whichever one is picked", async () => {
+    const day = { from: "2026-12-01", to: "2026-12-01" };
+    const all = await getTransactionFilterOptions({ tenantSlug: slug, ...day });
+    expect(all.categories).toEqual([
+      "FOOD_AND_DRINK",
+      "GENERAL_MERCHANDISE",
+      "INCOME",
+      "LOAN_PAYMENTS",
+      "TRANSFER_IN",
+      "TRANSFER_OUT",
+      "Uncategorized",
+    ]);
+    expect(all.accounts).toEqual(["Tracked"]);
+    expect(
+      await getTransactionFilterOptions({
+        tenantSlug: slug,
+        ...day,
+        category: "INCOME",
+        account: "Tracked",
+      })
+    ).toEqual(all);
+    // The other filters still narrow it down, and what's picked is always there to undo.
+    const narrowed = { tenantSlug: slug, from: "2026-02-01", to: "2026-02-28", category: "INCOME" };
+    expect((await getTransactionFilterOptions(narrowed)).categories).toEqual([
+      "INCOME",
+      "Uncategorized",
+    ]);
   });
 
   it("finds a match that is older than the first page, whichever way money moved", async () => {

@@ -33,7 +33,7 @@ Everything is in Canadian dollars. Amounts in another currency are [converted fi
 
 ## For you
 
-Each note comes from a fixed rule applied to your own data, not from an AI. Examples: a balance heading below your cushion, a connection that stopped updating, a budget that's over or on pace to be, a possible double charge, a bill that went up, a first visit to a merchant, a card near its limit, a savings goal reached or falling behind, bills due this week, and possible bills to confirm.
+Each note comes from a fixed rule applied to your own data, not from an AI. Examples: a balance heading below your cushion, a bank or brokerage that stopped updating or is about to, a bank with accounts that aren't here yet, a budget that's over or on pace to be, a possible double charge, a bill that went up, a first visit to a merchant, a card near its limit, a savings goal reached or falling behind, bills due this week, and possible bills to confirm.
 
 A possible double charge means the same shop took the same amount from the same account on the same day or the day after. The app waits until both charges are final, because banks often drop one of two pending ones.
 

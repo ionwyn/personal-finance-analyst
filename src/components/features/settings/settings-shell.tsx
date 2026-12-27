@@ -13,8 +13,8 @@ import type { SyncRunRow } from "@/lib/settings/getSyncRuns";
 
 import {
   ConnectionsSection,
+  type ConnectedPlace,
   type ConnectionItem,
-  type ConnectionSnapTrade,
 } from "./connections-section";
 import { AlertThresholdsSection } from "./alert-thresholds-section";
 import { AppOfflineSection } from "./app-offline-section";
@@ -79,8 +79,7 @@ const META: Record<SectionId, { title: string; sub: string }> = {
 
 export type SettingsConnections = {
   items: ConnectionItem[];
-  snaptrade: ConnectionSnapTrade | null;
-  hasSnaptrade: boolean;
+  brokerages: ConnectedPlace[];
 };
 
 export function SettingsShell({
@@ -145,7 +144,7 @@ export function SettingsShell({
             <div className={styles.sectionActions}>
               <SyncAllButton
                 items={connections.items.map((i) => ({ id: i.id, status: i.status }))}
-                hasSnaptrade={connections.hasSnaptrade}
+                hasSnaptrade={connections.brokerages.length > 0}
               />
               <PlaidLinkButton />
             </div>
@@ -171,7 +170,7 @@ export function SettingsShell({
         {active === "connections" ? (
           <ConnectionsSection
             items={connections.items}
-            snaptrade={connections.snaptrade}
+            brokerages={connections.brokerages}
             syncRuns={syncRuns}
             isDemo={isDemo}
           />

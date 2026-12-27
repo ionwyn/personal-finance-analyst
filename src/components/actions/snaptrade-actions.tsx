@@ -1,14 +1,78 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Plus, RefreshCw, Unlink } from "lucide-react";
+import { KeyRound, Loader2, Plus, RefreshCw, Unlink } from "lucide-react";
 
 import { useBrokerageAllowed } from "@/components/layout/workspace-context";
 import { Button } from "@/components/ui";
 import { requestApi } from "@/lib/client-api";
 
 import { useConfirmIdentity } from "./confirm-identity";
+
+/** Set while someone is at SnapTrade's own site, so coming back can be recognised. */
+const AT_SNAPTRADE = "brokerage-portal";
+
+/** Goes to SnapTrade's site, to link a brokerage or to sign in again to the one given. */
+async function openPortal(
+  confirmThen: ReturnType<typeof useConfirmIdentity>,
+  connectionId?: string
+): Promise<boolean> {
+  const response = await confirmThen(() =>
+    requestApi("/api/snaptrade/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ connectionId }),
+    })
+  );
+  if (!response) return false;
+  const body = (await response.json()) as { redirectURI?: string };
+  if (!body.redirectURI) throw new Error("SnapTrade did not return a connection URL.");
+  window.sessionStorage.setItem(AT_SNAPTRADE, "1");
+  window.location.href = body.redirectURI;
+  return true;
+}
+
+/** On the page SnapTrade returns to: fetches what was just linked or reconnected. */
+export function BrokerageReturn({ className }: { className?: string }) {
+  const router = useRouter();
+  const [note, setNote] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!window.sessionStorage.getItem(AT_SNAPTRADE)) return;
+    window.sessionStorage.removeItem(AT_SNAPTRADE);
+    const outcome = new URLSearchParams(window.location.search).get("status");
+    if (outcome === "ABANDONED") return;
+
+    async function fetchAccounts() {
+      if (outcome === "ERROR") {
+        return setNote("SnapTrade couldn't connect that brokerage. Try again in a few minutes.");
+      }
+      setNote("Fetching your brokerage accounts. This can take a minute…");
+      let arrived = false;
+      try {
+        const response = await requestApi("/api/snaptrade/sync", { method: "POST" });
+        const { sync_run: run } = (await response.json()) as { sync_run?: { status: string } };
+        arrived = run?.status !== "ERROR";
+      } catch {
+        // Said below.
+      }
+      setNote(
+        arrived
+          ? null
+          : "Your brokerage is connected, but fetching it didn’t finish. Try Sync in a few minutes."
+      );
+      router.refresh();
+    }
+    void fetchAccounts();
+  }, [router]);
+
+  return note ? (
+    <p className={className} role="status">
+      {note}
+    </p>
+  ) : null;
+}
 
 export function SnapTradeLinkButton({ compact = false }: { compact?: boolean }) {
   const allowed = useBrokerageAllowed();
@@ -20,13 +84,7 @@ export function SnapTradeLinkButton({ compact = false }: { compact?: boolean }) 
     setBusy(true);
     setError(null);
     try {
-      const response = await confirmThen(() =>
-        requestApi("/api/snaptrade/login", { method: "POST" })
-      );
-      if (!response) return setBusy(false);
-      const body = (await response.json()) as { redirectURI?: string };
-      if (!body.redirectURI) throw new Error("SnapTrade did not return a connection URL.");
-      window.location.href = body.redirectURI;
+      if (!(await openPortal(confirmThen))) setBusy(false);
     } catch (linkError) {
       setError(linkError instanceof Error ? linkError.message : "SnapTrade Link failed.");
       setBusy(false);
@@ -86,18 +144,37 @@ export function SnapTradeSyncButton({ compact = false }: { compact?: boolean }) 
   );
 }
 
-export function SnapTradeConnectionActions({ connectionId }: { connectionId: string }) {
+export function SnapTradeConnectionActions({
+  connectionId,
+  status,
+}: {
+  connectionId: string;
+  status: string;
+}) {
   const allowed = useBrokerageAllowed();
   const router = useRouter();
   const confirmThen = useConfirmIdentity();
-  const [busyAction, setBusyAction] = useState<"sync" | "unlink" | null>(null);
+  const [busyAction, setBusyAction] = useState<"sync" | "reconnect" | "unlink" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const signedOut = status === "DISABLED";
+
+  async function reconnect() {
+    setBusyAction("reconnect");
+    setError(null);
+    try {
+      if (!(await openPortal(confirmThen, connectionId))) setBusyAction(null);
+    } catch (reconnectError) {
+      setError(reconnectError instanceof Error ? reconnectError.message : "Reconnecting failed.");
+      setBusyAction(null);
+    }
+  }
 
   async function run(action: "sync" | "unlink") {
     if (
       action === "unlink" &&
       !window.confirm(
-        "Unlink this brokerage? This permanently deletes its accounts, holdings, activity and " +
+        (signedOut ? "To carry on with this brokerage, choose Reconnect instead.\n\n" : "") +
+          "Unlink this brokerage? This permanently deletes its accounts, holdings, activity and " +
           "performance history, including any history you imported. This cannot be undone."
       )
     ) {
@@ -123,15 +200,29 @@ export function SnapTradeConnectionActions({ connectionId }: { connectionId: str
   if (!allowed) return null;
   return (
     <>
-      <Button
-        size="sm"
-        data-track="brokerage.sync"
-        onClick={() => run("sync")}
-        disabled={Boolean(busyAction)}
-        icon={<RefreshCw size={11} className={busyAction === "sync" ? "spin" : undefined} />}
-      >
-        Sync
-      </Button>
+      {signedOut ? (
+        <Button
+          variant="primary"
+          size="sm"
+          data-track="brokerage.reconnect"
+          onClick={reconnect}
+          disabled={Boolean(busyAction)}
+          icon={<KeyRound size={11} />}
+          title="Sign in to this brokerage again. Your history stays."
+        >
+          {busyAction === "reconnect" ? "Opening…" : "Reconnect"}
+        </Button>
+      ) : (
+        <Button
+          size="sm"
+          data-track="brokerage.sync"
+          onClick={() => run("sync")}
+          disabled={Boolean(busyAction)}
+          icon={<RefreshCw size={11} className={busyAction === "sync" ? "spin" : undefined} />}
+        >
+          Sync
+        </Button>
+      )}
       <Button
         variant="danger"
         size="sm"
