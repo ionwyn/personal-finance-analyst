@@ -71,7 +71,7 @@ If the bank service can't be reached when a bank is unlinked or disconnected, th
 
 ## What leaves it
 
-The services listed in [Where data comes from](data-sources) receive what they need to answer. The assistant sends nothing out unless you choose the [cloud model](assistant#where-your-data-goes).
+The services listed in [Where data comes from](data-sources) receive what they need to answer. If you turn on [notifications](notifications), the company that makes your browser passes them on, encrypted so that it can't read them. The assistant sends nothing out unless you choose the [cloud model](assistant#where-your-data-goes).
 
 ## Usage tracking
 
@@ -114,6 +114,8 @@ Like everything else here, it's kept in the app's database, which whoever runs t
 ## Sign-in records
 
 The app notes when you sign in or out, confirm it's you or download your data, wrong recovery codes, and changes to your passkeys and recovery code. Each record has the time, your network (IP) address and which browser you used. They help to spot someone else using your account, are kept for 180 days, and have nothing to do with usage tracking, so they can't be switched off. Your latest ones are under **Settings → Security**.
+
+When you sign in, the app leaves a small mark (a cookie) in that browser, so it can tell a new one from one you've used before. It can't be used to sign in.
 
 ## Taking your data with you
 

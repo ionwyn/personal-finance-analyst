@@ -30,7 +30,9 @@ src/
           sync/             # POST: manual transaction sync
           balance/          # POST: manual balance refresh
       jobs/plaid-sync/      # GET|POST: cron endpoint (daily via Vercel)
+      jobs/notifications/   # GET|POST: tells people what's new, in the daytime (twice a day via Vercel)
       jobs/demo-seed/       # GET|POST: daily reseed of the demo workspace (demo deployment only)
+      notifications/        # Turning them on in a browser, choices, sending a test
       webhooks/plaid/       # POST: Plaid webhook receiver
     app/                    # Protected pages (authenticated)
       page.tsx              # Dashboard
@@ -82,6 +84,7 @@ src/
         recurring-expenses-section.tsx
         savings-destinations-section.tsx
         settlement-patterns-section.tsx
+        notifications-section.tsx
         settings-form.tsx
       spending-insight/
         spending-insight-view.tsx
@@ -108,6 +111,7 @@ src/
     format.ts               # Currency/date utils
     prisma.ts               # Prisma singleton
     cron.ts                 # CRON bearer token verification
+    notifications/          # Push messages: kinds, wording, what's due, who gets them
     plaid/
       client.ts             # Plaid API client
       sync.ts               # syncPlaidItem() — cursor-based pagination
@@ -156,6 +160,8 @@ scripts/
 | `Experiment`          | Whether each experiment is off, running or on for everyone     |
 | `CustomCategory`      | A category someone made; transactions hold its name            |
 | `CategoryRule`        | "Everything from this merchant goes in that category"          |
+| `PushDevice`          | Browser with notifications on; `NotificationSettings`: choices |
+| `SentNotification`    | What a person was told, so they hear it once                   |
 | `HabitTracking`       | Since when habits are on; `HabitPeriod` has earlier times      |
 | `HabitEvent`          | One person's portfolio checks, reading, watchlist changes      |
 | `DecisionNote`        | A decision someone wrote down, and how it turned out           |
@@ -231,7 +237,7 @@ npm run db:deploy    # Run Prisma migrations
 npm run db:seed      # Seed initial data
 npm run seed:demo    # Seed Plaid Sandbox demo tenant
 npm run sync:plaid   # Manual one-off Plaid sync
-npm run secrets      # Generate AUTH_SECRET, TOKEN_ENCRYPTION_KEY, CRON_SECRET values
+npm run secrets      # Generate AUTH_SECRET, TOKEN_ENCRYPTION_KEY, CRON_SECRET, PUSH_PRIVATE_KEY values
 npm run auth:setup-link  # One-time link for creating a passkey; -- --email for someone else
 npm run typecheck    # TypeScript type check
 npm test             # Vitest unit tests
@@ -258,6 +264,7 @@ PLAID_CLIENT_ID=
 PLAID_SECRET=
 TOKEN_ENCRYPTION_KEY=          # 32-byte key for AES-256-GCM
 CRON_SECRET=                   # Bearer token for cron endpoint
+PUSH_PRIVATE_KEY=              # Optional: turns on notifications; from `npm run secrets`
 VALAFI_API_KEY=                # Vala-Fi supply-chain API (optional; free tier)
 OLLAMA_BASE_URL=               # Local Ollama server (default http://localhost:11434)
 OLLAMA_MODEL=                  # Assistant model (default qwen2.5:7b)
@@ -344,6 +351,16 @@ never invents: the server is the source of truth.
   checks the sizes and colour tokens. Never fade text with `opacity`; use `--text-4`, the quietest that's still readable
 - The amber accent as the colour of words is `--accent-text`; `--accent` is for lines, fills and dots. Category colours
   are for shapes. As words, mix them: `color-mix(in srgb, var(--cat-7) 45%, var(--text))`
+
+## Notifications
+
+- Per person and off until turned on in a browser. `PUSH_PRIVATE_KEY` must not change: every browser would have to turn them on again
+- `lib/notifications/check.ts` looks at the money now and tells people what's new. Nothing is queued: at night, in the person's
+  own timezone, it does nothing and the next check looks again. Only `tellAboutSecurity()` sends at any hour
+- An alert's `key` must stay the same while the news is the same, or people are told twice
+- `plain` is what a locked screen shows by default: no names and no amounts. `alerts.test.ts` checks it
+- `PUSH_SERVERS` in `push.ts` lists the only hosts it sends to, because the address comes from the browser
+- A new kind needs an entry in `kinds.ts`, a column in `NotificationSettings`, a field in `choicesSchema` and a line in the guide
 
 ## Dates and Money Rules
 

@@ -28,6 +28,7 @@ export async function getInsights(tenantId: string, now: Date = new Date()): Pro
         merchantName: true,
         amount: true,
         categoryPrimary: true,
+        pending: true,
       },
     }),
     prisma.plaidAccount.findMany({
@@ -65,6 +66,7 @@ export async function getInsights(tenantId: string, now: Date = new Date()): Pro
       merchantName: t.merchantName,
       amount: Number(t.amount),
       category: t.categoryPrimary,
+      pending: t.pending,
     })),
     forecast: forecast ? { ...forecast, cushion: settings.lowBalanceAlert } : null,
     billsNextWeek: source.events

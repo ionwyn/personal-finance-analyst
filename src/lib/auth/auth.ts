@@ -10,6 +10,7 @@ import { SESSION_SECONDS } from "@/lib/auth/limits";
 import { getAuthSettings, type AuthSettings } from "@/lib/auth/settings";
 import { readTicketCookie } from "@/lib/auth/ticket-cookie";
 import { logger, safeError } from "@/lib/logger";
+import { tellAboutSecurity } from "@/lib/notifications/security";
 import { prisma } from "@/lib/prisma";
 
 const refuse = (message: string) => new APIError("FORBIDDEN", { message });
@@ -80,11 +81,13 @@ function createAuth({ origin, passkeyDomain, secret, secure }: AuthSettings) {
             return { id: holder.id, name: holder.email, displayName: holder.name ?? holder.email };
           },
           afterVerification: async ({ ctx, user, verification }) => {
+            let recovered = false;
             // Only now, so cancelling the prompt doesn't use up the ticket.
             if (!(await getAuthoritativeSessionFromCtx(ctx))) {
               const purpose = await redeemTicket(readTicketCookie(ctx.headers), user.id);
               if (!purpose) throw refuse(TICKET_EXPIRED);
-              if (purpose === "RECOVERY") {
+              recovered = purpose === "RECOVERY";
+              if (recovered) {
                 await recordAuthEvent("RECOVERY_CODE_USED", {
                   userId: user.id,
                   headers: ctx.headers,
@@ -92,6 +95,8 @@ function createAuth({ origin, passkeyDomain, secret, secure }: AuthSettings) {
               }
             }
             await recordAuthEvent("PASSKEY_ADDED", { userId: user.id, headers: ctx.headers });
+            const news = recovered ? "recovery-code-used" : "passkey-added";
+            tellAboutSecurity(user.id, news, ctx.headers);
             return { name: getAuthenticatorName(verification.registrationInfo?.aaguid) };
           },
         },

@@ -76,6 +76,7 @@ const NOT_PERSONAL: Record<string, string> = {
   "api/health/live": "says only that the app is up",
   "api/health/ready": "says only that the database is up",
   "api/jobs/demo-seed": "needs CRON_SECRET; checked below",
+  "api/jobs/notifications": "needs CRON_SECRET; checked below",
   "api/jobs/plaid-sync": "needs CRON_SECRET; checked below",
   "api/jobs/snaptrade-sync": "needs CRON_SECRET; checked below",
   "api/metrics": "needs METRICS_TOKEN, and holds only counts",
@@ -153,6 +154,23 @@ const CASES: Record<string, Partial<Record<Method, Case>>> = {
     DELETE: byId("DecisionNote"),
   },
   "api/insights/dismiss": { POST: { body: { key: "k" } }, DELETE: { body: { key: "k" } } },
+  "api/notifications/devices": {
+    POST: {
+      body: {
+        endpoint: "https://fcm.googleapis.com/fcm/send/isolation-test",
+        p256dh: "B".repeat(87),
+        auth: "A".repeat(22),
+      },
+    },
+    DELETE: { reach: (own) => ({ body: { id: own("PushDevice") } }), elsewhere: QUIET },
+  },
+  "api/notifications/settings": { PATCH: { body: { bank: false } } },
+  "api/notifications/test": {
+    POST: {
+      reach: (own) => ({ body: { endpoint: own("PushDevice", "endpoint") } }),
+      owner: { status: 502, why: "a made-up browser can't be reached" },
+    },
+  },
   "api/plaid/accounts/[accountId]/track": {
     POST: changing("PlaidAccount", { tracked: false }, "accountId"),
   },
@@ -430,6 +448,10 @@ describe.skipIf(!databaseUrl)("one person's data, asked for by another", () => {
       ["api/habits/notes", "POST"],
       ["api/habits/notes/[id]", "PATCH"],
       ["api/habits/notes/[id]", "DELETE"],
+      ["api/notifications/devices", "POST"],
+      ["api/notifications/devices", "DELETE"],
+      ["api/notifications/settings", "PATCH"],
+      ["api/notifications/test", "POST"],
       ["api/settings/account", "DELETE"],
       ["api/settings/backup", "GET"],
       ["api/settings/sessions", "DELETE"],
@@ -449,7 +471,7 @@ describe.skipIf(!databaseUrl)("one person's data, asked for by another", () => {
         const earlier = await fingerprint(structure, hers.rows, tables);
         const test = CASES[route][method]!;
         const { status, text } = await send(route, method, test, hers.rows, his.signedIn);
-        if (test.reach) expect(status).toBe(404);
+        if (test.reach) expect(status).toBe(test.elsewhere?.status ?? 404);
         else expect(status, text.slice(0, 300)).toBeLessThan(300);
         expect(leaks(hers, text)).toEqual([]);
         expect(await fingerprint(structure, hers.rows, tables)).toEqual(earlier);

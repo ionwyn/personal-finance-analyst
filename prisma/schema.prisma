@@ -171,6 +171,10 @@ model User {
   habitEvents   HabitEvent[]
   decisionNotes DecisionNote[]
 
+  pushDevices          PushDevice[]
+  notificationSettings NotificationSettings?
+  sentNotifications    SentNotification[]
+
   @@index([tenantId])
 }
 
@@ -421,6 +425,50 @@ model PlaidItem {
   @@index([status])
   @@index([createdById])
   @@index([scheduledSyncAt])
+}
+
+// A browser where someone turned notifications on. The address and keys come from the browser,
+// and messages to it only work when they're signed with this app's PUSH_PRIVATE_KEY.
+model PushDevice {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// What someone wants to hear about. Per person, because partners share a workspace.
+model NotificationSettings {
+  userId       String  @id
+  security     Boolean @default(true)
+  bank         Boolean @default(true)
+  lowBalance   Boolean @default(true)
+  doubleCharge Boolean @default(true)
+  // Off means no shop, bank or amount is named, since anyone can read a locked screen.
+  showDetails  Boolean @default(false)
+  // Where they last opened the app, so that it stays quiet at night there.
+  timeZone     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// What someone has been told, so that they hear it once. See lib/notifications/check.ts.
+model SentNotification {
+  userId     String
+  key        String
+  // The last check that found it was still so. Coming back after a while makes it news again.
+  lastTrueAt DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, key])
+  @@index([lastTrueAt])
 }
 
 // A bank connection that is gone here, but that Plaid still has to end. Not tied to

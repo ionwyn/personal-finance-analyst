@@ -10,6 +10,14 @@
       "schedule": "30 9 * * *"
     },
     {
+      "path": "/api/jobs/notifications",
+      "schedule": "0 16 * * *"
+    },
+    {
+      "path": "/api/jobs/notifications",
+      "schedule": "0 0 * * *"
+    },
+    {
       "path": "/api/jobs/demo-seed",
       "schedule": "0 8 * * *"
     }

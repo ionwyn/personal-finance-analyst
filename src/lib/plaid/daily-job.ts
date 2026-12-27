@@ -6,6 +6,7 @@ import { pruneAuthRecords } from "@/lib/auth/events";
 import { getBaseUrl } from "@/lib/env";
 import { convertWaiting } from "@/lib/fx/cad";
 import { sendHeartbeat } from "@/lib/heartbeat";
+import { notifyEveryone, pruneSentNotifications } from "@/lib/notifications/check";
 import { logger, safeError } from "@/lib/logger";
 import { recordSyncJob, recordSyncRunStatuses } from "@/lib/metrics";
 import { syncBanks } from "@/lib/plaid/daily-sync";
@@ -43,6 +44,8 @@ async function cleanUp() {
     ["rate limit pruning failed", () => pruneRateLimits()],
     ["removed people's data is still here", deleteDeparted],
     ["plaid still has access to removed banks", endPlaidAccess],
+    ["old notifications are still remembered", () => pruneSentNotifications()],
+    ["nobody was told what the sync found", () => notifyEveryone()],
   ];
   if (isPlatformConfigured()) {
     steps.push(

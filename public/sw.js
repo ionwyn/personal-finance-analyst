@@ -108,3 +108,27 @@ self.addEventListener("fetch", (event) => {
     );
   }
 });
+
+// A message from the app's own server. Only this browser can decrypt it. Browsers expect
+// something to appear each time, so there are words for one that can't be read, too.
+self.addEventListener("push", (event) => {
+  let message = {};
+  try {
+    message = event.data.json();
+  } catch {}
+  event.waitUntil(
+    self.registration.showNotification(message.title ?? "WYN Financial", {
+      body: message.body ?? "Open the app to see what's new.",
+      tag: message.tag,
+      icon: "/icons/wyn-icon-192.png",
+      badge: "/icons/wyn-notification-badge.png",
+      data: { url: message.url },
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url ?? "/app", self.location.origin);
+  event.waitUntil(self.clients.openWindow(isSameOrigin(url) ? url.href : "/app"));
+});

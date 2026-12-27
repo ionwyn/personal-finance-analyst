@@ -8,6 +8,7 @@ import { SyncAllButton } from "@/components/actions/sync-all-button";
 import type { SecurityOverview } from "@/lib/auth/overview";
 import type { CalendarSettingsData } from "@/lib/calendar/get-calendar-settings";
 import type { SettingsData } from "@/lib/cycles/getSettings";
+import type { NotificationOverview } from "@/lib/notifications/devices";
 import type { SyncRunRow } from "@/lib/settings/getSyncRuns";
 
 import {
@@ -22,6 +23,7 @@ import { CategoriesSection } from "./categories-section";
 import { DataSection } from "./data-section";
 import { DisplaySection } from "./display-section";
 import { IncomeSourcesSection } from "./income-sources-section";
+import { NotificationsSection } from "./notifications-section";
 import { PayCycleSection } from "./pay-cycle-section";
 import { RecurringExpensesSection } from "./recurring-expenses-section";
 import { SavingsDestinationsSection } from "./savings-destinations-section";
@@ -57,6 +59,10 @@ const META: Record<SectionId, { title: string; sub: string }> = {
     title: "Display & Preferences",
     sub: "The theme, and the page the app opens on.",
   },
+  notifications: {
+    title: "Notifications",
+    sub: "Hear about the few things that can’t wait until you open the app.",
+  },
   "app-offline": {
     title: "App & Offline",
     sub: "Install the app, and keep offline copies that only your passkey opens.",
@@ -83,6 +89,7 @@ export function SettingsShell({
   syncRuns,
   connections,
   security,
+  notifications,
   offlineOwner,
   isDemo,
   mayClose,
@@ -92,6 +99,7 @@ export function SettingsShell({
   syncRuns: SyncRunRow[];
   connections: SettingsConnections;
   security: SecurityOverview;
+  notifications: NotificationOverview;
   /** Who offline copies on this device would belong to, and what their passkeys belong to. */
   offlineOwner: { userId: string; passkeyDomain: string };
   isDemo: boolean;
@@ -177,6 +185,9 @@ export function SettingsShell({
 
         {active === "calendar" ? <CalendarSettingsSection data={calendarSettings} /> : null}
         {active === "display" ? <DisplaySection settings={data.settings} /> : null}
+        {active === "notifications" ? (
+          <NotificationsSection userId={offlineOwner.userId} {...notifications} />
+        ) : null}
         {active === "app-offline" ? <AppOfflineSection owner={offlineOwner} /> : null}
         {active === "security" ? <SecuritySection {...security} /> : null}
         {active === "data" ? <DataSection mayClose={mayClose} isDemo={isDemo} /> : null}

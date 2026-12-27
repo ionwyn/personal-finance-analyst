@@ -13,14 +13,14 @@ Each bank and brokerage with its status, last sync and success rate over 14 days
 
 ## When something needs attention
 
-- **A bank asks you to sign in again:** use **Re-authenticate** on [Accounts](accounts).
+- **A bank asks you to sign in again:** use **Re-authenticate** on [Accounts](accounts). The app can [tell you](notifications) when this happens.
 - **A failed run:** try **Sync** again later. Banks have outages.
 - **Disconnected:** the bank was unlinked when your access was taken away. Link it again on [Accounts](accounts) and its history carries on.
 - **Skipped:** another sync for that connection ran within the last 15 minutes.
 
 ## Automatic syncing
 
-A scheduled job syncs banks and brokerages once a day. A connection that fails does not stop the others. When there are too many banks to sync in one go, the job carries on in parts. A bank it still does not reach goes first the next day. Plaid can also tell the app when new transactions are ready.
+A scheduled job syncs banks and brokerages once a day. A connection that fails does not stop the others. When there are too many banks to sync in one go, the job carries on in parts. A bank it still does not reach goes first the next day. Plaid can also tell the app when new transactions are ready, or when a bank needs you to sign in again.
 
 Whoever runs the app can have each scheduled job report to an outside monitor, which emails them when a job fails or does not run.
 

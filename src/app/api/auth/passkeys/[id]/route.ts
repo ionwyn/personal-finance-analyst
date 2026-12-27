@@ -4,6 +4,7 @@ import { z } from "zod";
 import { recordAuthEvent } from "@/lib/auth/events";
 import { removePasskey } from "@/lib/auth/passkeys";
 import { parseJson, requireFreshPasskey } from "@/lib/http";
+import { tellAboutSecurity } from "@/lib/notifications/security";
 import { validateRequestOrigin } from "@/lib/origin";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
@@ -51,5 +52,6 @@ export async function DELETE(request: Request, { params }: Context) {
     );
   }
   await recordAuthEvent("PASSKEY_REMOVED", { userId, headers: request.headers });
+  tellAboutSecurity(userId, "passkey-removed", request.headers);
   return NextResponse.json({ ok: true });
 }

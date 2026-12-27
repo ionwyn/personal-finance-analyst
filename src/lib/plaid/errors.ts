@@ -16,6 +16,20 @@ export function getPlaidErrorCode(error: unknown): string | undefined {
   return undefined;
 }
 
+/** What Plaid says when only the person can fix it, by signing in to their bank again. */
+const NEEDS_SIGN_IN = new Set([
+  "ACCESS_NOT_GRANTED",
+  "INSUFFICIENT_CREDENTIALS",
+  "INVALID_CREDENTIALS",
+  "INVALID_MFA",
+  "ITEM_LOCKED",
+  "ITEM_LOGIN_REQUIRED",
+  "PASSWORD_RESET_REQUIRED",
+  "USER_SETUP_REQUIRED",
+]);
+export const needsNewSignIn = (code: string | null | undefined) =>
+  Boolean(code) && NEEDS_SIGN_IN.has(code!);
+
 export function getPlaidRequestId(error: unknown): string | undefined {
   if (!error || typeof error !== "object") return undefined;
   const response = "response" in error ? error.response : undefined;

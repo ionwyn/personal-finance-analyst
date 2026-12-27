@@ -17,11 +17,12 @@ Settings are available in your own private workspace, not on the demo.
 | Budgets & Goals       | When budgets warn you                                                                           |
 | Calendar              | Which calendar sources show                                                                     |
 | Display & Preferences | Theme and default page                                                                          |
+| Notifications         | What the app may tell you about when it's closed, and on which devices                          |
 | App & Offline         | Installing the app and keeping offline copies that only your passkey opens                      |
 | Security              | Passkeys, recovery code, where you're signed in and recent activity                             |
 | Data & Account        | Export, signing out here or everywhere, usage tracking (off by default), and leaving for good   |
 
-Security, confirming it's you and offline copies are explained in [Signing in](signing-in).
+Security, confirming it's you and offline copies are explained in [Signing in](signing-in), and notifications in [their own guide](notifications).
 
 ## Deleting your account
 
