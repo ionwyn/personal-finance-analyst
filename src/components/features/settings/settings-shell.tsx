@@ -20,7 +20,6 @@ import { AppOfflineSection } from "./app-offline-section";
 import { CalendarSettingsSection } from "./calendar-settings-section";
 import { CategoriesSection } from "./categories-section";
 import { DataSection } from "./data-section";
-import type { AccountKind } from "./delete-account";
 import { DisplaySection } from "./display-section";
 import { IncomeSourcesSection } from "./income-sources-section";
 import { PayCycleSection } from "./pay-cycle-section";
@@ -85,8 +84,8 @@ export function SettingsShell({
   connections,
   security,
   offlineOwner,
-  accountKind,
   isDemo,
+  mayClose,
 }: {
   data: SettingsData;
   calendarSettings: CalendarSettingsData;
@@ -95,8 +94,9 @@ export function SettingsShell({
   security: SecurityOverview;
   /** Who offline copies on this device would belong to, and what their passkeys belong to. */
   offlineOwner: { userId: string; passkeyDomain: string };
-  accountKind: AccountKind;
   isDemo: boolean;
+  /** Whether this person may close the workspace. */
+  mayClose: boolean;
 }) {
   // The address decides, so links to another section work while this page is open.
   const requested = useSearchParams().get("s");
@@ -179,7 +179,7 @@ export function SettingsShell({
         {active === "display" ? <DisplaySection settings={data.settings} /> : null}
         {active === "app-offline" ? <AppOfflineSection owner={offlineOwner} /> : null}
         {active === "security" ? <SecuritySection {...security} /> : null}
-        {active === "data" ? <DataSection accountKind={accountKind} isDemo={isDemo} /> : null}
+        {active === "data" ? <DataSection mayClose={mayClose} isDemo={isDemo} /> : null}
       </section>
     </div>
   );

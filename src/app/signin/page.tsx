@@ -16,12 +16,17 @@ export const dynamic = "force-dynamic";
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string | string[]; locked?: string; deleted?: string }>;
+  searchParams: Promise<{
+    next?: string | string[];
+    locked?: string;
+    closed?: string;
+    deleted?: string;
+  }>;
 }) {
   // The public demo has no real data and no accounts: there is nothing to sign in to.
   if (getDeploymentMode() === "demo") redirect("/app");
 
-  const { next, locked, deleted } = await searchParams;
+  const { next, locked, closed, deleted } = await searchParams;
   const session = await getSession();
   if (session) {
     const code = await prisma.recoveryCode.findUnique({ where: { userId: session.user.id } });
@@ -32,14 +37,25 @@ export default async function SignInPage({
   if (problem) logger.error({ problem }, "sign-in is off until its settings are fixed");
 
   return (
-    <AuthPanel title={locked ? "Locked" : "Sign in to your finance workspace"}>
-      {deleted ? (
-        <p role="status">Your account and everything in it that was yours is deleted.</p>
-      ) : null}
+    <AuthPanel
+      title={
+        closed
+          ? "Workspace closed"
+          : deleted
+            ? "Account deleted"
+            : locked
+              ? "Locked"
+              : "Sign in to your finance workspace"
+      }
+    >
       <p>
-        {locked
-          ? "The app locks after an hour without activity, and a day after you sign in."
-          : "This app is private. Only people its owner has added can sign in."}
+        {closed
+          ? "Your data and your sign-in are deleted. You can remove this app's passkey from your device. To come back, ask the app's owner for a new setup link."
+          : deleted
+            ? "Your sign-in and everything that was only yours are deleted. The shared accounts stay with the owner. You can remove this app's passkey from your device."
+            : locked
+              ? "The app locks after an hour without activity, and a day after you sign in."
+              : "This app is private. Only people its owner has added can sign in."}
       </p>
       {problem ? (
         <p className="form-error" role="alert">

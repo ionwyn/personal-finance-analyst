@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import styles from "../legal.module.css";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — WYN Financial Ltd.",
+  title: "Privacy Policy — WYN Financial",
   description:
-    "How WYN Financial Ltd. collects, uses, stores, and protects your financial and account information.",
+    "How WYN Financial collects, uses, stores, and protects your financial and account information.",
 };
 
 export default function PrivacyPage() {
@@ -26,10 +26,10 @@ export default function PrivacyPage() {
 
       <section className={styles.section}>
         <p className={styles.lead}>
-          WYN Financial Ltd. (&ldquo;WYN Financial&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;)
-          operates a read-only personal finance dashboard that aggregates your bank, card, and
-          brokerage accounts onto a single screen. This policy explains what information we process,
-          why we process it, and the controls you have over it.
+          WYN Financial (&ldquo;we&rdquo;, &ldquo;us&rdquo;) operates a read-only personal finance
+          dashboard that aggregates your bank, card, and brokerage accounts onto a single screen.
+          This policy explains what information we process, why we process it, and the controls you
+          have over it.
         </p>
         <div className={styles.callout}>
           <strong>The short version.</strong> We display your own financial data back to you. We
@@ -191,23 +191,32 @@ export default function PrivacyPage() {
             maintain the account connections you authorise
           </li>
           <li>
-            <strong>OpenAI</strong> — only when you choose the cloud model for the assistant. OpenAI
-            then receives your question, the conversation so far, and the figures needed to answer,
-            which can include merchants, amounts, and balances. Email addresses, phone numbers, and
-            account numbers are removed first, and we ask OpenAI not to save the conversation. Its
-            own{" "}
-            <a href="https://openai.com/policies/" target="_blank" rel="noopener noreferrer">
-              policies
-            </a>{" "}
-            apply to what it receives. The local model sends nothing to OpenAI
-          </li>
-          <li>
-            <strong>Market data providers</strong> — the symbols of securities you hold, follow, or
-            look up, without anything that says who is asking
-          </li>
-          <li>
             <strong>Infrastructure providers</strong> — hosting and database services that operate
             the application on our behalf under confidentiality obligations
+          </li>
+          <li>
+            <strong>OpenAI</strong> — only if you choose the cloud model in the assistant. It
+            receives your question, the conversation so far, and the figures needed to answer, which
+            can include merchant names, amounts, and account names. We remove email addresses, phone
+            numbers, and long account numbers first, and ask OpenAI not to store the exchange. It
+            may still keep it for a limited time under{" "}
+            <a
+              href="https://openai.com/policies/privacy-policy/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              its own policy
+            </a>
+            . The local model sends nothing to anyone
+          </li>
+          <li>
+            <strong>Market data providers</strong> — Yahoo Finance, Finnhub, Financial Modeling
+            Prep, Twelve Data, Vala-Fi, and the U.S. Securities and Exchange Commission receive the
+            ticker symbols of securities you hold or look up, so that we can show prices, news, and
+            company information. They do not receive your name, your balances, or how much you hold.
+            The one exception is Vala-Fi portfolio monitoring, which you start yourself: it sends
+            your largest holdings and the share each one makes up. The Commission also receives the
+            app operator&rsquo;s email address, which it requires as a contact
           </li>
           <li>
             <strong>Usage analytics providers</strong> — only if you agreed to usage tracking, and
@@ -226,27 +235,37 @@ export default function PrivacyPage() {
           <span className={styles.idx}>07</span> Data retention
         </h2>
         <p>
-          We keep your financial data for as long as the account connection exists, so that past
-          trends and balances stay available to you. It is deleted in these cases:
+          We retain your financial data for as long as the corresponding account connection remains
+          active, so that historical trends and balance snapshots stay available to you.
         </p>
         <ul>
           <li>
-            <strong>You unlink an account.</strong> Its data is deleted straight away
+            <strong>When you unlink a bank or brokerage</strong>, its accounts, balances,
+            transactions, holdings, history, and encrypted tokens are deleted from our database
+            straight away. If a brokerage stopped listing an account before you unlinked it, that
+            account&rsquo;s history is deleted once no brokerage is linked
           </li>
           <li>
-            <strong>You delete your account</strong> under Settings &rarr; Data &amp; Account. Your
-            connections end and your data is deleted straight away. If you share a workspace with
-            the person who runs the app, the shared accounts and transactions stay with them
+            <strong>When you close your workspace</strong>, under Settings &rarr; Data &amp;
+            Account, we disconnect every institution and delete all of the workspace&rsquo;s data,
+            together with your passkeys, sign-in records, usage records, and habits
           </li>
           <li>
-            <strong>Your access is taken away.</strong> Your connections end straight away, and your
-            data is deleted 30 days later unless your access is given back
+            <strong>When you delete your account</strong>, in the same place, if you share the
+            owner&rsquo;s workspace, which only the owner can close. Your passkeys, sign-in records,
+            usage records, and habits are deleted, and the shared accounts and transactions stay
+            with the owner
+          </li>
+          <li>
+            <strong>If your access is removed</strong>, your bank connections end straight away, and
+            your data is deleted 30 days later unless your access is given back
           </li>
         </ul>
         <p>
-          We keep a record of who had access and when, which includes email addresses. Backups made
-          before a deletion can contain the deleted data until they are removed, and limited records
-          may be kept where the law requires it.
+          Some things outlast this. The record of who was given access, and when it ended, keeps
+          your email address. Backups made earlier still contain your data until they are deleted.
+          Data already sent to the providers listed above is kept under their own policies, and that
+          includes a portfolio registered with Vala-Fi.
         </p>
       </section>
 
@@ -255,10 +274,11 @@ export default function PrivacyPage() {
           <span className={styles.idx}>08</span> Your rights and choices
         </h2>
         <p>
-          You can disconnect a linked account, download your data, and delete your account yourself,
-          at any time, in the app. Subject to applicable law, you may also ask us to give you access
-          to your personal data, correct it, or delete it. Contact us using the details below and we
-          will respond within a reasonable timeframe.
+          Subject to applicable law, you may request to access, export, correct, or delete your
+          personal data, and you may disconnect any linked account at any time. You can export your
+          data, and close your workspace or delete your account, yourself under Settings &rarr; Data
+          &amp; Account. For anything else, contact us using the details below. We will respond
+          within a reasonable timeframe.
         </p>
       </section>
 

@@ -4,7 +4,7 @@ category: Your data
 order: 5
 summary: What is stored, what leaves the app and what it can never do.
 routes:
-covers: src/lib/security/, src/lib/experiments/, src/lib/telemetry/, src/components/telemetry/, src/app/api/telemetry/, src/proxy.ts, src/lib/auth/, src/lib/tenant.ts, src/lib/access/, src/lib/behaviour/, src/components/features/behaviour/, src/app/admin/, src/app/(legal)/
+covers: src/lib/security/, src/lib/experiments/, src/lib/telemetry/, src/components/telemetry/, src/app/api/telemetry/, src/proxy.ts, src/lib/auth/, src/lib/tenant.ts, src/lib/workspace/, src/lib/access/, src/lib/behaviour/, src/components/features/behaviour/, src/app/admin/, src/app/(legal)/
 ---
 
 ## What the app can't do
@@ -14,6 +14,30 @@ It can't move money, trade, change your accounts or see your bank password. Acce
 ## Where your data is kept
 
 In the app's own database. Bank access keys are encrypted before they're stored. The demo is a separate workspace with sample data.
+
+## What gets deleted
+
+- **Unlinking a bank** deletes its accounts, balances and transactions from the app.
+- **Unlinking a brokerage** deletes its accounts, holdings, activity and history, and the [performance](portfolio) figures worked out from them. If another brokerage is still linked, performance is worked out again from that one. History of an account that a brokerage had already stopped listing stays until no brokerage is linked.
+- **Closing your workspace** deletes all of it. See below.
+- **Deleting your account**, if you share the owner's workspace, deletes your part and leaves the shared data. See [Leaving](#leaving).
+- **Being removed from the team** disconnects your banks at once and deletes the rest [30 days later](#leaving).
+
+Backups made earlier still hold what was in them.
+
+### Closing your workspace
+
+Go to **Settings → Data & Account**, type `close`, press **Close workspace** and [confirm it's you](signing-in#confirming-its-you). [Export your data](#taking-your-data-with-you) first if you want a copy, because this can't be undone. The app then:
+
+1. Disconnects every bank and brokerage. If one doesn't confirm, your data is still deleted and the app tells you which one, so you can remove access in its own settings. The app also tries banks again every day until they confirm.
+2. Deletes everything in the workspace: accounts, transactions, holdings, budgets, goals and settings.
+3. Deletes your passkeys, recovery code, sign-in records, usage records and [habits](habits), and ends your access.
+
+You'd need a new [setup link](signing-in#the-first-time) to come back, and would start with an empty workspace.
+
+If people share the owner's workspace, only the owner can close it. It then goes for everyone, along with everyone's usage records, but the others keep their own sign-in and habits. They can [delete their own account](#leaving) instead.
+
+What stays: your email address in the list of who was given access, and anything outside services already received. That includes a portfolio you registered with Vala-Fi for [monitoring](supply-chain), which the app can't delete there.
 
 ## Who can see it
 
@@ -36,16 +60,16 @@ Adding someone doesn't send them anything. The Team page shows you a [setup link
 
 ## Leaving
 
-- **You delete your account** in [Settings](settings#deleting-your-account). Your banks are disconnected, and your transactions, budgets, notes, passkeys and usage history are deleted at once. If you share the owner's workspace, its accounts and transactions stay, because they're the owner's too.
+- **You have your own workspace, or you're the owner.** [Close it](#closing-your-workspace).
+- **You share the owner's workspace.** Under **Settings → Data & Account**, type `delete` and press **Delete my account**. Your passkeys, recovery code, sign-in records, usage records and [habits](habits) are deleted at once. The accounts and transactions stay, because they're the owner's too.
 - **You're removed from the Team page.** You're signed out and your banks are disconnected at once. Everything else is deleted 30 days later. If you're added back before then, you find your history as it was. Link your banks again, and they carry on from there without counting anything twice.
 
-The list of changes on the Team page keeps your email address and when you were added and left. Backups made earlier still contain your data until whoever runs the app deletes them. The owner's account can't be deleted in the app.
-
-If the bank service can't be reached when a bank is disconnected, the app tries again every day until it confirms. Nothing is collected in the meantime.
+The list of changes on the Team page keeps your email address and when you were added and left.
+If the bank service can't be reached when a bank is unlinked or disconnected, the app tries again every day until it confirms. Nothing is collected in the meantime.
 
 ## What leaves it
 
-The services listed in [Where data comes from](data-sources) receive what they need to answer. The assistant sends nothing out unless you choose the cloud model.
+The services listed in [Where data comes from](data-sources) receive what they need to answer. The assistant sends nothing out unless you choose the [cloud model](assistant#where-your-data-goes).
 
 ## Usage tracking
 

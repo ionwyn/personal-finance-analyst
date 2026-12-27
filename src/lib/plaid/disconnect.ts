@@ -45,20 +45,29 @@ export async function disconnectBanks(db: Prisma.TransactionClient, tenantId: st
   });
 }
 
+/**
+ * Tells Plaid to stop reading this bank. Says whether that worked. It never throws, because
+ * an outage at Plaid mustn't keep someone from deleting their data.
+ */
+export async function revokePlaidItem(item: { id: string; accessTokenEncrypted: string }) {
+  try {
+    await removePlaidItem(decryptToken(item.accessTokenEncrypted));
+    return true;
+  } catch (error) {
+    if (ALREADY_ENDED.has(getPlaidErrorCode(error) ?? "")) return true;
+    logger.warn({ id: item.id, error: safeError(error) }, "plaid still has access to a bank");
+    return false;
+  }
+}
+
 /** Asks Plaid to end every connection still waiting. Whatever fails waits for the daily job. */
 export async function endPlaidAccess() {
   const waiting = await prisma.plaidRevocation.findMany({ orderBy: { createdAt: "asc" } });
   await Promise.all(
-    waiting.map(async ({ id, accessTokenEncrypted }) => {
-      try {
-        await removePlaidItem(decryptToken(accessTokenEncrypted));
-      } catch (error) {
-        if (!ALREADY_ENDED.has(getPlaidErrorCode(error) ?? "")) {
-          logger.warn({ id, error: safeError(error) }, "plaid still has access to a removed bank");
-          return;
-        }
+    waiting.map(async (item) => {
+      if (await revokePlaidItem(item)) {
+        await prisma.plaidRevocation.deleteMany({ where: { id: item.id } });
       }
-      await prisma.plaidRevocation.deleteMany({ where: { id } });
     })
   );
 }

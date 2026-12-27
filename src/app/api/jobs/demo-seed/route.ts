@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { isCronAuthorized } from "@/lib/cron";
 import { getDeploymentMode } from "@/lib/env";
+import { sendHeartbeat } from "@/lib/heartbeat";
 import { logger, safeError, withRequestLogging } from "@/lib/logger";
 import { rateLimitRequest } from "@/lib/rate-limit";
 import { seedMockupDemo } from "@/lib/seed/mockup";
@@ -35,9 +36,11 @@ export async function POST(request: Request) {
       await seedMockupDemo();
     } catch (error) {
       logger.error({ error: safeError(error) }, "demo seed failed");
+      await sendHeartbeat(process.env.DEMO_SEED_HEARTBEAT_URL, false);
       return NextResponse.json({ ok: false }, { status: 500 });
     }
 
+    await sendHeartbeat(process.env.DEMO_SEED_HEARTBEAT_URL, true);
     return NextResponse.json({ ok: true });
   });
 }

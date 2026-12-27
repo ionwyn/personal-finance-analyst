@@ -22,7 +22,7 @@ const fontCond = IBM_Plex_Sans_Condensed({
 });
 
 export const metadata: Metadata = {
-  title: "WYN Financial Ltd. — Read-only finance terminal",
+  title: "WYN Financial — Read-only finance terminal",
   description: "See every bank, card, and brokerage account in one read-only dashboard.",
 };
 

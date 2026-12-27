@@ -3,9 +3,8 @@ import type { Metadata } from "next";
 import styles from "../legal.module.css";
 
 export const metadata: Metadata = {
-  title: "Terms of Service — WYN Financial Ltd.",
-  description:
-    "The terms governing your use of the WYN Financial Ltd. read-only finance dashboard.",
+  title: "Terms of Service — WYN Financial",
+  description: "The terms governing your use of the WYN Financial read-only finance dashboard.",
 };
 
 export default function TermsPage() {
@@ -27,7 +26,7 @@ export default function TermsPage() {
       <section className={styles.section}>
         <p className={styles.lead}>
           These Terms of Service (&ldquo;Terms&rdquo;) govern your access to and use of the WYN
-          Financial Ltd. dashboard and related services (the &ldquo;Service&rdquo;). By accessing or
+          Financial dashboard and related services (the &ldquo;Service&rdquo;). By accessing or
           using the Service, you agree to be bound by these Terms. If you do not agree, do not use
           the Service.
         </p>
@@ -143,10 +142,11 @@ export default function TermsPage() {
           <span className={styles.idx}>08</span> Third-party services
         </h2>
         <p>
-          The Service depends on third parties, including Plaid, SnapTrade, hosting providers, and
-          OpenAI if you choose the cloud model for the assistant. We are not responsible for the
-          acts, omissions, availability, or content of third-party services, and your dealings with
-          them are solely between you and that third party.
+          The Service depends on third parties, including Plaid, SnapTrade, market data providers,
+          hosting providers, and, if you choose the assistant&rsquo;s cloud model, OpenAI. Our{" "}
+          <a href="/privacy">Privacy Policy</a> lists what each of them receives. We are not
+          responsible for the acts, omissions, availability, or content of third-party services, and
+          your dealings with them are solely between you and that third party.
         </p>
       </section>
 
@@ -185,12 +185,14 @@ export default function TermsPage() {
           <span className={styles.idx}>11</span> Termination
         </h2>
         <p>
-          You may stop using the Service, disconnect your accounts, or delete your account in
-          Settings at any time. We may suspend or terminate access if you breach these Terms, if
-          required for security or legal reasons, or if we discontinue the Service. The{" "}
-          <a href="/privacy">Privacy Policy</a> says what then happens to your data. On termination,
-          the provisions that by their nature should survive — including disclaimers and limitations
-          of liability — will continue to apply.
+          You may stop using the Service and disconnect your accounts at any time. You may also
+          close your workspace under Settings &rarr; Data &amp; Account, which permanently deletes
+          its data and ends your access. If you share the owner&rsquo;s workspace, only the owner
+          can close it, but you can delete your own account there. We may suspend or terminate
+          access if you breach these Terms, if required for security or legal reasons, or if we
+          discontinue the Service. The <a href="/privacy">Privacy Policy</a> says what then happens
+          to your data. On termination, the provisions that by their nature should survive —
+          including disclaimers and limitations of liability — will continue to apply.
         </p>
       </section>
 

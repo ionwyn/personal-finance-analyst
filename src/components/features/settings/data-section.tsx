@@ -10,7 +10,7 @@ import { requestApi } from "@/lib/client-api";
 import { clearOfflineSnapshots } from "@/lib/pwa/offline-snapshots";
 import { track } from "@/lib/telemetry/client";
 
-import { DeleteAccount, type AccountKind } from "./delete-account";
+import { LeaveSection } from "./leave-section";
 import { ErrorLine } from "./settings-form";
 import styles from "./settings.module.scss";
 import { UsageAnalyticsPanel } from "./usage-analytics-panel";
@@ -69,10 +69,11 @@ const DATASETS = [
 ] as const;
 
 export function DataSection({
-  accountKind,
+  mayClose,
   isDemo,
 }: {
-  accountKind: AccountKind;
+  /** False for people who share the owner's workspace. */
+  mayClose: boolean;
   isDemo: boolean;
 }) {
   const [period, setPeriod] = useState<Period>("ytd");
@@ -192,7 +193,7 @@ export function DataSection({
         <UsageAnalyticsPanel />
       </div>
 
-      <DeleteAccount kind={accountKind} />
+      <LeaveSection mayClose={mayClose} isDemo={isDemo} />
     </div>
   );
 }

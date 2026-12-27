@@ -11,7 +11,7 @@ import { getDashboardData } from "@/lib/analytics";
 import { getSettingsData } from "@/lib/cycles/getSettings";
 import { getSession } from "@/lib/session";
 import { getSyncRuns } from "@/lib/settings/getSyncRuns";
-import { getUserTenant, PERSONAL_TENANT_SLUG } from "@/lib/tenant";
+import { getUserTenant, mayCloseWorkspace } from "@/lib/tenant";
 import { inVisitorZone } from "@/lib/visitor-zone";
 
 export const dynamic = "force-dynamic";
@@ -68,14 +68,8 @@ export default async function SettingsPage() {
           userId: session.user.id,
           passkeyDomain: getAuthSettings().passkeyDomain,
         }}
-        accountKind={
-          session.user.role === "OWNER"
-            ? "owner"
-            : tenant.slug === PERSONAL_TENANT_SLUG
-              ? "shared"
-              : "own"
-        }
         isDemo={false}
+        mayClose={mayCloseWorkspace(session.user.role, tenant)}
       />
     </>
   );

@@ -2,6 +2,7 @@ import { cache } from "react";
 import { TenantKind } from "@prisma/client";
 
 import { isHouseholdEmail } from "@/lib/access/access";
+import type { AccessRole } from "@/lib/access/permissions";
 import { getDeploymentMode } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 import type { AppSession } from "@/lib/session";
@@ -18,6 +19,14 @@ export function ownsBrokerageLogin(tenant: { slug: string }) {
   return tenant.slug === PERSONAL_TENANT_SLUG;
 }
 
+/** People who share the owner's workspace can use it, but deleting it is up to the owner. */
+export function mayCloseWorkspace(role: AccessRole, tenant: { slug: string }) {
+  return tenant.slug !== PERSONAL_TENANT_SLUG || role === "OWNER";
+}
+
+/** The workspace of someone who doesn't share the owner's. */
+export const ownWorkspaceSlug = (userId: string) => `user-${userId}`;
+
 export async function getOrCreateDemoTenant() {
   return prisma.tenant.upsert({
     where: { slug: DEMO_TENANT_SLUG },
@@ -29,9 +38,6 @@ export async function getOrCreateDemoTenant() {
     },
   });
 }
-
-/** The workspace that belongs to this person alone. */
-export const ownWorkspaceSlug = (userId: string) => `user-${userId}`;
 
 /** Only one workspace holds the owner's finances; everyone else gets their own. */
 function workspaceFor(user: { id: string; email: string | null }) {

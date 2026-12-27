@@ -3,9 +3,8 @@ import type { Metadata } from "next";
 import styles from "../legal.module.css";
 
 export const metadata: Metadata = {
-  title: "Contact — WYN Financial Ltd.",
-  description:
-    "How to reach WYN Financial Ltd. for support, privacy, security, and legal inquiries.",
+  title: "Contact — WYN Financial",
+  description: "How to reach WYN Financial for support, privacy, security, and legal inquiries.",
 };
 
 const EMAIL = "sean.ionwyn@gmail.com";
@@ -18,14 +17,14 @@ export default function ContactPage() {
         <h1>Contact</h1>
         <div className={styles.meta}>
           <span>
-            Last updated <strong>16 May 2026</strong>
+            Last updated <strong>26 December 2026</strong>
           </span>
         </div>
       </header>
 
       <section className={styles.section}>
         <p className={styles.lead}>
-          We are happy to help with any question about WYN Financial Ltd. — whether it concerns your
+          We are happy to help with any question about WYN Financial — whether it concerns your
           account, your data, a security matter, or our legal terms. All inquiries are handled
           directly at the address below.
         </p>

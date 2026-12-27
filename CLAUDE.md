@@ -206,7 +206,8 @@ Positive = expense/debit. Negative = income/credit deposit. This is the Plaid co
 - `PASSKEY_DOMAIN` must never change by accident: every passkey stops working. `APP_URL` may change
 - Workspaces: `ADMIN_EMAILS` people share the `personal` tenant; people with an `AccessGrant` get their own.
   `getUserTenant()` works the tenant out from the email on every request, so don't write `User.tenantId` elsewhere
-- Leaving: `lib/access/leaving.ts` deletes a person and the workspace that's theirs alone, never the shared one. Anything new
+- Leaving: `lib/workspace/close.ts` closes a workspace. `lib/access/leaving.ts` deletes someone who shares the owner's, or whose
+  access ended 30 days ago, and the workspace that's theirs alone, never the shared one. Anything new
   that is stored per person or tenant needs a cascade to `User` or `Tenant`, or a line there
 - Roles: `lib/access/permissions.ts`. Every page under `/admin` calls `requirePagePermission()` and every
   route under `/api/admin` calls `requirePermission()`; the layout alone isn't enough

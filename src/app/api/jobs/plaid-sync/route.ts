@@ -5,6 +5,7 @@ import { deleteDeparted } from "@/lib/access/leaving";
 import { pruneAuthRecords } from "@/lib/auth/events";
 import { isCronAuthorized } from "@/lib/cron";
 import { getDeploymentMode } from "@/lib/env";
+import { sendHeartbeat } from "@/lib/heartbeat";
 import { logger, safeError, withRequestLogging } from "@/lib/logger";
 import { recordSyncJob, recordSyncRunStatuses } from "@/lib/metrics";
 import { endPlaidAccess } from "@/lib/plaid/disconnect";
@@ -74,6 +75,8 @@ export async function POST(request: Request) {
           );
         }
 
+        await sendHeartbeat(process.env.PLAID_SYNC_HEARTBEAT_URL, result === "success");
+
         return NextResponse.json({
           ok: true,
           runs: runs.length,
@@ -85,6 +88,7 @@ export async function POST(request: Request) {
           result: "error",
           source: SyncSource.SCHEDULED,
         });
+        await sendHeartbeat(process.env.PLAID_SYNC_HEARTBEAT_URL, false);
         throw error;
       }
     }

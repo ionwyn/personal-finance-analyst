@@ -509,37 +509,57 @@ async function syncAllPlaidItemsForTenant(tenantId: string, source: SyncSource) 
 
   const results = [];
   for (const item of items) {
-    let syncRun;
+    // One broken bank link must not stop the ones after it.
     try {
-      syncRun = await syncPlaidItem(item.id, source);
+      results.push(await syncOneScheduledItem(item, source));
     } catch (error) {
-      // Its owner may have deleted it a moment ago. That mustn't stop everyone else's syncs.
-      if (await prisma.plaidItem.count({ where: { id: item.id } })) throw error;
-      logger.info({ itemId: item.id }, "bank was removed while it synced");
-      continue;
+      // Its owner may have deleted it a moment ago, which isn't a failure.
+      if (!(await prisma.plaidItem.count({ where: { id: item.id } }))) {
+        logger.info({ itemId: item.id }, "bank was removed while it synced");
+        continue;
+      }
+      logger.error({ itemId: item.id, error: safeError(error) }, "plaid item skipped after error");
+      results.push({
+        id: null,
+        source,
+        itemId: item.id,
+        status: SyncRunStatus.ERROR,
+        addedCount: 0,
+        modifiedCount: 0,
+        removedCount: 0,
+        errorCode: getPlaidErrorCode(error) ?? null,
+        errorMessage: errorMessage(error),
+      });
     }
-    if (
-      shouldRefreshBalance({
-        tenantKind: item.tenant.kind,
-        lastBalanceRefreshAt: item.lastBalanceRefreshAt,
-      })
-    ) {
-      await refreshBalancesForItem(item.id);
-    }
-    // Recurring streams: cost-gated to ~once/day per item (and behind a kill-switch).
-    // Non-fatal — fetchAndStoreRecurring never throws.
-    if (
-      isPlaidRecurringEnabled() &&
-      shouldFetchRecurring({
-        tenantKind: item.tenant.kind,
-        lastRecurringFetchAt: item.lastRecurringFetchAt,
-      })
-    ) {
-      await fetchAndStoreRecurring(item.id);
-    }
-    results.push(syncRun);
   }
   return results;
+}
+
+async function syncOneScheduledItem(item: PlaidItemWithTenant, source: SyncSource) {
+  const syncRun = await syncPlaidItem(item.id, source);
+  // A failed sync has already recorded why; asking for balances would fail the same way.
+  if (syncRun.status === SyncRunStatus.ERROR) return syncRun;
+
+  if (
+    shouldRefreshBalance({
+      tenantKind: item.tenant.kind,
+      lastBalanceRefreshAt: item.lastBalanceRefreshAt,
+    })
+  ) {
+    await refreshBalancesForItem(item.id);
+  }
+  // Recurring streams: cost-gated to ~once/day per item (and behind a kill-switch).
+  // Non-fatal — fetchAndStoreRecurring never throws.
+  if (
+    isPlaidRecurringEnabled() &&
+    shouldFetchRecurring({
+      tenantKind: item.tenant.kind,
+      lastRecurringFetchAt: item.lastRecurringFetchAt,
+    })
+  ) {
+    await fetchAndStoreRecurring(item.id);
+  }
+  return syncRun;
 }
 
 export async function syncAllPlaidItems(source: SyncSource = SyncSource.SCHEDULED) {
