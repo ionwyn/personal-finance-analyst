@@ -16,15 +16,8 @@ import {
 import type { PositionMarketData, ReturnPeriod } from "@/lib/market-data";
 import type { PositionDetail } from "@/lib/investments/types";
 
-import {
-  AiInsightsDeferred,
-  DecisionDeferred,
-  FundamentalsDeferred,
-  NewsDeferred,
-  PriceChartDeferred,
-  ReturnPeriodsDeferred,
-  TechnicalsDeferred,
-} from "./position-deferred";
+import { NoData } from "./no-data";
+import { AiInsightsDeferred, DecisionDeferred } from "./position-deferred";
 
 // A trade marker on the price chart (derived from synced activity).
 export type ChartTrade = {
@@ -91,7 +84,9 @@ export function PriceChart({
   const [showCost, setShowCost] = useState(true);
   const [showSma, setShowSma] = useState(false);
 
-  if (!md || md.series.length === 0) return <PriceChartDeferred hasCost={avgNative != null} />;
+  if (!md || md.series.length === 0) {
+    return <NoData>There&rsquo;s no price history for this one right now.</NoData>;
+  }
 
   const ranges = ["1M", "3M", "6M", "1Y", "All"];
   const cutDays = RANGE_DAYS[range] ?? 182;
@@ -284,7 +279,11 @@ export function ReturnPeriods({
   mvCad: number;
   periods: ReturnPeriod[] | null;
 }) {
-  if (!periods || periods.every((pd) => pd.returnPct == null)) return <ReturnPeriodsDeferred />;
+  if (!periods || periods.every((pd) => pd.returnPct == null)) {
+    return (
+      <NoData>Returns by period need a price history, and this one has none right now.</NoData>
+    );
+  }
 
   return (
     <div className="pos-perf-periods">
@@ -329,7 +328,13 @@ export function FundamentalsLive({
   md: PositionMarketData | null;
   isFund: boolean;
 }) {
-  if (!md?.fundamentals) return <FundamentalsDeferred isFund={isFund} />;
+  if (!md?.fundamentals) {
+    return (
+      <NoData title={isFund ? "Fund profile" : "Fundamentals"}>
+        There are no figures for this one right now. Canadian listings and funds often have fewer.
+      </NoData>
+    );
+  }
   const f = md.fundamentals;
   const q = md.quote;
 
@@ -403,7 +408,9 @@ export function TechnicalsPanel({ md }: { md: PositionMarketData | null }) {
   const q = md?.quote;
 
   if (!t || (t.sma50 == null && t.sma200 == null && t.rsi14 == null)) {
-    return <TechnicalsDeferred />;
+    return (
+      <NoData title="Technicals">There isn&rsquo;t enough price history to work these out.</NoData>
+    );
   }
 
   const rangePos =
@@ -539,7 +546,13 @@ export function NewsList({
 }) {
   const news = md?.news ?? [];
   const events = md?.events ?? null;
-  if (news.length === 0 && !events) return <NewsDeferred symbol={symbol} name={name} />;
+  if (news.length === 0 && !events) {
+    return (
+      <NoData title="News &amp; events">
+        No recent headlines or coming dates for {name ?? symbol}.
+      </NoData>
+    );
+  }
 
   return (
     <div className="panel">

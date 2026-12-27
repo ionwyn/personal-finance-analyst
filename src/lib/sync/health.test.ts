@@ -47,16 +47,22 @@ describe("classifyConnection", () => {
     ).toBe("error");
   });
 
-  it("marks disabled connections", () => {
-    expect(
-      classifyConnection({
-        status: "IDLE",
-        disabled: true,
-        lastSyncAt: null,
-        stats: healthyStats,
-        now,
-      }).level
-    ).toBe("disabled");
+  it("asks for attention when someone has to sign in again, now or soon", () => {
+    const recent = { lastSyncAt: hoursAgo(1), stats: healthyStats, now };
+    const signedOut = [
+      classifyConnection({ status: "IDLE", disabled: true, ...recent }),
+      classifyConnection({ status: "DISABLED", ...recent }),
+      classifyConnection({ status: "DISCONNECTED", ...recent }),
+    ];
+    for (const { level, reason } of signedOut) {
+      expect(level).toBe("error");
+      expect(reason).toContain("your history stays");
+    }
+    const soon = new Date("2026-11-06T12:00:00Z");
+    expect(classifyConnection({ status: "IDLE", disconnectsAt: soon, ...recent })).toEqual({
+      level: "error",
+      reason: "Stops updating around Nov 6 unless you sign in again",
+    });
   });
 
   it("is stale when never synced or past the threshold", () => {

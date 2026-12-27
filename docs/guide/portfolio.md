@@ -19,7 +19,9 @@ Select a holding to open its [position page](position-pages).
 
 ## How returns are worked out
 
-The main figure is **time-weighted**: it removes the effect of adding or taking out money, so it can be compared with an index. The **money-weighted** figure reflects when you actually put money in. Both need enough history, and show a dash until they have it.
+Gains and losses in the Overview and Holdings are on what you still hold. A [position page](position-pages) also counts the shares you've sold of something you still own.
+
+The main figure under Performance is **time-weighted**: it removes the effect of adding or taking out money, so it can be compared with an index. The **money-weighted** figure reflects when you actually put money in. Both need enough history, and show a dash until they have it.
 
 ## Where the data comes from
 

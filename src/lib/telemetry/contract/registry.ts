@@ -7,9 +7,12 @@
 // registry.test.ts keeps this file and the interface in step.
 
 export const FEATURES = {
+  "account.choose": "Choose a bank's accounts",
   "account.link": "Connect a bank",
+  "account.reconnect": "Sign in to a bank again",
   "account.sync": "Sync a bank",
   "brokerage.link": "Connect a brokerage",
+  "brokerage.reconnect": "Reconnect a brokerage",
   "brokerage.sync": "Sync a brokerage",
   "budget.add": "Add a category cap",
   "budget.remove": "Remove a category cap",

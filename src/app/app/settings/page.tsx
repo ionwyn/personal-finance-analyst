@@ -31,29 +31,23 @@ export default async function SettingsPage() {
     inVisitorZone(() => getSecurityOverview(session)),
   ]);
 
-  const investAccounts = dashboard.investments.accounts;
-  const connectionIds = [...new Set(investAccounts.map((a) => a.connectionId))];
-  const hasSnaptrade = dashboard.investments.summary.connectionCount > 0;
-
   const connections: SettingsConnections = {
     items: dashboard.institutions.map((i) => ({
       id: i.id,
       name: i.institutionName,
       status: i.status,
       lastSyncAt: i.lastSyncAt,
-      errorCode: i.errorCode,
       accountCount: i.accounts.length,
+      disconnectsAt: i.disconnectsAt,
+      hasNewAccounts: i.hasNewAccounts,
     })),
-    snaptrade: hasSnaptrade
-      ? {
-          institution: dashboard.investments.summary.institution,
-          status: dashboard.investments.summary.status,
-          lastSync: dashboard.investments.summary.lastSync,
-          accountCount: investAccounts.length,
-          connectionId: connectionIds.length === 1 ? connectionIds[0] : null,
-        }
-      : null,
-    hasSnaptrade,
+    brokerages: dashboard.investments.connections.map((c) => ({
+      id: c.id,
+      name: c.institution,
+      status: c.status,
+      lastSyncAt: c.lastSyncAt,
+      accountCount: c.accountCount,
+    })),
   };
 
   return (

@@ -36,6 +36,8 @@ function basePlaidItemFields(item: PlaidItemWithAccounts): PlaidItemSummary {
     lastBalanceRefreshAt: item.lastBalanceRefreshAt?.toISOString() ?? null,
     errorCode: item.errorCode,
     errorMessage: item.errorMessage,
+    disconnectsAt: item.disconnectsAt?.toISOString() ?? null,
+    hasNewAccounts: item.newAccountsAt != null,
   };
 }
 

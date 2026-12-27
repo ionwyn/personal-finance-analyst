@@ -1,4 +1,5 @@
 import type { ReturnPeriod } from "@/lib/market-data";
+import { plural } from "@/lib/format";
 import type { PositionDetail } from "@/lib/investments/types";
 
 import { money, pct, signMoney } from "../format";
@@ -17,15 +18,21 @@ export function Performance({ p, periods }: { p: PositionDetail; periods: Return
     {
       lbl: "Realized P&L",
       v: perf.realizedCad,
-      sub: "no sales matched",
-      note: "lot matching not yet modelled",
-      tone: "neutral",
+      sub: perf.saleCount === 0 ? "nothing sold" : `from ${plural(perf.saleCount, "sale")}`,
+      note:
+        perf.realizedCad == null
+          ? "history doesn’t show what these shares cost"
+          : perf.saleCount === 0
+            ? "no sales in your synced history"
+            : "against average cost",
+      tone: !perf.realizedCad ? "neutral" : perf.realizedCad > 0 ? "pos" : "neg",
     },
     {
       lbl: "Dividends",
       v: perf.dividendsCad,
       sub: perf.dividendsCad > 0 ? "received · CAD" : "none recorded",
-      note: perf.dividendCount > 0 ? `${perf.dividendCount} payments` : "no distributions synced",
+      note:
+        perf.dividendCount > 0 ? plural(perf.dividendCount, "payment") : "no distributions synced",
       tone: "neutral",
     },
     {
@@ -38,8 +45,11 @@ export function Performance({ p, periods }: { p: PositionDetail; periods: Return
     {
       lbl: "Total return",
       v: perf.totalReturnCad,
-      sub: perf.totalReturnPct == null ? "open + dividends" : pct(perf.totalReturnPct) + " all-in",
-      note: "open + dividends − fees",
+      sub: perf.totalReturnPct == null ? "cost basis n/a" : pct(perf.totalReturnPct) + " all-in",
+      note:
+        perf.realizedCad == null
+          ? "open + dividends − fees, sold shares not included"
+          : "open + realized + dividends − fees",
       tone: (perf.totalReturnCad ?? 0) >= 0 ? "pos" : "neg",
       strong: true,
     },

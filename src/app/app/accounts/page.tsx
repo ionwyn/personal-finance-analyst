@@ -4,9 +4,9 @@ import { AccountRowMenu } from "@/components/actions/account-row-menu";
 import { ItemActions } from "@/components/actions/item-actions";
 import { PlaidLinkButton } from "@/components/actions/plaid-link-button";
 import {
+  BrokerageReturn,
   SnapTradeConnectionActions,
   SnapTradeLinkButton,
-  SnapTradeSyncButton,
 } from "@/components/actions/snaptrade-actions";
 import { SyncAllButton } from "@/components/actions/sync-all-button";
 import { InstitutionLogo } from "@/components/shared/institution-logo";
@@ -14,7 +14,13 @@ import { OriginalAmount } from "@/components/shared/original-amount";
 import { PageHeader, StatusPill } from "@/components/ui";
 import { getDashboardData } from "@/lib/analytics";
 import { institutionKeyMatches, normalizeInstitutionName } from "@/lib/analytics/duplicates";
-import { formatMoney, formatRelativeTime, formatYearMonth, plural } from "@/lib/format";
+import {
+  formatMoney,
+  formatMonthDay,
+  formatRelativeTime,
+  formatYearMonth,
+  plural,
+} from "@/lib/format";
 import { getSessionTenant } from "@/lib/session";
 import { ownsBrokerageLogin } from "@/lib/tenant";
 import { inVisitorZone } from "@/lib/visitor-zone";
@@ -45,7 +51,7 @@ export default async function AccountsPage() {
     .pop();
 
   const needAttention = institutions.filter(
-    (i) => i.status === "ERROR" || i.status === "DISCONNECTED"
+    (i) => i.status === "ERROR" || i.status === "DISCONNECTED" || i.disconnectsAt
   ).length;
 
   const subLine = [
@@ -165,10 +171,7 @@ function InvestmentsSection({
   canLink: boolean;
   duplicateInstitutionKeys: Set<string>;
 }) {
-  const { summary, accounts } = data;
-  const plPos = summary.plCAD >= 0;
-  const connectionIds = [...new Set(accounts.map((account) => account.connectionId))];
-  const singleConnectionId = connectionIds.length === 1 ? connectionIds[0] : null;
+  const { summary, accounts, connections } = data;
 
   return (
     <>
@@ -181,134 +184,18 @@ function InvestmentsSection({
         </span>
       </div>
 
-      {accounts.length > 0 ? (
-        <div className={styles.instCard}>
-          <div className={styles.instHead}>
-            <InstitutionLogo
-              name={summary.institution}
-              logo={summary.institutionLogo}
-              bg={summary.institutionLogoBg}
-              className={styles.instLogo}
-            />
-            <div className={styles.instMeta}>
-              <div className={styles.instName}>
-                {summary.institution}
-                <span className="status brokerage">
-                  <i className="pulse" />
-                  BROKERAGE
-                </span>
-                <StatusPill status={summary.status} />
-              </div>
-              <div className={styles.instSub}>
-                <span>
-                  {accounts.length} {accounts.length === 1 ? "account" : "accounts"} ·{" "}
-                  {summary.positionCount} positions
-                </span>
-                <span className={styles.instSubSep}>·</span>
-                <span>
-                  Last sync {summary.lastSync ? formatRelativeTime(summary.lastSync) : "never"}
-                </span>
-                <span className={styles.instSubSep}>·</span>
-                <span style={{ color: "var(--invest)" }}>
-                  P&amp;L {plPos ? "+" : "−"}
-                  {formatMoney(Math.abs(summary.plCAD))} ({plPos ? "+" : "−"}
-                  {Math.abs(summary.plPct).toFixed(2)}%)
-                </span>
-                {summary.errorCode || summary.errorMessage ? (
-                  <>
-                    <span className={styles.instSubSep}>·</span>
-                    <span style={{ color: "var(--neg)" }}>
-                      {summary.errorCode ?? "ERROR"}
-                      {summary.failingConnectionCount > 1
-                        ? ` (${summary.failingConnectionCount} connections)`
-                        : ""}
-                    </span>
-                  </>
-                ) : null}
-              </div>
-              {summary.errorMessage ? (
-                <div className={styles.instSub} style={{ color: "var(--neg)", marginTop: 4 }}>
-                  {summary.errorMessage}
-                </div>
-              ) : null}
-            </div>
-            <div className={styles.instBalance}>
-              <div className={styles.instBalanceV}>{formatMoney(summary.portfolioCAD)}</div>
-              <div className={styles.instBalanceL}>Portfolio</div>
-            </div>
-            {!isDemo && (
-              <div className={styles.instActions}>
-                {singleConnectionId ? (
-                  <SnapTradeConnectionActions connectionId={singleConnectionId} />
-                ) : (
-                  <SnapTradeSyncButton compact />
-                )}
-              </div>
-            )}
-          </div>
+      {canLink && <BrokerageReturn className={styles.notice} />}
 
-          <div className={styles.acctList}>
-            {accounts.map((a) => {
-              const warnDuplicate =
-                a.tracked && institutionKeyMatches(a.institution, duplicateInstitutionKeys);
-              return (
-                <div
-                  className={styles.acctRow}
-                  key={a.id}
-                  style={a.tracked ? undefined : { opacity: 0.8 }}
-                >
-                  <div
-                    className={styles.acctIcon}
-                    style={{ width: 28, height: 28, color: "var(--invest)" }}
-                  >
-                    <TrendingUp size={14} />
-                  </div>
-                  <div>
-                    <div>
-                      <span className={styles.acctName}>{a.name}</span>
-                      <span className={styles.acctMask}>··{a.registration}</span>
-                      {!a.tracked ? (
-                        <span
-                          style={{
-                            marginLeft: 8,
-                            fontSize: 12,
-                            letterSpacing: 0.5,
-                            padding: "1px 6px",
-                            borderRadius: 4,
-                            border: "1px solid var(--border)",
-                            color: "var(--text-2)",
-                          }}
-                        >
-                          NOT COUNTED
-                        </span>
-                      ) : null}
-                    </div>
-                    <div className={styles.acctType}>
-                      {a.registration} · {a.currency}
-                      {a.openedAt ? ` · OPENED ${formatYearMonth(a.openedAt)}` : ""}
-                    </div>
-                    {warnDuplicate ? (
-                      <div
-                        style={{ marginTop: 3, fontSize: 12, color: "var(--neg)", maxWidth: 470 }}
-                      >
-                        ⚠ Possibly also linked via Plaid — counting both double-counts this balance
-                        in your net worth and totals. Untrack one from the ⋯ menu.
-                      </div>
-                    ) : null}
-                  </div>
-                  <div className={styles.acctBal}>{formatMoney(a.totalValue)}</div>
-                  <AccountRowMenu
-                    accountName={a.name}
-                    accountId={a.id}
-                    tracked={a.tracked}
-                    source="snaptrade"
-                  />
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      ) : null}
+      {connections.map((connection) => (
+        <BrokerageCard
+          key={connection.id}
+          connection={connection}
+          accounts={accounts.filter((account) => account.connectionId === connection.id)}
+          holdings={data.holdings}
+          isDemo={isDemo}
+          duplicateInstitutionKeys={duplicateInstitutionKeys}
+        />
+      ))}
 
       {canLink && (
         <div className={styles.addInstCard}>
@@ -319,7 +206,193 @@ function InvestmentsSection({
   );
 }
 
+type Investments = Awaited<ReturnType<typeof getDashboardData>>["investments"];
+
+function BrokerageCard({
+  connection,
+  accounts,
+  holdings,
+  isDemo,
+  duplicateInstitutionKeys,
+}: {
+  connection: Investments["connections"][number];
+  accounts: Investments["accounts"];
+  holdings: Investments["holdings"];
+  isDemo: boolean;
+  duplicateInstitutionKeys: Set<string>;
+}) {
+  const name = accounts[0]?.institution ?? connection.institution;
+  const tracked = new Set(accounts.filter((a) => a.tracked).map((a) => a.id));
+  const own = holdings.filter((holding) => tracked.has(holding.accountId));
+  const value = accounts.reduce((sum, a) => sum + (a.tracked ? a.totalValue : 0), 0);
+  const gain = own.reduce((sum, holding) => sum + (holding.plCAD ?? 0), 0);
+  const cost = own.reduce((sum, holding) => sum + (holding.costCAD ?? 0), 0);
+  const sign = gain >= 0 ? "+" : "−";
+
+  return (
+    <div className={styles.instCard}>
+      <div className={styles.instHead}>
+        <InstitutionLogo
+          name={name}
+          logo={connection.institutionLogo}
+          bg={connection.institutionLogoBg}
+          className={styles.instLogo}
+        />
+        <div className={styles.instMeta}>
+          <div className={styles.instName}>
+            {name}
+            <span className="status brokerage">
+              <i className="pulse" />
+              BROKERAGE
+            </span>
+            <StatusPill status={connection.status} />
+          </div>
+          <div className={styles.instSub}>
+            <span>
+              {accounts.length} {accounts.length === 1 ? "account" : "accounts"} · {own.length}{" "}
+              {own.length === 1 ? "position" : "positions"}
+            </span>
+            <span className={styles.instSubSep}>·</span>
+            <span>
+              Last sync{" "}
+              {connection.lastSyncAt ? formatRelativeTime(connection.lastSyncAt) : "never"}
+            </span>
+            {cost > 0 ? (
+              <>
+                <span className={styles.instSubSep}>·</span>
+                <span style={{ color: "var(--invest)" }}>
+                  P&amp;L {sign}
+                  {formatMoney(Math.abs(gain))} ({sign}
+                  {Math.abs((gain / cost) * 100).toFixed(2)}%)
+                </span>
+              </>
+            ) : null}
+          </div>
+          {connection.status === "DISABLED" ? (
+            <Notice tone="problem">
+              This brokerage wants you to sign in again. Until then, its figures stay as they were.
+              Reconnecting keeps your history.
+            </Notice>
+          ) : connection.status === "ERROR" ? (
+            <Notice tone="problem">
+              {connection.errorMessage ?? "The last sync didn’t work. Try again later."}
+            </Notice>
+          ) : null}
+        </div>
+        <div className={styles.instBalance}>
+          <div className={styles.instBalanceV}>{formatMoney(value)}</div>
+          <div className={styles.instBalanceL}>Portfolio</div>
+        </div>
+        {!isDemo && (
+          <div className={styles.instActions}>
+            <SnapTradeConnectionActions connectionId={connection.id} status={connection.status} />
+          </div>
+        )}
+      </div>
+
+      <div className={styles.acctList}>
+        {accounts.map((a) => {
+          const warnDuplicate =
+            a.tracked && institutionKeyMatches(a.institution, duplicateInstitutionKeys);
+          return (
+            <div
+              className={styles.acctRow}
+              key={a.id}
+              style={a.tracked ? undefined : { opacity: 0.8 }}
+            >
+              <div
+                className={styles.acctIcon}
+                style={{ width: 28, height: 28, color: "var(--invest)" }}
+              >
+                <TrendingUp size={14} />
+              </div>
+              <div>
+                <div>
+                  <span className={styles.acctName}>{a.name}</span>
+                  <span className={styles.acctMask}>··{a.registration}</span>
+                  {!a.tracked ? (
+                    <span
+                      style={{
+                        marginLeft: 8,
+                        fontSize: 12,
+                        letterSpacing: 0.5,
+                        padding: "1px 6px",
+                        borderRadius: 4,
+                        border: "1px solid var(--border)",
+                        color: "var(--text-2)",
+                      }}
+                    >
+                      NOT COUNTED
+                    </span>
+                  ) : null}
+                </div>
+                <div className={styles.acctType}>
+                  {a.registration} · {a.currency}
+                  {a.openedAt ? ` · OPENED ${formatYearMonth(a.openedAt)}` : ""}
+                </div>
+                {warnDuplicate ? (
+                  <div style={{ marginTop: 3, fontSize: 12, color: "var(--neg)", maxWidth: 470 }}>
+                    ⚠ Possibly also linked via Plaid — counting both double-counts this balance in
+                    your net worth and totals. Untrack one from the ⋯ menu.
+                  </div>
+                ) : null}
+              </div>
+              <div className={styles.acctBal}>{formatMoney(a.totalValue)}</div>
+              <AccountRowMenu
+                accountName={a.name}
+                accountId={a.id}
+                tracked={a.tracked}
+                source="snaptrade"
+              />
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function Notice({ tone, children }: { tone: "problem" | "news"; children: React.ReactNode }) {
+  return (
+    <p className={tone === "problem" ? `${styles.notice} ${styles.problem}` : styles.notice}>
+      {children}
+    </p>
+  );
+}
+
 type Institution = Awaited<ReturnType<typeof getDashboardData>>["institutions"][number];
+
+/** The one thing worth knowing about a bank's connection, if there is one. */
+function BankNotice({ institution: inst }: { institution: Institution }) {
+  if (inst.status === "DISCONNECTED") {
+    return (
+      <Notice tone="problem">
+        Link this bank again to keep it up to date. Your history stays.
+      </Notice>
+    );
+  }
+  if (inst.status === "ERROR") {
+    return (
+      <Notice tone="problem">
+        {inst.errorCode === "ITEM_LOGIN_REQUIRED"
+          ? "This bank wants you to sign in again. Until then, its figures stay as they were."
+          : `The last sync didn’t work${inst.errorCode ? ` (${inst.errorCode})` : ""}. Try again later.`}
+      </Notice>
+    );
+  }
+  if (inst.disconnectsAt) {
+    return (
+      <Notice tone="problem">
+        This bank stops updating around {formatMonthDay(inst.disconnectsAt)}. Sign in again before
+        then to keep it connected.
+      </Notice>
+    );
+  }
+  if (inst.hasNewAccounts) {
+    return <Notice tone="news">This bank has accounts that aren&rsquo;t here yet.</Notice>;
+  }
+  return null;
+}
 
 function InstitutionCard({ institution, isDemo }: { institution: Institution; isDemo: boolean }) {
   const inst = institution;
@@ -343,19 +416,8 @@ function InstitutionCard({ institution, isDemo }: { institution: Institution; is
             </span>
             <span className={styles.instSubSep}>·</span>
             <span>Last sync {inst.lastSyncAt ? formatRelativeTime(inst.lastSyncAt) : "never"}</span>
-            {inst.status === "DISCONNECTED" ? (
-              <>
-                <span className={styles.instSubSep}>·</span>
-                <span>Link this bank again to keep it up to date. Your history stays.</span>
-              </>
-            ) : null}
-            {inst.errorCode ? (
-              <>
-                <span className={styles.instSubSep}>·</span>
-                <span style={{ color: "var(--neg)" }}>{inst.errorCode}</span>
-              </>
-            ) : null}
           </div>
+          <BankNotice institution={inst} />
         </div>
         <div className={styles.instBalance}>
           <div
@@ -369,7 +431,13 @@ function InstitutionCard({ institution, isDemo }: { institution: Institution; is
         </div>
         {!isDemo && (
           <div className={styles.instActions}>
-            <ItemActions itemId={inst.id} status={inst.status} />
+            <ItemActions
+              itemId={inst.id}
+              status={inst.status}
+              disconnectsAt={inst.disconnectsAt}
+              hasNewAccounts={inst.hasNewAccounts}
+              canChooseAccounts
+            />
           </div>
         )}
       </div>

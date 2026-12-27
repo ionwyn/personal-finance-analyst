@@ -1,6 +1,7 @@
 import { SyncRunStatus } from "@prisma/client";
 
 import { isPlaidRecurringEnabled } from "@/lib/env";
+import { formatMonthDay } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { getEffectiveUsage } from "@/lib/valafi/governor";
 import type { ValafiUsageSnapshot } from "@/lib/valafi/types";
@@ -44,6 +45,10 @@ export type ConnectionHealth = {
   errorCode: string | null;
   errorMessage: string | null;
   accountCount: number;
+  /** Banks only: when it stops working unless someone signs in again. */
+  disconnectsAt: string | null;
+  /** Banks only: it has accounts that aren't shared with the app yet. */
+  hasNewAccounts: boolean;
   stats: RunStats;
   days: DayCell[];
   /** Plaid only: last Recurring Transactions fetch (cost-gated, daily). */
@@ -138,25 +143,30 @@ export function bucketRunsByDay(runs: RunLike[], now: Date, days = HISTORY_DAYS)
 }
 
 /**
- * Classify a connection. Order matters: an explicit ERROR status (needs
- * re-auth) outranks staleness, which outranks a recent failed run that the
+ * Classify a connection. Order matters: having to sign in again, now or soon,
+ * outranks staleness, which outranks a recent failed run that the
  * connection has since recovered from or not.
  */
 export function classifyConnection(input: {
   status: string;
   disabled?: boolean;
+  disconnectsAt?: Date | null;
   lastSyncAt: Date | null;
   stats: RunStats;
   now: Date;
 }): { level: HealthLevel; reason: string } {
   if (input.disabled || input.status === "DISABLED") {
-    return { level: "disabled", reason: "Connection disabled" };
+    return { level: "error", reason: "Signed out — reconnect to carry on, your history stays" };
   }
   if (input.status === "DISCONNECTED") {
-    return { level: "disabled", reason: "Disconnected — link this bank again to carry on" };
+    return { level: "error", reason: "Disconnected — link this bank again, your history stays" };
   }
   if (input.status === "ERROR") {
     return { level: "error", reason: "Needs attention — re-authenticate or retry" };
+  }
+  if (input.disconnectsAt) {
+    const day = formatMonthDay(input.disconnectsAt);
+    return { level: "error", reason: `Stops updating around ${day} unless you sign in again` };
   }
   if (!input.lastSyncAt) {
     return { level: "stale", reason: "Never synced" };
@@ -219,6 +229,8 @@ export async function getSyncHealth(tenantId: string, now = new Date()): Promise
         status: true,
         lastSyncAt: true,
         lastRecurringFetchAt: true,
+        disconnectsAt: true,
+        newAccountsAt: true,
         errorCode: true,
         errorMessage: true,
         _count: { select: { accounts: { where: { tracked: true } } } },
@@ -275,6 +287,7 @@ export async function getSyncHealth(tenantId: string, now = new Date()): Promise
     const stats = summarizeRuns(runs);
     const { level, reason } = classifyConnection({
       status: item.status,
+      disconnectsAt: item.disconnectsAt,
       lastSyncAt: item.lastSyncAt,
       stats,
       now,
@@ -290,6 +303,8 @@ export async function getSyncHealth(tenantId: string, now = new Date()): Promise
       errorCode: item.errorCode,
       errorMessage: item.errorMessage,
       accountCount: item._count.accounts,
+      disconnectsAt: item.disconnectsAt?.toISOString() ?? null,
+      hasNewAccounts: item.newAccountsAt != null,
       stats,
       days: bucketRunsByDay(runs, now),
       lastRecurringFetchAt: item.lastRecurringFetchAt?.toISOString() ?? null,
@@ -318,6 +333,8 @@ export async function getSyncHealth(tenantId: string, now = new Date()): Promise
       errorCode: c.errorCode,
       errorMessage: c.errorMessage,
       accountCount: c._count.accounts,
+      disconnectsAt: null,
+      hasNewAccounts: false,
       stats,
       days: bucketRunsByDay(runs, now),
     };

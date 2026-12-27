@@ -57,10 +57,15 @@ export async function createTransactionsLinkToken(clientUserId: string) {
 
 /**
  * Create a Link token in **update mode** to repair an item that needs
- * re-authentication (e.g. ITEM_LOGIN_REQUIRED). No `products` are passed —
- * update mode is keyed on the existing item's `access_token`.
+ * re-authentication (e.g. ITEM_LOGIN_REQUIRED), or to choose again which accounts it
+ * shares. No `products` are passed — update mode is keyed on the existing item's
+ * `access_token`.
  */
-export async function createUpdateLinkToken(clientUserId: string, accessToken: string) {
+export async function createUpdateLinkToken(
+  clientUserId: string,
+  accessToken: string,
+  { chooseAccounts = false }: { chooseAccounts?: boolean } = {}
+) {
   return withLogContext({ requestId: ensureRequestId(), provider: "plaid" }, async () => {
     const startedAt = performance.now();
     logger.info("plaid update link token create started");
@@ -75,6 +80,7 @@ export async function createUpdateLinkToken(clientUserId: string, accessToken: s
           client_user_id: clientUserId,
         },
         access_token: accessToken,
+        ...(chooseAccounts ? { update: { account_selection_enabled: true } } : {}),
       });
 
       logger.info({ duration: elapsedMs(startedAt) }, "plaid update link token create completed");

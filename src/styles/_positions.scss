@@ -1507,6 +1507,14 @@
 }
 
 /* Freshness */
+/* A section with nothing for this security. */
+.pos-no-data {
+  margin: 0;
+  padding: 20px 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
 .pos-fresh {
   display: flex;
   flex-direction: column;

@@ -141,7 +141,10 @@ function GoalCard({
       <div className={styles.goalHead}>
         <div>
           <div className={styles.goalName}>{g.name}</div>
-          <div className={styles.goalDest}>{g.destinationLabel ?? "manual — not auto-tracked"}</div>
+          <div className={styles.goalDest}>
+            {g.destinationLabel ?? "manual — not auto-tracked"}
+            {g.sharedWith.length > 0 ? ` · shared with ${g.sharedWith.join(", ")}` : null}
+          </div>
         </div>
         <div className={styles.goalActions}>
           <IconButton label="Edit goal" data-track="goal.edit" onClick={onEdit}>

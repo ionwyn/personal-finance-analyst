@@ -135,6 +135,27 @@ describe("insight rules", () => {
     expect(kinds({ connections: [{ ...bank, hoursSinceSync: 5 }] })).toEqual([]);
   });
 
+  it("warns before a bank stops updating, and says when it has more accounts", () => {
+    const bank = { id: "i", name: "TD", failing: false, hoursSinceSync: 5 };
+    const found = (more: object, today = "2026-12-20") =>
+      findInsights(input({ today, connections: [{ ...bank, ...more }] }));
+
+    expect(found({ stopsOn: "2026-12-26" })[0]).toMatchObject({
+      kind: "sync_ending",
+      title: "TD will stop updating around Dec 26",
+      href: "/app/accounts",
+    });
+    expect(found({ stopsOn: "2026-12-26" }, "2026-12-27")[0].title).toBe(
+      "TD will stop updating soon"
+    );
+    expect(found({ newAccountsOn: "2026-12-19" }).map((i) => i.kind)).toEqual(["new_accounts"]);
+    // Once it has stopped, that's the only thing worth saying.
+    const both = { stopsOn: "2026-12-26", newAccountsOn: "2026-12-19" };
+    expect(found(both)).toHaveLength(2);
+    expect(found({ ...both, failing: true }).map((i) => i.kind)).toEqual(["sync_problem"]);
+    expect(found({ ...both, disconnected: true })[0].title).toBe("TD is disconnected");
+  });
+
   it("keeps the same key from day to day so a dismissal sticks", () => {
     const budgets = [{ id: "b", label: "Dining", cap: 300, spent: 250 }];
     const key = (day: string, spent: number) =>

@@ -13,7 +13,7 @@ Settings are available in your own private workspace, not on the demo.
 | --------------------- | ----------------------------------------------------------------------------------------------- |
 | Pay Cycle             | When you're paid, savings amount, safety buffer, income sources and bills                       |
 | Categories & Rules    | Your own categories, merchants you've sorted, where you save, and payments that aren't spending |
-| Connections & Sync    | Linked banks and brokerages, and recent updates                                                 |
+| Connections & Sync    | Each linked bank and brokerage, whether it works, and recent updates                            |
 | Budgets & Goals       | When budgets warn you                                                                           |
 | Calendar              | Which calendar sources show                                                                     |
 | Display & Preferences | Theme and default page                                                                          |

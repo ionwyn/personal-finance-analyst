@@ -27,6 +27,10 @@ export type PlaidItemSummary = {
   lastBalanceRefreshAt: string | null;
   errorCode: string | null;
   errorMessage: string | null;
+  /** When the bank stops working, unless someone signs in to it again. */
+  disconnectsAt: string | null;
+  /** The bank has accounts that aren't shared with the app yet. */
+  hasNewAccounts: boolean;
 };
 
 export type InstitutionSummary = PlaidItemSummary & {

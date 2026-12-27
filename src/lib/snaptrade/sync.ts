@@ -318,7 +318,8 @@ async function syncConnection(input: {
     where: {
       id: connection.id,
       OR: [
-        { status: { in: [SnapTradeConnectionStatus.IDLE, SnapTradeConnectionStatus.ERROR] } },
+        // SnapTrade says it works, so one that was still marked as signed out has been reconnected.
+        { status: { not: SnapTradeConnectionStatus.SYNCING } },
         { status: SnapTradeConnectionStatus.SYNCING, updatedAt: { lt: stale } },
       ],
     },
@@ -435,12 +436,16 @@ async function syncConnection(input: {
       accountIds: seenAccountIds,
     });
 
-    await prisma.snapTradeAccount.deleteMany({
-      where: {
-        connectionId: connection.id,
-        id: { notIn: seenAccountIds },
-      },
-    });
+    // An empty answer means SnapTrade isn't ready, as it can be just after reconnecting. It must
+    // not take everyone's history with it.
+    if (accountsResponse.data.length > 0) {
+      await prisma.snapTradeAccount.deleteMany({
+        where: {
+          connectionId: connection.id,
+          id: { notIn: seenAccountIds },
+        },
+      });
+    }
 
     await prisma.snapTradeConnection.update({
       where: { id: connection.id },
@@ -595,8 +600,14 @@ async function syncSnapTradeTenantWithContext(tenantId: string, source: SyncSour
       .map((authorization) => authorization.id)
       .filter((id): id is string => Boolean(id));
 
+    let failure: unknown;
     for (const authorization of authorizations.data) {
-      const counts = await syncConnection({ tenantId, authorization, source });
+      // One brokerage that fails must not keep the others from updating.
+      const counts = await syncConnection({ tenantId, authorization, source }).catch((error) => {
+        failure ??= error;
+        return null;
+      });
+      if (!counts) continue;
       connectionsCount += 1;
       accountsCount += counts.accountsCount;
       balancesCount += counts.balancesCount;
@@ -620,6 +631,7 @@ async function syncSnapTradeTenantWithContext(tenantId: string, source: SyncSour
         status: SnapTradeConnectionStatus.DISABLED,
       },
     });
+    if (failure) throw failure;
 
     const updatedRun = await prisma.snapTradeSyncRun.update({
       where: { id: run.id },
