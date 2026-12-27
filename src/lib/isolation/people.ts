@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+
 import { prisma } from "@/lib/prisma";
 import { encryptToken } from "@/lib/security/token-crypto";
 import { POLICY_VERSION } from "@/lib/telemetry/contract/events";
@@ -8,8 +10,10 @@ import { fillTables, MARKED_MONEY, privateTables, type Rows, type Structure } fr
 // For tests: people with something to hide, and people who shouldn't see it.
 
 const DAY = 86_400_000;
+/** Not Math.random(): these end up in ids and sign-ins, and the security scan flags it there. */
+const random = () => randomBytes(4).toString("hex");
 /** Everyone made by one test file, so that they can be deleted together. */
-export const domain = `isolation-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.test`;
+export const domain = `isolation-${Date.now()}-${random()}.test`;
 /** Everyone holds and watches the same made-up share, so its page can be opened by anyone. */
 export const SYMBOL = "ZZQX";
 let made = 0;
@@ -23,7 +27,7 @@ export type Person = {
   signedIn: { session: Record<string, unknown>; user: Record<string, unknown> };
 };
 
-const newMark = (name: string) => `${name}x${++made}x${Math.random().toString(36).slice(2, 8)}`;
+const newMark = (name: string) => `${name}x${++made}x${random()}`;
 
 /** What has to make sense, rather than be made up, in the tables that are one person's own. */
 const ownValues = () => ({
@@ -119,7 +123,7 @@ export const newSession = (userId: string) =>
   prisma.authSession.create({
     data: {
       userId,
-      token: `${domain}-${++made}-${Math.random()}`,
+      token: `${domain}-${++made}-${random()}`,
       expiresAt: new Date(Date.now() + DAY),
     },
   });
