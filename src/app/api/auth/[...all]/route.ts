@@ -2,10 +2,12 @@ import { NextResponse } from "next/server";
 
 import { getAuth } from "@/lib/auth/auth";
 import { recordAuthEvent } from "@/lib/auth/events";
+import { isKnownBrowser, rememberBrowser } from "@/lib/auth/known-browser";
 import { authSettingsProblem } from "@/lib/auth/settings";
 import { getDeploymentMode } from "@/lib/env";
 import { passkeyRequired } from "@/lib/http";
 import { withRequestLogging } from "@/lib/logger";
+import { tellAboutSecurity } from "@/lib/notifications/security";
 import { validateRequestOrigin } from "@/lib/origin";
 import { prisma } from "@/lib/prisma";
 import { readSession } from "@/lib/session";
@@ -23,6 +25,7 @@ const ALLOWED = new Set([
 ]);
 
 const ADDS_PASSKEY = new Set(["passkey/generate-register-options", "passkey/verify-registration"]);
+const SIGNS_IN = new Set(["passkey/verify-authentication", "passkey/verify-registration"]);
 
 async function handle(request: Request) {
   const path = new URL(request.url).pathname.replace("/api/auth/", "");
@@ -52,6 +55,16 @@ async function handle(request: Request) {
       } else if (session) {
         // Confirming with a passkey starts a new session. The old one must not live on.
         await prisma.authSession.deleteMany({ where: { id: session.id } });
+      }
+    }
+    if (SIGNS_IN.has(path) && response.ok && !session) {
+      const answer = (await response.clone().json()) as { userId?: string; user?: { id: string } };
+      const userId = answer.user?.id ?? answer.userId;
+      if (userId) {
+        // Whoever made a passkey here is told about that instead.
+        const isNew = !ADDS_PASSKEY.has(path) && !isKnownBrowser(request.headers, userId);
+        if (isNew) tellAboutSecurity(userId, "new-browser", request.headers);
+        rememberBrowser(response, userId);
       }
     }
     if (path === "sign-out" && response.ok && session) {

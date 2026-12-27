@@ -12,6 +12,7 @@ const txn = (date: string, amount: number, merchant = "Corner Shop", rest = {}):
   name: merchant,
   merchantName: merchant,
   category: "FOOD_AND_DRINK",
+  pending: false,
   ...rest,
 });
 
@@ -74,6 +75,11 @@ describe("insight rules", () => {
       txn(`2026-12-${String(i + 5).padStart(2, "0")}`, 5.5, "Transit")
     );
     expect(kinds({ spending: habit })).toEqual([]);
+    // Whichever of the two the database gives first.
+    const keys = [pair, [...pair].reverse()].map((spending) => findInsights(input({ spending })));
+    expect(keys[0][0].key).toBe(keys[1][0].key);
+    // One of them may still disappear.
+    expect(kinds({ spending: [pair[0], { ...pair[1], pending: true }] })).toEqual([]);
     // Same amount on two different cards is two people, or two purchases.
     expect(kinds({ spending: [pair[0], { ...pair[1], accountId: "chequing" }] })).toEqual([]);
   });

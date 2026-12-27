@@ -125,7 +125,9 @@ export async function updateAccess(
     });
     // Access is checked on every request; this also clears the leftover sign-ins.
     if (!role && !keepsAccess) {
-      await endSignIns(tx, { email: { equals: grant.email, mode: "insensitive" } });
+      const person = { email: { equals: grant.email, mode: "insensitive" as const } };
+      await endSignIns(tx, person);
+      await tx.pushDevice.deleteMany({ where: { user: person } });
       await disconnectPerson(tx, grant.email);
     }
     return { ok: true };

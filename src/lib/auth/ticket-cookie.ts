@@ -1,19 +1,15 @@
 import type { NextResponse } from "next/server";
 
+import { cookieName, readCookie } from "@/lib/auth/cookie";
 import { TICKET_MINUTES } from "@/lib/auth/enrollment";
 import { getAuthSettings } from "@/lib/auth/settings";
 
-/** "__Host-" stops other sites on the same domain from setting this cookie. */
-const cookieName = () => (getAuthSettings().secure ? "__Host-wyn.ticket" : "wyn.ticket");
+const NAME = "ticket";
 
-export function readTicketCookie(headers: Headers | null | undefined): string | null {
-  const name = `${cookieName()}=`;
-  const cookies = headers?.get("cookie")?.split(/;\s*/) ?? [];
-  return cookies.find((cookie) => cookie.startsWith(name))?.slice(name.length) || null;
-}
+export const readTicketCookie = (headers: Headers | null | undefined) => readCookie(headers, NAME);
 
 export function setTicketCookie(response: NextResponse, token: string) {
-  response.cookies.set(cookieName(), token, {
+  response.cookies.set(cookieName(NAME), token, {
     httpOnly: true,
     secure: getAuthSettings().secure,
     sameSite: "strict",

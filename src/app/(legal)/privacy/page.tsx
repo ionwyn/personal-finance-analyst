@@ -19,7 +19,7 @@ export default function PrivacyPage() {
             Effective <strong>26 December 2026</strong>
           </span>
           <span>
-            Last updated <strong>26 December 2026</strong>
+            Last updated <strong>27 December 2026</strong>
           </span>
         </div>
       </header>
@@ -94,6 +94,14 @@ export default function PrivacyPage() {
           To keep your data fresh and to support troubleshooting, we retain technical records such
           as synchronisation timestamps, record counts, connection status, and error codes returned
           by our providers.
+        </p>
+
+        <h3>Notifications, only if you turn them on</h3>
+        <p>
+          We store the address your browser gives us for sending it messages, its encryption keys,
+          the type of browser and device, what you chose to hear about, your timezone, and which
+          alerts we have already sent. Turning notifications off, or signing out, deletes that
+          browser&rsquo;s address.
         </p>
 
         <h3>Usage data, only if you agree</h3>
@@ -230,6 +238,13 @@ export default function PrivacyPage() {
             enabled. Settings names the ones in use
           </li>
           <li>
+            <strong>Browser makers</strong> — only if you turn on notifications: the company behind
+            your browser, such as Apple, Google, Mozilla, or Microsoft, delivers them. They are
+            encrypted for your device, so it cannot read them, but it can see that we sent
+            something, when, and to which browser. Unless you choose to show details, a notification
+            names no bank, shop, or amount
+          </li>
+          <li>
             <strong>Legal compliance</strong> — where disclosure is required by applicable law,
             regulation, or valid legal process
           </li>
@@ -296,9 +311,11 @@ export default function PrivacyPage() {
           We use an essential session cookie to keep you signed in, for at most 24 hours. Two more
           essential cookies exist for a few minutes while you sign in or create a passkey. Another
           holds your browser&rsquo;s timezone, so that &ldquo;today&rdquo; is today where you are.
-          We do not use advertising or third-party tracking cookies, and we do not run analytics
-          that profile your activity across other sites. Pages you can open without signing in load
-          no analytics at all.
+          One more stays for up to 400 days after you sign in. It only marks the browser as one you
+          have used before, so that we can tell you about a sign-in from a new one. We do not use
+          advertising or third-party tracking cookies, and we do not run analytics that profile your
+          activity across other sites. Pages you can open without signing in load no analytics at
+          all.
         </p>
         <p>
           If you turn on offline copies, summaries of some pages are kept on that device only. They

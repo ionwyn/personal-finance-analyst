@@ -126,6 +126,15 @@ ADMIN_EMAILS="you@example.com"   # You, and anyone who shares your workspace
 OWNER_EMAIL=""                   # Only needed when ADMIN_EMAILS lists several people
 ```
 
+Notifications (optional):
+
+```env
+PUSH_PRIVATE_KEY=""              # From `npm run secrets`. Without it, nobody can turn them on
+```
+
+Keep this key the same. With a new one, everyone has to turn notifications on again. Browsers only
+allow notifications over https, or on localhost.
+
 Plaid:
 
 ```env
@@ -295,10 +304,11 @@ Scheduled jobs:
 
 - `/api/jobs/plaid-sync`
 - `/api/jobs/snaptrade-sync`
+- `/api/jobs/notifications`
 
 The bank sync stops taking new banks after 200 seconds and calls itself at `APP_URL` to carry on, so `APP_URL` has to be reachable from the server.
 
-Both accept `GET` or `POST` and require either:
+All accept `GET` or `POST` and require either:
 
 ```http
 Authorization: Bearer $CRON_SECRET
@@ -310,9 +320,11 @@ or:
 x-cron-secret: $CRON_SECRET
 ```
 
-Vercel cron runs Plaid daily at 09:00 UTC and SnapTrade daily at 09:30 UTC.
+Vercel cron runs Plaid daily at 09:00 UTC and SnapTrade daily at 09:30 UTC. It looks for things to
+notify people about at 16:00 and 00:00 UTC, and the Plaid job does so too. Together they give every
+timezone a check in the daytime.
 
-On the demo deployment those two do nothing, and `/api/jobs/demo-seed` (daily at 08:00 UTC) rebuilds
+On the demo deployment those three do nothing, and `/api/jobs/demo-seed` (daily at 08:00 UTC) rebuilds
 the sample data. It needs `DEPLOYMENT_MODE=demo` and `CRON_SECRET`, and does nothing elsewhere.
 
 Health and metrics:
@@ -335,6 +347,7 @@ Core tenant-scoped tables include:
 - `SnapTradeConnection`, `SnapTradeAccount`, `SnapTradePosition`, `SnapTradeCashBalance`, `SnapTradeSyncRun`
 - `Debt`, `FinancialPlan`, `InsightDismissal`
 - `UsageEvent`, `TelemetryIdentity`, `TelemetryConsentLog` for usage tracking and who agreed to it
+- `PushDevice`, `NotificationSettings`, `SentNotification` for notifications, per person
 - `Experiment` for which experiments are running
 - `TelemetryErasure` for deletions the event platform still has to carry out
 - `PayCycle`, `RecurringExpense`, `SavingsDestination`, `SettlementPattern`, `UserSettings`

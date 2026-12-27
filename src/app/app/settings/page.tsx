@@ -9,6 +9,7 @@ import { getAuthSettings } from "@/lib/auth/settings";
 import { getCalendarSettings } from "@/lib/calendar/get-calendar-settings";
 import { getDashboardData } from "@/lib/analytics";
 import { getSettingsData } from "@/lib/cycles/getSettings";
+import { getNotificationOverview } from "@/lib/notifications/devices";
 import { getSession } from "@/lib/session";
 import { getSyncRuns } from "@/lib/settings/getSyncRuns";
 import { getUserTenant, mayCloseWorkspace } from "@/lib/tenant";
@@ -23,12 +24,13 @@ export default async function SettingsPage() {
   const tenant = await getUserTenant(session.user.id);
   if (!tenant) redirect("/signin");
 
-  const [data, calendarSettings, dashboard, syncRuns, security] = await Promise.all([
+  const [data, calendarSettings, dashboard, syncRuns, security, notifications] = await Promise.all([
     inVisitorZone(() => getSettingsData(tenant.id)),
     inVisitorZone(() => getCalendarSettings(tenant.id)),
     inVisitorZone(() => getDashboardData(tenant.slug)),
     getSyncRuns(tenant.id),
     inVisitorZone(() => getSecurityOverview(session)),
+    getNotificationOverview(session.user.id),
   ]);
 
   const connections: SettingsConnections = {
@@ -58,6 +60,7 @@ export default async function SettingsPage() {
         syncRuns={syncRuns}
         connections={connections}
         security={security}
+        notifications={notifications}
         offlineOwner={{
           userId: session.user.id,
           passkeyDomain: getAuthSettings().passkeyDomain,

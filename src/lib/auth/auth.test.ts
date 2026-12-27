@@ -7,10 +7,12 @@ import { authSettingsProblem } from "@/lib/auth/settings";
 afterEach(() => vi.unstubAllEnvs());
 
 describe("safeNextPath", () => {
-  it("returns to the app's own pages, without anything after the path", () => {
+  it("returns to the app's own pages, without anything after the path but a settings section", () => {
     expect(safeNextPath("/app/plan")).toBe("/app/plan");
     expect(safeNextPath("/setup/finish")).toBe("/setup/finish");
     expect(safeNextPath("/app/transactions?q=rent#x")).toBe("/app/transactions");
+    expect(safeNextPath("/app/settings?s=security")).toBe("/app/settings?s=security");
+    expect(safeNextPath("/app/settings?s=security&q=rent")).toBe("/app/settings");
   });
 
   it.each([

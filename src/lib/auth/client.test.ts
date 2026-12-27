@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { library, copies } = vi.hoisted(() => ({
+const { library, copies, notifications } = vi.hoisted(() => ({
   library: { signIn: { passkey: vi.fn() }, passkey: { addPasskey: vi.fn() }, signOut: vi.fn() },
   copies: { claimOfflineSnapshots: vi.fn(), clearOfflineSnapshots: vi.fn() },
+  notifications: { claimNotifications: vi.fn(), turnOffNotifications: vi.fn() },
 }));
 vi.mock("better-auth/client", () => ({ createAuthClient: () => library }));
 vi.mock("@/lib/pwa/offline-snapshots", () => copies);
+vi.mock("@/lib/notifications/browser", () => notifications);
 
 import { createPasskey, signInWithPasskey, signOut } from "./client";
 
@@ -15,6 +17,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   copies.clearOfflineSnapshots.mockResolvedValue(undefined);
   copies.claimOfflineSnapshots.mockResolvedValue(undefined);
+  notifications.turnOffNotifications.mockResolvedValue(undefined);
   vi.stubGlobal("window", {
     PublicKeyCredential: class {},
     location: { assign },
@@ -48,5 +51,24 @@ describe("offline copies", () => {
     library.passkey.addPasskey.mockResolvedValue({ data: { userId: "ben" }, error: null });
     await createPasskey({ signIn: true });
     expect(copies.claimOfflineSnapshots).toHaveBeenLastCalledWith("ben");
+  });
+});
+
+describe("notifications", () => {
+  it("are turned off while still signed in, and never stand in the way of signing out", async () => {
+    notifications.turnOffNotifications.mockRejectedValue(new Error("offline"));
+    library.signOut.mockImplementation(async () => {
+      expect(notifications.turnOffNotifications).toHaveBeenCalledOnce();
+      return { error: null };
+    });
+    await signOut();
+    expect(assign).toHaveBeenCalledWith("/signin");
+  });
+
+  it("stop here when someone else signs in, whatever happens to the offline copies", async () => {
+    copies.claimOfflineSnapshots.mockRejectedValue(new Error("no storage"));
+    library.signIn.passkey.mockResolvedValue({ data: { user: { id: "anna" } }, error: null });
+    await signInWithPasskey();
+    expect(notifications.claimNotifications).toHaveBeenCalledWith("anna");
   });
 });

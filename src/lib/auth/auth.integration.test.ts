@@ -18,6 +18,12 @@ vi.mock("next/headers", () => ({
   headers: async () => incoming.headers,
   cookies: async () => new Map(),
 }));
+/** What the app does once it has answered. */
+const afterwards = vi.hoisted(() => [] as (() => Promise<unknown>)[]);
+vi.mock("next/server", async (original) => ({
+  ...(await original<typeof import("next/server")>()),
+  after: (work: () => Promise<unknown>) => afterwards.push(work),
+}));
 
 import * as teamRoute from "@/app/api/admin/team/route";
 import * as memberRoute from "@/app/api/admin/team/[grantId]/route";
@@ -25,6 +31,7 @@ import * as libraryRoute from "@/app/api/auth/[...all]/route";
 import * as activityRoute from "@/app/api/auth/activity/route";
 import * as freshRoute from "@/app/api/auth/fresh/route";
 import * as passkeyRoute from "@/app/api/auth/passkeys/[id]/route";
+import * as devicesRoute from "@/app/api/notifications/devices/route";
 import * as recoverRoute from "@/app/api/auth/recover/route";
 import * as recoveryCodeRoute from "@/app/api/auth/recovery-code/route";
 import * as setupRoute from "@/app/api/auth/setup/route";
@@ -41,6 +48,7 @@ import { createSetupLink } from "@/lib/auth/enrollment";
 import { AUTH_EVENT_DAYS, pruneAuthRecords } from "@/lib/auth/events";
 import { getSecurityOverview } from "@/lib/auth/overview";
 import { SoftwarePasskey } from "@/lib/auth/software-passkey";
+import { SoftwareBrowser } from "@/lib/notifications/software-browser";
 import { prisma } from "@/lib/prisma";
 import { readSession } from "@/lib/session";
 
@@ -117,6 +125,8 @@ class Browser {
 
   recover = (code: string) => this.send(recoverRoute.POST, "POST", "auth/recover", { code });
   makeCode = () => this.send(recoveryCodeRoute.POST, "POST", "auth/recovery-code");
+  turnOnNotifications = (phone: SoftwareBrowser) =>
+    this.send(devicesRoute.POST, "POST", "notifications/devices", phone.address);
   touch = () => this.send(activityRoute.POST, "POST", "auth/activity");
   removePasskey = (id: string) =>
     this.send(withParams(passkeyRoute.DELETE, { id }), "DELETE", `auth/passkeys/${id}`);
@@ -461,6 +471,94 @@ describe.skipIf(!databaseUrl)("passkeys against a real database", () => {
       }
       expect((await guesser.recover(code)).status).toBe(429);
       expect((await new Browser().recover(code)).status).toBe(200);
+    });
+  });
+
+  describe("notifications about signing in", () => {
+    const sent = vi.fn();
+    beforeEach(() => {
+      vi.stubEnv("PUSH_PRIVATE_KEY", Buffer.alloc(32, 7).toString("base64"));
+      vi.stubGlobal("fetch", sent.mockReset().mockResolvedValue(new Response()));
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    /** Someone with notifications on, and what they've been told since the last time this was asked. */
+    async function listener() {
+      const member = await newMember();
+      const phone = new SoftwareBrowser();
+      expect((await member.browser.turnOnNotifications(phone)).status).toBe(200);
+      const news = async () => {
+        for (const work of afterwards.splice(0)) await work();
+        const titles = sent.mock.calls.map(([, request]) => phone.read(request.body).title);
+        sent.mockClear();
+        return titles;
+      };
+      await news();
+      return { ...member, news };
+    }
+
+    it("tells about a sign-in only in a browser it hasn't seen this person in", async () => {
+      const { browser, passkey, news } = await listener();
+      await browser.library("POST", "sign-out", {});
+      expect((await browser.signIn(passkey)).status).toBe(200);
+      // Confirming that it's them isn't signing in.
+      expect((await browser.signIn(passkey)).status).toBe(200);
+      expect(await news()).toEqual([]);
+
+      const laptop = new Browser();
+      expect((await laptop.signIn(passkey)).status).toBe(200);
+      expect(await news()).toEqual(["New sign-in to your account"]);
+      await laptop.library("POST", "sign-out", {});
+      expect((await laptop.signIn(passkey)).status).toBe(200);
+      expect(await news()).toEqual([]);
+    });
+
+    it("isn't fooled by the mark of someone else who uses that browser", async () => {
+      const { passkey, news } = await listener();
+      const owner = { email: at("owner"), role: "OWNER" } as const;
+      await grantAccess(owner, { email: at("analyst"), role: "ANALYST" });
+      const { browser: shared } = await newMember("analyst");
+      await shared.library("POST", "sign-out", {});
+      expect((await shared.signIn(passkey)).status).toBe(200);
+      expect(await news()).toEqual(["New sign-in to your account"]);
+    });
+
+    it("tells about passkeys and a used recovery code, once each", async () => {
+      const { browser, userId, news } = await listener();
+      expect((await browser.register(new SoftwarePasskey())).status).toBe(200);
+      expect(await news()).toEqual(["A passkey was added to your account"]);
+
+      expect((await browser.removePasskey((await passkeysOf(userId))[0].id)).status).toBe(200);
+      expect(await news()).toEqual(["A passkey was removed from your account"]);
+
+      const { code } = (await (await browser.makeCode()).json()) as { code: string };
+      const thief = new Browser();
+      await thief.recover(code);
+      expect((await thief.register(new SoftwarePasskey())).status).toBe(200);
+      expect(await news()).toEqual(["Your recovery code was used"]);
+    });
+
+    it("says nothing to someone who turned it off, and nothing after signing out everywhere", async () => {
+      const { browser, passkey, userId, news } = await listener();
+      await prisma.notificationSettings.update({ where: { userId }, data: { security: false } });
+      await new Browser().signIn(passkey);
+      expect(await news()).toEqual([]);
+
+      await browser.send(sessionsRoute.DELETE, "DELETE", "settings/sessions");
+      expect(await prisma.pushDevice.count({ where: { userId } })).toBe(0);
+    });
+
+    it("stops once someone loses access", async () => {
+      const owner = { email: at("owner"), role: "OWNER" } as const;
+      await grantAccess(owner, { email: at("analyst"), role: "ANALYST" });
+      const { browser, userId } = await newMember("analyst");
+      await browser.turnOnNotifications(new SoftwareBrowser());
+      expect(await prisma.pushDevice.count({ where: { userId } })).toBe(1);
+      const { id } = await prisma.accessGrant.findUniqueOrThrow({
+        where: { email: at("analyst") },
+      });
+      await updateAccess(owner, id, null);
+      expect(await prisma.pushDevice.count({ where: { userId } })).toBe(0);
     });
   });
 

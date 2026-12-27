@@ -10,6 +10,7 @@ import { appTimeZone, appToday } from "@/lib/app-day";
 import { toISODate } from "@/lib/calendar/dates";
 import { getDeploymentMode } from "@/lib/env";
 import { areHabitsOn } from "@/lib/habits/store";
+import { noteTimeZone } from "@/lib/notifications/devices";
 import { getSessionTenant } from "@/lib/session";
 import { isSettingUp } from "@/lib/setup/getSetup";
 import { getSyncTargets } from "@/lib/sync/health";
@@ -33,6 +34,11 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     redirect("/signin");
   }
 
+  const { zone, day } = await inVisitorZone(() => ({
+    zone: appTimeZone(),
+    day: toISODate(appToday()),
+  }));
+
   // The demo offers neither "Sync all" nor usage tracking: nobody there can agree to it.
   const userId = session?.user?.id;
   const [syncTargets, consent, assignments, habitsOn, settingUp] =
@@ -43,13 +49,9 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           getAssignments(userId),
           areHabitsOn(userId),
           isSettingUp(tenantId),
+          zone ? noteTimeZone(userId, zone) : null,
         ])
       : [undefined, { enabled: false, invite: false }, {}, false, false];
-
-  const { zone, day } = await inVisitorZone(() => ({
-    zone: appTimeZone(),
-    day: toISODate(appToday()),
-  }));
 
   return (
     <SessionAppShell session={session} isDemo={isDemo} syncTargets={syncTargets}>

@@ -23,6 +23,7 @@ It is **read-only**. It can't move money, pay a bill or place a trade.
 | See whether I'll run short, or pay off a card        | [Planning](planning)                   |
 | Follow my investments                                | [Portfolio](portfolio)                 |
 | Ask a question in plain words                        | [Assistant](assistant)                 |
+| Hear when something needs me                         | [Notifications](notifications)         |
 
 ## Where the information comes from
 

@@ -18,8 +18,12 @@ export async function inVisitorZone<T>(work: () => T | Promise<T>): Promise<T> {
     cookieJar.get(TIME_ZONE_COOKIE)?.value,
     requestHeaders.get("x-vercel-ip-timezone"),
   ].find(isTimeZone);
-  return zone ? zones.run(zone, work) : work();
+  return inZone(zone, work);
 }
+
+/** Run `work` with "today" meaning today in this timezone, for work that no visitor asked for. */
+export const inZone = <T>(zone: string | undefined, work: () => T): T =>
+  isTimeZone(zone) ? zones.run(zone, work) : work();
 
 /** Today's calendar day where the visitor is. */
 export const visitorToday = () => inVisitorZone(() => appToday());

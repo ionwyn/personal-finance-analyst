@@ -1,8 +1,9 @@
 import { SyncSource } from "@prisma/client";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 
 import { assertWebhookConfig } from "@/lib/env";
 import { setLogContext, withRequestLogging } from "@/lib/logger";
+import { notifyWorkspace } from "@/lib/notifications/check";
 import { prisma } from "@/lib/prisma";
 import { handleItemEvent, type ItemEvent } from "@/lib/plaid/item-events";
 import { syncPlaidItem } from "@/lib/plaid/sync";
@@ -57,8 +58,10 @@ export async function POST(request: Request) {
           body.webhook_code === "SYNC_UPDATES_AVAILABLE"
         ) {
           await syncPlaidItem(item.id, SyncSource.WEBHOOK);
+          after(() => notifyWorkspace(item.tenantId));
         } else if (body.webhook_type === "ITEM") {
           await handleItemEvent(item, body);
+          after(() => notifyWorkspace(item.tenantId));
         }
       }
 

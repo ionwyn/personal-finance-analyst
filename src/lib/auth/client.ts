@@ -2,6 +2,7 @@ import { passkeyClient } from "@better-auth/passkey/client";
 import { createAuthClient } from "better-auth/client";
 
 import { ApiError } from "@/lib/client-api";
+import { claimNotifications, turnOffNotifications } from "@/lib/notifications/browser";
 import { claimOfflineSnapshots, clearOfflineSnapshots } from "@/lib/pwa/offline-snapshots";
 
 const library = createAuthClient({ plugins: [passkeyClient()] });
@@ -62,8 +63,12 @@ export async function signInWithPasskey() {
         : "No passkey was used. Try again."
     );
   }
-  await claimOfflineSnapshots(data.user.id).catch(() => undefined);
+  await claimBrowser(data.user.id);
 }
+
+/** What someone else left in this browser isn't for whoever signs in now. */
+const claimBrowser = (userId: string) =>
+  Promise.allSettled([claimOfflineSnapshots(userId), claimNotifications(userId)]);
 
 /** `signIn` is for someone holding a setup link or recovery code, who has no session yet. */
 export async function createPasskey({ signIn }: { signIn: boolean }) {
@@ -79,10 +84,12 @@ export async function createPasskey({ signIn }: { signIn: boolean }) {
       "No passkey was made. Try again. If this device already has one for this app, use it to sign in instead."
     );
   }
-  if (signIn) await claimOfflineSnapshots(data.userId).catch(() => undefined);
+  if (signIn) await claimBrowser(data.userId);
 }
 
 export async function signOut() {
+  // While still signed in, or the app wouldn't know whose they are.
+  await turnOffNotifications().catch(() => undefined);
   await clearOfflineSnapshots().catch(() => undefined);
   const { error } = await library.signOut().catch(() => ({ error: true }));
   if (error) throw new ApiError("Couldn't sign out. Check your connection and try again.");

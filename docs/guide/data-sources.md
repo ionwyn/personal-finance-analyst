@@ -23,6 +23,7 @@ covers: src/lib/market-data/, src/lib/plaid/, src/lib/snaptrade/, src/lib/valafi
 | Ollama                  | Local assistant model                           | Stays on the app's machine                                                                           |
 | OpenAI (optional)       | Cloud assistant                                 | Your question and supporting figures                                                                 |
 | Vercel                  | Page views and speed, if you agreed to tracking | Which kinds of page you open                                                                         |
+| Your browser's maker    | Passing on notifications, if you turned them on | A message it can't read, and which browser it's for                                                  |
 | PostHog (optional)      | Usage events, if you agreed to tracking         | Which features were used                                                                             |
 
 Signing in uses no outside service. If your device syncs passkeys, that's between you and Apple, Google or whoever keeps them.

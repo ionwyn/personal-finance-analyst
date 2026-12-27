@@ -58,6 +58,8 @@ Syncing, reconnecting a bank and signing out don't ask.
 - **Where you're signed in:** the browser and device, when you last used your passkey there, and when you were last active. The names are what each browser says about itself, so an iPad can show up as a Mac.
 - **Recent activity:** the last 20 things that happened to your account.
 
+To hear about a new sign-in or a changed passkey when it happens, turn on [notifications](notifications).
+
 If you see something you don't recognise, remove any passkey that isn't yours, then use **Settings → Data & Account → Sign out all**.
 
 ## Offline copies
@@ -74,7 +76,7 @@ Signing out deletes the copies on that device. **Sign out all** can't reach copi
 
 ## Signing out
 
-The button beside your name signs you out on that device. On a phone it's under **More**. You can also use **Settings → Data & Account → Sign out**, and **Sign out all** beside it does it everywhere. Each of them deletes the offline copies saved on the device you're using. Copies are also deleted when someone else signs in there.
+The button beside your name signs you out on that device. On a phone it's under **More**. You can also use **Settings → Data & Account → Sign out**, and **Sign out all** beside it does it everywhere. Each of them deletes the offline copies saved on the device you're using and turns [notifications](notifications) off there. **Sign out all** also turns them off everywhere else. Copies are also deleted when someone else signs in there.
 
 ## On a phone, and as an installed app
 

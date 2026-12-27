@@ -7,6 +7,7 @@ import { useDownload } from "@/components/actions/confirm-identity";
 import { Panel, SegmentedControl } from "@/components/ui";
 import { signOut } from "@/lib/auth/client";
 import { requestApi } from "@/lib/client-api";
+import { turnOffNotifications } from "@/lib/notifications/browser";
 import { clearOfflineSnapshots } from "@/lib/pwa/offline-snapshots";
 import { track } from "@/lib/telemetry/client";
 
@@ -95,6 +96,7 @@ export function DataSection({
   }
 
   async function signOutEverywhere() {
+    await turnOffNotifications().catch(() => undefined);
     await requestApi("/api/settings/sessions", { method: "DELETE" });
     await clearOfflineSnapshots().catch(() => undefined);
     window.location.assign("/signin");

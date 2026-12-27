@@ -18,6 +18,11 @@ const plaid = vi.hoisted(() => ({
 const signed = vi.hoisted(() => vi.fn(async () => true));
 vi.mock("@/lib/plaid/client", () => ({ getPlaidClient: () => plaid, removePlaidItem: vi.fn() }));
 vi.mock("@/lib/plaid/webhook", () => ({ verifyPlaidWebhook: signed }));
+// Telling people about it comes after the answer. check.integration.test.ts covers that.
+vi.mock("next/server", async (original) => ({
+  ...(await original<typeof import("next/server")>()),
+  after: () => {},
+}));
 
 import { POST } from "@/app/api/webhooks/plaid/route";
 import { bankSignedInAgain } from "@/lib/plaid/item-events";

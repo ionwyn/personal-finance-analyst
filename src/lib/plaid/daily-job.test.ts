@@ -18,6 +18,10 @@ vi.mock("@/lib/access/leaving", () => ({ deleteDeparted: later.deleteDeparted })
 vi.mock("@/lib/heartbeat", () => ({ sendHeartbeat: later.heartbeat }));
 vi.mock("@/lib/auth/events", () => ({ pruneAuthRecords: async () => {} }));
 vi.mock("@/lib/plaid/disconnect", () => ({ endPlaidAccess: async () => {} }));
+vi.mock("@/lib/notifications/check", () => ({
+  notifyEveryone: async () => {},
+  pruneSentNotifications: async () => {},
+}));
 vi.mock("@/lib/rate-limit", () => ({ pruneRateLimits: async () => {} }));
 vi.mock("@/lib/telemetry/platform", () => ({ isPlatformConfigured: () => false }));
 vi.mock("@/lib/telemetry/tips", () => ({ refreshToolModel: async () => {} }));

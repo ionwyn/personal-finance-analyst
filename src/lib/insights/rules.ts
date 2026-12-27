@@ -46,6 +46,8 @@ export type InsightTxn = {
   merchantName: string | null;
   amount: number;
   category: string | null;
+  /** Not final yet: the bank may still drop it, or post it under another id. */
+  pending: boolean;
 };
 
 export type InsightConnection = {
@@ -235,7 +237,9 @@ export function budgetPace({ budgets, today }: InsightInput): Insight[] {
 export function doubleCharges({ spending, today }: InsightInput): Insight[] {
   const recent = daysAgo(today, 14);
   const found: Insight[] = [];
-  for (const group of groupByMerchant(spending).values()) {
+  // Two pending charges are often one payment that was tried twice, and one of them disappears.
+  const final = spending.filter((txn) => !txn.pending);
+  for (const group of groupByMerchant(final).values()) {
     const pairs = group.slice(1).flatMap((txn, i) => {
       const previous = group[i];
       const same =
@@ -243,7 +247,8 @@ export function doubleCharges({ spending, today }: InsightInput): Insight[] {
         txn.amount === previous.amount &&
         txn.amount >= 5 &&
         daysBetween(previous.date, txn.date) <= 1;
-      return same ? [txn] : [];
+      // Two on the same day come in any order, and the key below has to stay the same.
+      return same ? [{ ...txn, id: txn.id > previous.id ? txn.id : previous.id }] : [];
     });
     // Bus fares and daily coffees repeat all the time. One pair in six months doesn't.
     if (pairs.length !== 1 || pairs[0].date < recent) continue;
