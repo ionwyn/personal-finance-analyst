@@ -11,7 +11,7 @@ export async function POST(request: Request) {
     request,
     { route: "/api/plaid/link-token", provider: "plaid" },
     async () => {
-      const limited = rateLimitRequest(request, {
+      const limited = await rateLimitRequest(request, {
         keyPrefix: "plaid:link-token",
         limit: 10,
         windowMs: 60_000,

@@ -20,7 +20,7 @@ export async function POST(request: Request) {
     request,
     { route: "/api/jobs/snaptrade-sync", provider: "snaptrade", syncSource: "scheduled" },
     async () => {
-      const limited = rateLimitRequest(request, {
+      const limited = await rateLimitRequest(request, {
         keyPrefix: "jobs:snaptrade-sync",
         limit: 20,
         windowMs: 60_000,

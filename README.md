@@ -296,6 +296,8 @@ Scheduled jobs:
 - `/api/jobs/plaid-sync`
 - `/api/jobs/snaptrade-sync`
 
+The bank sync stops taking new banks after 200 seconds and calls itself at `APP_URL` to carry on, so `APP_URL` has to be reachable from the server.
+
 Both accept `GET` or `POST` and require either:
 
 ```http

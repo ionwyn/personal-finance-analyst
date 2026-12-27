@@ -72,7 +72,14 @@ export async function dropReplacedTransactions(itemId: string) {
 
 /** Categories someone picked by hand move to the new copy: same account, day and amount. */
 async function keepPickedCategories(replaced: Prisma.PlaidTransactionWhereInput) {
-  const fields = { id: true, accountId: true, date: true, amount: true, name: true } as const;
+  const fields = {
+    id: true,
+    accountId: true,
+    date: true,
+    amount: true,
+    originalAmount: true,
+    name: true,
+  } as const;
   const picked = await prisma.plaidTransaction.findMany({
     where: { ...replaced, categorySource: "user" },
     select: { ...fields, tenantId: true, categoryPrimary: true },
@@ -85,7 +92,8 @@ async function keepPickedCategories(replaced: Prisma.PlaidTransactionWhereInput)
       where: {
         accountId: old.accountId,
         date: old.date,
-        amount: old.amount,
+        // The rate may have been filled in since, so another currency is compared as it was.
+        ...(old.originalAmount ? { originalAmount: old.originalAmount } : { amount: old.amount }),
         source: TX_SOURCE_PLAID,
         removed: false,
         id: { notIn: [...picks.keys()] },

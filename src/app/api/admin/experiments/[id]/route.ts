@@ -15,7 +15,7 @@ const bodySchema = z.discriminatedUnion("action", [
 
 /** Starts or stops an experiment, or gives everyone the new version. */
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const limited = rateLimitRequest(request, {
+  const limited = await rateLimitRequest(request, {
     keyPrefix: "admin:experiments",
     limit: 30,
     windowMs: 60_000,

@@ -12,7 +12,7 @@ export async function POST(request: Request) {
     request,
     { route: "/api/snaptrade/sync", provider: "snaptrade", syncSource: "manual" },
     async () => {
-      const limited = rateLimitRequest(request, {
+      const limited = await rateLimitRequest(request, {
         keyPrefix: "snaptrade:sync",
         limit: 12,
         windowMs: 60_000,

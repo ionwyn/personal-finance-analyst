@@ -1,12 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { rateLimitRequest } from "@/lib/rate-limit";
+import { rateLimitHere } from "@/lib/rate-limit-here";
 
 // Generous global cap applied to every /api/* request as a safety net. It sits
 // above the stricter per-route limits (10–30/min on sensitive endpoints), so
 // those still bite first for their own paths, while routes without a dedicated
 // limit (settings, cycles, metrics, export) still get baseline abuse
-// protection. 300/min comfortably clears a heavy page load's burst of calls.
+// protection. It counts in memory, per copy of the server, because it runs before
+// everything and is only a net. 300/min comfortably clears a heavy page load's burst of calls.
 const GLOBAL_API_LIMIT = 300;
 const GLOBAL_API_WINDOW_MS = 60_000;
 
@@ -77,7 +78,7 @@ export function proxy(request: NextRequest) {
   // then pass through. CSP nonces are page-only, so no further work here.
   if (pathname.startsWith("/api")) {
     if (pathname.startsWith("/api/health")) return NextResponse.next();
-    const limited = rateLimitRequest(request, {
+    const limited = rateLimitHere(request, {
       keyPrefix: "global",
       limit: GLOBAL_API_LIMIT,
       windowMs: GLOBAL_API_WINDOW_MS,

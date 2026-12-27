@@ -1,3 +1,5 @@
+import type { OriginalMoney } from "@/lib/fx/cad";
+
 export type AccountSummary = {
   id: string;
   itemId: string;
@@ -8,7 +10,8 @@ export type AccountSummary = {
   mask: string | null;
   availableBalance: number;
   currentBalance: number;
-  isoCurrencyCode: string;
+  /** Set when the account is in another currency than the balances above. */
+  originalBalance: OriginalMoney | null;
   lastBalanceAt: string | null;
   tracked: boolean;
   possibleDuplicate: boolean;
@@ -36,6 +39,7 @@ export type TransactionSummary = {
   name: string;
   rawName: string;
   amount: number;
+  original: OriginalMoney | null;
   date: string;
   category: string;
   categoryColor: string;

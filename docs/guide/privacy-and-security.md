@@ -15,6 +15,8 @@ It can't move money, trade, change your accounts or see your bank password. Acce
 
 In the app's own database. Bank access keys are encrypted before they're stored. The demo is a separate workspace with sample data.
 
+To stop abuse, the app also counts how many requests come from one network address, and how many questions you ask the cloud assistant in a day. It keeps only the count, under a scrambled key, and clears it once a day.
+
 ## What gets deleted
 
 - **Unlinking a bank** deletes its accounts, balances and transactions from the app.

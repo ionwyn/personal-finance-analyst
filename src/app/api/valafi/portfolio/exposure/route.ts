@@ -10,7 +10,7 @@ import { getPortfolioExposure } from "@/lib/valafi/service";
 // Aggregate shared-supplier exposure & concentration risk across holdings.
 export async function GET(request: Request) {
   return withRequestLogging(request, { route: "/api/valafi/portfolio/exposure" }, async () => {
-    const limited = rateLimitRequest(request, {
+    const limited = await rateLimitRequest(request, {
       keyPrefix: "valafi:pf-exposure",
       limit: 30,
       windowMs: 60_000,

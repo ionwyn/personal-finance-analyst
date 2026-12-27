@@ -10,7 +10,7 @@ import { getPortfolioAlerts } from "@/lib/valafi/service";
 // Proactive alerts on supply-chain shifts affecting any holding.
 export async function GET(request: Request) {
   return withRequestLogging(request, { route: "/api/valafi/portfolio/alerts" }, async () => {
-    const limited = rateLimitRequest(request, {
+    const limited = await rateLimitRequest(request, {
       keyPrefix: "valafi:pf-alerts",
       limit: 30,
       windowMs: 60_000,

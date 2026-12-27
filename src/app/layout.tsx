@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Figtree, Manrope, IBM_Plex_Sans_Condensed } from "next/font/google";
 import { headers } from "next/headers";
 
@@ -25,6 +25,9 @@ export const metadata: Metadata = {
   title: "WYN Financial — Read-only finance terminal",
   description: "See every bank, card, and brokerage account in one read-only dashboard.",
 };
+
+/** Uses the whole screen of a phone. The bars keep clear of its rounded edges themselves. */
+export const viewport: Viewport = { viewportFit: "cover" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Read the per-request nonce set by proxy. This also opts every route

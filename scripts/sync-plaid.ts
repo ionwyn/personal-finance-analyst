@@ -1,11 +1,9 @@
 import "dotenv/config";
 
-import { SyncSource } from "@prisma/client";
-
-import { syncAllPlaidItems } from "../src/lib/plaid/sync";
+import { syncBanks } from "../src/lib/plaid/daily-sync";
 
 async function main() {
-  const runs = await syncAllPlaidItems(SyncSource.SCHEDULED);
+  const runs = await syncBanks();
   console.log(
     JSON.stringify(
       runs.map((run) => ({

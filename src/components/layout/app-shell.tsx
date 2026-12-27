@@ -27,8 +27,8 @@ export function AppShell({
       <main className={styles.main}>
         <Topbar mode={mode} />
         <MobileTopbar mode={mode} />
-        <MobileNav mode={mode} isStaff={isStaff} />
         <div className={styles.content}>{children}</div>
+        <MobileNav mode={mode} isStaff={isStaff} user={user} />
       </main>
       <CommandPalette mode={mode} isStaff={isStaff} syncTargets={syncTargets} />
     </div>

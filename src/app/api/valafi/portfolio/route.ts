@@ -14,7 +14,7 @@ import { ensurePortfolio, getRegisteredPortfolioId } from "@/lib/valafi/portfoli
 // whether portfolio registration consumes the unique-ticker budget.
 export async function GET(request: Request) {
   return withRequestLogging(request, { route: "/api/valafi/portfolio" }, async () => {
-    const limited = rateLimitRequest(request, {
+    const limited = await rateLimitRequest(request, {
       keyPrefix: "valafi:portfolio-status",
       limit: 60,
       windowMs: 60_000,
@@ -34,7 +34,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   return withRequestLogging(request, { route: "/api/valafi/portfolio" }, async () => {
-    const limited = rateLimitRequest(request, {
+    const limited = await rateLimitRequest(request, {
       keyPrefix: "valafi:portfolio-register",
       limit: 6,
       windowMs: 60_000,

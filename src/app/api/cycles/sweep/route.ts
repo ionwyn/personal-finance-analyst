@@ -55,7 +55,7 @@ export async function POST(request: Request) {
         name: "Moved to savings",
         merchantName: null,
         amount: new Prisma.Decimal(body.amount),
-        isoCurrencyCode: depositoryAccount.isoCurrencyCode ?? "CAD",
+        isoCurrencyCode: "CAD",
         date: today,
         pending: false,
         removed: false,

@@ -3,10 +3,11 @@ import { prisma } from "@/lib/prisma";
 
 import type { HistoricalDateRange } from "./types";
 
-const SERIES_ID = "BOC_FXUSDCAD";
 const TTL_MS = 4 * 60 * 60 * 1000;
-const EDGE_TOLERANCE_DAYS = 7;
+/** The longest the Bank of Canada goes without a new rate, over long weekends. */
+const TOLERANCE_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
+const TIMEOUT_MS = 10_000;
 
 export type HistoricalFxPoint = {
   date: string;
@@ -25,23 +26,29 @@ function withinDays(left: string, right: string, days: number): boolean {
   return Math.abs(dateTime(left) - dateTime(right)) <= days * DAY_MS;
 }
 
-async function fetchBankOfCanada(range: HistoricalDateRange): Promise<HistoricalFxPoint[]> {
-  const url = new URL("https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json");
+async function fetchBankOfCanada(
+  series: string,
+  range: HistoricalDateRange
+): Promise<HistoricalFxPoint[]> {
+  const url = new URL(`https://www.bankofcanada.ca/valet/observations/${series}/json`);
   url.searchParams.set("start_date", range.startDate);
   url.searchParams.set("end_date", range.endDate);
 
-  const response = await fetch(url, { cache: "no-store" });
+  const response = await fetch(url, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
   if (!response.ok) {
-    throw new Error(`Bank of Canada returned HTTP ${response.status} for FXUSDCAD`);
+    throw new Error(`Bank of Canada returned HTTP ${response.status} for ${series}`);
   }
 
   const body = (await response.json()) as {
-    observations?: Array<{ d?: string; FXUSDCAD?: { v?: string } }>;
+    observations?: Array<{ d: string } & Record<string, { v?: string }>>;
   };
   return (body.observations ?? [])
     .map((observation) => ({
       date: observation.d ?? "",
-      rate: Number(observation.FXUSDCAD?.v),
+      rate: Number(observation[series]?.v),
     }))
     .filter(
       (observation) =>
@@ -52,35 +59,52 @@ async function fetchBankOfCanada(range: HistoricalDateRange): Promise<Historical
     .sort((left, right) => left.date.localeCompare(right.date));
 }
 
-async function cachedFx(range: HistoricalDateRange) {
+async function cachedFx(seriesId: string, range: HistoricalDateRange) {
   return prisma.macroPoint.findMany({
     where: {
-      seriesId: SERIES_ID,
+      seriesId,
       date: { gte: range.startDate, lte: range.endDate },
     },
     orderBy: { date: "asc" },
   });
 }
 
-export async function getHistoricalUsdCad(
+/** Whether the saved rates reach across the whole range, without a hole in the middle. */
+function covers(dates: string[], range: HistoricalDateRange) {
+  const marks = [range.startDate, ...dates, range.endDate];
+  return (
+    dates.length > 0 && marks.every((d, i) => !i || withinDays(marks[i - 1], d, TOLERANCE_DAYS))
+  );
+}
+
+/** How many Canadian dollars one unit of a currency was worth, for each business day in a range. */
+export async function getHistoricalCadRates(
+  currency: string,
   range: HistoricalDateRange
 ): Promise<HistoricalFxPoint[]> {
   dateTime(range.startDate);
-  dateTime(range.endDate);
+  const end = dateTime(range.endDate);
   if (range.endDate < range.startDate) {
     throw new Error("Historical FX end date must not precede start date");
   }
 
-  let rows = await cachedFx(range);
-  const oldest = rows[0];
+  const series = `FX${currency}CAD`;
+  const seriesId = `BOC_${series}`;
+  let rows = await cachedFx(seriesId, range);
   const newest = rows.at(-1);
-  const coversStart = oldest && withinDays(oldest.date, range.startDate, EDGE_TOLERANCE_DAYS);
-  const coversEnd = newest && withinDays(newest.date, range.endDate, EDGE_TOLERANCE_DAYS);
-  const fresh = newest && Date.now() - newest.fetchedAt.getTime() < TTL_MS;
+  // Old rates don't change, so only a range that reaches the last few days is asked for again.
+  const settled = Date.now() - end > TOLERANCE_DAYS * DAY_MS;
+  const fresh = settled || (newest && Date.now() - newest.fetchedAt.getTime() < TTL_MS);
 
-  if (!coversStart || !coversEnd || !fresh) {
+  if (
+    !fresh ||
+    !covers(
+      rows.map((row) => row.date),
+      range
+    )
+  ) {
     try {
-      const points = await fetchBankOfCanada(range);
+      const points = await fetchBankOfCanada(series, range);
       if (points.length > 0) {
         const fetchedAt = new Date();
         for (let offset = 0; offset < points.length; offset += 250) {
@@ -89,10 +113,10 @@ export async function getHistoricalUsdCad(
             batch.map((point) =>
               prisma.macroPoint.upsert({
                 where: {
-                  seriesId_date: { seriesId: SERIES_ID, date: point.date },
+                  seriesId_date: { seriesId, date: point.date },
                 },
                 create: {
-                  seriesId: SERIES_ID,
+                  seriesId,
                   date: point.date,
                   value: point.rate,
                   fetchedAt,
@@ -102,12 +126,16 @@ export async function getHistoricalUsdCad(
             )
           );
         }
-        rows = await cachedFx(range);
+        rows = await cachedFx(seriesId, range);
       }
     } catch (error) {
-      logger.warn({ error: safeError(error) }, "historical USD/CAD refresh failed");
+      logger.warn({ currency, error: safeError(error) }, "exchange rate refresh failed");
     }
   }
 
   return rows.map((row) => ({ date: row.date, rate: row.value.toNumber() }));
+}
+
+export function getHistoricalUsdCad(range: HistoricalDateRange): Promise<HistoricalFxPoint[]> {
+  return getHistoricalCadRates("USD", range);
 }

@@ -33,6 +33,32 @@
   max-width: 60ch;
 }
 
+/* A page that's missing or broken. */
+.page-problem {
+  max-width: 560px;
+
+  h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  p {
+    font-size: 14px;
+    color: var(--text-2);
+  }
+  code {
+    font-family: var(--font-mono);
+    color: var(--text);
+  }
+}
+.page-problem-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
 .center-shell {
   display: grid;
   min-height: 100vh;

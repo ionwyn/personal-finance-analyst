@@ -282,6 +282,16 @@ model AuthRateLimit {
   lastRequest BigInt
 }
 
+// How often something was done lately, counted for every copy of the server together.
+// `key` is a keyed hash, so it holds no address and no id. The daily job clears old rows.
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}
+
 enum EnrollmentPurpose {
   SETUP
   RECOVERY
@@ -393,6 +403,8 @@ model PlaidItem {
   lastSyncAt           DateTime?
   lastBalanceRefreshAt DateTime?
   lastRecurringFetchAt DateTime?
+  // When the daily job last took this bank, whether or not that worked. Longest ago goes first.
+  scheduledSyncAt      DateTime?
   errorCode            String?
   errorMessage         String?         @db.Text
   createdAt            DateTime        @default(now())
@@ -408,6 +420,7 @@ model PlaidItem {
   @@index([tenantId])
   @@index([status])
   @@index([createdById])
+  @@index([scheduledSyncAt])
 }
 
 // A bank connection that is gone here, but that Plaid still has to end. Not tied to
@@ -430,9 +443,14 @@ model PlaidAccount {
   mask                   String?
   isoCurrencyCode        String?
   unofficialCurrencyCode String?
+  /// Balances are in Canadian dollars. Null when there's no exchange rate. See lib/fx/cad.ts.
   availableBalance       Decimal?  @db.Decimal(18, 2)
   currentBalance         Decimal?  @db.Decimal(18, 2)
   limit                  Decimal?  @db.Decimal(18, 2)
+  /// What the bank said, for an account in another currency.
+  originalAvailable      Decimal?  @db.Decimal(18, 2)
+  originalCurrent        Decimal?  @db.Decimal(18, 2)
+  fxRate                 Decimal?  @db.Decimal(24, 10)
   lastBalanceAt          DateTime?
   // When false the account is "untracked": its transactions are not synced or
   // stored, no balance snapshots are captured, and it is excluded from every
@@ -461,7 +479,11 @@ model PlaidTransaction {
   pendingTransactionId   String?
   name                   String
   merchantName           String?
+  /// In Canadian dollars, at the rate of its day. 0 when there's no exchange rate. See lib/fx/cad.ts.
   amount                 Decimal   @db.Decimal(18, 2)
+  /// What the bank said, for a transaction in another currency.
+  originalAmount         Decimal?  @db.Decimal(18, 2)
+  fxRate                 Decimal?  @db.Decimal(24, 10)
   isoCurrencyCode        String?
   unofficialCurrencyCode String?
   date                   DateTime
@@ -510,9 +532,11 @@ model BalanceSnapshot {
   id                     String   @id @default(cuid())
   tenantId               String
   accountId              String
+  /// In Canadian dollars, at the rate of that day. `raw` has what the bank said.
   availableBalance       Decimal? @db.Decimal(18, 2)
   currentBalance         Decimal? @db.Decimal(18, 2)
   limit                  Decimal? @db.Decimal(18, 2)
+  fxRate                 Decimal? @db.Decimal(24, 10)
   isoCurrencyCode        String?
   unofficialCurrencyCode String?
   capturedAt             DateTime @default(now())

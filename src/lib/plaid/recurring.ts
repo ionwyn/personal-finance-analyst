@@ -2,6 +2,7 @@ import { Prisma, TenantKind } from "@prisma/client";
 import { RecurringTransactionFrequency, type TransactionStream } from "plaid";
 
 import { getPlaidEnv } from "@/lib/env";
+import { foreignCurrency, loadCadRates, type CadRates } from "@/lib/fx/cad";
 import { elapsedMs, logger, safeError } from "@/lib/logger";
 import { getPlaidClient } from "@/lib/plaid/client";
 import { prisma } from "@/lib/prisma";
@@ -60,14 +61,27 @@ export function shouldFetchRecurring(input: {
   return Date.now() - input.lastRecurringFetchAt.getTime() > DAILY_GATE_MS;
 }
 
+/** The currency of a stream's amounts, which all come in the same one. */
+function streamCurrency({ average_amount: average, last_amount: last }: TransactionStream) {
+  return foreignCurrency({
+    isoCurrencyCode: average?.iso_currency_code ?? last?.iso_currency_code ?? null,
+    unofficialCurrencyCode:
+      average?.unofficial_currency_code ?? last?.unofficial_currency_code ?? null,
+  });
+}
+
 async function upsertStream(input: {
   tenantId: string;
   itemId: string;
   direction: "outflow" | "inflow";
   stream: TransactionStream;
+  rates: CadRates;
   fetchedAt: Date;
 }) {
   const { stream } = input;
+  const currency = streamCurrency(stream);
+  // Suggested as a bill, in Canadian dollars. Without a rate it's 0, and isn't suggested.
+  const rate = currency ? Number(input.rates(currency, input.fetchedAt) ?? 0) : 1;
   const frequency = mapPlaidFrequency(stream.frequency);
   const fields = {
     tenantId: input.tenantId,
@@ -78,8 +92,8 @@ async function upsertStream(input: {
     description: stream.description ?? null,
     frequencyRaw: String(stream.frequency),
     frequency,
-    averageAmount: streamAmount(stream.average_amount?.amount),
-    lastAmount: streamAmount(stream.last_amount?.amount),
+    averageAmount: streamAmount((stream.average_amount?.amount ?? 0) * rate),
+    lastAmount: streamAmount((stream.last_amount?.amount ?? 0) * rate),
     lastDate: parsePlaidDate(stream.last_date),
     predictedNextDate: parsePlaidDate(stream.predicted_next_date),
     isActive: stream.is_active,
@@ -125,11 +139,18 @@ export async function fetchAndStoreRecurring(
     const fetchedAt = new Date();
     const { outflow_streams: outflow, inflow_streams: inflow } = response.data;
 
+    const rates = await loadCadRates(
+      [...outflow, ...inflow].map((stream) => ({
+        currency: streamCurrency(stream),
+        day: fetchedAt,
+      }))
+    );
+    const shared = { tenantId: item.tenantId, itemId, rates, fetchedAt };
     for (const stream of outflow) {
-      await upsertStream({ tenantId: item.tenantId, itemId, direction: "outflow", stream, fetchedAt });
+      await upsertStream({ ...shared, direction: "outflow", stream });
     }
     for (const stream of inflow) {
-      await upsertStream({ tenantId: item.tenantId, itemId, direction: "inflow", stream, fetchedAt });
+      await upsertStream({ ...shared, direction: "inflow", stream });
     }
 
     await prisma.plaidItem.update({

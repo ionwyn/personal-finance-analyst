@@ -48,7 +48,8 @@ export async function reconcileSweeps(
         source: TX_SOURCE_PLAID,
         removed: false,
         txnType: "savings",
-        amount: manual.amount,
+        // Noted in Canadian dollars, or in the account's own currency.
+        OR: [{ amount: manual.amount }, { originalAmount: manual.amount }],
         date: { gte: windowStart, lte: windowEnd },
         id: { notIn: Array.from(claimedReplacementIds) },
       },

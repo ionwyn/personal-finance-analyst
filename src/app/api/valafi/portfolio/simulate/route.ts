@@ -14,7 +14,7 @@ const bodySchema = z.object({ ticker: z.string().min(1).max(12) });
 // "If <ticker> were disrupted, which of my holdings get hit, and how hard?"
 export async function POST(request: Request) {
   return withRequestLogging(request, { route: "/api/valafi/portfolio/simulate" }, async () => {
-    const limited = rateLimitRequest(request, {
+    const limited = await rateLimitRequest(request, {
       keyPrefix: "valafi:pf-simulate",
       limit: 20,
       windowMs: 60_000,

@@ -75,6 +75,7 @@ export async function getRecurringCandidates(
       direction: "outflow",
       isActive: true,
       frequency: { not: null },
+      averageAmount: { gt: 0 },
       status: { not: "TOMBSTONED" },
     },
     orderBy: { averageAmount: "desc" },

@@ -8,7 +8,7 @@ import { visitorToday } from "@/lib/visitor-zone";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const limited = rateLimitRequest(request, {
+  const limited = await rateLimitRequest(request, {
     keyPrefix: "habits-export",
     limit: 10,
     windowMs: 60_000,

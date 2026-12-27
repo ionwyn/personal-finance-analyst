@@ -51,6 +51,7 @@ src/
       app-shell.tsx
       sidebar.tsx
       topbar.tsx
+      mobile-nav.tsx        # Phones: the bar at the bottom and the menu behind "More" (nav-items.ts)
     shared/                 # Reusable visual primitives/helpers
       big-number.tsx
       charts.tsx            # Recharts: cashflow, category donut, balance line
@@ -141,6 +142,7 @@ scripts/
 | `AuthEvent`           | Sign-ins, passkey changes, exports; cleared after 180 days     |
 | `AccessGrant`         | Someone allowed to sign in, with a role (Admin → Team)         |
 | `AccessAudit`         | Every change to who has access; only added to                  |
+| `RateLimit`           | How often something was done lately, under a hashed key        |
 | `PlaidRevocation`     | Bank tokens Plaid still has to end; retried by the daily job   |
 | `PlaidItem`           | A linked bank connection (encrypted access token, sync cursor) |
 | `PlaidAccount`        | An individual account under a PlaidItem                        |
@@ -179,7 +181,9 @@ Positive = expense/debit. Negative = income/credit deposit. This is the Plaid co
 ### Sync Triggers
 
 - **Manual**: user clicks "Sync" on `/app/accounts`
-- **Scheduled**: Vercel cron → `/api/jobs/plaid-sync` once a day (`vercel.json`)
+- **Scheduled**: Vercel cron → `/api/jobs/plaid-sync` once a day (`vercel.json`). `lib/plaid/daily-sync.ts` takes banks longest
+  ago first (`PlaidItem.scheduledSyncAt`), and `daily-job.ts` carries on in a new request before the host's time limit.
+  Anything that has to happen daily goes in its `cleanUp()`, which only the last part runs
 - **Webhook**: Plaid `SYNC_UPDATES_AVAILABLE` → `/api/webhooks/plaid`
 
 ### Dashboard Analytics (getDashboardData)
@@ -211,6 +215,11 @@ Positive = expense/debit. Negative = income/credit deposit. This is the Plaid co
   that is stored per person or tenant needs a cascade to `User` or `Tenant`, or a line there
 - Roles: `lib/access/permissions.ts`. Every page under `/admin` calls `requirePagePermission()` and every
   route under `/api/admin` calls `requirePermission()`; the layout alone isn't enough
+- Rate limits: `await rateLimitRequest()` counts in Postgres for every copy of the server together. Only `proxy.ts`
+  counts in memory. Anything that costs money per use also gets a limit per person, like `lib/assistant/daily-limit.ts`
+- `src/lib/isolation/` proves that nobody can reach someone else's data: it fills every table for one person, then calls
+  every route and page as another. A new route or page fails there until it's listed. Run it with `npm run test:db`
+- `vitest.setup.ts` hides the real settings from tests and blocks the internet, so a test brings its own of both
 - SnapTrade has one app-wide login, the owner's. Check `ownsBrokerageLogin()` before using it
 
 ## Commands
@@ -262,6 +271,7 @@ TELEMETRY_GATEWAY_KEY=         # Made by npm run telemetry:up
 OPENAI_API_KEY=                # Optional OpenAI assistant backend
 OPENAI_MODEL=                  # Optional OpenAI model (default gpt-5.4-nano)
 OPENAI_REASONING_EFFORT=       # none|minimal|low|medium|high|xhigh (default low)
+ASSISTANT_DAILY_LIMIT=         # Questions a person may have answered by OpenAI in a day (default 50)
 ```
 
 ## Supply Chain (Vala-Fi)
@@ -346,6 +356,9 @@ never invents: the server is the source of truth.
   around, and give anything new that hangs off a cycle a way to move by date in `lib/cycles/generate.ts`
 - What counts as spending or income is decided in `lib/spending/classify.ts`, in both its
   in-memory and SQL forms. `finance-totals.integration.test.ts` keeps them equal.
+- Bank amounts and balances are stored in Canadian dollars, converted by `lib/fx/cad.ts` when they're saved, so anything can add
+  up `amount` and `currentBalance`. The bank's own figure is in `originalAmount`/`originalCurrent`; show it with `<OriginalAmount>`.
+  Whatever saves an amount from a bank goes through `amountInCad()` or `balancesInCad()`
 - `categoryPrimary` is the category in use: a code of Plaid's, or the name of someone's own (`CustomCategory`). Show it with
   `formatCategoryName()` and colour it with `categoryColor()`. What wins is decided in `lib/spending/choices.ts`: picked for the
   transaction, then for the merchant (`CategoryRule`), then the bank's. Only change it through `lib/spending/recategorize.ts`
@@ -410,6 +423,8 @@ as the feature, without being asked. The rules are in `AGENTS.md`, under "User g
 - `SyncRun` records are the primary debugging tool for failed syncs — check `errorCode` and `errorMessage`
 - To test a page that needs signing in, use a browser's virtual passkey with `npm run auth:setup-link`. A
   session token from the database doesn't work: the cookie is signed. Tests use `lib/auth/software-passkey.ts`
+- A page that throws shows `components/shared/error-page.tsx` (`error.tsx` in each part of the site); one that calls
+  `notFound()` shows the nearest `not-found.tsx`. Neither ever shows an error's own message
 - `Account`, `Session` and `VerificationToken` are left over from GitHub sign-in, for rolling back. Nothing uses them
 - Transactions endpoint caps at 250 results — add pagination if needed
 - `getDashboardData` loads all 6-month transactions into memory; fine for personal use, but note this if accounts grow large

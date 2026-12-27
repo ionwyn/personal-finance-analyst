@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 
 import { isLiabilityType, numberValue } from "@/lib/analytics/dashboard-helpers";
+import { originalMoney } from "@/lib/fx/cad";
 import type { AccountSummary, InstitutionSummary, PlaidItemSummary } from "@/lib/analytics/types";
 
 type PlaidAccount = Prisma.PlaidAccountGetPayload<object>;
@@ -17,7 +18,7 @@ export function mapAccountSummary(a: PlaidAccount, duplicateIds?: Set<string>): 
     mask: a.mask,
     availableBalance: numberValue(a.availableBalance),
     currentBalance: numberValue(a.currentBalance),
-    isoCurrencyCode: a.isoCurrencyCode ?? "USD",
+    originalBalance: originalMoney(a, a.originalCurrent),
     lastBalanceAt: a.lastBalanceAt?.toISOString() ?? null,
     tracked: a.tracked,
     possibleDuplicate: duplicateIds?.has(a.id) ?? false,

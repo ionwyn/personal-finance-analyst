@@ -13,7 +13,11 @@ export const runtime = "nodejs";
 // demo deployment can search its sandbox tenant while the private one requires
 // a signed-in user.
 export async function GET(request: Request) {
-  const limited = rateLimitRequest(request, { keyPrefix: "search", limit: 120, windowMs: 60_000 });
+  const limited = await rateLimitRequest(request, {
+    keyPrefix: "search",
+    limit: 120,
+    windowMs: 60_000,
+  });
   if (limited) return limited;
 
   const session = await getSession();

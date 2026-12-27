@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   if (authSettingsProblem()) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const refused =
     validateRequestOrigin(request) ??
-    rateLimitRequest(request, { keyPrefix: "auth:setup", limit: 10, windowMs: 60_000 });
+    (await rateLimitRequest(request, { keyPrefix: "auth:setup", limit: 10, windowMs: 60_000 }));
   if (refused) return refused;
 
   const body = await parseJson(request, setupSchema);

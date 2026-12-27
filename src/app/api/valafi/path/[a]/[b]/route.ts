@@ -13,7 +13,7 @@ export async function GET(
   context: { params: Promise<{ a: string; b: string }> }
 ) {
   return withRequestLogging(request, { route: "/api/valafi/path/[a]/[b]" }, async () => {
-    const limited = rateLimitRequest(request, {
+    const limited = await rateLimitRequest(request, {
       keyPrefix: "valafi:path",
       limit: 30,
       windowMs: 60_000,

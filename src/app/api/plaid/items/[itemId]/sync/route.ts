@@ -13,7 +13,7 @@ export async function POST(request: Request, context: { params: Promise<{ itemId
     request,
     { route: "/api/plaid/items/[itemId]/sync", provider: "plaid", syncSource: "manual" },
     async () => {
-      const limited = rateLimitRequest(request, {
+      const limited = await rateLimitRequest(request, {
         keyPrefix: "plaid:item-sync",
         limit: 12,
         windowMs: 60_000,

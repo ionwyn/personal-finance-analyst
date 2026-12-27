@@ -17,7 +17,7 @@ export async function DELETE(request: Request, context: { params: Promise<{ item
     request,
     { route: "/api/plaid/items/[itemId]", provider: "plaid" },
     async () => {
-      const limited = rateLimitRequest(request, {
+      const limited = await rateLimitRequest(request, {
         keyPrefix: "plaid:item-unlink",
         limit: 10,
         windowMs: 60_000,

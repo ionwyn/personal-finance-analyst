@@ -124,6 +124,12 @@ export function getOpenAIModel(): string {
   return process.env.OPENAI_MODEL ?? "gpt-5.4-nano";
 }
 
+/** Questions one person may have answered by OpenAI in a day, because each one costs money. */
+export function getAssistantDailyLimit(): number {
+  const limit = Number(process.env.ASSISTANT_DAILY_LIMIT || 50);
+  return Number.isInteger(limit) && limit >= 0 ? limit : 50;
+}
+
 export type OpenAIReasoningEffort = "none" | "minimal" | "low" | "medium" | "high" | "xhigh";
 
 export function getOpenAIReasoningEffort(): OpenAIReasoningEffort {

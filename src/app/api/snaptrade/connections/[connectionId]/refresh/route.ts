@@ -18,7 +18,7 @@ export async function POST(
       syncSource: "manual",
     },
     async () => {
-      const limited = rateLimitRequest(request, {
+      const limited = await rateLimitRequest(request, {
         keyPrefix: "snaptrade:connection-refresh",
         limit: 10,
         windowMs: 60_000,

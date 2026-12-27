@@ -45,6 +45,16 @@ export function formatMoney(value: number, opts: { sign?: boolean; ccy?: boolean
   return `${prefix}${ccy ? "$" : ""}${str}`;
 }
 
+/** Money as the bank gave it, in a currency that isn't the app's own: "US$1,250.00". */
+export function formatForeign(value: number, currency: string) {
+  try {
+    return new Intl.NumberFormat("en-CA", { style: "currency", currency }).format(value);
+  } catch {
+    // Not a currency code, for example the name of a cryptocurrency.
+    return `${value.toLocaleString("en-CA")} ${currency}`;
+  }
+}
+
 export function formatPercent(value: number, opts: { sign?: boolean; digits?: number } = {}) {
   const { sign = true, digits = 2 } = opts;
   const prefix = sign ? (value >= 0 ? "+" : "−") : value < 0 ? "−" : "";

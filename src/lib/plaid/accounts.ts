@@ -1,5 +1,6 @@
 import type { AccountBase } from "plaid";
 
+import { balancesInCad, foreignCurrency, loadCadRates } from "@/lib/fx/cad";
 import { prisma } from "@/lib/prisma";
 import { decryptToken } from "@/lib/security/token-crypto";
 import { getPlaidClient } from "@/lib/plaid/client";
@@ -15,8 +16,16 @@ export async function upsertPlaidAccounts(input: {
   const now = new Date();
   let count = 0;
 
-  for (const account of input.accounts) {
-    const normalized = normalizeAccount(account);
+  const accounts = input.accounts.map((account) => ({
+    account,
+    normalized: normalizeAccount(account),
+  }));
+  const rates = await loadCadRates(
+    accounts.map(({ normalized }) => ({ currency: foreignCurrency(normalized), day: now }))
+  );
+
+  for (const { account, normalized } of accounts) {
+    const { balances, originals } = balancesInCad(normalized, rates, now);
     const saved = await prisma.plaidAccount.upsert({
       where: { plaidAccountId: normalized.plaidAccountId },
       update: {
@@ -27,9 +36,8 @@ export async function upsertPlaidAccounts(input: {
         mask: normalized.mask,
         isoCurrencyCode: normalized.isoCurrencyCode,
         unofficialCurrencyCode: normalized.unofficialCurrencyCode,
-        availableBalance: normalized.availableBalance,
-        currentBalance: normalized.currentBalance,
-        limit: normalized.limit,
+        ...balances,
+        ...originals,
         lastBalanceAt: input.captureSnapshot ? now : undefined,
       },
       create: {
@@ -43,9 +51,8 @@ export async function upsertPlaidAccounts(input: {
         mask: normalized.mask,
         isoCurrencyCode: normalized.isoCurrencyCode,
         unofficialCurrencyCode: normalized.unofficialCurrencyCode,
-        availableBalance: normalized.availableBalance,
-        currentBalance: normalized.currentBalance,
-        limit: normalized.limit,
+        ...balances,
+        ...originals,
         lastBalanceAt: input.captureSnapshot ? now : null,
       },
     });
@@ -55,9 +62,7 @@ export async function upsertPlaidAccounts(input: {
         data: {
           tenantId: input.tenantId,
           accountId: saved.id,
-          availableBalance: normalized.availableBalance,
-          currentBalance: normalized.currentBalance,
-          limit: normalized.limit,
+          ...balances,
           isoCurrencyCode: normalized.isoCurrencyCode,
           unofficialCurrencyCode: normalized.unofficialCurrencyCode,
           capturedAt: now,

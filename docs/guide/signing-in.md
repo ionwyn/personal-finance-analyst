@@ -74,7 +74,7 @@ Signing out deletes the copies on that device. **Sign out all** can't reach copi
 
 ## Signing out
 
-The button beside your name signs you out on that device. On a phone, or with the menu folded, use **Settings → Data & Account → Sign out**. **Sign out all** beside it does it everywhere. Each of them deletes the offline copies saved on the device you're using. Copies are also deleted when someone else signs in there.
+The button beside your name signs you out on that device. On a phone it's under **More**. You can also use **Settings → Data & Account → Sign out**, and **Sign out all** beside it does it everywhere. Each of them deletes the offline copies saved on the device you're using. Copies are also deleted when someone else signs in there.
 
 ## On a phone, and as an installed app
 

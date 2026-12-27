@@ -20,7 +20,7 @@ Each bank and brokerage with its status, last sync and success rate over 14 days
 
 ## Automatic syncing
 
-A scheduled job syncs banks and brokerages once a day. A connection that fails does not stop the others. Plaid can also tell the app when new transactions are ready.
+A scheduled job syncs banks and brokerages once a day. A connection that fails does not stop the others. When there are too many banks to sync in one go, the job carries on in parts. A bank it still does not reach goes first the next day. Plaid can also tell the app when new transactions are ready.
 
 Whoever runs the app can have each scheduled job report to an outside monitor, which emails them when a job fails or does not run.
 

@@ -13,6 +13,8 @@ covers: src/app/app/calendar/, src/components/features/calendar/, src/lib/calend
 
 Show or hide six groups: **Personal Finance**, **Investments**, **Filings**, **US economy**, **Canadian economy** and **Tax**. Choose individual sources under **Settings → Calendar**. The calendar is read-only.
 
+On a computer, click a day to see its events in full. On a phone, dots in the month mark the days with something on them, and below it every day is written out, starting today. Tap a day to start the list there.
+
 ## Where the data comes from
 
 | Group                                    | Source                                                                               |

@@ -10,6 +10,7 @@ import {
 } from "@/components/actions/snaptrade-actions";
 import { SyncAllButton } from "@/components/actions/sync-all-button";
 import { InstitutionLogo } from "@/components/shared/institution-logo";
+import { OriginalAmount } from "@/components/shared/original-amount";
 import { PageHeader, StatusPill } from "@/components/ui";
 import { getDashboardData } from "@/lib/analytics";
 import { institutionKeyMatches, normalizeInstitutionName } from "@/lib/analytics/duplicates";
@@ -424,6 +425,7 @@ function InstitutionCard({ institution, isDemo }: { institution: Institution; is
               >
                 {account.currentBalance < 0 ? "−" : ""}
                 {formatMoney(Math.abs(account.currentBalance))}
+                <OriginalAmount money={account.originalBalance} />
               </div>
               <AccountRowMenu
                 accountName={account.name}

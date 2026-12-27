@@ -29,6 +29,8 @@ It ends with what's [safe to save](pay-cycles) today. **Hide this** closes the s
 - **Charts:** income against spending and net worth over six months, and spending by category for the last week, 30 days or month so far.
 - **Recent transactions, investments** and a few quick figures such as average daily spend and savings rate.
 
+Everything is in Canadian dollars. Amounts in another currency are [converted first](how-totals-work#other-currencies).
+
 ## For you
 
 Each note comes from a fixed rule applied to your own data, not from an AI. Examples: a balance heading below your cushion, a connection that stopped updating, a budget that's over or on pace to be, a possible double charge, a bill that went up, a first visit to a merchant, a card near its limit, a savings goal reached or falling behind, bills due this week, and possible bills to confirm.

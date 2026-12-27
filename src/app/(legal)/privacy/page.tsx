@@ -71,6 +71,11 @@ export default function PrivacyPage() {
           together with the time, the IP address, and the type of browser and device. These records
           are kept for 180 days.
         </p>
+        <p>
+          To stop abuse, we also count how many requests come from one network address, or how many
+          questions a person asks the Cloud assistant. We keep only the count, under a scrambled key
+          instead of the address or the name, and clear it once a day.
+        </p>
 
         <h3>Financial account data</h3>
         <p>
@@ -216,7 +221,8 @@ export default function PrivacyPage() {
             company information. They do not receive your name, your balances, or how much you hold.
             The one exception is Vala-Fi portfolio monitoring, which you start yourself: it sends
             your largest holdings and the share each one makes up. The Commission also receives the
-            app operator&rsquo;s email address, which it requires as a contact
+            app operator&rsquo;s email address, which it requires as a contact. For accounts in
+            another currency, the Bank of Canada is asked for exchange rates by currency and date
           </li>
           <li>
             <strong>Usage analytics providers</strong> — only if you agreed to usage tracking, and

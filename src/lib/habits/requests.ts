@@ -40,7 +40,7 @@ export type Review = z.infer<typeof reviewSchema>;
 /** For every route that changes something. Gives back the person, never just the workspace. */
 export async function requirePerson(request: Request) {
   const refused =
-    rateLimitRequest(request, { keyPrefix: "habits", limit: 120, windowMs: 60_000 }) ??
+    (await rateLimitRequest(request, { keyPrefix: "habits", limit: 120, windowMs: 60_000 })) ??
     validateRequestOrigin(request);
   if (refused) return { error: refused };
   const auth = await requireUserTenant();

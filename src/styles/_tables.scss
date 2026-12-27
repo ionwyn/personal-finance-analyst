@@ -57,6 +57,16 @@
   font-size: 12px;
 }
 
+/* What the bank said, under an amount converted to Canadian dollars */
+.orig-amt {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-4);
+  white-space: nowrap;
+}
+
 /* Category chip */
 .chip {
   display: inline-flex;

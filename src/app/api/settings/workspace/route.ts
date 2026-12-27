@@ -13,7 +13,7 @@ export const maxDuration = 120;
 /** Closes the workspace for good: its data, its connections and the person's own account. */
 export async function DELETE(request: Request) {
   return withRequestLogging(request, { route: "/api/settings/workspace" }, async () => {
-    const limited = rateLimitRequest(request, {
+    const limited = await rateLimitRequest(request, {
       keyPrefix: "workspace:close",
       limit: 5,
       windowMs: 60_000,

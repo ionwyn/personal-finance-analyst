@@ -12,7 +12,7 @@ const bodySchema = z.strictObject({ email: z.string().trim().max(254) });
 /** Makes a one-time link for someone's first passkey. Their earlier link stops working. */
 export async function POST(request: Request) {
   const refused =
-    rateLimitRequest(request, { keyPrefix: "admin:invite", limit: 30, windowMs: 60_000 }) ??
+    (await rateLimitRequest(request, { keyPrefix: "admin:invite", limit: 30, windowMs: 60_000 })) ??
     validateRequestOrigin(request);
   if (refused) return refused;
 

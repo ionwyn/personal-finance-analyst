@@ -233,35 +233,36 @@ export function pageLabelsFor(pathname: string): [string, string] {
   return ["Workspace", "Dashboard"];
 }
 
-// Phones: most-used first, with names short enough for a tab. A page missing here
-// still shows up, at the end and under its full name.
-const PHONE_TABS: [key: string, label: string][] = [
+/** The bar at the bottom of a phone, with names short enough for it. */
+const PHONE_BAR: [key: string, label: string][] = [
   ["dashboard", "Home"],
-  ["accounts", "Accounts"],
   ["transactions", "Activity"],
-  ["spending-insight", "Insight"],
-  ["plan", "Plan"],
-  ["portfolio", "Investing"],
-  ["assistant", "Ask"],
-  ["recap", "Recap"],
-  ["markets", "Markets"],
   ["cycles", "Payday"],
-  ["budgets", "Budgets"],
-  ["calendar", "Calendar"],
-  ["calculator", "Calculator"],
-  ["supply-chain", "Suppliers"],
-  ["habits", "Habits"],
-  ["sync", "Sync"],
-  ["docs", "Docs"],
+  ["portfolio", "Investing"],
 ];
 
-export function phoneTabsFor(audience: NavAudience) {
-  const order = new Map(PHONE_TABS.map(([key], index) => [key, index]));
-  const labels = new Map(PHONE_TABS);
-  const place = (entry: NavEntry) => order.get(entry.key) ?? PHONE_TABS.length;
-  return navEntriesFor(audience)
-    .sort((a, b) => place(a) - place(b))
-    .map((entry) => ({ ...entry, label: labels.get(entry.key) ?? entry.label }));
+export const NAV_SECTIONS: NavSectionLabel[] = ["Workspace", "Banking", "Investing", "Other"];
+
+/** The pages in a phone's bar, and everything else for the menu behind "More". */
+export function phoneNavFor(audience: NavAudience) {
+  const entries = navEntriesFor(audience);
+  const inBar = new Set(PHONE_BAR.map(([key]) => key));
+  return {
+    bar: PHONE_BAR.flatMap(([key, label]) =>
+      entries.filter((entry) => entry.key === key).map((entry) => ({ ...entry, label }))
+    ),
+    more: NAV_SECTIONS.map((label) => ({
+      label,
+      entries: entries.filter((entry) => entry.section === label && !inBar.has(entry.key)),
+    })).filter((section) => section.entries.length > 0),
+  };
+}
+
+/** Whether a menu entry is the page that's open, or the parent of it. */
+export function isOpenPage(pathname: string, href: string): boolean {
+  const path = href.split("?")[0];
+  if (path === "/app") return pathname === "/app";
+  return pathname === path || pathname.startsWith(path + "/");
 }
 
 /** Display form of a G-sequence, e.g. "G T". */

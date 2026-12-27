@@ -21,7 +21,7 @@ export async function POST(request: Request) {
     request,
     { route: "/api/webhooks/plaid", provider: "plaid", syncSource: "webhook" },
     async () => {
-      const limited = rateLimitRequest(request, {
+      const limited = await rateLimitRequest(request, {
         keyPrefix: "webhooks:plaid",
         limit: 120,
         windowMs: 60_000,

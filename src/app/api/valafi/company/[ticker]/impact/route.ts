@@ -10,7 +10,7 @@ import { getImpact } from "@/lib/valafi/service";
 // (ticker, disruption_type, severity bucket, max_hops).
 export async function GET(request: Request, context: { params: Promise<{ ticker: string }> }) {
   return withRequestLogging(request, { route: "/api/valafi/company/[ticker]/impact" }, async () => {
-    const limited = rateLimitRequest(request, {
+    const limited = await rateLimitRequest(request, {
       keyPrefix: "valafi:impact",
       limit: 30,
       windowMs: 60_000,

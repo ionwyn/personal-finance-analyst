@@ -11,6 +11,8 @@ covers: src/app/app/accounts/, src/components/actions/, src/lib/plaid/, src/lib/
 
 Total assets, total debts and net worth, then each bank with its accounts, and each investment account with its value and the gain or loss on open positions.
 
+An account in another currency shows its balance in Canadian dollars, with the bank's own figure below it. [How totals are worked out](how-totals-work#other-currencies) explains the rates.
+
 ## What you can do
 
 - **Link a bank** through Plaid's secure window. Your bank password goes to Plaid and never to this app.

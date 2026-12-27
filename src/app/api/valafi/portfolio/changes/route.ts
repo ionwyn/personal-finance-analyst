@@ -16,7 +16,7 @@ function defaultSince(): string {
 // Relationship changes since a date, scoped to the registered portfolio.
 export async function GET(request: Request) {
   return withRequestLogging(request, { route: "/api/valafi/portfolio/changes" }, async () => {
-    const limited = rateLimitRequest(request, {
+    const limited = await rateLimitRequest(request, {
       keyPrefix: "valafi:pf-changes",
       limit: 30,
       windowMs: 60_000,

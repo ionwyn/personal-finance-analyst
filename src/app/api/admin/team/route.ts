@@ -15,7 +15,7 @@ const bodySchema = z.strictObject({
 
 /** Gives someone access. */
 export async function POST(request: Request) {
-  const limited = rateLimitRequest(request, {
+  const limited = await rateLimitRequest(request, {
     keyPrefix: "admin:team",
     limit: 30,
     windowMs: 60_000,
