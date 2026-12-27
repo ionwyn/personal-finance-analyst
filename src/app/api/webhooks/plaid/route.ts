@@ -2,17 +2,14 @@ import { SyncSource } from "@prisma/client";
 import { NextResponse } from "next/server";
 
 import { assertWebhookConfig } from "@/lib/env";
-import { logger, setLogContext, withRequestLogging } from "@/lib/logger";
+import { setLogContext, withRequestLogging } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
+import { handleItemEvent, type ItemEvent } from "@/lib/plaid/item-events";
 import { syncPlaidItem } from "@/lib/plaid/sync";
 import { verifyPlaidWebhook } from "@/lib/plaid/webhook";
 import { rateLimitRequest } from "@/lib/rate-limit";
 
-type PlaidWebhookBody = {
-  webhook_type?: string;
-  webhook_code?: string;
-  item_id?: string;
-};
+type PlaidWebhookBody = ItemEvent & { webhook_type?: string; item_id?: string };
 
 const MAX_WEBHOOK_BODY_BYTES = 256 * 1024;
 
@@ -49,31 +46,20 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "Invalid webhook JSON" }, { status: 400 });
       }
 
-      if (
-        body.webhook_type === "TRANSACTIONS" &&
-        body.webhook_code === "SYNC_UPDATES_AVAILABLE" &&
-        body.item_id
-      ) {
-        const item = await prisma.plaidItem.findUnique({
-          where: { plaidItemId: body.item_id },
-        });
+      const item = body.item_id
+        ? await prisma.plaidItem.findUnique({ where: { plaidItemId: body.item_id } })
+        : null;
 
-        if (item && item.status !== "DISCONNECTED") {
-          setLogContext({ tenantId: item.tenantId });
+      if (item && item.status !== "DISCONNECTED") {
+        setLogContext({ tenantId: item.tenantId });
+        if (
+          body.webhook_type === "TRANSACTIONS" &&
+          body.webhook_code === "SYNC_UPDATES_AVAILABLE"
+        ) {
           await syncPlaidItem(item.id, SyncSource.WEBHOOK);
+        } else if (body.webhook_type === "ITEM") {
+          await handleItemEvent(item, body);
         }
-      } else if (
-        body.webhook_type === "ITEM" &&
-        body.webhook_code === "NEW_ACCOUNTS_AVAILABLE" &&
-        body.item_id
-      ) {
-        logger.info(
-          {
-            webhookType: body.webhook_type,
-            webhookCode: body.webhook_code,
-          },
-          "plaid new accounts webhook received"
-        );
       }
 
       return NextResponse.json({ ok: true });

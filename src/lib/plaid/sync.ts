@@ -428,6 +428,7 @@ async function syncPlaidItemWithContext(item: PlaidItemWithTenant, source: SyncS
         status: PlaidItemStatus.IDLE,
       },
     });
+    await dropPassedWarning(item.id);
 
     const cycleErrorMessage = cycleState?.errors.length
       ? cycleState.errors.slice(0, 5).join("; ")
@@ -499,6 +500,14 @@ async function syncPlaidItemWithContext(item: PlaidItemWithTenant, source: SyncS
     );
     return updatedRun;
   }
+}
+
+/** The bank was going to stop working by now and hasn't, so the warning is out of date. */
+async function dropPassedWarning(itemId: string) {
+  await prisma.plaidItem.updateMany({
+    where: { id: itemId, disconnectsAt: { lt: new Date() } },
+    data: { disconnectsAt: null },
+  });
 }
 
 function shouldRefreshBalance(input: {

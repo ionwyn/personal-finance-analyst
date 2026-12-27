@@ -184,7 +184,8 @@ Positive = expense/debit. Negative = income/credit deposit. This is the Plaid co
 - **Scheduled**: Vercel cron → `/api/jobs/plaid-sync` once a day (`vercel.json`). `lib/plaid/daily-sync.ts` takes banks longest
   ago first (`PlaidItem.scheduledSyncAt`), and `daily-job.ts` carries on in a new request before the host's time limit.
   Anything that has to happen daily goes in its `cleanUp()`, which only the last part runs
-- **Webhook**: Plaid `SYNC_UPDATES_AVAILABLE` → `/api/webhooks/plaid`
+- **Webhook**: Plaid `SYNC_UPDATES_AVAILABLE` → `/api/webhooks/plaid`. What Plaid says about a bank itself (`ITEM` webhooks:
+  about to disconnect, needs a new sign-in, new accounts) goes to `lib/plaid/item-events.ts`, which keeps it on `PlaidItem`
 
 ### Dashboard Analytics (getDashboardData)
 
@@ -221,6 +222,7 @@ Positive = expense/debit. Negative = income/credit deposit. This is the Plaid co
   every route and page as another. A new route or page fails there until it's listed. Run it with `npm run test:db`
 - `vitest.setup.ts` hides the real settings from tests and blocks the internet, so a test brings its own of both
 - SnapTrade has one app-wide login, the owner's. Check `ownsBrokerageLogin()` before using it
+- A `DISABLED` brokerage is signed out. Reconnecting keeps its SnapTrade id, so history stays; linking it as new doesn't
 
 ## Commands
 
@@ -331,6 +333,9 @@ never invents: the server is the source of truth.
   balance), `pay-schedule.ts`, `debt.ts`, `longterm.ts` (seeded simulation, today's dollars),
   `health.ts`. `getPlanData.ts` loads the inputs. Card purchases count on the day they're made, and
   the current card balance as one payment.
+- `lib/budgets/allocate.ts` — which savings goal a transfer counts for. Never add up transfers per goal anywhere else.
+- `lib/investments/realized.ts` — gains on sold shares, from average cost per account. It answers null, never a guess, when
+  the brokerage's history doesn't add up to what's held.
 - `lib/insights/rules.ts` — the dashboard's "For you" rules, pure and tested. `key` must stay the
   same while the news is the same, or a dismissal won't stick.
 - `lib/recap/recap.ts` — the monthly recap. Confirmed bills don't break a no-spend day.

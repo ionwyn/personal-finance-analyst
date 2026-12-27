@@ -1,29 +1,22 @@
 import Link from "next/link";
 
 import { Panel } from "@/components/ui";
-import { ItemActions } from "@/components/actions/item-actions";
+import { ItemActions, type BankWarnings } from "@/components/actions/item-actions";
 import { SnapTradeConnectionActions } from "@/components/actions/snaptrade-actions";
-import { formatDateTime, formatRelativeTime } from "@/lib/format";
+import { formatDateTime, formatMonthDay, formatRelativeTime } from "@/lib/format";
 import type { SyncRunRow } from "@/lib/settings/getSyncRuns";
 
 import styles from "./settings.module.scss";
 
-export type ConnectionItem = {
+export type ConnectedPlace = {
   id: string;
   name: string;
   status: string;
   lastSyncAt: string | null;
-  errorCode: string | null;
   accountCount: number;
 };
 
-export type ConnectionSnapTrade = {
-  institution: string;
-  status: string;
-  lastSync: string | null;
-  accountCount: number;
-  connectionId: string | null;
-};
+export type ConnectionItem = ConnectedPlace & BankWarnings;
 
 const LOGO_PALETTE = [
   "#117ACA",
@@ -52,12 +45,13 @@ const STATUS_PILLS: Record<string, [className: string, label: string]> = {
   SYNCING: ["syncing", "SYNCING"],
   ERROR: ["error", "SIGN IN AGAIN"],
   DISCONNECTED: ["error", "DISCONNECTED"],
+  DISABLED: ["error", "SIGN IN AGAIN"],
 };
 
 const RUN_LABELS: Record<string, string> = { SUCCESS: "Done", ERROR: "Failed" };
 
-function statusPill(status: string) {
-  const [cls, label] = STATUS_PILLS[status] ?? ["success", "WORKING"];
+function statusPill(status: string, working = "success") {
+  const [cls, label] = STATUS_PILLS[status] ?? [working, "WORKING"];
   return (
     <span className={`status ${cls}`}>
       <i className="pulse" />
@@ -68,12 +62,12 @@ function statusPill(status: string) {
 
 export function ConnectionsSection({
   items,
-  snaptrade,
+  brokerages,
   syncRuns,
   isDemo,
 }: {
   items: ConnectionItem[];
-  snaptrade: ConnectionSnapTrade | null;
+  brokerages: ConnectedPlace[];
   syncRuns: SyncRunRow[];
   isDemo: boolean;
 }) {
@@ -128,9 +122,14 @@ export function ConnectionsSection({
                     </td>
                     <td>
                       <div className="t-merchant">{inst.name}</div>
-                      {inst.errorCode ? (
+                      {inst.status === "ERROR" ? (
                         <div className={styles.connErr}>
                           The bank didn&rsquo;t answer. Sign in again if this goes on.
+                        </div>
+                      ) : inst.disconnectsAt ? (
+                        <div className={styles.connErr}>
+                          Stops updating around {formatMonthDay(inst.disconnectsAt)} unless you sign
+                          in again.
                         </div>
                       ) : null}
                     </td>
@@ -142,7 +141,12 @@ export function ConnectionsSection({
                     {!isDemo ? (
                       <td style={{ textAlign: "right" }}>
                         <div style={{ display: "inline-flex", gap: 6 }}>
-                          <ItemActions itemId={inst.id} status={inst.status} />
+                          <ItemActions
+                            itemId={inst.id}
+                            status={inst.status}
+                            disconnectsAt={inst.disconnectsAt}
+                            hasNewAccounts={inst.hasNewAccounts}
+                          />
                         </div>
                       </td>
                     ) : null}
@@ -154,8 +158,8 @@ export function ConnectionsSection({
         )}
       </Panel>
 
-      {snaptrade ? (
-        <Panel title="Brokerages" meta="1 LINKED" flush>
+      {brokerages.length > 0 ? (
+        <Panel title="Brokerages" meta={`${brokerages.length} LINKED`} flush>
           <table className="table" style={{ width: "100%" }}>
             <thead>
               <tr>
@@ -168,33 +172,50 @@ export function ConnectionsSection({
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>
-                  <div className={styles.connLogo} style={{ background: "#000" }}>
-                    {logoFor(snaptrade.institution).text}
-                  </div>
-                </td>
-                <td>
-                  <div className="t-merchant">{snaptrade.institution}</div>
-                </td>
-                <td className="num mono">{snaptrade.accountCount}</td>
-                <td className="mono">
-                  {snaptrade.lastSync ? formatRelativeTime(snaptrade.lastSync) : "never"}
-                </td>
-                <td>
-                  <span className="status brokerage">
-                    <i className="pulse" />
-                    WORKING
-                  </span>
-                </td>
-                {!isDemo ? (
-                  <td style={{ textAlign: "right" }}>
-                    {snaptrade.connectionId ? (
-                      <SnapTradeConnectionActions connectionId={snaptrade.connectionId} />
+              {brokerages.map((brokerage) => {
+                const logo = logoFor(brokerage.name);
+                return (
+                  <tr
+                    key={brokerage.id}
+                    className={
+                      STATUS_PILLS[brokerage.status]?.[0] === "error" ? styles.rowWarn : undefined
+                    }
+                  >
+                    <td>
+                      <div className={styles.connLogo} style={{ background: logo.bg }}>
+                        {logo.text}
+                      </div>
+                    </td>
+                    <td>
+                      <div className="t-merchant">{brokerage.name}</div>
+                    </td>
+                    <td className="num mono">{brokerage.accountCount}</td>
+                    <td className="mono">
+                      {brokerage.lastSyncAt ? formatRelativeTime(brokerage.lastSyncAt) : "never"}
+                    </td>
+                    <td>
+                      {brokerage.status === "ERROR" ? (
+                        <span className="status error">
+                          <i className="pulse" />
+                          LAST SYNC FAILED
+                        </span>
+                      ) : (
+                        statusPill(brokerage.status, "brokerage")
+                      )}
+                    </td>
+                    {!isDemo ? (
+                      <td style={{ textAlign: "right" }}>
+                        <div style={{ display: "inline-flex", gap: 6 }}>
+                          <SnapTradeConnectionActions
+                            connectionId={brokerage.id}
+                            status={brokerage.status}
+                          />
+                        </div>
+                      </td>
                     ) : null}
-                  </td>
-                ) : null}
-              </tr>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </Panel>

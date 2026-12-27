@@ -107,8 +107,17 @@ function Meter({ label, used, cap }: { label: string; used: number; cap: number 
 }
 
 function ConnectionActions({ c }: { c: ConnectionHealth }) {
-  if (c.provider === "plaid") return <ItemActions itemId={c.id} status={c.status} />;
-  return <SnapTradeConnectionActions connectionId={c.id} />;
+  if (c.provider === "snaptrade") {
+    return <SnapTradeConnectionActions connectionId={c.id} status={c.status} />;
+  }
+  return (
+    <ItemActions
+      itemId={c.id}
+      status={c.status}
+      disconnectsAt={c.disconnectsAt}
+      hasNewAccounts={c.hasNewAccounts}
+    />
+  );
 }
 
 export function SyncHealthView({ health, isDemo }: { health: SyncHealth; isDemo: boolean }) {
@@ -145,7 +154,7 @@ export function SyncHealthView({ health, isDemo }: { health: SyncHealth; isDemo:
             <SyncAllButton
               items={plaidItems.filter((c) => c.status !== "ERROR")}
               hasSnaptrade={connections.some(
-                (c) => c.provider === "snaptrade" && c.level !== "disabled"
+                (c) => c.provider === "snaptrade" && c.status !== "DISABLED"
               )}
             />
           </div>
@@ -227,6 +236,9 @@ export function SyncHealthView({ health, isDemo }: { health: SyncHealth; isDemo:
                         <td className="num mono">{duration(c.stats.avgDurationMs)}</td>
                         <td className={styles.notes}>
                           <div>{c.reason}</div>
+                          {c.hasNewAccounts ? (
+                            <div>Has accounts that aren&rsquo;t here yet</div>
+                          ) : null}
                           {c.errorCode ? (
                             <div className={styles.errCode} title={c.errorMessage ?? undefined}>
                               {c.errorCode}

@@ -3,7 +3,7 @@
 import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
-import { KeyRound, RefreshCcw, Unlink } from "lucide-react";
+import { KeyRound, ListPlus, RefreshCcw, Unlink } from "lucide-react";
 import type { PlaidLinkOnSuccess } from "react-plaid-link";
 
 import { Button } from "@/components/ui";
@@ -17,21 +17,41 @@ const PlaidLinkLauncher = dynamic(
   { ssr: false }
 );
 
-export function ItemActions({ itemId, status }: { itemId: string; status: string }) {
+export type BankWarnings = {
+  /** When the bank stops working, unless someone signs in to it again. */
+  disconnectsAt?: string | null;
+  /** The bank has accounts that aren't shared with the app yet. */
+  hasNewAccounts?: boolean;
+};
+
+export function ItemActions({
+  itemId,
+  status,
+  disconnectsAt,
+  hasNewAccounts = false,
+  canChooseAccounts = hasNewAccounts,
+}: BankWarnings & {
+  itemId: string;
+  status: string;
+  /** Offers the bank's list of accounts even when there's nothing new on it. */
+  canChooseAccounts?: boolean;
+}) {
   const router = useRouter();
   const confirmThen = useConfirmIdentity();
-  const [busy, setBusy] = useState<"sync" | "unlink" | "reauth" | null>(null);
+  const [busy, setBusy] = useState<"sync" | "unlink" | "reauth" | "accounts" | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [reauthToken, setReauthToken] = useState<string | null>(null);
+  const [linkToken, setLinkToken] = useState<string | null>(null);
 
-  const handleReauthSuccess = useCallback<PlaidLinkOnSuccess>(async () => {
-    // Update mode repaired the item in place; pull fresh data and refresh.
-    try {
-      await fetch(`/api/plaid/items/${itemId}/sync`, { method: "POST" });
-    } catch {
-      // sync failure is non-fatal — the item is already re-authenticated
-    }
-    setReauthToken(null);
+  const handleSignedIn = useCallback<PlaidLinkOnSuccess>(async () => {
+    setLinkToken(null);
+    setBusy("sync");
+    // The bank is fine again even if this fails, and the next sync picks up the rest.
+    await fetch(`/api/plaid/items/${itemId}/sync`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ signedInAgain: true }),
+    }).catch(() => null);
+    setBusy(null);
     router.refresh();
   }, [itemId, router]);
 
@@ -49,21 +69,27 @@ export function ItemActions({ itemId, status }: { itemId: string; status: string
     }
   }
 
-  const reauth = useCallback(async () => {
-    setBusy("reauth");
+  /** Opens the bank's own window, to sign in again or to choose which accounts to share. */
+  async function openBank(reason: "reauth" | "accounts") {
+    setBusy(reason);
     setError(null);
     try {
-      const response = await fetch(`/api/plaid/items/${itemId}/update-link-token`, {
-        method: "POST",
-      });
-      if (!response.ok) throw new Error("Could not start re-authentication.");
+      const response = await confirmThen(() =>
+        requestApi(`/api/plaid/items/${itemId}/update-link-token`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          // With new accounts waiting, one visit settles both.
+          body: JSON.stringify({ chooseAccounts: reason === "accounts" || hasNewAccounts }),
+        })
+      );
+      if (!response) return setBusy(null);
       const body = (await response.json()) as { link_token: string };
-      setReauthToken(body.link_token);
-    } catch (reauthError) {
-      setError(reauthError instanceof Error ? reauthError.message : "Re-authentication failed.");
+      setLinkToken(body.link_token);
+    } catch (bankError) {
+      setError(bankError instanceof Error ? bankError.message : "Couldn't open your bank.");
       setBusy(null);
     }
-  }, [itemId]);
+  }
 
   async function unlink() {
     if (
@@ -90,6 +116,7 @@ export function ItemActions({ itemId, status }: { itemId: string; status: string
 
   const isSyncing = busy === "sync" || status === "SYNCING";
   const connected = status !== "DISCONNECTED";
+  const needsSignIn = connected && (status === "ERROR" || Boolean(disconnectsAt));
 
   return (
     <>
@@ -104,16 +131,30 @@ export function ItemActions({ itemId, status }: { itemId: string; status: string
           Sync
         </Button>
       ) : null}
-      {status === "ERROR" ? (
+      {needsSignIn ? (
         <Button
           variant="primary"
           size="sm"
-          onClick={() => void reauth()}
+          data-track="account.reconnect"
+          onClick={() => void openBank("reauth")}
           disabled={Boolean(busy)}
           icon={<KeyRound size={11} />}
           title="Re-authenticate this bank connection"
         >
           {busy === "reauth" ? "Starting…" : "Re-authenticate"}
+        </Button>
+      ) : null}
+      {connected && !needsSignIn && canChooseAccounts ? (
+        <Button
+          variant={hasNewAccounts ? "primary" : undefined}
+          size="sm"
+          data-track="account.choose"
+          onClick={() => void openBank("accounts")}
+          disabled={Boolean(busy)}
+          icon={<ListPlus size={11} />}
+          title="Choose which of this bank's accounts the app can read"
+        >
+          {busy === "accounts" ? "Starting…" : hasNewAccounts ? "Add accounts" : "Choose accounts"}
         </Button>
       ) : null}
       <Button
@@ -127,13 +168,13 @@ export function ItemActions({ itemId, status }: { itemId: string; status: string
         {connected ? "Unlink" : "Delete"}
       </Button>
       {error ? <span className="inline-error">{error}</span> : null}
-      {reauthToken ? (
+      {linkToken ? (
         <PlaidLinkLauncher
-          key={reauthToken}
-          token={reauthToken}
-          onSuccess={handleReauthSuccess}
+          key={linkToken}
+          token={linkToken}
+          onSuccess={handleSignedIn}
           onExit={() => {
-            setReauthToken(null);
+            setLinkToken(null);
             setBusy(null);
           }}
           onOpen={() => setBusy(null)}

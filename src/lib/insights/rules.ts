@@ -1,6 +1,6 @@
 import { addUtcDays, fromISODate, type ISODate, toISODate } from "@/lib/calendar/dates";
 import { normalizeMerchant } from "@/lib/cycles/utils";
-import { formatCurrency, formatUtcDate } from "@/lib/format";
+import { formatCurrency, formatMonthDay, formatUtcDate } from "@/lib/format";
 import { median } from "@/lib/planning/pay-schedule";
 
 // ─── "For you" rules ────────────────────────────────────────────────────────
@@ -23,6 +23,8 @@ export type Insight = {
 export type InsightKind =
   | "low_balance"
   | "sync_problem"
+  | "sync_ending"
+  | "new_accounts"
   | "budget_over"
   | "budget_pace"
   | "double_charge"
@@ -44,6 +46,19 @@ export type InsightTxn = {
   merchantName: string | null;
   amount: number;
   category: string | null;
+};
+
+export type InsightConnection = {
+  id: string;
+  name: string;
+  failing: boolean;
+  /** Only linking it again brings it back. */
+  disconnected?: boolean;
+  /** The day it stops working unless someone signs in again. */
+  stopsOn?: ISODate | null;
+  /** The day the bank said it has accounts that aren't here yet. */
+  newAccountsOn?: ISODate | null;
+  hoursSinceSync: number | null;
 };
 
 export type InsightInput = {
@@ -68,7 +83,7 @@ export type InsightInput = {
     targetDate: string | null;
   }[];
   cards: { id: string; name: string; owed: number; limit: number }[];
-  connections: { id: string; name: string; failing: boolean; hoursSinceSync: number | null }[];
+  connections: InsightConnection[];
   categoryLabel: (raw: string) => string;
 };
 
@@ -118,19 +133,61 @@ export function lowBalance({ forecast }: InsightInput): Insight[] {
 }
 
 export function syncProblems({ connections, today }: InsightInput): Insight[] {
-  return connections
-    .filter((c) => c.failing || (c.hoursSinceSync !== null && c.hoursSinceSync > 72))
-    .map((c) => ({
-      key: `sync_problem:${c.id}:${c.failing ? "failing" : "stale"}:${today.slice(0, 7)}`,
-      kind: "sync_problem" as const,
-      tone: "alert" as const,
-      title: c.failing
-        ? `${c.name} has stopped updating`
-        : `${c.name} hasn't updated in ${Math.floor((c.hoursSinceSync ?? 0) / 24)} days`,
-      detail: "Numbers here may be out of date until it's fixed.",
-      href: "/app/sync",
-      action: "Check the connection",
-    }));
+  const alert = { tone: "alert" as const, href: "/app/accounts" };
+  return connections.flatMap((c): Insight[] => {
+    if (c.disconnected) {
+      return [
+        {
+          ...alert,
+          key: `sync_problem:${c.id}:disconnected`,
+          kind: "sync_problem",
+          title: `${c.name} is disconnected`,
+          detail: "Link it again to carry on. Your history stays.",
+          action: "Link it again",
+        },
+      ];
+    }
+    if (c.failing || (c.hoursSinceSync !== null && c.hoursSinceSync > 72)) {
+      return [
+        {
+          ...alert,
+          key: `sync_problem:${c.id}:${c.failing ? "failing" : "stale"}:${today.slice(0, 7)}`,
+          kind: "sync_problem",
+          title: c.failing
+            ? `${c.name} has stopped updating`
+            : `${c.name} hasn't updated in ${Math.floor((c.hoursSinceSync ?? 0) / 24)} days`,
+          detail: "Numbers here may be out of date until it's fixed.",
+          href: "/app/sync",
+          action: "Check the connection",
+        },
+      ];
+    }
+    const news: Insight[] = [];
+    if (c.stopsOn) {
+      news.push({
+        ...alert,
+        key: `sync_ending:${c.id}:${c.stopsOn}`,
+        kind: "sync_ending",
+        title: `${c.name} will stop updating ${
+          c.stopsOn > today ? `around ${formatMonthDay(fromISODate(c.stopsOn))}` : "soon"
+        }`,
+        detail: "The bank wants you to sign in again. Do it before then and nothing is missed.",
+        action: "Sign in again",
+      });
+    }
+    if (c.newAccountsOn) {
+      news.push({
+        key: `new_accounts:${c.id}:${c.newAccountsOn}`,
+        kind: "new_accounts",
+        tone: "info",
+        title: `${c.name} has accounts that aren't here yet`,
+        detail: "You choose which ones to add.",
+        href: "/app/accounts",
+        action: "Choose accounts",
+      });
+    }
+    return news;
+  });
 }
 
 export function budgetPace({ budgets, today }: InsightInput): Insight[] {

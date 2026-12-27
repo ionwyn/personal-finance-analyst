@@ -405,6 +405,10 @@ model PlaidItem {
   lastRecurringFetchAt DateTime?
   // When the daily job last took this bank, whether or not that worked. Longest ago goes first.
   scheduledSyncAt      DateTime?
+  // Plaid said this bank stops working then, unless someone signs in to it again.
+  disconnectsAt        DateTime?
+  // Plaid saw accounts at this bank that aren't shared with the app yet.
+  newAccountsAt        DateTime?
   errorCode            String?
   errorMessage         String?         @db.Text
   createdAt            DateTime        @default(now())
