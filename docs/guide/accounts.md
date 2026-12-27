@@ -18,7 +18,7 @@ An account in another currency shows its balance in Canadian dollars, with the b
 - **Link a bank** through Plaid's secure window. Your bank password goes to Plaid and never to this app.
 - **Add a brokerage** through SnapTrade. This works only in the owner's workspace, because the app has a single SnapTrade login.
 - **Sync** to fetch the latest transactions and balances now.
-- **Re-authenticate** when a bank asks you to sign in again.
+- **Re-authenticate** when a bank asks you to sign in again. The app can [tell you](notifications) when that happens.
 - **Untrack** an account to leave it out of totals without deleting it.
 - **Unlink** a connection. This deletes everything that came from it: accounts, balances and transactions
   for a bank; accounts, holdings, activity and [performance](portfolio) history for a brokerage, including
