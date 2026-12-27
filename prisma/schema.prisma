@@ -1165,6 +1165,10 @@ model UserSettings {
   defaultFixedSavings     Decimal?  @db.Decimal(18, 2)
   sweepBuffer             Decimal   @default(100) @db.Decimal(18, 2)
   ccPaymentDayOfMonth     Int?
+  /// Steps of the setup guide that were ticked off. See lib/setup/steps.ts.
+  setupStepsDone          String[]  @default([])
+  /// When the guide was finished or closed. It never comes back.
+  setupFinishedAt         DateTime?
   defaultLanding          String    @default("dashboard")
   budgetWarnPct           Int       @default(85)
   budgetAlarmPct          Int       @default(100)

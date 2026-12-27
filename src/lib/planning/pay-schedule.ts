@@ -5,6 +5,8 @@ import { normalizeMerchant } from "@/lib/cycles/utils";
 export type Deposit = { date: ISODate; name: string; amount: number };
 export type PaySchedule = {
   rule: PayRule;
+  /** Who pays, as the statement has it. */
+  name: string;
   lastDate: ISODate;
   amount: number;
   source: "settings" | "detected";
@@ -107,6 +109,7 @@ export function detectPaySchedule(deposits: Deposit[]): PaySchedule | null {
       total,
       schedule: {
         rule,
+        name: sorted[sorted.length - 1].name,
         lastDate: sorted[sorted.length - 1].date,
         // The last few, so a raise shows up quickly.
         amount: median(sorted.slice(-4).map((d) => d.amount)),
@@ -145,6 +148,12 @@ export function payScheduleFrom(deposits: Deposit[], rule: PayRule | null): PayS
   const amount = detected?.amount ?? median(paycheques.slice(-4).map((d) => d.amount));
   if (!(amount > 0)) return null;
 
-  const lastDate = paycheques[paycheques.length - 1]?.date ?? detected?.lastDate;
-  return { rule, lastDate: lastDate ?? deposits[0].date, amount, source: "settings" };
+  const latest = paycheques[paycheques.length - 1];
+  return {
+    rule,
+    name: latest?.name ?? detected?.name ?? "",
+    lastDate: latest?.date ?? detected?.lastDate ?? deposits[0].date,
+    amount,
+    source: "settings",
+  };
 }

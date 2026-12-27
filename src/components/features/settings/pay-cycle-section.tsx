@@ -5,18 +5,11 @@ import { useState } from "react";
 
 import { Button, Panel } from "@/components/ui";
 import type { SettingsData } from "@/lib/cycles/getSettings";
-import { isPaidByDate, payRuleFrom, toPayFrequency } from "@/lib/cycles/pay-rule";
+import { hasPayday, paydayOf, payRuleFrom } from "@/lib/cycles/pay-rule";
 import { formSubmitted } from "@/lib/telemetry/capture";
 
-import { type Payday, PaydayFields, paydayProblem } from "./payday-fields";
-import {
-  ErrorLine,
-  HINT_STYLE,
-  LABEL_STYLE,
-  NUMBER_INPUT_STYLE,
-  postJSON,
-  toDateInput,
-} from "./settings-form";
+import { PaydayFields, paydayProblem, paydayUpdate } from "./payday-fields";
+import { ErrorLine, HINT_STYLE, LABEL_STYLE, NUMBER_INPUT_STYLE, postJSON } from "./settings-form";
 import styles from "./settings.module.scss";
 
 export function PayCycleSection({
@@ -29,15 +22,7 @@ export function PayCycleSection({
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [payday, setPayday] = useState<Payday>(() => {
-    const rule = payRuleFrom(settings);
-    return {
-      payFrequency: toPayFrequency(settings.payFrequency),
-      lastPaycheckDate: toDateInput(settings.lastPaycheckDate) || null,
-      payDays: "days" in rule ? rule.days : [],
-      payWeekendRule: "weekend" in rule ? rule.weekend : "before",
-    };
-  });
+  const [payday, setPayday] = useState(() => paydayOf(payRuleFrom(settings), hasPayday(settings)));
   const [form, setForm] = useState({
     defaultFixedSavings:
       settings.defaultFixedSavings != null ? String(settings.defaultFixedSavings) : "",
@@ -47,7 +32,8 @@ export function PayCycleSection({
   });
 
   async function save() {
-    const problem = paydayProblem(payday);
+    // Someone who never set a payday can still change the rest.
+    const problem = hasPayday(settings) || payday.lastPaycheckDate ? paydayProblem(payday) : null;
     if (problem) {
       setError(problem);
       return;
@@ -56,9 +42,7 @@ export function PayCycleSection({
     setError(null);
     try {
       await postJSON("/api/settings/user-settings", "PATCH", {
-        ...payday,
-        // The date only matters for weekly and every two weeks, so an old one stays put.
-        lastPaycheckDate: isPaidByDate(payday.payFrequency) ? undefined : payday.lastPaycheckDate,
+        ...paydayUpdate(payday),
         defaultFixedSavings: form.defaultFixedSavings ? Number(form.defaultFixedSavings) : null,
         sweepBuffer: form.sweepBuffer ? Number(form.sweepBuffer) : 100,
         ccPaymentDayOfMonth: form.ccPaymentDayOfMonth ? Number(form.ccPaymentDayOfMonth) : null,

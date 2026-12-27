@@ -36,7 +36,9 @@ Brokerages can be linked only in the owner's workspace. See [Accounts](accounts)
 
 You need a setup link from whoever runs the app. [Signing in](signing-in) explains the rest.
 
-Once you're in, a card at the top asks whether the app may record how you use it. It's off unless you say yes, and it won't ask again if you say no. [Privacy and security](privacy-and-security) explains what would be recorded.
+Once you're in, the [Dashboard](dashboard#getting-set-up) walks you through four steps: linking your bank, saying when you're paid, adding your bills and choosing a safety buffer. It ends with what you could safely save today.
+
+After that, a card at the top asks whether the app may record how you use it. It's off unless you say yes, and it won't ask again if you say no. [Privacy and security](privacy-and-security) explains what would be recorded.
 
 ## The demo
 

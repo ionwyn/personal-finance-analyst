@@ -4,10 +4,21 @@ category: Everyday money
 order: 1
 summary: Net worth, this month's money in and out, and anything that needs attention.
 routes: /app
-covers: src/components/features/dashboard/, src/components/features/insights/, src/lib/analytics.ts, src/lib/insights/, src/lib/telemetry/tips.ts, src/app/app/page.tsx
+covers: src/components/features/dashboard/, src/components/features/setup/, src/lib/setup/, src/components/features/insights/, src/lib/analytics.ts, src/lib/insights/, src/lib/telemetry/tips.ts, src/app/app/page.tsx
 ---
 
 ![The dashboard with demo data](/docs/dashboard.jpg)
+
+## Getting set up
+
+A new workspace starts with four steps:
+
+1. **Link the account you're paid into.** The first transactions can take a few minutes to arrive.
+2. **Say when you're paid.** If your deposits show a pattern, it's filled in for you to check. If the bank files your pay as a transfer, saying yes also adds it as an income source, so it counts as income.
+3. **Add your regular bills.** The app offers the ones it spotted. Rent paid by transfer or cheque usually has to be added by hand.
+4. **Choose a safety buffer**, and the day your card payment is due if you linked a card.
+
+It ends with what's [safe to save](pay-cycles) today. **Hide this** closes the steps for good. Everything in them can be changed under [Settings](settings).
 
 ## What you see
 

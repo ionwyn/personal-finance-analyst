@@ -22,6 +22,7 @@ export const FEATURES = {
   "goal.edit": "Edit a savings goal",
   "goal.idea": "Pick an idea for a savings goal",
   "goal.new": "Start a savings goal",
+  "setup.hide": "Hide the setup guide",
   "supply-chain.path": "Find a path between two companies",
   "supply-chain.search": "Look up a company's suppliers",
   "supply-chain.simulate": "Simulate a supplier failing",
@@ -45,6 +46,7 @@ export const WIDGETS = {
   "dashboard.investments": "Investments",
   "dashboard.kpis": "Key figures",
   "dashboard.net-worth": "Net worth",
+  "dashboard.setup": "Setup guide",
   "dashboard.supply-chain": "Supply chain risk",
   "dashboard.transactions": "Recent transactions",
   "plan.afford": "Can I afford it?",
@@ -61,6 +63,7 @@ export const FORMS = {
   "pay-cycle": "Pay cycle",
   "recurring-expense": "Recurring expense",
   "savings-destination": "Savings destination",
+  "safety-buffer": "Safety buffer",
   "settlement-pattern": "Settlement pattern",
 } as const;
 

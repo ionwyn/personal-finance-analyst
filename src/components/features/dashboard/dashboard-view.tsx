@@ -19,10 +19,13 @@ import { formatRelativeTime, plural } from "@/lib/format";
 export function DashboardView({
   data,
   mode,
+  setup,
   feed,
 }: {
   data: DashboardData;
   mode: DashboardMode;
+  /** The setup guide, while there's something left to set up. */
+  setup?: ReactNode;
   /** The "For you" list, streamed in by the page. */
   feed?: ReactNode;
 }) {
@@ -47,19 +50,21 @@ export function DashboardView({
     return (
       <>
         <PageHeader
-          title="Overview"
+          title={setup ? "Welcome" : "Overview"}
           subtitle={subLine}
-          actions={!isDemo ? <PlaidLinkButton /> : null}
+          actions={!isDemo && !setup ? <PlaidLinkButton /> : null}
         />
-        <section className="empty-state">
-          <h2>{isDemo ? "The demo is being set up" : "Link your first account"}</h2>
-          <p>
-            {isDemo
-              ? "Its sample data is rebuilt every day. Try again in a few minutes."
-              : "Your balances, spending and bills show up here once a bank is linked. The app can only read them."}
-          </p>
-          {!isDemo ? <PlaidLinkButton /> : null}
-        </section>
+        {setup ?? (
+          <section className="empty-state">
+            <h2>{isDemo ? "The demo is being set up" : "Link your first account"}</h2>
+            <p>
+              {isDemo
+                ? "Its sample data is rebuilt every day. Try again in a few minutes."
+                : "Your balances, spending and bills show up here once a bank is linked. The app can only read them."}
+            </p>
+            {!isDemo ? <PlaidLinkButton /> : null}
+          </section>
+        )}
       </>
     );
   }
@@ -78,11 +83,12 @@ export function DashboardView({
                 hasSnaptrade={data.investments.summary.connectionCount > 0}
               />
             ) : null}
-            {!isDemo ? <PlaidLinkButton compact /> : null}
+            {!isDemo ? <PlaidLinkButton /> : null}
           </>
         }
       />
 
+      {setup}
       <DashboardKpiStrip data={data} />
 
       {feed}

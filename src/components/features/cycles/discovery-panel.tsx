@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { Check, Sparkles, X } from "lucide-react";
 
 import { formatMoney } from "@/lib/format";
@@ -9,12 +8,11 @@ import { Button, IconButton } from "@/components/ui";
 import type { DiscoveryCandidate } from "@/lib/cycles/utils";
 import { RECURRING_DEBUG } from "@/lib/cycles/recurring-debug";
 
+import { useBillCandidates } from "./use-bill-candidates";
+
 export function DiscoveryPanel({ candidates }: { candidates: DiscoveryCandidate[] }) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [busyKey, setBusyKey] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
+  const { error, isBusy: isBusyWith, confirm, dismiss } = useBillCandidates();
 
   if (candidates.length === 0) return null;
 
@@ -22,57 +20,6 @@ export function DiscoveryPanel({ candidates }: { candidates: DiscoveryCandidate[
   const plaidCount = candidates.filter((c) => c.source === "plaid").length;
   const sourceLabel = plaidCount > 0 ? "plaid" : "local";
   const fallbackOn = plaidCount === 0;
-
-  async function confirm(c: DiscoveryCandidate) {
-    setBusyKey(c.key);
-    setError(null);
-    try {
-      const res = await fetch("/api/cycles/discovery", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          key: c.key,
-          name: c.suggestedName,
-          amount: c.medianAmount,
-          frequency: c.frequency,
-          merchantPattern: c.merchantPattern ?? c.key,
-          plaidStreamId: c.plaidStreamId,
-          nextDueDate: c.nextDueDate ?? undefined,
-        }),
-      });
-      if (!res.ok) throw new Error((await res.json()).error ?? "Failed to confirm");
-      startTransition(() => router.refresh());
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to confirm");
-    } finally {
-      setBusyKey(null);
-    }
-  }
-
-  async function dismiss(c: DiscoveryCandidate) {
-    setBusyKey(c.key);
-    setError(null);
-    try {
-      const res = await fetch("/api/cycles/discovery", {
-        method: "DELETE",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          key: c.key,
-          name: c.suggestedName,
-          amount: c.medianAmount,
-          frequency: c.frequency,
-          merchantPattern: c.merchantPattern ?? c.key,
-          plaidStreamId: c.plaidStreamId,
-        }),
-      });
-      if (!res.ok) throw new Error((await res.json()).error ?? "Failed to dismiss");
-      startTransition(() => router.refresh());
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to dismiss");
-    } finally {
-      setBusyKey(null);
-    }
-  }
 
   return (
     <div className="panel" style={{ borderColor: "var(--accent-dim)" }}>
@@ -119,7 +66,7 @@ export function DiscoveryPanel({ candidates }: { candidates: DiscoveryCandidate[
             </thead>
             <tbody>
               {candidates.map((c) => {
-                const isBusy = busyKey === c.key || pending;
+                const isBusy = isBusyWith(c);
                 return (
                   <tr key={c.key}>
                     <td>

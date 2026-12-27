@@ -6,6 +6,7 @@ import { addUtcDays, fromISODate, type ISODate } from "@/lib/calendar/dates";
 import {
   isPaidByDate,
   LAST_DAY,
+  type Payday,
   type PayFrequency,
   paydaysBetween,
   payRuleFrom,
@@ -15,14 +16,6 @@ import { formatUtcDay } from "@/lib/app-day";
 
 import { INPUT_STYLE, LABEL_STYLE } from "./settings-form";
 import styles from "./settings.module.scss";
-
-/** When someone is paid, as the form holds it and as the server takes it. */
-export type Payday = {
-  payFrequency: PayFrequency;
-  lastPaycheckDate: ISODate | null;
-  payDays: number[];
-  payWeekendRule: WeekendRule;
-};
 
 const FREQUENCIES: { id: PayFrequency; label: string; hint: string }[] = [
   { id: "weekly", label: "Weekly", hint: "Same day every week" },
@@ -48,10 +41,18 @@ function dayLabel(day: number): string {
   return `${day}${ending || (day % 10 === 3 && day !== 13 ? "rd" : "th")}`;
 }
 
-/** What still has to be filled in before this can be saved, or null. */
+/** What's missing or wrong, or null when it can be saved. */
 export function paydayProblem(value: Payday): string | null {
-  if (!isPaidByDate(value.payFrequency)) return null;
+  if (!isPaidByDate(value.payFrequency)) {
+    return value.lastPaycheckDate ? null : "Pick a day you were paid.";
+  }
   return new Set(value.payDays).size < value.payDays.length ? "Pick two different dates." : null;
+}
+
+/** The part of a settings update that says when payday is. */
+export function paydayUpdate(value: Payday) {
+  // The date only matters for weekly and every two weeks, so an old one stays put.
+  return isPaidByDate(value.payFrequency) ? { ...value, lastPaycheckDate: undefined } : value;
 }
 
 function nextPaydays(value: Payday, today: ISODate): Date[] {

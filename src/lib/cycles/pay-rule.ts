@@ -1,7 +1,14 @@
 // When someone is paid. Every page that needs a payday works it out here: pay cycles,
 // bills, the calendar and the forecast. No database, so the browser can use it too.
 
-import { addUtcDays, lastDayOfMonth, startOfUtcDay, utcDate } from "@/lib/calendar/dates";
+import {
+  addUtcDays,
+  type ISODate,
+  lastDayOfMonth,
+  startOfUtcDay,
+  toISODate,
+  utcDate,
+} from "@/lib/calendar/dates";
 
 export const PAY_FREQUENCIES = ["weekly", "biweekly", "semimonthly", "monthly"] as const;
 export type PayFrequency = (typeof PAY_FREQUENCIES)[number];
@@ -77,6 +84,25 @@ export function payRuleFrom(settings: PaySettings | null | undefined): PayRule {
     frequency,
     days: days.length ? days : DEFAULT_DAYS[frequency],
     weekend: WEEKEND_RULES.find((rule) => rule === settings?.payWeekendRule) ?? "before",
+  };
+}
+
+/** The same settings as a form holds them and the server takes them. */
+export type Payday = {
+  payFrequency: PayFrequency;
+  lastPaycheckDate: ISODate | null;
+  payDays: number[];
+  payWeekendRule: WeekendRule;
+};
+
+/** Pass `known: false` for a rule nobody chose, so its made-up payday isn't shown as theirs. */
+export function paydayOf(rule: PayRule, known: boolean): Payday {
+  const byDate = "days" in rule;
+  return {
+    payFrequency: rule.frequency,
+    lastPaycheckDate: !byDate && known ? toISODate(rule.anchor) : null,
+    payDays: byDate ? rule.days : [],
+    payWeekendRule: byDate ? rule.weekend : "before",
   };
 }
 

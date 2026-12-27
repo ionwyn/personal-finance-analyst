@@ -5,11 +5,13 @@ import { ExperimentSeen } from "@/components/telemetry/experiments";
 import { DashboardView } from "@/components/features/dashboard/dashboard-view";
 import { ToolTip } from "@/components/features/dashboard/tool-tip";
 import { ForYou, ForYouFallback } from "@/components/features/insights/for-you";
+import { SetupGuide } from "@/components/features/setup/setup-guide";
 import { getDashboardData } from "@/lib/analytics";
 import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { getSessionTenant } from "@/lib/session";
 import { landingPath } from "@/lib/settings/landing";
+import { getSetup } from "@/lib/setup/getSetup";
 import { getTip } from "@/lib/telemetry/tips";
 import { inVisitorZone } from "@/lib/visitor-zone";
 
@@ -43,9 +45,10 @@ export default async function AppPage({
     if (target) redirect(target);
   }
 
-  const [data, tip] = await Promise.all([
+  const [data, tip, setup] = await Promise.all([
     inVisitorZone(() => getDashboardData(tenantSlug)),
     !isDemo && session?.user?.id ? findTip(session.user.id) : null,
+    !isDemo && tenantId ? inVisitorZone(() => getSetup(tenantId)) : null,
   ]);
 
   return (
@@ -54,10 +57,11 @@ export default async function AppPage({
       <DashboardView
         data={data}
         mode={isDemo ? "demo" : "private"}
+        setup={setup ? <SetupGuide setup={setup} /> : null}
         feed={
           tenantId ? (
             <>
-              {tip ? <ToolTip tool={tip} /> : null}
+              {tip && !setup ? <ToolTip tool={tip} /> : null}
               <Suspense fallback={<ForYouFallback />}>
                 <ForYou tenantId={tenantId} canDismiss={!isDemo} />
               </Suspense>
