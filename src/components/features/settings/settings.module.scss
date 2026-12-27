@@ -521,7 +521,7 @@
 // ─── Mobile (≤760px) ───
 // The fixed 220px rail can't sit beside the pane on a phone, so the shell
 // stacks and the rail becomes a horizontally scrolling chip row pinned under
-// the mobile nav (slim topbar 44px + tab bar ~61px). Setting rows stack their
+// the slim topbar. Setting rows stack their
 // control under the label, and the multi-column grids collapse.
 @include respond-to("sm") {
   .shell {
@@ -530,7 +530,7 @@
   }
   .rail {
     position: sticky;
-    top: 105px;
+    top: var(--topbar-h);
     z-index: 20;
     flex-direction: row;
     gap: 6px;

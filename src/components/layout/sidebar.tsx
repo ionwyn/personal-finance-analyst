@@ -12,6 +12,7 @@ import { useMounted } from "@/lib/use-mounted";
 import {
   TOGGLE_SIDEBAR_EVENT,
   goHint,
+  isOpenPage,
   navEntriesFor,
   type NavAudience,
   type NavEntry,
@@ -28,6 +29,14 @@ export type SidebarUser = {
   email?: string | null;
   handle?: string | null;
 };
+
+export const initialsOf = (user: SidebarUser) =>
+  (user.name ?? user.email ?? "")
+    .split(/[\s@]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("") || "—";
 
 type NavItem = {
   key: string;
@@ -97,24 +106,10 @@ export function Sidebar({ mode, isStaff, user }: NavAudience & { user?: SidebarU
       : []),
   ];
 
-  const isActive = (href: string) => {
-    const path = href.split("?")[0];
-    if (path === "/app") return pathname === "/app";
-    return pathname === path || pathname.startsWith(path + "/");
-  };
-
-  const initials =
-    (user?.name ?? user?.email ?? "")
-      .split(/[\s@]+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((s) => s[0]?.toUpperCase() ?? "")
-      .join("") || "—";
-
   const renderItem = (item: NavItem) => (
     <Link
       key={item.key}
-      className={clsx(styles.navItem, isActive(item.href) && styles.active)}
+      className={clsx(styles.navItem, isOpenPage(pathname, item.href) && styles.active)}
       href={item.href as never}
       title={item.label}
     >
@@ -157,7 +152,7 @@ export function Sidebar({ mode, isStaff, user }: NavAudience & { user?: SidebarU
 
       {mode === "private" && user ? (
         <div className={styles.sidebarFooter}>
-          <div className={styles.avatar}>{initials}</div>
+          <div className={styles.avatar}>{initialsOf(user)}</div>
           <div className={styles.userMeta}>
             <div className={styles.userName}>{user.name ?? "User"}</div>
             <div className={styles.userHandle}>{user.handle ?? user.email ?? ""}</div>

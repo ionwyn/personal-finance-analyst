@@ -4,12 +4,14 @@ category: Start here
 order: 3
 summary: The menu, keyboard shortcuts, search and using the app on a phone.
 routes: /app/search
-covers: src/components/layout/nav-items.ts, src/components/layout/command-palette.tsx, src/components/features/search/, src/lib/search/, src/lib/pwa/
+covers: src/components/layout/nav-items.ts, src/components/layout/mobile-nav.tsx, src/components/layout/command-palette.tsx, src/components/features/search/, src/lib/search/, src/lib/pwa/
 ---
 
 ## The menu
 
-The menu on the left has four groups: **Workspace**, **Banking**, **Investing** and **Other**. People who help run the app also see **Admin** under Other. The arrow at the top folds it down to icons. On a phone it becomes a row of tabs you can scroll sideways.
+The menu on the left has four groups: **Workspace**, **Banking**, **Investing** and **Other**. People who help run the app also see **Admin** under Other. The arrow at the top folds it down to icons.
+
+On a phone, the bar at the bottom opens the pages used most: **Home** (the Dashboard), **Activity** (Transactions), **Payday** (Pay Cycles) and **Investing** (Portfolio). **More** opens every other page, in the same groups, and signs you out.
 
 ## Keyboard shortcuts
 

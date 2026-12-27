@@ -22,6 +22,7 @@ export const FEATURES = {
   "goal.edit": "Edit a savings goal",
   "goal.idea": "Pick an idea for a savings goal",
   "goal.new": "Start a savings goal",
+  "menu.more": "Open the phone's menu",
   "setup.hide": "Hide the setup guide",
   "supply-chain.path": "Find a path between two companies",
   "supply-chain.search": "Look up a company's suppliers",

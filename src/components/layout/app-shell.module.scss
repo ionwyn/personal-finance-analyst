@@ -376,10 +376,118 @@
 }
 
 /* ── Mobile shell (≤760px) ────────────────────────────────────────────── */
-/* Slim top bar + a horizontally scrolling tab bar replace the sidebar. */
+/* A slim bar at the top and the most-used pages at the bottom replace the sidebar. */
 .mTopbar,
 .mTabs {
   display: none;
+}
+
+/* The menu behind "More": a panel that comes up from the bottom. */
+.mMenu {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  overscroll-behavior: contain;
+
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.55);
+  }
+}
+.mMenuPanel {
+  position: absolute;
+  inset: auto 0 0;
+  max-height: 88%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px 12px calc(12px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--border-strong);
+  border-radius: 14px 14px 0 0;
+  animation: mMenuUp 180ms ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@keyframes mMenuUp {
+  from {
+    transform: translateY(24px);
+  }
+}
+.mMenuClose {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--text-3);
+}
+.mMenuLabel {
+  margin: 0;
+  padding: 10px 10px 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-4);
+}
+.mMenuGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+}
+.mMenuItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--text);
+  text-decoration: none;
+
+  svg {
+    flex-shrink: 0;
+    color: var(--text-3);
+  }
+  &:active {
+    background: var(--hover);
+  }
+  &.on {
+    background: var(--accent-bg);
+    color: var(--accent-text);
+
+    svg {
+      color: inherit;
+    }
+  }
+}
+.mMenuUser {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 10px 10px 0;
+  border-top: 1px solid var(--border);
+}
+.mMenuLeave {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
 }
 
 @include respond-to("sm") {
@@ -467,66 +575,37 @@
   }
 
   .mTabs {
-    display: flex;
-    gap: 4px;
-    padding: 6px 8px;
-    overflow-x: auto;
-    overflow-y: hidden;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 40;
+    padding: 0 max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom)
+      max(4px, env(safe-area-inset-left));
     background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    position: sticky;
-    top: var(--topbar-h);
-    z-index: 25;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
+    border-top: 1px solid var(--border);
   }
   .mTab {
-    flex: 0 0 auto;
-    min-width: 62px;
-    height: 48px;
-    padding: 4px 10px;
-    border-radius: 6px;
+    height: var(--phone-bar-h);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
     color: var(--text-3);
-    background: transparent;
-    border: 1px solid transparent;
     text-decoration: none;
-    transition:
-      color 80ms ease,
-      background 80ms ease,
-      border-color 80ms ease;
 
-    &:active {
-      background: var(--hover);
-    }
     &.on {
       color: var(--accent-text);
-      background: var(--accent-bg);
-      border-color: rgba(245, 165, 36, 0.25);
     }
   }
-  .mTabIc {
-    width: 18px;
-    height: 18px;
-    display: inline-flex;
-    opacity: 0.85;
-  }
-  .mTab.on .mTabIc {
-    opacity: 1;
-  }
-  .mTabLbl {
-    font-size: 12px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    font-weight: 600;
-    line-height: 1;
+
+  /* The bar covers the end of the page, so the page ends above it. */
+  .content {
+    padding: 16px 14px calc(var(--phone-bar-h) + env(safe-area-inset-bottom) + 24px);
   }
 }

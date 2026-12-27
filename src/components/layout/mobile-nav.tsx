@@ -1,23 +1,19 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import clsx from "clsx";
-import { LogOut, Moon, Search, Sun } from "lucide-react";
+import { LogIn, LogOut, Menu, Moon, Search, Sun, X } from "lucide-react";
 
+import { signOut } from "@/lib/auth/client";
 import { useMounted } from "@/lib/use-mounted";
-import { pageLabelsFor, phoneTabsFor, type NavAudience } from "./nav-items";
+import { isOpenPage, pageLabelsFor, phoneNavFor, type NavAudience } from "./nav-items";
+import { initialsOf, type SidebarUser } from "./sidebar";
 import styles from "./app-shell.module.scss";
 
 const ICON = 18;
-
-function isActive(pathname: string, href: string): boolean {
-  const path = href.split("?")[0];
-  if (path === "/app") return pathname === "/app";
-  return pathname === path || pathname.startsWith(path + "/");
-}
 
 export function MobileTopbar({ mode }: { mode: "private" | "demo" }) {
   const pathname = usePathname() ?? "/";
@@ -59,39 +55,100 @@ export function MobileTopbar({ mode }: { mode: "private" | "demo" }) {
   );
 }
 
-export function MobileNav({ mode, isStaff }: NavAudience) {
+/** The bar at the bottom of a phone. Pages that don't fit are one tap away, behind "More". */
+export function MobileNav({ mode, isStaff, user }: NavAudience & { user?: SidebarUser }) {
   const pathname = usePathname() ?? "/";
-  const nav = useRef<HTMLElement>(null);
-
-  // The row scrolls sideways, so bring the open page's tab into view.
-  useEffect(() => {
-    const row = nav.current;
-    const tab = row?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (row && tab) row.scrollLeft = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
-  }, [pathname]);
-
-  const tabs = [
-    ...phoneTabsFor({ mode, isStaff }),
-    ...(mode === "demo"
-      ? [{ key: "signin", label: "Sign in", href: "/signin", icon: LogOut }]
-      : []),
-  ];
+  const menu = useRef<HTMLDialogElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const { bar, more } = phoneNavFor({ mode, isStaff });
+  const isInBar = bar.some(({ href }) => isOpenPage(pathname, href));
+  const close = () => menu.current?.close();
 
   return (
-    <nav ref={nav} className={styles.mTabs} aria-label="Primary">
-      {tabs.map(({ key, label, href, icon: Icon }) => (
-        <Link
-          key={key}
-          href={href as never}
-          className={clsx(styles.mTab, isActive(pathname, href) && styles.on)}
-          aria-current={isActive(pathname, href) ? "page" : undefined}
+    <>
+      <nav className={styles.mTabs} aria-label="Primary">
+        {bar.map(({ key, label, href, icon: Icon }) => (
+          <Link
+            key={key}
+            href={href as never}
+            className={clsx(styles.mTab, isOpenPage(pathname, href) && styles.on)}
+            aria-current={isOpenPage(pathname, href) ? "page" : undefined}
+          >
+            <Icon size={ICON} aria-hidden />
+            {label}
+          </Link>
+        ))}
+        <button
+          type="button"
+          className={clsx(styles.mTab, !isInBar && styles.on)}
+          aria-haspopup="dialog"
+          aria-expanded={isOpen}
+          data-track="menu.more"
+          onClick={() => {
+            menu.current?.showModal();
+            setIsOpen(true);
+          }}
         >
-          <span className={styles.mTabIc}>
-            <Icon size={ICON} />
-          </span>
-          <span className={styles.mTabLbl}>{label}</span>
-        </Link>
-      ))}
-    </nav>
+          <Menu size={ICON} aria-hidden />
+          More
+        </button>
+      </nav>
+
+      {/* Outside the panel is the dialog itself, so a tap there closes it. */}
+      <dialog
+        ref={menu}
+        className={styles.mMenu}
+        aria-label="All pages"
+        onClose={() => setIsOpen(false)}
+        onClick={(event) => event.target === event.currentTarget && close()}
+      >
+        <div className={styles.mMenuPanel}>
+          <button type="button" className={styles.mMenuClose} aria-label="Close" onClick={close}>
+            <X size={ICON} />
+          </button>
+          {more.map((section) => (
+            <section key={section.label}>
+              <h2 className={styles.mMenuLabel}>{section.label}</h2>
+              <div className={styles.mMenuGrid}>
+                {section.entries.map(({ key, label, href, icon: Icon }) => (
+                  <Link
+                    key={key}
+                    href={href as never}
+                    className={clsx(styles.mMenuItem, isOpenPage(pathname, href) && styles.on)}
+                    aria-current={isOpenPage(pathname, href) ? "page" : undefined}
+                    onClick={close}
+                  >
+                    <Icon size={ICON} aria-hidden />
+                    {label}
+                  </Link>
+                ))}
+              </div>
+            </section>
+          ))}
+          <div className={styles.mMenuUser}>
+            <div className={styles.avatar}>{user ? initialsOf(user) : "DM"}</div>
+            <div className={styles.userMeta}>
+              <div className={styles.userName}>{user ? (user.name ?? "User") : "Demo viewer"}</div>
+              <div className={styles.userHandle}>
+                {user ? (user.handle ?? user.email) : "read-only"}
+              </div>
+            </div>
+            {user ? (
+              <button
+                type="button"
+                className={styles.mMenuLeave}
+                onClick={() => signOut().catch((error: Error) => window.alert(error.message))}
+              >
+                <LogOut size={14} aria-hidden /> Sign out
+              </button>
+            ) : (
+              <Link className={styles.mMenuLeave} href="/signin">
+                <LogIn size={14} aria-hidden /> Sign in
+              </Link>
+            )}
+          </div>
+        </div>
+      </dialog>
+    </>
   );
 }
