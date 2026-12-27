@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vites
 const databaseUrl = vi.hoisted(() => {
   const url = process.env.TEST_DATABASE_URL;
   if (url) process.env.DATABASE_URL = url;
+  process.env.APP_URL = "https://finance.example.test";
   return url;
 });
 
@@ -131,9 +132,9 @@ describe.skipIf(!databaseUrl)("reconnecting a brokerage", () => {
     await syncSnapTradeTenant(tenantId);
     const open = (body?: object) =>
       login(
-        new Request("http://localhost:3000/api/snaptrade/login", {
+        new Request("https://finance.example.test/api/snaptrade/login", {
           method: "POST",
-          headers: { origin: "http://localhost:3000", host: "localhost:3000" },
+          headers: { origin: "https://finance.example.test" },
           body: body && JSON.stringify(body),
         })
       );
