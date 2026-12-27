@@ -16,6 +16,13 @@ import { normalizeTransaction, summarizeTransactionChanges } from "@/lib/plaid/n
 import { refreshAccountsForItem, refreshBalancesForItem } from "@/lib/plaid/accounts";
 import { fetchAndStoreRecurring, shouldFetchRecurring } from "@/lib/plaid/recurring";
 import { getPlaidEnv, isPlaidRecurringEnabled } from "@/lib/env";
+import {
+  amountInCad,
+  convertWaiting,
+  foreignCurrency,
+  loadCadRates,
+  type CadRates,
+} from "@/lib/fx/cad";
 import { classifyTransaction, type ClassifyContext } from "@/lib/cycles/classify";
 import { loadClassifyContext } from "@/lib/cycles/context";
 import { alignPayCycles, ensureCycleForDate } from "@/lib/cycles/generate";
@@ -49,9 +56,11 @@ async function applyAddedOrModified(input: {
   itemId: string;
   transaction: Transaction;
   rules: Rule[];
+  rates: CadRates;
   cycleState?: CycleSyncState;
 }) {
   const normalized = normalizeTransaction(input.transaction);
+  const amounts = amountInCad(normalized, input.rates);
   const account = await prisma.plaidAccount.findUnique({
     where: { plaidAccountId: normalized.plaidAccountId },
     select: { id: true, tracked: true },
@@ -128,7 +137,7 @@ async function applyAddedOrModified(input: {
       pendingTransactionId: normalized.pendingTransactionId,
       name: normalized.name,
       merchantName: normalized.merchantName,
-      amount: normalized.amount,
+      ...amounts,
       isoCurrencyCode: normalized.isoCurrencyCode,
       unofficialCurrencyCode: normalized.unofficialCurrencyCode,
       date: normalized.date,
@@ -151,7 +160,7 @@ async function applyAddedOrModified(input: {
       pendingTransactionId: normalized.pendingTransactionId,
       name: normalized.name,
       merchantName: normalized.merchantName,
-      amount: normalized.amount,
+      ...amounts,
       isoCurrencyCode: normalized.isoCurrencyCode,
       unofficialCurrencyCode: normalized.unofficialCurrencyCode,
       date: normalized.date,
@@ -210,12 +219,20 @@ async function applyTransactionChanges(input: {
   rules: Rule[];
   cycleState?: CycleSyncState;
 }) {
-  for (const transaction of [...input.added, ...input.modified]) {
+  const transactions = [...input.added, ...input.modified];
+  const rates = await loadCadRates(
+    transactions.map(normalizeTransaction).map((transaction) => ({
+      currency: foreignCurrency(transaction),
+      day: transaction.date,
+    }))
+  );
+  for (const transaction of transactions) {
     await saveTransaction({
       tenantId: input.tenantId,
       itemId: input.itemId,
       transaction,
       rules: input.rules,
+      rates,
       cycleState: input.cycleState,
     });
   }
@@ -322,6 +339,9 @@ async function syncPlaidItemWithContext(item: PlaidItemWithTenant, source: SyncS
       logger.warn({ error: safeError(error) }, "failed to load cycle classification context");
     }
 
+    await convertWaiting(item.tenantId).catch((error) =>
+      logger.warn({ error: safeError(error) }, "some amounts are still waiting for a rate")
+    );
     const rules = await loadCategoryRules(item.tenantId);
     const accessToken = decryptToken(item.accessTokenEncrypted);
     accountsCount = await refreshAccountsForItem(item.id);

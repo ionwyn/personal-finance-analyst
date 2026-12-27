@@ -3,6 +3,7 @@ import {
   ExportCsvButton,
   TransactionsToolbar,
 } from "@/components/features/transactions/transactions-toolbar";
+import { OriginalAmount } from "@/components/shared/original-amount";
 import Link from "next/link";
 
 import { getTransactionsForTenant, TRANSACTIONS_PAGE_SIZE } from "@/lib/analytics";
@@ -201,6 +202,7 @@ export default async function TransactionsPage({ searchParams }: Props) {
                       style={{ color: t.amount < 0 ? "var(--pos)" : "var(--neg)" }}
                     >
                       {formatMoney(-t.amount, { sign: true })}
+                      <OriginalAmount money={t.original} />
                     </td>
                   </tr>
                 );

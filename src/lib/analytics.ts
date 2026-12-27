@@ -41,6 +41,7 @@ import type {
 import { getInvestmentDashboardData } from "@/lib/investments/analytics";
 import type { InvestmentDashboardData } from "@/lib/investments/types";
 import { TX_SOURCE_MANUAL_SWEEP } from "@/lib/cycles/types";
+import { originalMoney } from "@/lib/fx/cad";
 import { UNCATEGORIZED } from "@/lib/spending/category";
 import { bankCategoryOf, isRefund } from "@/lib/spending/choices";
 import { bucketWhere, categorizeForSpending, isFilterableBucket } from "@/lib/spending/classify";
@@ -279,6 +280,7 @@ async function loadDashboardData(tenantSlug: string) {
       name: t.merchantName ?? t.name,
       rawName: t.name,
       amount: numberValue(t.amount),
+      original: originalMoney(t, t.originalAmount),
       date: t.date.toISOString(),
       category: cat,
       categoryColor: categoryColor(t.categoryPrimary),
@@ -521,6 +523,7 @@ export async function getTransactionsForTenant(input: TransactionQuery & { page?
       date: t.date.toISOString(),
       authorizedDate: t.authorizedDate?.toISOString(),
       amount: numberValue(t.amount),
+      original: originalMoney(t, t.originalAmount),
       category: cat,
       categoryColor: categoryColor(t.categoryPrimary),
       detailedCategory: t.categoryDetailed,

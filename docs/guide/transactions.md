@@ -11,7 +11,7 @@ covers: src/lib/analytics.ts, src/app/app/transactions/, src/components/features
 
 - Filter by **dates**, **category**, **account** and, under **More filters**, **amount**. The list starts with the last 30 days.
 - **Search** by merchant, category or account.
-- **Export CSV** of exactly what you've filtered to. In your own workspace, this asks you to [confirm it's you](signing-in#confirming-its-you).
+- **Export CSV** of exactly what you've filtered to. `amount` is what your bank said, in its own currency, and `amount_cad` is what the app adds up. In your own workspace, this asks you to [confirm it's you](signing-in#confirming-its-you).
 
 - **Change a category** by pressing it. See below.
 

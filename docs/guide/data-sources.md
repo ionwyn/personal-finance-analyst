@@ -18,8 +18,8 @@ covers: src/lib/market-data/, src/lib/plaid/, src/lib/snaptrade/, src/lib/valafi
 | Vala-Fi                 | Supply chain relationships                      | Company tickers. With [monitoring](supply-chain) on, also each top holding's share of your portfolio |
 | FRED                    | US economic series and yields                   | Series names                                                                                         |
 | Statistics Canada       | Canadian economic figures                       | Series names                                                                                         |
-| Bank of Canada          | Past exchange rates                             | Dates                                                                                                |
-| Twelve Data             | Current exchange rate and security logos        | Currency pair, or which logo                                                                         |
+| Bank of Canada          | Daily exchange rates                            | Currency and dates                                                                                   |
+| Twelve Data             | Exchange rate for investments, security logos   | Currency pair, or which logo                                                                         |
 | Ollama                  | Local assistant model                           | Stays on the app's machine                                                                           |
 | OpenAI (optional)       | Cloud assistant                                 | Your question and supporting figures                                                                 |
 | Vercel                  | Page views and speed, if you agreed to tracking | Which kinds of page you open                                                                         |

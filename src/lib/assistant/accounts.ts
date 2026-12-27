@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 
 import { appTodayLocal } from "@/lib/app-day";
 import { resolvePeriod, type ScopedFilters } from "@/lib/assistant/query";
+import { originalMoney, type OriginalMoney } from "@/lib/fx/cad";
 import { prisma } from "@/lib/prisma";
 import { categorizeForSpending } from "@/lib/spending/classify";
 import { loadInvestments } from "@/lib/investments/loader";
@@ -11,7 +12,8 @@ export type AssistantPlaidAccountRow = {
   officialName: string | null;
   type: string;
   subtype: string | null;
-  currency: string;
+  /** What the bank said, for an account that isn't in Canadian dollars. */
+  original: OriginalMoney | null;
   tracked: boolean;
   currentBalance: number;
   availableBalance: number;
@@ -128,6 +130,8 @@ export async function fetchAccountStatus(input: {
         unofficialCurrencyCode: true,
         availableBalance: true,
         currentBalance: true,
+        originalCurrent: true,
+        fxRate: true,
         tracked: true,
       },
     }),
@@ -188,7 +192,7 @@ export async function fetchAccountStatus(input: {
       officialName: account.officialName,
       type: account.type,
       subtype: account.subtype,
-      currency: account.isoCurrencyCode ?? account.unofficialCurrencyCode ?? "CAD",
+      original: originalMoney(account, account.originalCurrent),
       tracked: account.tracked,
       currentBalance: num(account.currentBalance),
       availableBalance: num(account.availableBalance),
@@ -252,7 +256,7 @@ export function serializeAccountStatus(result: AccountStatusResult, currency = "
     lines.push("", "PLAID ACCOUNTS:");
     for (const row of result.plaid.rows) {
       lines.push(
-        `- ${row.name}${row.officialName ? ` (${row.officialName})` : ""}: ${row.type}${row.subtype ? `/${row.subtype}` : ""}; tracked ${row.tracked ? "yes" : "no"}; balance ${money(row.currentBalance, row.currency)}; available ${money(row.availableBalance, row.currency)}; period spend ${money(row.periodSpend, currency)}; period income ${money(row.periodIncome, currency)}; transactions counted ${row.periodTransactionCount}`
+        `- ${row.name}${row.officialName ? ` (${row.officialName})` : ""}: ${row.type}${row.subtype ? `/${row.subtype}` : ""}; tracked ${row.tracked ? "yes" : "no"}; balance ${money(row.currentBalance, currency)}${row.original ? ` (${money(row.original.value, row.original.currency)} at the bank${row.original.rate ? "" : ", not counted: no exchange rate"})` : ""}; available ${money(row.availableBalance, currency)}; period spend ${money(row.periodSpend, currency)}; period income ${money(row.periodIncome, currency)}; transactions counted ${row.periodTransactionCount}`
       );
     }
   }

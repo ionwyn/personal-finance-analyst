@@ -27,6 +27,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    $queryRaw: vi.fn().mockResolvedValue([]),
     plaidItem: {
       findUniqueOrThrow: mocks.plaidItemFindUniqueOrThrow,
       findMany: mocks.plaidItemFindMany,
@@ -63,6 +64,10 @@ vi.mock("@/lib/plaid/accounts", () => ({
 vi.mock("@/lib/spending/recategorize", () => ({
   loadCategoryRules: vi.fn().mockResolvedValue([]),
   sortAgain: vi.fn(),
+}));
+
+vi.mock("@/lib/market-data", () => ({
+  getHistoricalCadRates: vi.fn().mockResolvedValue([{ date: "2026-05-29", rate: 1.4 }]),
 }));
 
 vi.mock("@/lib/plaid/relink", () => ({ dropReplacedTransactions: vi.fn() }));
@@ -311,6 +316,22 @@ describe("syncPlaidItem", () => {
           where: { plaidTransactionId: "txn_a" },
         })
       );
+    });
+
+    it("saves a purchase in US dollars in Canadian ones, with the original beside it", async () => {
+      const page = emptyPage();
+      page.data.added = [{ ...fakePlaidTransaction("txn_usd"), iso_currency_code: "USD" }] as never;
+      mocks.transactionsSync.mockResolvedValue(page);
+
+      await syncPlaidItem(ITEM_ID, SyncSource.MANUAL);
+
+      const { create, update } = mocks.plaidTransactionUpsert.mock.calls[0][0];
+      for (const saved of [create, update]) {
+        expect(Number(saved.amount)).toBe(59.5);
+        expect(Number(saved.originalAmount)).toBe(42.5);
+        expect(Number(saved.fxRate)).toBe(1.4);
+        expect(saved.isoCurrencyCode).toBe("USD");
+      }
     });
 
     it("skips upsert for untracked accounts", async () => {

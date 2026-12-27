@@ -346,6 +346,9 @@ never invents: the server is the source of truth.
   around, and give anything new that hangs off a cycle a way to move by date in `lib/cycles/generate.ts`
 - What counts as spending or income is decided in `lib/spending/classify.ts`, in both its
   in-memory and SQL forms. `finance-totals.integration.test.ts` keeps them equal.
+- Bank amounts and balances are stored in Canadian dollars, converted by `lib/fx/cad.ts` when they're saved, so anything can add
+  up `amount` and `currentBalance`. The bank's own figure is in `originalAmount`/`originalCurrent`; show it with `<OriginalAmount>`.
+  Whatever saves an amount from a bank goes through `amountInCad()` or `balancesInCad()`
 - `categoryPrimary` is the category in use: a code of Plaid's, or the name of someone's own (`CustomCategory`). Show it with
   `formatCategoryName()` and colour it with `categoryColor()`. What wins is decided in `lib/spending/choices.ts`: picked for the
   transaction, then for the merchant (`CategoryRule`), then the bank's. Only change it through `lib/spending/recategorize.ts`

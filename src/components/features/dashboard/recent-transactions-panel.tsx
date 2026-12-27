@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
+import { OriginalAmount } from "@/components/shared/original-amount";
 import { formatMoney, formatPlaidDate } from "@/lib/format";
 import { formatCategoryName } from "@/lib/spending/category";
 
@@ -52,6 +53,7 @@ export function RecentTransactionsPanel({
                 </td>
                 <td className="num" style={{ color: t.amount < 0 ? "var(--pos)" : "var(--neg)" }}>
                   {formatMoney(-t.amount, { sign: true })}
+                  <OriginalAmount money={t.original} />
                 </td>
               </tr>
             ))}

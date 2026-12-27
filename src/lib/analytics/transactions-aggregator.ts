@@ -4,6 +4,7 @@ import { utcMonthKey } from "@/lib/app-day";
 import { colorForCategory, monthLabel, numberValue } from "@/lib/analytics/dashboard-helpers";
 import { isLikelySubscription } from "@/lib/analytics/subscriptions";
 import type { MonthlyCashflow, TransactionSummary } from "@/lib/analytics/types";
+import { originalMoney } from "@/lib/fx/cad";
 import { categorizeForSpending } from "@/lib/spending/classify";
 
 // Only what the dashboard reads. In particular `raw` (the full Plaid response) is
@@ -13,6 +14,10 @@ export const DASHBOARD_TX_SELECT = {
   name: true,
   merchantName: true,
   amount: true,
+  originalAmount: true,
+  fxRate: true,
+  isoCurrencyCode: true,
+  unofficialCurrencyCode: true,
   date: true,
   categoryPrimary: true,
   categoryDetailed: true,
@@ -107,6 +112,7 @@ export function aggregateTransactions(
             name: t.merchantName ?? t.name,
             rawName: t.name,
             amount,
+            original: originalMoney(t, t.originalAmount),
             date: t.date.toISOString(),
             category: t.categoryPrimary ?? "Uncategorized",
             categoryColor: "var(--cat-1)",
