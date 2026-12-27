@@ -56,8 +56,9 @@ export default function TermsPage() {
         <p>
           You must be at least 18 years old and able to form a binding contract to use the Service.
           Access to the private workspace is granted by invitation and restricted to an allowlist of
-          approved accounts. You agree to provide accurate information and to use the Service only
-          for your own personal, non-commercial purposes.
+          approved accounts. You agree to provide accurate information, and to use the Service for
+          your own finances and those of your household. You may not use it to manage other
+          people&rsquo;s finances for them, or resell access to it.
         </p>
       </section>
 
@@ -187,10 +188,11 @@ export default function TermsPage() {
           You may stop using the Service and disconnect your accounts at any time. You may also
           close your workspace under Settings &rarr; Data &amp; Account, which permanently deletes
           its data and ends your access. If you share the owner&rsquo;s workspace, only the owner
-          can close it. We may suspend or terminate access if you breach these Terms, if required
-          for security or legal reasons, or if we discontinue the Service. On termination, the
-          provisions that by their nature should survive — including disclaimers and limitations of
-          liability — will continue to apply.
+          can close it, but you can delete your own account there. We may suspend or terminate
+          access if you breach these Terms, if required for security or legal reasons, or if we
+          discontinue the Service. The <a href="/privacy">Privacy Policy</a> says what then happens
+          to your data. On termination, the provisions that by their nature should survive —
+          including disclaimers and limitations of liability — will continue to apply.
         </p>
       </section>
 

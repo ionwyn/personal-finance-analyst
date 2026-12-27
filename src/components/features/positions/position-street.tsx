@@ -241,13 +241,13 @@ export function DividendsPanel({
                 tickLine={false}
                 axisLine={false}
                 interval={Math.max(0, Math.floor(data.length / 6) - 1)}
-                tick={{ fontSize: 9, fill: "var(--text-4)" }}
+                tick={{ fontSize: 12, fill: "var(--text-4)" }}
               />
               <YAxis
                 tickLine={false}
                 axisLine={false}
                 width={44}
-                tick={{ fontSize: 9, fill: "var(--text-4)" }}
+                tick={{ fontSize: 12, fill: "var(--text-4)" }}
                 tickFormatter={(v: number) => "$" + v.toFixed(2)}
               />
               <Tooltip content={<DivTooltip />} cursor={{ fill: "var(--hover)" }} />

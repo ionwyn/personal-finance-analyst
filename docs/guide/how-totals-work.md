@@ -21,6 +21,8 @@ Card purchases count when you make them, which is why paying the card isn't coun
 
 ## When it guesses wrong
 
-The app uses Plaid's categories plus your own rules. Under **Settings** you can name your **income sources**, **savings destinations** and **settlement patterns** (payments that shouldn't count), matched on the merchant name.
+The quickest fix is to [change the category](transactions#changing-a-category) of a transaction, or of everything from that merchant. That beats everything below.
+
+Otherwise the app uses Plaid's categories plus your own rules. Under **Settings** you can name your **income sources**, **where you save** and **payments that aren't spending**. Each is recognised by words that show on your statement.
 
 Removed transactions and accounts you've untracked aren't counted.

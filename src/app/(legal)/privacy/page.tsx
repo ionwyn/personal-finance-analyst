@@ -16,7 +16,7 @@ export default function PrivacyPage() {
         <h1>Privacy Policy</h1>
         <div className={styles.meta}>
           <span>
-            Effective <strong>25 December 2026</strong>
+            Effective <strong>26 December 2026</strong>
           </span>
           <span>
             Last updated <strong>26 December 2026</strong>
@@ -248,12 +248,17 @@ export default function PrivacyPage() {
           <li>
             <strong>When you close your workspace</strong>, under Settings &rarr; Data &amp;
             Account, we disconnect every institution and delete all of the workspace&rsquo;s data,
-            together with your passkeys, sign-in records, usage records, and habits. If you share
-            the owner&rsquo;s workspace, only the owner can close it
+            together with your passkeys, sign-in records, usage records, and habits
           </li>
           <li>
-            <strong>If your access is removed</strong>, your workspace is kept, so that it is there
-            if you return. Contact us to have it deleted
+            <strong>When you delete your account</strong>, in the same place, if you share the
+            owner&rsquo;s workspace, which only the owner can close. Your passkeys, sign-in records,
+            usage records, and habits are deleted, and the shared accounts and transactions stay
+            with the owner
+          </li>
+          <li>
+            <strong>If your access is removed</strong>, your bank connections end straight away, and
+            your data is deleted 30 days later unless your access is given back
           </li>
         </ul>
         <p>
@@ -271,9 +276,9 @@ export default function PrivacyPage() {
         <p>
           Subject to applicable law, you may request to access, export, correct, or delete your
           personal data, and you may disconnect any linked account at any time. You can export your
-          data and close your workspace yourself under Settings &rarr; Data &amp; Account. For
-          anything else, contact us using the details below. We will respond within a reasonable
-          timeframe.
+          data, and close your workspace or delete your account, yourself under Settings &rarr; Data
+          &amp; Account. For anything else, contact us using the details below. We will respond
+          within a reasonable timeframe.
         </p>
       </section>
 

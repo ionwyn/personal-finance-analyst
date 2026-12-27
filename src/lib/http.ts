@@ -112,7 +112,11 @@ export async function requireBrokerageTenant() {
   return auth;
 }
 
-export async function requireOwnedPlaidItem(itemId: string) {
+/** A bank that was disconnected can only be deleted, not synced or repaired. */
+export async function requireOwnedPlaidItem(
+  itemId: string,
+  { allowDisconnected = false }: { allowDisconnected?: boolean } = {}
+) {
   const auth = await requireUserTenant();
   if ("error" in auth) return auth;
 
@@ -128,6 +132,14 @@ export async function requireOwnedPlaidItem(itemId: string) {
 
   if (!item) {
     return { error: NextResponse.json({ error: "Plaid Item not found" }, { status: 404 }) };
+  }
+  if (item.status === "DISCONNECTED" && !allowDisconnected) {
+    return {
+      error: NextResponse.json(
+        { error: "This bank was disconnected. Link it again to carry on." },
+        { status: 409 }
+      ),
+    };
   }
 
   return { ...auth, item };

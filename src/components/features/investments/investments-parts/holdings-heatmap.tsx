@@ -94,17 +94,16 @@ function makeRenderer(isSectorMode: boolean) {
             <rect
               x={x + margin + 2}
               y={y + margin + 2}
-              width={Math.min(width - margin * 2 - 6, sectorLabel.length * 5.5 + 12)}
-              height={15}
+              width={Math.min(width - margin * 2 - 6, sectorLabel.length * 8.6 + 12)}
+              height={18}
               fill="rgba(0,0,0,0.6)"
               rx={2}
             />
             <text
               x={x + margin + 7}
-              y={y + margin + 12}
-              fontSize={8.5}
-              letterSpacing="0.07em"
-              fill="rgba(255,255,255,0.72)"
+              y={y + margin + 15}
+              fontSize={12}
+              fill="rgba(255,255,255,0.85)"
               style={{ userSelect: "none" }}
             >
               {sectorLabel.toUpperCase()}
@@ -137,7 +136,7 @@ function makeRenderer(isSectorMode: boolean) {
             textAnchor="middle"
             dominantBaseline="middle"
             fontSize={pctPx}
-            fill="rgba(255,255,255,0.62)"
+            fill="rgba(255,255,255,0.9)"
             fontFamily="var(--font-mono, monospace)"
             style={{ userSelect: "none", pointerEvents: "none" }}
           >

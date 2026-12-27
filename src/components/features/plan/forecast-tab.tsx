@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import { BigNumber } from "@/components/shared/big-number";
 import { Panel, SegmentedControl } from "@/components/ui";
 import { addUtcDays, fromISODate, toISODate } from "@/lib/calendar/dates";
+import { PAY_FREQUENCY_WORDS } from "@/lib/cycles/pay-rule";
 import { formatCurrency, formatUtcDate } from "@/lib/format";
 import { forecastCash, judgeWhatIf } from "@/lib/planning/forecast";
 import type { PlanData, PlanSettings } from "@/lib/planning/getPlanData";
@@ -21,8 +22,6 @@ const ForecastChart = dynamic(() => import("./plan-charts").then((m) => m.Foreca
 });
 
 type Horizon = "30" | "60" | "90";
-
-const CADENCE_LABEL = { weekly: "every week", biweekly: "every two weeks", monthly: "every month" };
 
 export function ForecastTab({
   data,
@@ -216,7 +215,7 @@ export function ForecastTab({
               {source.pay ? (
                 <>
                   Pay of about {formatCurrency(source.pay.amount)}{" "}
-                  {CADENCE_LABEL[source.pay.cadence]}
+                  {PAY_FREQUENCY_WORDS[source.pay.rule.frequency]}
                   {source.pay.source === "detected" ? ", spotted in your deposits" : ""}.
                 </>
               ) : (

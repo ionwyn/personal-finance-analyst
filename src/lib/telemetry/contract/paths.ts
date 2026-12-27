@@ -4,6 +4,7 @@
 // allowlist on purpose: a segment nobody listed is hidden, not leaked.
 
 const KNOWN_SEGMENTS = new Set([
+  "account",
   "accounts",
   "activity",
   "admin",
@@ -18,6 +19,9 @@ const KNOWN_SEGMENTS = new Set([
   "budgets",
   "calculator",
   "calendar",
+  "categories",
+  "category",
+  "category-rules",
   "changes",
   "chat",
   "company",
@@ -50,6 +54,7 @@ const KNOWN_SEGMENTS = new Set([
   "insiders",
   "insights",
   "intel",
+  "invite",
   "items",
   "jobs",
   "journeys",

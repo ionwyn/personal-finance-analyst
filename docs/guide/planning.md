@@ -17,7 +17,7 @@ A score out of 100 made of four simple checks: months of spending held in cash, 
 
 ## Cash forecast
 
-Where your chequing balance is heading over 30, 60 or 90 days. It starts with today's balance, adds paydays, subtracts bills on their dates and spreads everyday spending across the days. Card purchases count on the day you make them. The shaded band shows how far it could drift if your spending varies as usual.
+Where your chequing balance is heading over 30, 60 or 90 days. It starts with today's balance, adds paydays (as set under [Settings](settings), or worked out from past deposits), subtracts bills on their dates and spreads everyday spending across the days. Card purchases count on the day you make them. The shaded band shows how far it could drift if your spending varies as usual.
 
 **Can I afford it?** Enter a price to see what it does to the forecast.
 

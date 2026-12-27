@@ -19,7 +19,7 @@ export function IncomeSourcesSection({ sources }: { sources: SettingsData["incom
 
   async function create() {
     if (!draft.label.trim() || !draft.matchPattern.trim()) {
-      setError("Label and match pattern are required.");
+      setError("Fill in both the name and the words.");
       return;
     }
     setBusy(true);
@@ -52,26 +52,21 @@ export function IncomeSourcesSection({ sources }: { sources: SettingsData["incom
   }
 
   return (
-    <Panel
-      title="Income sources"
-      meta={`${sources.length} TOTAL · CREDITS MATCHING THESE = INCOME`}
-    >
-      <div style={{ fontSize: 11, color: "var(--text-3)", marginBottom: 10, lineHeight: 1.5 }}>
-        Each pattern is a case-insensitive substring match against the transaction description
-        (Plaid &quot;name&quot;) plus merchant name. Matching deposits are classified as income and
-        roll into pay-cycle income and the Spending Insight income total — so multiple paychecks or
-        side incomes are all counted. Plaid&apos;s own salary detection still applies as a fallback.
+    <Panel title="Income sources" meta={`${sources.length} TOTAL`}>
+      <div style={{ fontSize: 12, color: "var(--text-3)", marginBottom: 10, lineHeight: 1.5 }}>
+        Deposits your bank already marks as salary count as income. Add any others here, with words
+        from how they show on your statement. Every deposit with those words then counts.
       </div>
       {sources.length === 0 ? (
         <div style={{ fontSize: 12, color: "var(--text-3)" }}>
-          None configured — only Plaid-detected salary will count as income.
+          None added. Only deposits marked as salary count.
         </div>
       ) : (
         <table className="table" style={{ width: "100%" }}>
           <thead>
             <tr>
-              <th>Label</th>
-              <th>Match pattern</th>
+              <th>Name</th>
+              <th>Words on your statement</th>
               <th style={{ width: 40 }}></th>
             </tr>
           </thead>
@@ -93,17 +88,17 @@ export function IncomeSourcesSection({ sources }: { sources: SettingsData["incom
 
       <div className={`${styles.addRow} ${styles.addRowIncome}`} data-form="income">
         <label style={LABEL_STYLE}>
-          Label
+          Name
           <input
             type="text"
             value={draft.label}
             onChange={(e) => setDraft({ ...draft, label: e.target.value })}
-            placeholder="Primary employer"
+            placeholder="My job"
             style={INPUT_STYLE}
           />
         </label>
         <label style={LABEL_STYLE}>
-          Match pattern
+          Words on your statement
           <input
             type="text"
             value={draft.matchPattern}

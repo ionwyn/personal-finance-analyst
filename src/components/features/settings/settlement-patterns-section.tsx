@@ -56,20 +56,20 @@ export function SettlementPatternsSection({
   }
 
   return (
-    <Panel title="Settlement patterns" meta={`${patterns.length} TOTAL · EXCLUDED FROM BUDGET`}>
-      <div style={{ fontSize: 11, color: "var(--text-3)", marginBottom: 10, lineHeight: 1.5 }}>
-        Patterns are case-insensitive substring matches against the transaction description (Plaid
-        &quot;name&quot;, always present) plus the merchant name (if Plaid set one). e.g.{" "}
-        <span className="mono">AMEX PAYMENT</span> matches &quot;AMEX EPAYMENT THANK YOU&quot;.
+    <Panel title="Payments that aren't spending" meta={`${patterns.length} TOTAL`}>
+      <div style={{ fontSize: 12, color: "var(--text-3)", marginBottom: 10, lineHeight: 1.5 }}>
+        Paying off a card isn&rsquo;t spending, because the purchases already counted. Most card
+        payments are recognised on their own. For one that isn&rsquo;t, add words from how it shows
+        on your statement, such as <span className="mono">AMEX PAYMENT</span>.
       </div>
       {patterns.length === 0 ? (
-        <div style={{ fontSize: 12, color: "var(--text-3)" }}>None configured.</div>
+        <div style={{ fontSize: 12, color: "var(--text-3)" }}>None added.</div>
       ) : (
         <table className="table" style={{ width: "100%" }}>
           <thead>
             <tr>
               <th>Label</th>
-              <th>Match pattern</th>
+              <th>Words on your statement</th>
               <th style={{ width: 40 }}></th>
             </tr>
           </thead>
@@ -91,7 +91,7 @@ export function SettlementPatternsSection({
 
       <div className={`${styles.addRow} ${styles.addRowSettlement}`} data-form="settlement-pattern">
         <label style={LABEL_STYLE}>
-          Label
+          Name
           <input
             type="text"
             value={draft.label}
@@ -101,7 +101,7 @@ export function SettlementPatternsSection({
           />
         </label>
         <label style={LABEL_STYLE}>
-          Match pattern
+          Words on your statement
           <input
             type="text"
             value={draft.matchPattern}

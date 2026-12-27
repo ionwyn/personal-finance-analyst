@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Moon, Search, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
@@ -11,30 +10,11 @@ import { useMounted } from "@/lib/use-mounted";
 import { OPEN_PALETTE_EVENT, pageLabelsFor } from "./nav-items";
 import styles from "./app-shell.module.scss";
 
-export function Topbar({ mode, dbSize }: { mode: "private" | "demo"; dbSize?: string }) {
+export function Topbar({ mode }: { mode: "private" | "demo" }) {
   const pathname = usePathname() ?? "/";
-  const [time, setTime] = useState<string>("");
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = useMounted();
   const modKey = useModKeyLabel();
-
-  useEffect(() => {
-    const tick = () => {
-      const d = new Date();
-      const tz = Intl.DateTimeFormat()
-        .resolvedOptions()
-        .timeZone.split("/")
-        .pop()
-        ?.slice(0, 3)
-        .toUpperCase();
-      setTime(
-        `${d.toLocaleTimeString("en-US", { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" })} ${tz ?? ""}`
-      );
-    };
-    tick();
-    const id = window.setInterval(tick, 1000);
-    return () => window.clearInterval(id);
-  }, []);
 
   const [section, page] = pageLabelsFor(pathname);
 
@@ -47,12 +27,12 @@ export function Topbar({ mode, dbSize }: { mode: "private" | "demo"; dbSize?: st
       </div>
       <div className={styles.topbarSpacer} />
       <div className={styles.topbarStatus}>
-        <span className={styles.live}>
-          <i className={styles.liveDot} />
-          API · {mode === "demo" ? "SANDBOX" : "OK"}
-        </span>
-        {dbSize ? <span>DB · {dbSize}</span> : null}
-        {time ? <span data-ambient>{time}</span> : null}
+        {mode === "demo" ? (
+          <span className={styles.live}>
+            <i className={styles.liveDot} />
+            Demo · sample data
+          </span>
+        ) : null}
       </div>
       {mounted ? (
         <button

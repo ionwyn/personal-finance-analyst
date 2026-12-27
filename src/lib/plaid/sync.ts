@@ -18,7 +18,7 @@ import { fetchAndStoreRecurring, shouldFetchRecurring } from "@/lib/plaid/recurr
 import { getPlaidEnv, isPlaidRecurringEnabled } from "@/lib/env";
 import { classifyTransaction, type ClassifyContext } from "@/lib/cycles/classify";
 import { loadClassifyContext } from "@/lib/cycles/context";
-import { ensureCycleForDate } from "@/lib/cycles/generate";
+import { alignPayCycles, ensureCycleForDate } from "@/lib/cycles/generate";
 import { recomputeCycleTotals } from "@/lib/cycles/recomputeTotals";
 import { reconcileSweeps } from "@/lib/cycles/sweepReconcile";
 import {
@@ -29,6 +29,9 @@ import {
   safeError,
   withLogContext,
 } from "@/lib/logger";
+import { dropReplacedTransactions } from "@/lib/plaid/relink";
+import { chooseCategory, findRule, merchantKey, type Rule } from "@/lib/spending/choices";
+import { loadCategoryRules, sortAgain } from "@/lib/spending/recategorize";
 import { ACTIVE_LOCK_MS, recoverStuckSyncEntities } from "@/lib/sync/lifecycle";
 
 const PAGE_SIZE = 500;
@@ -45,6 +48,7 @@ async function applyAddedOrModified(input: {
   tenantId: string;
   itemId: string;
   transaction: Transaction;
+  rules: Rule[];
   cycleState?: CycleSyncState;
 }) {
   const normalized = normalizeTransaction(input.transaction);
@@ -64,8 +68,28 @@ async function applyAddedOrModified(input: {
 
   const existing = await prisma.plaidTransaction.findUnique({
     where: { plaidTransactionId: normalized.plaidTransactionId },
-    select: { id: true, txnType: true },
+    select: { txnType: true, categoryPrimary: true, categorySource: true, updatedAt: true },
   });
+
+  // A pending transaction comes back under a new id once it's posted. What was picked for it stays.
+  const before =
+    existing ??
+    (normalized.pendingTransactionId
+      ? await prisma.plaidTransaction.findUnique({
+          where: { plaidTransactionId: normalized.pendingTransactionId },
+          select: { categoryPrimary: true, categorySource: true },
+        })
+      : null);
+  const bank = { primary: normalized.categoryPrimary, detailed: normalized.categoryDetailed };
+  const category = chooseCategory(
+    bank,
+    before?.categorySource === "user" ? { category: before.categoryPrimary } : null,
+    findRule(input.rules, {
+      merchant: merchantKey(normalized),
+      amount: Number(normalized.amount),
+      bank,
+    })
+  );
 
   const cycleFields: { cycleId?: string; txnType?: string } = {};
 
@@ -80,9 +104,7 @@ async function applyAddedOrModified(input: {
           amount: normalized.amount,
           merchantName: normalized.merchantName,
           name: normalized.name,
-          categoryPrimary: normalized.categoryPrimary,
-          categoryDetailed: normalized.categoryDetailed,
-          date: normalized.date,
+          ...category,
           existingTxnType: existing?.txnType ?? null,
         },
         input.cycleState.context
@@ -98,6 +120,8 @@ async function applyAddedOrModified(input: {
   await prisma.plaidTransaction.upsert({
     where: {
       plaidTransactionId: normalized.plaidTransactionId,
+      // If someone changed it since it was read, this fails and saveTransaction starts over.
+      ...(existing ? { updatedAt: existing.updatedAt } : {}),
     },
     update: {
       accountId: account.id,
@@ -112,8 +136,7 @@ async function applyAddedOrModified(input: {
       datetime: normalized.datetime,
       authorizedDatetime: normalized.authorizedDatetime,
       paymentChannel: normalized.paymentChannel,
-      categoryPrimary: normalized.categoryPrimary,
-      categoryDetailed: normalized.categoryDetailed,
+      ...category,
       categoryConfidence: normalized.categoryConfidence,
       pending: normalized.pending,
       removed: false,
@@ -136,14 +159,27 @@ async function applyAddedOrModified(input: {
       datetime: normalized.datetime,
       authorizedDatetime: normalized.authorizedDatetime,
       paymentChannel: normalized.paymentChannel,
-      categoryPrimary: normalized.categoryPrimary,
-      categoryDetailed: normalized.categoryDetailed,
+      ...category,
       categoryConfidence: normalized.categoryConfidence,
       pending: normalized.pending,
       raw: normalized.raw,
       ...cycleFields,
     },
   });
+}
+
+/**
+ * Someone can change their payday or a category while a sync runs. Then the pay cycle just
+ * looked up may be gone, or the transaction isn't what it was. Either way, it's read again.
+ */
+async function saveTransaction(input: Parameters<typeof applyAddedOrModified>[0], tries = 5) {
+  try {
+    await applyAddedOrModified(input);
+  } catch (error) {
+    const code = error instanceof Prisma.PrismaClientKnownRequestError ? error.code : null;
+    if (tries <= 1 || !code || !["P2002", "P2003", "P2034"].includes(code)) throw error;
+    await saveTransaction(input, tries - 1);
+  }
 }
 
 async function applyRemoved(transaction: RemovedTransaction, cycleState?: CycleSyncState) {
@@ -171,22 +207,15 @@ async function applyTransactionChanges(input: {
   added: Transaction[];
   modified: Transaction[];
   removed: RemovedTransaction[];
+  rules: Rule[];
   cycleState?: CycleSyncState;
 }) {
-  for (const transaction of input.added) {
-    await applyAddedOrModified({
+  for (const transaction of [...input.added, ...input.modified]) {
+    await saveTransaction({
       tenantId: input.tenantId,
       itemId: input.itemId,
       transaction,
-      cycleState: input.cycleState,
-    });
-  }
-
-  for (const transaction of input.modified) {
-    await applyAddedOrModified({
-      tenantId: input.tenantId,
-      itemId: input.itemId,
-      transaction,
+      rules: input.rules,
       cycleState: input.cycleState,
     });
   }
@@ -221,6 +250,8 @@ export async function syncPlaidItem(itemId: string, source: SyncSource) {
 async function syncPlaidItemWithContext(item: PlaidItemWithTenant, source: SyncSource) {
   const startedAt = performance.now();
   logger.info({ itemId: item.id }, "plaid sync started");
+  // It can be disconnected while this runs, and must then stay that way.
+  const stillConnected = { id: item.id, status: { not: PlaidItemStatus.DISCONNECTED } };
 
   const lockResult = await prisma.plaidItem.updateMany({
     where: {
@@ -282,6 +313,8 @@ async function syncPlaidItemWithContext(item: PlaidItemWithTenant, source: SyncS
 
   try {
     try {
+      // Before the first sync, this also adds the starter rules that sorting relies on.
+      await alignPayCycles(item.tenantId);
       const context = await loadClassifyContext(item.tenantId);
       cycleState = { context, affectedCycleIds: new Set(), errors: [] };
     } catch (error) {
@@ -289,6 +322,7 @@ async function syncPlaidItemWithContext(item: PlaidItemWithTenant, source: SyncS
       logger.warn({ error: safeError(error) }, "failed to load cycle classification context");
     }
 
+    const rules = await loadCategoryRules(item.tenantId);
     const accessToken = decryptToken(item.accessTokenEncrypted);
     accountsCount = await refreshAccountsForItem(item.id);
 
@@ -313,6 +347,7 @@ async function syncPlaidItemWithContext(item: PlaidItemWithTenant, source: SyncS
           added: response.data.added,
           modified: response.data.modified,
           removed: response.data.removed,
+          rules,
           cycleState,
         });
 
@@ -342,15 +377,18 @@ async function syncPlaidItemWithContext(item: PlaidItemWithTenant, source: SyncS
       }
     }
 
+    await dropReplacedTransactions(item.id);
+    // A merchant's category changed while this ran, so what was saved after that missed it.
+    const rulesNow = await loadCategoryRules(item.tenantId);
+    if (JSON.stringify(rulesNow) !== JSON.stringify(rules)) await sortAgain(item.tenantId);
+
     if (cycleState && cycleState.affectedCycleIds.size > 0) {
-      for (const cycleId of cycleState.affectedCycleIds) {
-        try {
-          await recomputeCycleTotals(item.tenantId, cycleId);
-        } catch (error) {
-          cycleState.errors.push(
-            `recomputeCycleTotals ${cycleId}: ${error instanceof Error ? error.message : String(error)}`
-          );
-        }
+      try {
+        await recomputeCycleTotals(item.tenantId, [...cycleState.affectedCycleIds]);
+      } catch (error) {
+        cycleState.errors.push(
+          `recomputeCycleTotals: ${error instanceof Error ? error.message : String(error)}`
+        );
       }
 
       try {
@@ -362,8 +400,8 @@ async function syncPlaidItemWithContext(item: PlaidItemWithTenant, source: SyncS
       }
     }
 
-    await prisma.plaidItem.update({
-      where: { id: item.id },
+    await prisma.plaidItem.updateMany({
+      where: stillConnected,
       data: {
         syncCursor: nextCursor,
         lastSyncAt: new Date(),
@@ -405,8 +443,8 @@ async function syncPlaidItemWithContext(item: PlaidItemWithTenant, source: SyncS
     return updatedRun;
   } catch (error) {
     const code = getPlaidErrorCode(error);
-    await prisma.plaidItem.update({
-      where: { id: item.id },
+    await prisma.plaidItem.updateMany({
+      where: stillConnected,
       data: {
         status: PlaidItemStatus.ERROR,
         errorCode: code,
@@ -464,7 +502,7 @@ async function recoverStuckSyncRuns() {
 
 async function syncAllPlaidItemsForTenant(tenantId: string, source: SyncSource) {
   const items = await prisma.plaidItem.findMany({
-    where: { tenantId },
+    where: { tenantId, status: { not: PlaidItemStatus.DISCONNECTED } },
     include: { tenant: true },
     orderBy: { createdAt: "asc" },
   });
@@ -475,6 +513,11 @@ async function syncAllPlaidItemsForTenant(tenantId: string, source: SyncSource) 
     try {
       results.push(await syncOneScheduledItem(item, source));
     } catch (error) {
+      // Its owner may have deleted it a moment ago, which isn't a failure.
+      if (!(await prisma.plaidItem.count({ where: { id: item.id } }))) {
+        logger.info({ itemId: item.id }, "bank was removed while it synced");
+        continue;
+      }
       logger.error({ itemId: item.id, error: safeError(error) }, "plaid item skipped after error");
       results.push({
         id: null,

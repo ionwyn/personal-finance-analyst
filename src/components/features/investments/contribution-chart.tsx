@@ -107,7 +107,7 @@ function ContribTooltip({ active, payload, label }: TTProps) {
       </div>
       <div className={chartStyles.ttRow}>
         <span className={chartStyles.ttKey}>Cumulative</span>
-        <span className={chartStyles.ttVal} style={{ color: "var(--accent)" }}>
+        <span className={chartStyles.ttVal} style={{ color: "var(--accent-text)" }}>
           {formatMoney(cumulative)}
         </span>
       </div>
@@ -116,7 +116,7 @@ function ContribTooltip({ active, payload, label }: TTProps) {
 }
 
 const AXIS_TICK = {
-  fontSize: 10,
+  fontSize: 12,
   fill: "var(--text-3)",
   fontFamily: "var(--font-mono)",
 } as const;

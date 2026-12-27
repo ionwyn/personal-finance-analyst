@@ -24,7 +24,7 @@ export default async function SettingsPage() {
   if (!tenant) redirect("/signin");
 
   const [data, calendarSettings, dashboard, syncRuns, security] = await Promise.all([
-    getSettingsData(tenant.id),
+    inVisitorZone(() => getSettingsData(tenant.id)),
     inVisitorZone(() => getCalendarSettings(tenant.id)),
     inVisitorZone(() => getDashboardData(tenant.slug)),
     getSyncRuns(tenant.id),
@@ -68,19 +68,9 @@ export default async function SettingsPage() {
           userId: session.user.id,
           passkeyDomain: getAuthSettings().passkeyDomain,
         }}
-        webhookPath="/api/webhooks/plaid"
-        tenantLabel={tenant.slug}
         isDemo={false}
         mayClose={mayCloseWorkspace(session.user.role, tenant)}
       />
-
-      <div className="foot-note">
-        <span>
-          Changes to rules or patterns automatically reclassify existing transactions (manual
-          overrides preserved).
-        </span>
-        <span>⌘1 dashboard</span>
-      </div>
     </>
   );
 }

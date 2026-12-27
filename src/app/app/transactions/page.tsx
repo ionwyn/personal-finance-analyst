@@ -1,3 +1,4 @@
+import { CategoryPicker } from "@/components/features/transactions/category-picker";
 import {
   ExportCsvButton,
   TransactionsToolbar,
@@ -9,6 +10,7 @@ import { addUtcDays, toISODate } from "@/lib/calendar/dates";
 import { formatMoney, formatPlaidDate } from "@/lib/format";
 import { getSessionTenant } from "@/lib/session";
 import { formatCategoryName } from "@/lib/spending/category";
+import { listCategories } from "@/lib/spending/recategorize";
 import { visitorToday } from "@/lib/visitor-zone";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +31,7 @@ type Props = {
 };
 
 export default async function TransactionsPage({ searchParams }: Props) {
-  const { tenantSlug: slug } = await getSessionTenant();
+  const { tenantSlug: slug, tenantId, isDemo } = await getSessionTenant();
   const params = await searchParams;
 
   const today = await visitorToday();
@@ -39,27 +41,26 @@ export default async function TransactionsPage({ searchParams }: Props) {
   const from = params.from ?? defaultFrom;
   const to = params.to ?? defaultTo;
 
-  const {
-    rows: transactions,
-    total: totalCount,
-    page,
-    pageCount,
-    income,
-    spend,
-    excludedCount,
-  } = await getTransactionsForTenant({
-    tenantSlug: slug,
-    q: params.q,
-    from,
-    to,
-    category: params.category,
-    account: params.account,
-    bucket: params.bucket,
-    pending: params.pending,
-    amountMin: params.amountMin,
-    amountMax: params.amountMax,
-    page: Number(params.page) || 1,
-  });
+  const [
+    { rows: transactions, total: totalCount, page, pageCount, income, spend, excludedCount },
+    ownCategories,
+  ] = await Promise.all([
+    getTransactionsForTenant({
+      tenantSlug: slug,
+      q: params.q,
+      from,
+      to,
+      category: params.category,
+      account: params.account,
+      bucket: params.bucket,
+      pending: params.pending,
+      amountMin: params.amountMin,
+      amountMax: params.amountMax,
+      page: Number(params.page) || 1,
+    }),
+    !isDemo && tenantId ? listCategories(tenantId) : [],
+  ]);
+  const ownNames = ownCategories.map((category) => category.name);
 
   const net = income - spend;
   const firstRow = (page - 1) * TRANSACTIONS_PAGE_SIZE + 1;
@@ -93,7 +94,7 @@ export default async function TransactionsPage({ searchParams }: Props) {
 
       <div className="summary-bar">
         <div className="cell">
-          <div className="lbl">Rows</div>
+          <div className="lbl">Transactions</div>
           <div className="val">{totalCount.toLocaleString("en-CA")}</div>
         </div>
         <div className="cell">
@@ -150,7 +151,7 @@ export default async function TransactionsPage({ searchParams }: Props) {
                 const excluded =
                   t.bucket === "transfer" || t.bucket === "settlement" || t.bucket === "savings";
                 return (
-                  <tr key={t.id} style={excluded ? { opacity: 0.6 } : undefined}>
+                  <tr key={t.id} style={excluded ? { opacity: 0.8 } : undefined}>
                     <td className="t-date">{formatPlaidDate(t.authorizedDate ?? t.date)}</td>
                     <td className="t-merchant">
                       {t.name}
@@ -158,7 +159,7 @@ export default async function TransactionsPage({ searchParams }: Props) {
                         <span
                           style={{
                             marginLeft: 8,
-                            fontSize: 10,
+                            fontSize: 12,
                             fontFamily: "var(--font-mono)",
                             color: "var(--text-4)",
                             textTransform: "uppercase",
@@ -172,24 +173,28 @@ export default async function TransactionsPage({ searchParams }: Props) {
                         <span
                           style={{
                             marginLeft: 8,
-                            fontSize: 10,
+                            fontSize: 12,
                             fontFamily: "var(--font-mono)",
                             color: "var(--text-4)",
                             textTransform: "uppercase",
                             letterSpacing: "0.06em",
                           }}
-                          title="Excluded from spending/income totals"
+                          title="Not counted as spending or income"
                         >
-                          {t.bucket}
+                          {t.bucket === "settlement" ? "card payment" : t.bucket}
                         </span>
                       ) : null}
                     </td>
                     <td className="t-acct">{t.account}</td>
                     <td>
-                      <span className="chip">
-                        <i className="sw" style={{ background: t.categoryColor }} />
-                        {formatCategoryName(t.category)}
-                      </span>
+                      {!isDemo && t.canRecategorize ? (
+                        <CategoryPicker row={t} own={ownNames} />
+                      ) : (
+                        <span className="chip">
+                          <i className="sw" style={{ background: t.categoryColor }} />
+                          {formatCategoryName(t.category)}
+                        </span>
+                      )}
                     </td>
                     <td
                       className="num"
@@ -209,10 +214,10 @@ export default async function TransactionsPage({ searchParams }: Props) {
                       padding: "40px",
                       color: "var(--text-4)",
                       fontFamily: "var(--font-mono)",
-                      fontSize: 11,
+                      fontSize: 12,
                     }}
                   >
-                    NO MATCHING TRANSACTIONS
+                    No transactions match these filters.
                   </td>
                 </tr>
               ) : null}
@@ -224,7 +229,7 @@ export default async function TransactionsPage({ searchParams }: Props) {
       <div className="foot-note">
         <span>
           {totalCount === 0
-            ? "No rows"
+            ? "No transactions"
             : `${firstRow}–${firstRow + transactions.length - 1} of ${totalCount} · newest first`}
         </span>
         {pageCount > 1 ? (

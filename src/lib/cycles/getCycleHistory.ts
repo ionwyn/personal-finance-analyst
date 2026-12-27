@@ -16,9 +16,13 @@ export type CycleHistoryRow = {
   closedAt: Date | null;
 };
 
-export async function getCycleHistory(tenantId: string, limit = 24): Promise<CycleHistoryRow[]> {
+export async function getCycleHistory(
+  tenantId: string,
+  today: Date,
+  limit = 24
+): Promise<CycleHistoryRow[]> {
   const cycles = await prisma.payCycle.findMany({
-    where: { tenantId },
+    where: { tenantId, startDate: { lte: today } },
     orderBy: { startDate: "desc" },
     take: limit,
     select: {

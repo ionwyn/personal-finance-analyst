@@ -28,10 +28,8 @@ Legend: `[x]` done · `[~]` partial (see note) · `[ ]` not started · `[—]` i
 
 - [x] Settings left-rail sub-nav shell (6 sections, URL-synced via `?s=`) — `settings-shell.tsx` + `settings.module.scss`
 - [x] Fold existing panels into the new IA (Pay Cycle, Categories & Rules) — no backend change
-- [~] **Pay-frequency selector** — persists the previously-dormant `UserSettings.payFrequencyDays`
-  and threads it through the cycle engine (default 14). **Note:** weekly (7) / biweekly (14)
-  are enabled; semi-monthly / monthly are disabled (engine overhaul, see below). Changing
-  frequency regenerates forward cycles + reclassifies but does **not** rebuild closed history.
+- [x] **Pay-frequency selector** — weekly, every two weeks, twice a month, monthly. The rules are in
+      `lib/cycles/pay-rule.ts`; changing them redraws every cycle, past ones too (2026-12-26).
 - [x] **Connections & Sync** section — Plaid items + SnapTrade (reuses `getDashboardData`, `ItemActions`, `SyncAllButton`, `snaptrade-actions`)
 - [x] **Recent sync runs** viewer — new `getSyncRuns` read of existing `SyncRun` rows
 
@@ -50,27 +48,23 @@ Legend: `[x]` done · `[~]` partial (see note) · `[ ]` not started · `[—]` i
 
 ### Impossible without overhaul — deferred
 
-- [—] **Semi-monthly / monthly pay frequencies** + **retro re-bucketing** when frequency
-  changes. **Why:** the cycle engine (`generate.ts`) is a fixed-stride model; semi-monthly
-  ("1st & 15th") isn't a fixed N-day period, and switching frequency on an existing tenant
-  needs historical cycles deleted/rebuilt and every transaction's `cycleId` reassigned while
-  preserving closed-cycle data. Weekly/biweekly (fixed strides) **are** supported now.
+- [x] **Semi-monthly / monthly pay frequencies** + **redrawing past cycles** when paydays change.
+      Done 2026-12-26: `alignPayCycles()` in `lib/cycles/generate.ts`.
 - [—] Per-item/per-tenant sync interval actually honored by the scheduler (cron → queue rearchitecture).
 
 ---
 
 ## Phase 2 — Classification & money models (net-new) — LANDED (2026-05-26)
 
-> ✅ **Categories decision gate — RESOLVED 2026-05-26 (owner).** Stay on **Plaid
-> `categoryPrimary`**; do **not** rebuild a custom-category override/classification system.
-> Plaid's transaction enrichment + MCC codes beat reinventing it, and a prior custom system was
-> deliberately removed on 2026-05-11 (`20260511000000_remove_custom_categories`). Anything that
-> renames/hides/recolors/overrides categories is **out of scope**. Pattern-based buckets (savings
-> destinations / settlement patterns / income sources) remain the model.
+> 🔁 **Categories decision — REVERSED 2026-12-26 (owner).** People can change a category for one
+> transaction or a whole merchant, and make their own. Before that (2026-05-26) the app stayed on
+> Plaid's `categoryPrimary` only. It's still the column everything reads: see
+> `lib/spending/choices.ts` for how the category in use is picked, and `recategorize.ts` for changing it.
+> Recolouring or hiding the bank's categories is still out of scope.
 
 **Owner decisions captured 2026-05-26:**
 
-- **Categories/rules**: skip entirely (above).
+- **Categories/rules**: skipped then, built in December (above).
 - **Plaid Unlink**: **hard delete** — call Plaid `/item/remove` to revoke the token, then
   cascade-delete the item's accounts, transactions, snapshots, and sync runs. **Re-authenticate**
   needed for compliance and `ERROR` items.
@@ -102,9 +96,8 @@ Legend: `[x]` done · `[~]` partial (see note) · `[ ]` not started · `[—]` i
 
 ### Out of scope (owner decision)
 
-- [—] Custom **Categories** model, rename/hide/recolor, manual per-transaction category override,
-  "Make rule", category auto-classification rules. **Why:** Plaid enrichment + MCC is better; a
-  prior custom system was deliberately removed. Don't reinvent it.
+- [—] Hiding or recolouring the bank's categories. (Own categories and merchant rules were on this
+  list until 2026-12-26, and exist now.)
 
 ### Not worth (now)
 
@@ -251,7 +244,7 @@ Legend: `[x]` done · `[~]` partial (see note) · `[ ]` not started · `[—]` i
 **Known caveats**
 
 - Income sources are pattern-matched only (no credit-side auto-discovery yet).
-- Budgets are calendar-month and per Plaid `categoryPrimary` (no sub-category / per-cycle budgets).
+- Budgets are calendar-month and per category, their own included (no sub-category / per-cycle budgets).
 - `budgetRollForward` is stored but not yet applied — month-rollover carry isn't implemented.
 - Savings-goal progress is windowed to savings on/after the goal's start date (or all-time when no
   start date is set); manual (unlinked) goals show 0.

@@ -190,7 +190,7 @@ export function ActivityView({
               <div className="lbl">Trades</div>
               <div className="val">
                 {summary.trades}
-                <span style={{ color: "var(--text-4)", fontSize: 11, marginLeft: 6 }}>
+                <span style={{ color: "var(--text-4)", fontSize: 12, marginLeft: 6 }}>
                   BUY+SELL
                 </span>
               </div>
@@ -271,12 +271,12 @@ export function ActivityView({
 
           <div className="foot-note">
             <span>
-              Canonical brokerage ledger · trade-date primary · settlement T+2 typical
+              From your brokerage, by trade date
               {cappedAt ? ` · showing most recent ${cappedAt} of ${totalRowCount} rows` : ""}
             </span>
             <span>
               {filtered.length} {filtered.length === 1 ? "row" : "rows"} ·
-              {lastSyncAt ? ` cached ${formatRelativeTime(lastSyncAt)}` : " no sync yet"}
+              {lastSyncAt ? ` updated ${formatRelativeTime(lastSyncAt)}` : " not updated yet"}
             </span>
           </div>
         </>

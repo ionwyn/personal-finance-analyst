@@ -9,8 +9,8 @@ import {
 } from "@/lib/app-day";
 import { addUtcMonths } from "@/lib/calendar/dates";
 import { prisma } from "@/lib/prisma";
-import { formatCategoryName } from "@/lib/spending/category";
-import { hashColor } from "@/lib/spending/color";
+import { formatCategoryName, formatDetailedCategory } from "@/lib/spending/category";
+import { categoryColor } from "@/lib/spending/color";
 import { incomeWhere, spendingWhere } from "@/lib/spending/classify";
 
 export type Period = "MTD" | "YTD";
@@ -158,12 +158,14 @@ export async function getSpendingInsight(
       const dPrev = prevInner?.get(dKey) ?? 0;
       if (dAmount <= 0 && dPrev <= 0) continue;
       detailed.push({
-        name: formatCategoryName(dKey),
+        name: dKey ? formatDetailedCategory(key, dKey) : "Everything else",
         detailedRaw: dKey ?? "",
         amount: dAmount,
         prevAmount: dPrev,
       });
     }
+    // One line that says nothing new, such as in someone's own category, isn't a breakdown.
+    if (detailed.length === 1 && !detailed[0].detailedRaw) detailed.length = 0;
     detailed.sort((a, b) => b.amount - a.amount);
 
     categories.push({
@@ -172,7 +174,7 @@ export async function getSpendingInsight(
       amount,
       prevAmount,
       pctOfIncome: totalIncome > 0 ? (amount / totalIncome) * 100 : 0,
-      color: hashColor(primaryName),
+      color: categoryColor(key),
       detailed,
     });
   }

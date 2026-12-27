@@ -50,7 +50,7 @@ const US_ORDER = ["FEDFUNDS_U", "CPI_YOY", "UNRATE", "T10Y2Y", "UST10Y", "CA10Y"
 export function MacroPanel({
   macro,
   title = "Macro dashboard",
-  meta = "FRED · ST. LOUIS FED · 12H CACHE",
+  meta = "FRED · ST. LOUIS FED · REFRESHED EVERY 12 HOURS",
   order = US_ORDER,
 }: {
   macro: MacroIndicator[];
@@ -77,7 +77,12 @@ export function MacroPanel({
             return (
               <div key={m.id} className="mkt-macro-cell">
                 <div className="head">
-                  <span className="grp" style={{ color: GROUP_COLOR[m.group] }}>
+                  <span
+                    className="grp"
+                    style={{
+                      color: `color-mix(in srgb, ${GROUP_COLOR[m.group]} 45%, var(--text))`,
+                    }}
+                  >
                     {GROUP_LABEL[m.group]}
                   </span>
                   <span className="asof">{asOfLabel(m.asOf)}</span>

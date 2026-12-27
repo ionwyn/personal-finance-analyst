@@ -9,27 +9,28 @@ covers: src/app/app/settings/, src/components/features/settings/, src/lib/settin
 
 Settings are available in your own private workspace, not on the demo.
 
-| Section               | What it's for                                                                  |
-| --------------------- | ------------------------------------------------------------------------------ |
-| Pay Cycle             | Payday, how often you're paid, savings amount and safety buffer                |
-| Categories & Rules    | Income sources, savings destinations, settlement patterns and recurring bills  |
-| Connections & Sync    | Linked banks and brokerages and recent sync runs                               |
-| Budgets & Goals       | When budgets warn you                                                          |
-| Calendar              | Which calendar sources show                                                    |
-| Display & Preferences | Theme and default page                                                         |
-| App & Offline         | Installing the app and keeping offline copies that only your passkey opens     |
-| Security              | Passkeys, recovery code, where you're signed in and recent activity            |
-| Data & Account        | Export, signing out, usage tracking (off by default) and closing the workspace |
+| Section               | What it's for                                                                                   |
+| --------------------- | ----------------------------------------------------------------------------------------------- |
+| Pay Cycle             | When you're paid, savings amount, safety buffer, income sources and bills                       |
+| Categories & Rules    | Your own categories, merchants you've sorted, where you save, and payments that aren't spending |
+| Connections & Sync    | Linked banks and brokerages, and recent updates                                                 |
+| Budgets & Goals       | When budgets warn you                                                                           |
+| Calendar              | Which calendar sources show                                                                     |
+| Display & Preferences | Theme and default page                                                                          |
+| App & Offline         | Installing the app and keeping offline copies that only your passkey opens                      |
+| Security              | Passkeys, recovery code, where you're signed in and recent activity                             |
+| Data & Account        | Export, signing out here or everywhere, usage tracking (off by default), and leaving for good   |
 
 Security, confirming it's you and offline copies are explained in [Signing in](signing-in).
 
-## Not working yet
+## Deleting your account
 
-These appear in Settings but don't do anything yet:
+The last button under **Data & Account** ends your use of the app:
 
-- **Roll unused budget forward:** the switch is saved, but budgets don't carry over.
-- **Display currency, language, date and number formats, row density and the other display switches:** previews only. They aren't saved.
-- **Unlink all**: unavailable. To remove a connection, unlink it on [Accounts](accounts). To delete everything, [close your workspace](privacy-and-security#closing-your-workspace).
+- **Close workspace** deletes everything in it, and your sign-in. [What happens then](privacy-and-security#closing-your-workspace).
+- **Delete my account** is there instead if you share the owner's workspace. It deletes your part, and the [shared data stays](privacy-and-security#leaving).
+
+Type the word it asks for and [confirm it's you](signing-in#confirming-its-you). It happens straight away and can't be undone, so export anything you want to keep first.
 
 ## Set these first
 

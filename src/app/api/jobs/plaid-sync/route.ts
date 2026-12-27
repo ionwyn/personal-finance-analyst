@@ -1,12 +1,14 @@
 import { SyncRunStatus, SyncSource } from "@prisma/client";
 import { NextResponse } from "next/server";
 
+import { deleteDeparted } from "@/lib/access/leaving";
 import { pruneAuthRecords } from "@/lib/auth/events";
 import { isCronAuthorized } from "@/lib/cron";
 import { getDeploymentMode } from "@/lib/env";
 import { sendHeartbeat } from "@/lib/heartbeat";
 import { logger, safeError, withRequestLogging } from "@/lib/logger";
 import { recordSyncJob, recordSyncRunStatuses } from "@/lib/metrics";
+import { endPlaidAccess } from "@/lib/plaid/disconnect";
 import { syncAllPlaidItems } from "@/lib/plaid/sync";
 import { rateLimitRequest } from "@/lib/rate-limit";
 import { drainToPlatform, isPlatformConfigured } from "@/lib/telemetry/platform";
@@ -57,6 +59,12 @@ export async function POST(request: Request) {
         );
         await pruneAuthRecords().catch((error) =>
           logger.warn({ error: safeError(error) }, "sign-in record pruning failed")
+        );
+        await deleteDeparted().catch((error) =>
+          logger.error({ error: safeError(error) }, "removed people's data is still here")
+        );
+        await endPlaidAccess().catch((error) =>
+          logger.warn({ error: safeError(error) }, "plaid still has access to removed banks")
         );
         if (isPlatformConfigured()) {
           await drainToPlatform({ maxBatches: 20 }).catch((error) =>

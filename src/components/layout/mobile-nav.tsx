@@ -31,10 +31,12 @@ export function MobileTopbar({ mode }: { mode: "private" | "demo" }) {
         <div className={styles.mBrandMark}>WYN</div>
         <div className={styles.mTitle}>{title}</div>
       </div>
-      <span className={styles.mStatus} title={mode === "demo" ? "Sandbox · read-only" : "API OK"}>
-        <span className={styles.mStatusDot} />
-        <span className={styles.mStatusTxt}>{mode === "demo" ? "DEMO" : "OK"}</span>
-      </span>
+      {mode === "demo" ? (
+        <span className={styles.mStatus} title="Sample data">
+          <span className={styles.mStatusDot} />
+          <span className={styles.mStatusTxt}>DEMO</span>
+        </span>
+      ) : null}
       {/* No command palette on mobile — search goes straight to the results page. */}
       <Link className={styles.mIconBtn} href="/app/search" aria-label="Search">
         <Search size={14} />

@@ -16,9 +16,11 @@ export type CommittedRow = {
   status: CommittedStatus;
   settled: boolean;
   amount: number;
-  /** Dollars fenced this cycle: the cumulative pot, or the full amount at due. */
-  reserved: number;
+  /** What's set aside for it now, or what it cost once it's paid. */
+  setAside: number;
   dueDateMs: number | null;
+  /** It was due and hasn't shown up. */
+  late: boolean;
   settledMethod: string | null;
   /** Whether this expense already has an auto-match pattern (hides the rule nudge). */
   hasPattern: boolean;
@@ -40,12 +42,14 @@ const METHODS = ["e-transfer", "cheque", "cash", "other"] as const;
 
 function StatusBadge({ row }: { row: CommittedRow }) {
   const config: Record<CommittedStatus, { label: string; Icon: typeof Clock; color: string }> = {
-    debited: { label: "Debited", Icon: CheckCircle2, color: "var(--pos)" },
+    debited: { label: "Paid", Icon: CheckCircle2, color: "var(--pos)" },
     paid: { label: "Paid", Icon: CheckCircle2, color: "var(--pos)" },
-    accrued: { label: "Accrued", Icon: Hourglass, color: "var(--text-3)" },
+    accrued: { label: "Saving up", Icon: Hourglass, color: "var(--text-3)" },
     upcoming: { label: "Upcoming", Icon: Clock, color: "var(--info)" },
   };
-  const { label, Icon, color } = config[row.status];
+  const { label, Icon, color } = row.late
+    ? { label: "Not seen yet", Icon: AlertTriangle, color: "var(--accent-text)" }
+    : config[row.status];
   const due = row.dueDateMs != null ? formatUtcDate(new Date(row.dueDateMs)) : null;
 
   // Show the scheduled date on upcoming/accrued; show the method on a manual Paid.
@@ -59,7 +63,7 @@ function StatusBadge({ row }: { row: CommittedRow }) {
         display: "inline-flex",
         alignItems: "center",
         gap: 4,
-        fontSize: 11,
+        fontSize: 12,
         color,
         fontFamily: "var(--font-mono)",
       }}
@@ -227,9 +231,9 @@ export function CommittedTable({ rows }: { rows: CommittedRow[] }) {
           <th className="num">Amount</th>
           <th
             className="num"
-            title="Set aside this cycle: the running pot, or the full amount in the cycle the bill is due"
+            title="What's set aside so far, or all of it in the cycle the bill is due"
           >
-            Reserved
+            Set aside
           </th>
           <th className="num" />
         </tr>
@@ -307,12 +311,12 @@ function FragmentRow({
             />
           ) : null}
         </td>
-        <td style={{ color: "var(--text-3)", fontSize: 11 }}>{row.frequency}</td>
+        <td style={{ color: "var(--text-3)", fontSize: 12 }}>{row.frequency}</td>
         <td>
           <StatusBadge row={row} />
         </td>
         <td className="num mono">{formatMoney(row.amount)}</td>
-        <td className="num mono">{formatMoney(row.reserved)}</td>
+        <td className="num mono">{formatMoney(row.setAside)}</td>
         <td className="num">
           {row.status === "paid" ? (
             <button
@@ -320,7 +324,7 @@ function FragmentRow({
               className="btn btn-sm"
               onClick={onUndo}
               disabled={busy}
-              style={{ fontSize: 11 }}
+              style={{ fontSize: 12 }}
             >
               Undo
             </button>
@@ -330,7 +334,7 @@ function FragmentRow({
               className="btn btn-sm"
               onClick={onToggle}
               disabled={busy}
-              style={{ fontSize: 11 }}
+              style={{ fontSize: 12 }}
             >
               {open ? "Close" : "Settle"}
             </button>
@@ -386,7 +390,7 @@ function SettlePicker({
       <div>
         <div
           style={{
-            fontSize: 11,
+            fontSize: 12,
             textTransform: "uppercase",
             letterSpacing: "0.08em",
             color: "var(--text-3)",
@@ -422,7 +426,7 @@ function SettlePicker({
               >
                 <span style={{ display: "flex", flexDirection: "column" }}>
                   <span style={{ color: "var(--text)" }}>{c.name}</span>
-                  <span style={{ color: "var(--text-3)", fontSize: 11 }}>
+                  <span style={{ color: "var(--text-3)", fontSize: 12 }}>
                     {formatUtcDate(new Date(c.date))}
                     {c.pending ? " · pending" : ""}
                   </span>
@@ -439,7 +443,7 @@ function SettlePicker({
       <div style={{ borderTop: "1px solid var(--border)", paddingTop: 10 }}>
         <div
           style={{
-            fontSize: 11,
+            fontSize: 12,
             textTransform: "uppercase",
             letterSpacing: "0.08em",
             color: "var(--text-3)",
@@ -457,7 +461,7 @@ function SettlePicker({
               data-track="cycle.mark-paid"
               onClick={() => onMarkPaid(m)}
               disabled={busy}
-              style={{ fontSize: 11, textTransform: "capitalize" }}
+              style={{ fontSize: 12, textTransform: "capitalize" }}
             >
               {m}
             </button>
@@ -496,8 +500,8 @@ function RuleNudge({
         <CheckCircle2 size={13} /> Marked {expenseName} as paid this cycle.
       </div>
       <div style={{ color: "var(--text-3)" }}>
-        Auto-match it next cycle? When a transaction contains this text, {expenseName} will show as
-        Debited automatically. Trim it to the part that uniquely identifies this payment.
+        Want the app to notice this by itself next time? A transaction with these words will then
+        mark {expenseName} as paid. Keep only the words that are the same every time.
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
         <input
@@ -513,7 +517,7 @@ function RuleNudge({
           className="btn btn-sm btn-primary"
           onClick={() => onSave(pattern.trim())}
           disabled={busy || pattern.trim().length === 0}
-          style={{ fontSize: 11 }}
+          style={{ fontSize: 12 }}
         >
           Save rule
         </button>
@@ -522,7 +526,7 @@ function RuleNudge({
           className="btn btn-sm"
           onClick={onDismiss}
           disabled={busy}
-          style={{ fontSize: 11 }}
+          style={{ fontSize: 12 }}
         >
           Not now
         </button>
@@ -558,7 +562,7 @@ function PlaidSuggestionNudge({
             display: "flex",
             alignItems: "center",
             gap: 6,
-            fontSize: 11,
+            fontSize: 12,
             color: "var(--info)",
           }}
         >
@@ -571,7 +575,7 @@ function PlaidSuggestionNudge({
             className="btn btn-sm"
             onClick={() => onApply({ nextDueDate: suggestion.nextDueDate })}
             disabled={busy}
-            style={{ fontSize: 10, padding: "1px 8px" }}
+            style={{ fontSize: 12, padding: "1px 8px" }}
           >
             Apply
           </button>
@@ -583,7 +587,7 @@ function PlaidSuggestionNudge({
             display: "flex",
             alignItems: "center",
             gap: 6,
-            fontSize: 11,
+            fontSize: 12,
             color: "var(--info)",
           }}
         >
@@ -594,7 +598,7 @@ function PlaidSuggestionNudge({
             className="btn btn-sm"
             onClick={() => onApply({ amount: suggestion.amount })}
             disabled={busy}
-            style={{ fontSize: 10, padding: "1px 8px" }}
+            style={{ fontSize: 12, padding: "1px 8px" }}
           >
             Apply
           </button>
@@ -602,7 +606,7 @@ function PlaidSuggestionNudge({
       ) : null}
       {/* DEBUG:recurring remove after rollout */}
       {RECURRING_DEBUG ? (
-        <div style={{ fontFamily: "var(--font-mono)", fontSize: 9, color: "var(--text-4)" }}>
+        <div style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--text-4)" }}>
           [DEBUG:recurring] suggest nextDueDate={suggestion.nextDueDate ?? "—"} amount=
           {suggestion.amount ?? "—"}
         </div>

@@ -50,15 +50,21 @@ async function main() {
   const activeKid = getActiveTokenEncryptionKeyId();
   assertTokenCanEncrypt();
 
-  const plaidItems = await prisma.plaidItem.findMany({
-    select: {
-      id: true,
-      accessTokenEncrypted: true,
-    },
-    orderBy: {
-      id: "asc",
-    },
-  });
+  const select = { id: true, accessTokenEncrypted: true };
+  const orderBy = { id: "asc" as const };
+  // A disconnected bank has no token left. One that Plaid still has to end waits separately.
+  const [connected, waiting] = await Promise.all([
+    prisma.plaidItem.findMany({
+      where: { status: { not: "DISCONNECTED" } },
+      select,
+      orderBy,
+    }),
+    prisma.plaidRevocation.findMany({ select, orderBy }),
+  ]);
+  const plaidItems = [
+    ...connected.map((item) => ({ ...item, waiting: false })),
+    ...waiting.map((item) => ({ ...item, waiting: true })),
+  ];
 
   const alreadyCurrent = plaidItems.filter((item) => {
     return getEncryptedTokenKeyId(item.accessTokenEncrypted) === activeKid;
@@ -84,12 +90,13 @@ async function main() {
   }
 
   await prisma.$transaction(
-    needsRotation.map((item) =>
-      prisma.plaidItem.update({
+    needsRotation.map((item) => {
+      const change = {
         where: { id: item.id },
         data: { accessTokenEncrypted: reEncrypt(item.accessTokenEncrypted) },
-      })
-    )
+      };
+      return item.waiting ? prisma.plaidRevocation.update(change) : prisma.plaidItem.update(change);
+    })
   );
 
   console.log(`Updated Plaid token rows: ${needsRotation.length}`);

@@ -15,5 +15,5 @@ export async function requestApi(url: string, init?: RequestInit): Promise<Respo
     error?: string;
     code?: string;
   } | null;
-  throw new ApiError(body?.error ?? `Request failed with ${response.status}`, body?.code);
+  throw new ApiError(body?.error ?? "Something went wrong. Try again.", body?.code);
 }

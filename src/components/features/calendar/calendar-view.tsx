@@ -175,10 +175,7 @@ export function CalendarView({ data }: { data: CalendarData }) {
         />
       ) : null}
 
-      <p className="cal-foot">
-        Projected from your own data and cached public sources — a read-only view, never edited
-        back.
-      </p>
+      <p className="cal-foot">Worked out from your own accounts and public schedules.</p>
     </div>
   );
 }

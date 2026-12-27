@@ -58,7 +58,7 @@
 }
 
 .gaugeLabel {
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--text-4);
@@ -70,7 +70,7 @@
 }
 
 .gaugeCap {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-4);
 }
 
@@ -88,7 +88,7 @@
 }
 
 .meterHint {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-3);
   font-family: var(--font-mono);
 }
@@ -113,7 +113,7 @@
 
 .meterDisabled {
   padding: 8px 12px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-4);
   font-family: var(--font-mono);
   border: 1px solid var(--border);
@@ -169,7 +169,7 @@
   align-items: center;
   gap: 3px;
   padding: 4px 8px;
-  font-size: 11px;
+  font-size: 12px;
   font-family: var(--font-mono);
   color: var(--text-2);
   background: var(--surface);
@@ -177,7 +177,7 @@
   border-radius: var(--radius);
 
   &:hover {
-    color: var(--accent);
+    color: var(--accent-text);
     border-color: var(--accent-dim);
   }
 }
@@ -196,7 +196,7 @@
 
 // ── Shared little labels / notes ─────────────────────────────────────────────
 .quickLabel {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-4);
@@ -317,7 +317,7 @@
   padding: 8px 12px;
   font-size: 12px;
   font-weight: 500;
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--accent-bg);
   border: 1px solid var(--accent-dim);
   border-radius: var(--radius);
@@ -339,7 +339,7 @@
 
 .quickChip {
   padding: 4px 8px;
-  font-size: 11px;
+  font-size: 12px;
   font-family: var(--font-mono);
   color: var(--text-2);
   background: var(--surface-2);
@@ -354,13 +354,13 @@
 }
 
 .quickOn {
-  color: var(--accent);
+  color: var(--accent-text);
   border-color: var(--accent-dim);
 }
 
 .truncNote {
   padding: 8px 14px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-4);
   border-top: 1px solid var(--border-subtle);
 }
@@ -395,11 +395,11 @@
 
 .svgName {
   fill: var(--text-3);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .svgColHead {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.08em;
   font-family: var(--font-mono);
@@ -427,7 +427,7 @@
 
 .svgCenterSub {
   fill: var(--text-3);
-  font-size: 10px;
+  font-size: 12px;
   text-anchor: middle;
 }
 
@@ -442,7 +442,7 @@
 }
 
 .compLabel {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.08em;
   font-family: var(--font-mono);
@@ -480,14 +480,14 @@
 }
 
 .nodeChipTicker {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   font-family: var(--font-mono);
   color: var(--text);
 }
 
 .nodeChipName {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--text-4);
 }
 
@@ -497,7 +497,7 @@
   align-items: center;
   gap: 3px;
   padding: 1px 5px;
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   font-family: var(--font-mono);
   color: var(--text-4);
@@ -508,7 +508,7 @@
 .riskBadge {
   display: inline-block;
   padding: 1px 6px;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.05em;
   font-family: var(--font-mono);
@@ -519,7 +519,7 @@
 .evidence {
   margin: 6px 0 0;
   padding: 6px 10px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
   font-style: italic;
   color: var(--text-3);
@@ -603,13 +603,13 @@
 
 .listFoot {
   padding-top: 10px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-4);
 }
 
 .hop {
   padding: 1px 5px;
-  font-size: 9px;
+  font-size: 12px;
   font-family: var(--font-mono);
   color: var(--text-4);
   background: var(--surface-3);
@@ -633,7 +633,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-3);
 
   strong {
@@ -654,7 +654,7 @@
   padding: 6px 12px;
   font-size: 12px;
   font-weight: 500;
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--accent-bg);
   border: 1px solid var(--accent-dim);
   border-radius: var(--radius);
@@ -708,7 +708,7 @@
 
 .cascadeName {
   flex: 1;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-3);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -766,7 +766,7 @@
 
 .exposureScoreLbl {
   margin-top: 5px;
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-4);
@@ -824,7 +824,7 @@
 
 .riskMeta {
   flex: 1;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-3);
 }
 
@@ -838,7 +838,7 @@
 }
 
 .enableIcon {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .enableCopy {
@@ -869,7 +869,7 @@
   align-items: center;
   gap: 6px;
   margin: 16px 0 8px;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-4);
@@ -908,7 +908,7 @@
 }
 
 .sharedName {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 400;
   font-family: var(--font-sans);
   color: var(--text-4);
@@ -922,7 +922,7 @@
 
 .sharedByChip {
   padding: 2px 6px;
-  font-size: 10px;
+  font-size: 12px;
   font-family: var(--font-mono);
   color: var(--text-2);
   background: var(--surface-3);
@@ -993,7 +993,7 @@
   align-items: center;
   gap: 5px;
   padding: 3px 8px;
-  font-size: 11px;
+  font-size: 12px;
   font-family: var(--font-mono);
   color: var(--text-2);
   background: var(--surface);
@@ -1038,7 +1038,7 @@
 
 .alertDesc {
   flex: 1;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-3);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1068,12 +1068,12 @@
 
 .changeLine {
   flex: 1;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-2);
 }
 
 .changeDate {
-  font-size: 10px;
+  font-size: 12px;
   font-family: var(--font-mono);
   color: var(--text-4);
 }
@@ -1129,7 +1129,7 @@
 }
 
 .pathName {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--text-4);
 }
 
@@ -1141,7 +1141,7 @@
 }
 
 .pathRel {
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   font-family: var(--font-mono);

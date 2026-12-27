@@ -22,6 +22,7 @@ Total assets, total debts and net worth, then each bank with its accounts, and e
   for a bank; accounts, holdings, activity and [performance](portfolio) history for a brokerage, including
   history that was imported from a file. It can't be undone. If you only need to fix a connection, use
   **Re-authenticate** instead for a bank.
+- Link a **disconnected** bank again. Banks are disconnected when someone [loses access](privacy-and-security#leaving). The accounts you share again keep their history. Any you leave out stay visible, but no longer count in your totals.
 
 Linking and unlinking ask you to [confirm it's you](signing-in#confirming-its-you) with your passkey.
 

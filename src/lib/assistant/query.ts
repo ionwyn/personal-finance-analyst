@@ -372,7 +372,7 @@ function tokenize(s: string): Set<string> {
 
 /**
  * Map a free-text category term ("Food and Drink", "food drink") to the tenant's
- * actual Plaid `categoryPrimary` (e.g. "FOOD_AND_DRINK") by token overlap. This
+ * actual `categoryPrimary` (e.g. "FOOD_AND_DRINK", or their own "Kids") by token overlap. This
  * is what makes category questions reliable despite the model paraphrasing —
  * substring matching on `q` can't bridge "food and drink" vs "FOOD_AND_DRINK".
  */
@@ -393,8 +393,9 @@ export async function resolveCategory(tenantSlug: string, term: string): Promise
     const have = tokenize(categoryPrimary);
     const overlap = [...want].filter((t) => have.has(t)).length;
     if (overlap === 0) continue;
-    // Prefer categories that contain ALL requested tokens.
-    const score = (overlap === want.size ? 100 : 0) + overlap;
+    // Prefer categories that contain ALL requested tokens, then the one that says little else:
+    // "kids" is Kids before it's Kids sports.
+    const score = (overlap === want.size ? 100 : 0) + overlap + 1 / (1 + have.size);
     if (score > bestScore) {
       bestScore = score;
       best = categoryPrimary;

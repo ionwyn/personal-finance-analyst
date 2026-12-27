@@ -45,7 +45,7 @@ function DayTooltip({ active, payload }: { active?: boolean; payload?: { payload
   );
 }
 
-const TICK = { fontSize: 10, fill: "var(--text-3)", fontFamily: "var(--font-mono)" } as const;
+const TICK = { fontSize: 12, fill: "var(--text-3)", fontFamily: "var(--font-mono)" } as const;
 
 /** The last day is today. */
 export function DailyPeopleChart({ days }: { days: Day[] }) {

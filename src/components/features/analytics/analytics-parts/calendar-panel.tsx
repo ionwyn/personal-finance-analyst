@@ -12,7 +12,7 @@ const KIND_LABEL: Record<CalendarEntry["kind"], string> = {
 
 const KIND_COLOR: Record<CalendarEntry["kind"], string> = {
   earnings: "var(--invest)",
-  "ex-dividend": "var(--accent)",
+  "ex-dividend": "var(--accent-text)",
   "dividend-pay": "var(--pos)",
 };
 

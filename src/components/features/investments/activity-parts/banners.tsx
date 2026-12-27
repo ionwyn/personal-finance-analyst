@@ -17,7 +17,7 @@ export function ErrorBanner({ code, lastSync }: { code: string | null; lastSync:
       <span className="lbl">SYNC FAILED · {code ?? "UNKNOWN"}</span>
       <span className="meta">
         {lastSync
-          ? `Last successful sync ${formatRelativeTime(lastSync)} · showing cached data`
+          ? `Last successful sync ${formatRelativeTime(lastSync)} · showing saved data`
           : "No successful sync yet"}
       </span>
     </div>

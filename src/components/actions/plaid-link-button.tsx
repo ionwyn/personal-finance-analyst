@@ -38,6 +38,8 @@ type PlaidLinkContextValue = {
   activeButtonId: string | null;
   error: string | null;
   loading: boolean;
+  /** The bank said yes and the first transactions are on their way, which takes a while. */
+  fetching: boolean;
   startLink: (buttonId: string) => Promise<void>;
 };
 
@@ -48,15 +50,17 @@ export function PlaidLinkProvider({ children }: { children: ReactNode }) {
   const confirmThen = useConfirmIdentity();
   const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [fetching, setFetching] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activeButtonId, setActiveButtonId] = useState<string | null>(null);
 
   const handleSuccess = useCallback<PlaidLinkOnSuccess>(
     async (publicToken, metadata) => {
       setLoading(true);
+      setFetching(true);
       setError(null);
       try {
-        const response = await fetch("/api/plaid/exchange-public-token", {
+        await requestApi("/api/plaid/exchange-public-token", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -64,14 +68,18 @@ export function PlaidLinkProvider({ children }: { children: ReactNode }) {
             institution: (metadata as PlaidMetadata).institution,
           }),
         });
-
-        if (!response.ok) throw new Error("Plaid Item exchange failed.");
-        router.refresh();
       } catch (exchangeError) {
-        setError(exchangeError instanceof Error ? exchangeError.message : "Plaid exchange failed.");
+        setError(
+          exchangeError instanceof Error
+            ? exchangeError.message
+            : "Couldn't link that bank. Try again."
+        );
       } finally {
         setLoading(false);
+        setFetching(false);
         setToken(null);
+        // Also after an error: the bank may be linked even if its first transactions didn't arrive.
+        router.refresh();
       }
     },
     [router]
@@ -90,7 +98,11 @@ export function PlaidLinkProvider({ children }: { children: ReactNode }) {
         const body = (await response.json()) as { link_token: string };
         setToken(body.link_token);
       } catch (linkError) {
-        setError(linkError instanceof Error ? linkError.message : "Plaid Link failed.");
+        setError(
+          linkError instanceof Error
+            ? linkError.message
+            : "Couldn't open your bank's sign-in. Try again."
+        );
       } finally {
         setLoading(false);
       }
@@ -99,8 +111,8 @@ export function PlaidLinkProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ activeButtonId, error, loading, startLink }),
-    [activeButtonId, error, loading, startLink]
+    () => ({ activeButtonId, error, loading, fetching, startLink }),
+    [activeButtonId, error, loading, fetching, startLink]
   );
 
   return (
@@ -118,7 +130,7 @@ export function PlaidLinkProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function PlaidLinkButton({ compact = false }: { compact?: boolean }) {
+export function PlaidLinkButton() {
   const buttonId = useId();
   const link = useContext(PlaidLinkContext);
 
@@ -137,7 +149,7 @@ export function PlaidLinkButton({ compact = false }: { compact?: boolean }) {
         disabled={link.loading}
         icon={link.loading ? <Loader2 size={12} className="spin" /> : <Plus size={12} />}
       >
-        {compact ? "Link account" : "Link account"}
+        {link.fetching ? "Fetching your accounts…" : "Link account"}
       </Button>
       {showError ? <span className="inline-error">{showError}</span> : null}
     </>

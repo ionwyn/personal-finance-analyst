@@ -75,7 +75,7 @@ export function CategoryBar({
         {delta !== null && delta !== undefined ? (
           <span
             style={{
-              fontSize: 10,
+              fontSize: 12,
               color: delta > 0 ? "var(--neg)" : "var(--pos)",
               width: 56,
               textAlign: "right",

@@ -71,9 +71,7 @@ export function AllocationPanels({
         footer={
           <div className="fx-note">
             <i className="live-dot" />
-            {fxUSDtoCAD
-              ? `FX cached · 1 USD = ${fxUSDtoCAD.toFixed(4)} CAD`
-              : "FX cached during SnapTrade sync"}
+            {fxUSDtoCAD ? `1 USD = ${fxUSDtoCAD.toFixed(4)} CAD` : "Exchange rate not loaded yet"}
           </div>
         }
       />

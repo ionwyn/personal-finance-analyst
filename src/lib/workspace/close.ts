@@ -1,19 +1,24 @@
 import { normalizeEmail } from "@/lib/access/access";
 import { logger, safeError } from "@/lib/logger";
-import { revokePlaidItem } from "@/lib/plaid/items";
+import { queueRevocations, revokePlaidItem } from "@/lib/plaid/disconnect";
 import { prisma } from "@/lib/prisma";
 import { revokeSnapTradeConnection } from "@/lib/snaptrade/sync";
 import { eraseOwnUsage } from "@/lib/telemetry/consent";
 import { ownWorkspaceSlug } from "@/lib/tenant";
 
-type Institution = { name: string | null; revoke: () => Promise<boolean> };
+type Institution = {
+  name: string | null;
+  revoke: () => Promise<boolean>;
+  /** Only banks have a key of their own, which the daily job can try again with. */
+  accessTokenEncrypted?: string;
+};
 
-/** Asks Plaid and SnapTrade to stop reading. Returns the names of those that didn't confirm. */
-async function revokeAll(tenantIds: string[]): Promise<string[]> {
+/** Asks Plaid and SnapTrade to stop reading. Returns those that didn't confirm. */
+async function revokeAll(tenantIds: string[]): Promise<Institution[]> {
   const where = { tenantId: { in: tenantIds } };
   const [banks, brokerages] = await Promise.all([
     prisma.plaidItem.findMany({
-      where,
+      where: { ...where, status: { not: "DISCONNECTED" } },
       select: { id: true, accessTokenEncrypted: true, institutionName: true },
     }),
     prisma.snapTradeConnection.findMany({
@@ -25,6 +30,7 @@ async function revokeAll(tenantIds: string[]): Promise<string[]> {
     ...banks.map((item) => ({
       name: item.institutionName,
       revoke: () => revokePlaidItem(item),
+      accessTokenEncrypted: item.accessTokenEncrypted,
     })),
     ...brokerages.map((connection) => ({
       name: connection.brokerageName,
@@ -42,9 +48,7 @@ async function revokeAll(tenantIds: string[]): Promise<string[]> {
     })),
   ];
   const revoked = await Promise.all(institutions.map(({ revoke }) => revoke()));
-  return institutions
-    .filter((_, index) => !revoked[index])
-    .map(({ name }) => name ?? "An institution");
+  return institutions.filter((_, index) => !revoked[index]);
 }
 
 /**
@@ -71,6 +75,13 @@ export async function closeWorkspace(
 
   await prisma.$transaction(
     async (tx) => {
+      await queueRevocations(
+        tx,
+        notRevoked.flatMap(({ accessTokenEncrypted }) =>
+          accessTokenEncrypted ? [{ accessTokenEncrypted }] : []
+        )
+      );
+
       // Usage records go with the workspace, so the event platform must drop its copies too.
       const recorded = await tx.telemetryIdentity.findMany({
         where: {
@@ -105,5 +116,5 @@ export async function closeWorkspace(
   );
 
   logger.info({ workspaces: tenantIds.length, notRevoked: notRevoked.length }, "workspace closed");
-  return { notRevoked };
+  return { notRevoked: notRevoked.map(({ name }) => name ?? "An institution") };
 }

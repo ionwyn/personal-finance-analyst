@@ -147,7 +147,7 @@ export function PerfChart({
                 tickLine={false}
                 axisLine={false}
                 interval={Math.floor(data.length / 6)}
-                tick={{ fontSize: 10, fill: "var(--text-3)" }}
+                tick={{ fontSize: 12, fill: "var(--text-3)" }}
                 tickFormatter={(v: string) =>
                   new Date(v + "T12:00:00Z").toLocaleString("en-US", {
                     month: "short",
@@ -159,8 +159,8 @@ export function PerfChart({
                 domain={[lo, hi]}
                 tickLine={false}
                 axisLine={false}
-                width={40}
-                tick={{ fontSize: 10, fill: "var(--text-3)" }}
+                width={48}
+                tick={{ fontSize: 12, fill: "var(--text-3)" }}
               />
               <Tooltip content={<TipContent />} />
               <Line

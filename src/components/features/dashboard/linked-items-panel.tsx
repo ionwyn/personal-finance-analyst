@@ -12,7 +12,7 @@ export function LinkedItemsPanel({ data }: { data: DashboardData }) {
   return (
     <div className="panel" data-widget="dashboard.accounts">
       <div className="panel-head">
-        <div className="panel-title">Linked items</div>
+        <div className="panel-title">Linked accounts</div>
         <Link
           className="panel-meta"
           href="/app/accounts"
@@ -40,7 +40,7 @@ export function LinkedItemsPanel({ data }: { data: DashboardData }) {
               <div
                 style={{
                   fontFamily: "var(--font-mono)",
-                  fontSize: 11,
+                  fontSize: 12,
                   color: "var(--text-4)",
                   marginTop: 2,
                 }}

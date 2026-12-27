@@ -11,6 +11,7 @@ import { toISODate } from "@/lib/calendar/dates";
 import { getDeploymentMode } from "@/lib/env";
 import { areHabitsOn } from "@/lib/habits/store";
 import { getSessionTenant } from "@/lib/session";
+import { isSettingUp } from "@/lib/setup/getSetup";
 import { getSyncTargets } from "@/lib/sync/health";
 import { getAssignments } from "@/lib/experiments/experiments";
 import { getConsent } from "@/lib/telemetry/consent";
@@ -34,15 +35,16 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   // The demo offers neither "Sync all" nor usage tracking: nobody there can agree to it.
   const userId = session?.user?.id;
-  const [syncTargets, consent, assignments, habitsOn] =
+  const [syncTargets, consent, assignments, habitsOn, settingUp] =
     !isDemo && tenantId && userId
       ? await Promise.all([
           getSyncTargets(tenantId),
           getConsent(userId),
           getAssignments(userId),
           areHabitsOn(userId),
+          isSettingUp(tenantId),
         ])
-      : [undefined, { enabled: false, invite: false }, {}, false];
+      : [undefined, { enabled: false, invite: false }, {}, false, false];
 
   const { zone, day } = await inVisitorZone(() => ({
     zone: appTimeZone(),
@@ -55,7 +57,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       {/* Apart from usage tracking on purpose: this is for the person, not for us. */}
       {habitsOn ? <HabitRecorder /> : null}
       <TelemetryProvider
-        initial={consent}
+        // One question at a time: this one waits until the setup guide is out of the way.
+        initial={{ ...consent, invite: consent.invite && !settingUp }}
         recipients={getUsageRecipients()}
         assignments={assignments}
       >

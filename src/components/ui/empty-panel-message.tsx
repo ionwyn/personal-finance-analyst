@@ -7,7 +7,7 @@ export function EmptyPanelMessage({ text }: { text: string }) {
         placeItems: "center",
         color: "var(--text-4)",
         fontFamily: "var(--font-mono)",
-        fontSize: 11,
+        fontSize: 12,
       }}
     >
       {text}

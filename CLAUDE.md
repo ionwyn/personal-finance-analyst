@@ -77,7 +77,6 @@ src/
       behaviour/            # Dashboards about how the app is used (/admin/behaviour)
       habits/               # Private notes about how someone invests (/app/habits)
       settings/
-        settings-view.tsx
         pay-cycle-section.tsx
         recurring-expenses-section.tsx
         savings-destinations-section.tsx
@@ -142,6 +141,7 @@ scripts/
 | `AuthEvent`           | Sign-ins, passkey changes, exports; cleared after 180 days     |
 | `AccessGrant`         | Someone allowed to sign in, with a role (Admin → Team)         |
 | `AccessAudit`         | Every change to who has access; only added to                  |
+| `PlaidRevocation`     | Bank tokens Plaid still has to end; retried by the daily job   |
 | `PlaidItem`           | A linked bank connection (encrypted access token, sync cursor) |
 | `PlaidAccount`        | An individual account under a PlaidItem                        |
 | `PlaidTransaction`    | Transaction record; soft-deleted via `removed=true`            |
@@ -152,6 +152,8 @@ scripts/
 | `TelemetryConsentLog` | Every tracking decision; only added to                         |
 | `TelemetryErasure`    | Old `actorId`s the event platform still has to delete          |
 | `Experiment`          | Whether each experiment is off, running or on for everyone     |
+| `CustomCategory`      | A category someone made; transactions hold its name            |
+| `CategoryRule`        | "Everything from this merchant goes in that category"          |
 | `HabitTracking`       | Since when habits are on; `HabitPeriod` has earlier times      |
 | `HabitEvent`          | One person's portfolio checks, reading, watchlist changes      |
 | `DecisionNote`        | A decision someone wrote down, and how it turned out           |
@@ -204,6 +206,9 @@ Positive = expense/debit. Negative = income/credit deposit. This is the Plaid co
 - `PASSKEY_DOMAIN` must never change by accident: every passkey stops working. `APP_URL` may change
 - Workspaces: `ADMIN_EMAILS` people share the `personal` tenant; people with an `AccessGrant` get their own.
   `getUserTenant()` works the tenant out from the email on every request, so don't write `User.tenantId` elsewhere
+- Leaving: `lib/workspace/close.ts` closes a workspace. `lib/access/leaving.ts` deletes someone who shares the owner's, or whose
+  access ended 30 days ago, and the workspace that's theirs alone, never the shared one. Anything new
+  that is stored per person or tenant needs a cascade to `User` or `Tenant`, or a line there
 - Roles: `lib/access/permissions.ts`. Every page under `/admin` calls `requirePagePermission()` and every
   route under `/api/admin` calls `requirePermission()`; the layout alone isn't enough
 - SnapTrade has one app-wide login, the owner's. Check `ownsBrokerageLogin()` before using it
@@ -323,14 +328,27 @@ never invents: the server is the source of truth.
   (`lib/assistant/planning.ts`). `lib/assistant/grounding.ts` checks every figure in an answer
   against the data the model was given; `stream-protocol.ts` defines the stream both sides read.
 
+## Readable Text
+
+- Text is at least 12px, and at least 4.5:1 against what's behind it in both themes. `src/styles/readable-text.test.ts`
+  checks the sizes and colour tokens. Never fade text with `opacity`; use `--text-4`, the quietest that's still readable
+- The amber accent as the colour of words is `--accent-text`; `--accent` is for lines, fills and dots. Category colours
+  are for shapes. As words, mix them: `color-mix(in srgb, var(--cat-7) 45%, var(--text))`
+
 ## Dates and Money Rules
 
 - "Today" comes from `lib/app-day.ts`, never `new Date()`. Pages and routes load dated data inside
   `inVisitorZone()` (`lib/visitor-zone.ts`), which uses the browser's timezone from the `tz` cookie;
   scheduled work falls back to `APP_TIMEZONE`. Transaction dates are UTC midnights, so month and day
   maths use UTC.
+- When payday is, and which pay cycle a date falls in, comes from `lib/cycles/pay-rule.ts` only. `alignPayCycles()` redraws all
+  cycles, deleting the old rows, when the paydays in Settings differ from `UserSettings.cyclesDrawnFor`. Don't keep a cycle's id
+  around, and give anything new that hangs off a cycle a way to move by date in `lib/cycles/generate.ts`
 - What counts as spending or income is decided in `lib/spending/classify.ts`, in both its
   in-memory and SQL forms. `finance-totals.integration.test.ts` keeps them equal.
+- `categoryPrimary` is the category in use: a code of Plaid's, or the name of someone's own (`CustomCategory`). Show it with
+  `formatCategoryName()` and colour it with `categoryColor()`. What wins is decided in `lib/spending/choices.ts`: picked for the
+  transaction, then for the merchant (`CategoryRule`), then the bank's. Only change it through `lib/spending/recategorize.ts`
 
 ## Telemetry
 
@@ -385,7 +403,8 @@ as the feature, without being asked. The rules are in `AGENTS.md`, under "User g
 
 - Always run `npm run db:deploy` after pulling schema changes
 - The `demo` tenant is public (no auth); `personal` tenants require a passkey
-- `PlaidItem.status` is IDLE | SYNCING | ERROR — avoid triggering syncs on ERROR items without re-auth
+- `PlaidItem.status` is IDLE | SYNCING | ERROR | DISCONNECTED — avoid triggering syncs on ERROR items without re-auth.
+  DISCONNECTED keeps the history but has no token; linking the bank again revives the same row (`lib/plaid/relink.ts`)
 - Balance snapshots accumulate; they are never updated, only inserted
 - The `raw` JSON column on `PlaidTransaction` and `BalanceSnapshot` preserves the original Plaid response
 - `SyncRun` records are the primary debugging tool for failed syncs — check `errorCode` and `errorMessage`

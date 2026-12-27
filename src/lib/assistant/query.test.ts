@@ -40,7 +40,7 @@ function fakeRows(n: number) {
     date: `2026-05-${String((i % 28) + 1).padStart(2, "0")}T12:00:00.000Z`,
     authorizedDate: undefined,
     amount: i + 1,
-    category: "Shops",
+    category: "General merchandise",
     categoryColor: "var(--cat-1)",
     detailedCategory: null,
     pending: false,
@@ -375,7 +375,7 @@ describe("fetchPeriodComparison", () => {
       merchantName: input.merchant,
       amount: input.amount,
       date: new Date(`${input.date}T12:00:00.000Z`),
-      categoryPrimary: input.category ?? "SHOPS",
+      categoryPrimary: input.category ?? "GENERAL_MERCHANDISE",
       categoryDetailed: null,
       txnType: "expense",
       removed: false,
@@ -420,7 +420,7 @@ describe("fetchPeriodComparison", () => {
       expect.objectContaining({ label: "Amazon", deltaAmount: 300 })
     );
     expect(result.categoryDrivers[0]).toEqual(
-      expect.objectContaining({ label: "Shops", deltaAmount: 300 })
+      expect.objectContaining({ label: "General merchandise", deltaAmount: 300 })
     );
 
     const block = serializePeriodComparison(result, "CAD");

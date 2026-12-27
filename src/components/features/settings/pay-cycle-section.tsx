@@ -3,43 +3,27 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import clsx from "clsx";
-
 import { Button, Panel } from "@/components/ui";
 import type { SettingsData } from "@/lib/cycles/getSettings";
+import { hasPayday, paydayOf, payRuleFrom } from "@/lib/cycles/pay-rule";
 import { formSubmitted } from "@/lib/telemetry/capture";
 
-import {
-  ErrorLine,
-  HINT_STYLE,
-  INPUT_STYLE,
-  LABEL_STYLE,
-  NUMBER_INPUT_STYLE,
-  postJSON,
-  toDateInput,
-} from "./settings-form";
+import { PaydayFields, paydayProblem, paydayUpdate } from "./payday-fields";
+import { ErrorLine, HINT_STYLE, LABEL_STYLE, NUMBER_INPUT_STYLE, postJSON } from "./settings-form";
 import styles from "./settings.module.scss";
 
-const FREQ_OPTIONS = [
-  { days: 7, label: "Weekly", hint: "every 7 days", supported: true },
-  { days: 14, label: "Bi-weekly", hint: "every 14 days", supported: true },
-  { days: 15, label: "Semi-monthly", hint: "1st & 15th", supported: false },
-  { days: 30, label: "Monthly", hint: "every 30 days", supported: false },
-] as const;
-
-function freqMeta(days: number) {
-  if (days === 7) return "WEEKLY · 7 DAYS";
-  if (days === 14) return "BIWEEKLY · 14 DAYS";
-  return `${days} DAYS`;
-}
-
-export function PayCycleSection({ settings }: { settings: SettingsData["settings"] }) {
+export function PayCycleSection({
+  settings,
+  today,
+}: {
+  settings: SettingsData["settings"];
+  today: string;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [payFrequencyDays, setPayFrequencyDays] = useState<number>(settings.payFrequencyDays ?? 14);
+  const [payday, setPayday] = useState(() => paydayOf(payRuleFrom(settings), hasPayday(settings)));
   const [form, setForm] = useState({
-    lastPaycheckDate: toDateInput(settings.lastPaycheckDate),
     defaultFixedSavings:
       settings.defaultFixedSavings != null ? String(settings.defaultFixedSavings) : "",
     sweepBuffer: String(settings.sweepBuffer ?? 100),
@@ -48,68 +32,38 @@ export function PayCycleSection({ settings }: { settings: SettingsData["settings
   });
 
   async function save() {
+    // Someone who never set a payday can still change the rest.
+    const problem = hasPayday(settings) || payday.lastPaycheckDate ? paydayProblem(payday) : null;
+    if (problem) {
+      setError(problem);
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
       await postJSON("/api/settings/user-settings", "PATCH", {
-        lastPaycheckDate: form.lastPaycheckDate || null,
+        ...paydayUpdate(payday),
         defaultFixedSavings: form.defaultFixedSavings ? Number(form.defaultFixedSavings) : null,
         sweepBuffer: form.sweepBuffer ? Number(form.sweepBuffer) : 100,
         ccPaymentDayOfMonth: form.ccPaymentDayOfMonth ? Number(form.ccPaymentDayOfMonth) : null,
-        payFrequencyDays,
       });
       formSubmitted("pay-cycle");
       router.refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to save settings.");
+      setError(e instanceof Error ? e.message : "Couldn't save. Try again.");
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <>
-      <Panel title="Primary pay frequency" meta={freqMeta(payFrequencyDays)}>
-        <div className={styles.payFreqGrid}>
-          {FREQ_OPTIONS.map((o) => (
-            <button
-              key={o.days}
-              type="button"
-              disabled={!o.supported}
-              title={o.supported ? undefined : "Requires cycle-engine work — planned for Phase 2"}
-              className={clsx(styles.payFreqCard, payFrequencyDays === o.days && styles.on)}
-              onClick={() => o.supported && setPayFrequencyDays(o.days)}
-            >
-              <div className={styles.payFreqDays}>
-                {o.days}
-                <span className={styles.u}>d</span>
-              </div>
-              <div className={styles.payFreqLabel}>{o.label}</div>
-              <div className={styles.payFreqHint}>{o.supported ? o.hint : "Phase 2"}</div>
-              {payFrequencyDays === o.days ? <span className={styles.payFreqCheck}>●</span> : null}
-            </button>
-          ))}
-        </div>
-        <div style={{ ...HINT_STYLE, marginTop: 12 }}>
-          Changing frequency regenerates upcoming cycle boundaries and reclassifies transactions on
-          save. Closed historical cycles are preserved (a full re-bucket is a later step).
-          Semi-monthly and monthly need a different cycle model and are disabled for now.
-        </div>
-      </Panel>
+    <Panel title="When you're paid">
+      <div data-form="pay-cycle">
+        <PaydayFields value={payday} today={today} onChange={setPayday} />
 
-      <Panel title="Pay cycle">
-        <div className={styles.payCycleFields} data-form="pay-cycle">
+        <div className={styles.payCycleFields} style={{ marginTop: 18 }}>
           <label style={LABEL_STYLE}>
-            Last paycheck date
-            <input
-              type="date"
-              value={form.lastPaycheckDate}
-              onChange={(e) => setForm({ ...form, lastPaycheckDate: e.target.value })}
-              style={{ ...INPUT_STYLE, fontFamily: "var(--font-mono)" }}
-            />
-          </label>
-          <label style={LABEL_STYLE}>
-            Default fixed savings (Stage 1)
+            Saved automatically each payday
             <input
               type="number"
               step="50"
@@ -120,7 +74,7 @@ export function PayCycleSection({ settings }: { settings: SettingsData["settings
             />
           </label>
           <label style={LABEL_STYLE}>
-            Sweep buffer
+            Safety buffer
             <input
               type="number"
               step="50"
@@ -149,7 +103,11 @@ export function PayCycleSection({ settings }: { settings: SettingsData["settings
           </Button>
           <ErrorLine error={error} />
         </div>
-      </Panel>
-    </>
+        <p style={{ ...HINT_STYLE, marginTop: 12 }}>
+          If your paydays change, past pay cycles are redrawn to match. Bills you marked as paid and
+          savings you noted move with their dates.
+        </p>
+      </div>
+    </Panel>
   );
 }

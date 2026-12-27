@@ -14,7 +14,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-2);
   background: var(--surface);
   cursor: default;
@@ -164,7 +164,7 @@
 }
 
 .dayName {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-4);
   text-align: center;
   padding: 0 2px 6px;
@@ -180,7 +180,7 @@
   place-items: center;
   border-radius: 3px;
   cursor: pointer;
-  font-size: 11px;
+  font-size: 12px;
   outline: none;
 
   &[data-outside-month] {
@@ -197,7 +197,9 @@
     opacity: 0.4;
   }
 
-  &:hover:not([data-disabled]):not([data-selected]):not([data-selection-start]):not([data-selection-end]) {
+  &:hover:not([data-disabled]):not([data-selected]):not([data-selection-start]):not(
+      [data-selection-end]
+    ) {
     background: var(--surface-2);
   }
 

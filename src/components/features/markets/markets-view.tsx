@@ -58,7 +58,7 @@ export function MarketsView() {
       </Suspense>
 
       <div className="foot-note">
-        <span>Quotes delayed · cached 15 min · macro series cached 12 h</span>
+        <span>Quotes can be 15 minutes old. Economic figures refresh every 12 hours.</span>
         <span>Market data for context only — not financial advice</span>
       </div>
     </>
@@ -86,7 +86,7 @@ async function CanadaMacroSection() {
     <MacroPanel
       macro={canada}
       title="Canada macro"
-      meta="STATISTICS CANADA · 12H CACHE"
+      meta="STATISTICS CANADA · REFRESHED EVERY 12 HOURS"
       order={["CA_OVERNIGHT", "CA_CPI_YOY", "CA_UNEMP", "CA_GDP_YOY"]}
     />
   );

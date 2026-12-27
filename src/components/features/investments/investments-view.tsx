@@ -60,7 +60,7 @@ export function InvestmentsView({
       <CashBalancesPanel cashByCcy={summary.cashByCcy} />
 
       <div className="foot-note">
-        <span>SnapTrade positions cached {formatRelativeTime(summary.lastSync)}</span>
+        <span>Holdings updated {formatRelativeTime(summary.lastSync)}</span>
         <span>
           {summary.omittedPositionCount > 0
             ? `${summary.omittedPositionCount} positions omitted`

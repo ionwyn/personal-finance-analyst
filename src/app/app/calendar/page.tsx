@@ -21,7 +21,7 @@ async function CalendarLoader() {
   if (!tenantId) {
     return (
       <section className="empty-state">
-        <h2>No tenant found</h2>
+        <h2>Nothing here yet</h2>
       </section>
     );
   }

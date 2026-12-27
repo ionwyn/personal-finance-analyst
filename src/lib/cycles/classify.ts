@@ -1,9 +1,7 @@
 import { Prisma } from "@prisma/client";
 
 import type { TxnType } from "@/lib/cycles/types";
-
-const INCOME_DATE_TOLERANCE_DAYS = 1;
-const DAY_MS = 24 * 60 * 60 * 1000;
+import { txnTypeForChoice } from "@/lib/spending/choices";
 
 export type ClassifyInput = {
   amount: Prisma.Decimal | number;
@@ -11,7 +9,8 @@ export type ClassifyInput = {
   name?: string | null;
   categoryPrimary?: string | null;
   categoryDetailed?: string | null;
-  date: Date;
+  /** Anything but "bank" means someone picked the category themselves. */
+  categorySource?: string;
   existingTxnType?: string | null;
 };
 
@@ -21,7 +20,6 @@ export type ClassifyContext = {
   incomeSources: Array<{ id: string; matchPattern: string; active: boolean }>;
   /** Legacy single-employer pattern, retained as a fallback for tenants not yet migrated. */
   employerMerchantPattern?: string | null;
-  expectedPaycheckDates?: Date[];
 };
 
 export type ClassifyResult = {
@@ -43,14 +41,6 @@ function matchesPattern(haystack: string, pattern: string) {
   return haystack.includes(pattern.toUpperCase());
 }
 
-function withinPaycheckWindow(date: Date, expectedDates: Date[]) {
-  if (!expectedDates.length) return true;
-  return expectedDates.some(
-    (expected) =>
-      Math.abs(date.getTime() - expected.getTime()) <= INCOME_DATE_TOLERANCE_DAYS * DAY_MS
-  );
-}
-
 export function classifyTransaction(input: ClassifyInput, ctx: ClassifyContext): ClassifyResult {
   const amount = toAmountNumber(input.amount);
   const merchant = searchableMerchant(input);
@@ -58,6 +48,11 @@ export function classifyTransaction(input: ClassifyInput, ctx: ClassifyContext):
   const categoryDetailed = input.categoryDetailed ?? "";
   const isDebit = amount > 0;
   const isCredit = amount < 0;
+
+  // What someone says about a transaction beats words on the statement.
+  if (input.categorySource && input.categorySource !== "bank") {
+    return { txnType: txnTypeForChoice(input.categoryPrimary ?? null), reason: "category:picked" };
+  }
 
   if (isDebit) {
     for (const dest of ctx.savingsDestinations) {
@@ -79,18 +74,12 @@ export function classifyTransaction(input: ClassifyInput, ctx: ClassifyContext):
     for (const source of ctx.incomeSources) {
       if (!source.active) continue;
       if (matchesPattern(merchant, source.matchPattern)) {
-        if (withinPaycheckWindow(input.date, ctx.expectedPaycheckDates ?? [])) {
-          return { txnType: "income", reason: `income:${source.matchPattern}` };
-        }
+        return { txnType: "income", reason: `income:${source.matchPattern}` };
       }
     }
 
     // Fallback for tenants not yet migrated off the single-employer field.
-    if (
-      ctx.employerMerchantPattern &&
-      matchesPattern(merchant, ctx.employerMerchantPattern) &&
-      withinPaycheckWindow(input.date, ctx.expectedPaycheckDates ?? [])
-    ) {
+    if (ctx.employerMerchantPattern && matchesPattern(merchant, ctx.employerMerchantPattern)) {
       return { txnType: "income", reason: "income:employer" };
     }
   }

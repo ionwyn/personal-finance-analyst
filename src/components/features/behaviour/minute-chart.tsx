@@ -28,7 +28,7 @@ function MinuteTooltip({ active, payload }: { active?: boolean; payload?: { payl
   );
 }
 
-const TICK = { fontSize: 10, fill: "var(--text-3)", fontFamily: "var(--font-mono)" } as const;
+const TICK = { fontSize: 12, fill: "var(--text-3)", fontFamily: "var(--font-mono)" } as const;
 
 export function MinuteChart({ minutes }: { minutes: Minute[] }) {
   const points: Point[] = minutes.map(({ events }, i) => ({ ago: minutes.length - 1 - i, events }));

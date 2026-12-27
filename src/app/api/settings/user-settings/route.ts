@@ -4,10 +4,12 @@ import { z } from "zod";
 import { parseJson, requireUserTenant } from "@/lib/http";
 import { validateRequestOrigin } from "@/lib/origin";
 import { prisma } from "@/lib/prisma";
-import { generatePayCycles } from "@/lib/cycles/generate";
+import { alignPayCycles } from "@/lib/cycles/generate";
+import { PAY_FREQUENCIES, WEEKEND_RULES } from "@/lib/cycles/pay-rule";
 import { reclassifyTenant } from "@/lib/cycles/reclassify";
 import { seedCycleDefaultsForTenant } from "@/lib/cycles/seed";
 import { LANDING_VALUES } from "@/lib/settings/landing";
+import { inVisitorZone } from "@/lib/visitor-zone";
 
 const dateOnlySchema = z
   .string()
@@ -20,17 +22,16 @@ const bodySchema = z.object({
   defaultFixedSavings: z.number().min(0).nullable().optional(),
   sweepBuffer: z.number().min(0).nullable().optional(),
   ccPaymentDayOfMonth: z.number().int().min(1).max(31).nullable().optional(),
-  // Only fixed-length strides are supported by the cycle engine (weekly/biweekly).
-  // Semi-monthly / monthly need an engine overhaul — see SETTINGS_IMPLEMENTATION.md.
-  payFrequencyDays: z
-    .number()
-    .int()
-    .refine((v) => v === 7 || v === 14, "Only weekly (7) or biweekly (14) are supported")
+  payFrequency: z.enum(PAY_FREQUENCIES).optional(),
+  payDays: z
+    .array(z.number().int().min(1).max(31))
+    .max(2)
+    .refine((days) => new Set(days).size === days.length, "Pick two different days")
     .optional(),
+  payWeekendRule: z.enum(WEEKEND_RULES).optional(),
   defaultLanding: z.enum(LANDING_VALUES).optional(),
   budgetWarnPct: z.number().int().min(0).max(200).optional(),
   budgetAlarmPct: z.number().int().min(0).max(200).optional(),
-  budgetRollForward: z.boolean().optional(),
 });
 
 function parseDateOnly(value: string | null | undefined): Date | null | undefined {
@@ -59,7 +60,7 @@ export async function PATCH(request: Request) {
   const lastPaycheckDate = parseDateOnly(body.lastPaycheckDate);
   const existing = await prisma.userSettings.findUnique({
     where: { tenantId: auth.tenant.id },
-    select: { lastPaycheckDate: true, employerMerchantPattern: true, payFrequencyDays: true },
+    select: { employerMerchantPattern: true },
   });
 
   const updateData: Record<string, unknown> = {};
@@ -71,40 +72,26 @@ export async function PATCH(request: Request) {
   if (body.sweepBuffer !== undefined) updateData.sweepBuffer = body.sweepBuffer ?? 100;
   if (body.ccPaymentDayOfMonth !== undefined)
     updateData.ccPaymentDayOfMonth = body.ccPaymentDayOfMonth;
-  if (body.payFrequencyDays !== undefined) updateData.payFrequencyDays = body.payFrequencyDays;
+  if (body.payFrequency !== undefined) updateData.payFrequency = body.payFrequency;
+  if (body.payDays !== undefined) updateData.payDays = [...body.payDays].sort((a, b) => a - b);
+  if (body.payWeekendRule !== undefined) updateData.payWeekendRule = body.payWeekendRule;
   if (body.defaultLanding !== undefined) updateData.defaultLanding = body.defaultLanding;
   if (body.budgetWarnPct !== undefined) updateData.budgetWarnPct = body.budgetWarnPct;
   if (body.budgetAlarmPct !== undefined) updateData.budgetAlarmPct = body.budgetAlarmPct;
-  if (body.budgetRollForward !== undefined) updateData.budgetRollForward = body.budgetRollForward;
 
   const settings = await prisma.userSettings.update({
     where: { tenantId: auth.tenant.id },
     data: updateData,
   });
 
-  const paycheckChanged =
-    lastPaycheckDate !== undefined &&
-    lastPaycheckDate !== null &&
-    (!existing?.lastPaycheckDate ||
-      existing.lastPaycheckDate.getTime() !== lastPaycheckDate.getTime());
-
-  const frequencyChanged =
-    body.payFrequencyDays !== undefined && body.payFrequencyDays !== existing?.payFrequencyDays;
-
-  // Regenerate forward cycles at the new stride. NOTE: this upserts new cycle
-  // boundaries but does not delete/rebuild closed historical cycles or re-bucket
-  // already-bound transactions — that retro migration is a Phase 2 overhaul item
-  // (see SETTINGS_IMPLEMENTATION.md).
-  const anchor = lastPaycheckDate ?? settings.lastPaycheckDate ?? null;
-  if ((paycheckChanged || frequencyChanged) && anchor) {
-    await generatePayCycles(auth.tenant.id, anchor, { lengthDays: settings.payFrequencyDays });
-  }
+  // Redraws the cycles, past ones too, if this moved any payday.
+  await inVisitorZone(() => alignPayCycles(auth.tenant.id));
 
   const employerChanged =
     body.employerMerchantPattern !== undefined &&
     (body.employerMerchantPattern?.trim() || null) !== (existing?.employerMerchantPattern ?? null);
   let reclassified = 0;
-  if (employerChanged || paycheckChanged || frequencyChanged) {
+  if (employerChanged) {
     reclassified = await reclassifyTenant(auth.tenant.id);
   }
 

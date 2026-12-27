@@ -58,7 +58,7 @@ export async function POST(request: Request) {
           where: { plaidItemId: body.item_id },
         });
 
-        if (item) {
+        if (item && item.status !== "DISCONNECTED") {
           setLogContext({ tenantId: item.tenantId });
           await syncPlaidItem(item.id, SyncSource.WEBHOOK);
         }

@@ -131,7 +131,7 @@ export async function fetchCycleStatus(
   now: Date = appToday()
 ): Promise<CycleStatusResult> {
   const data = await getCurrentCycleData(tenantId, now);
-  if (!data) return null;
+  if (!data?.hasBankAccount) return null;
 
   const committedItems = sortCommittedItems(data);
   const shownItems = committedItems.slice(0, 12);
@@ -196,16 +196,16 @@ export async function fetchCycleStatus(
 
 export function serializeCycleStatus(result: CycleStatusResult, currency = "CAD"): string {
   if (!result) {
-    return "PAY CYCLE STATUS: none found. The assistant needs an active pay cycle before it can answer pay-cycle questions.";
+    return "PAY CYCLE STATUS: none found. Pay-cycle questions can only be answered once a bank account is linked.";
   }
 
   const lines = [
-    "PAY CYCLE STATUS - server-computed pay-cycle dates, committed expenses, safe-to-sweep, pending spend, and discretionary room:",
+    "PAY CYCLE STATUS - server-computed pay-cycle dates, committed expenses, safe-to-save, pending spend, and discretionary room:",
     `- As of ${result.asOf}; current cycle ${result.cycle.startDate} to ${result.cycle.endDate}; ${result.cycle.daysRemaining} day${result.cycle.daysRemaining === 1 ? "" : "s"} remaining`,
     `- Settings configured: ${result.settingsConfigured ? "yes" : "no"}`,
-    `- Cycle income received ${money(result.cycle.incomeReceived, currency)}; fixed savings pull ${money(result.cycle.fixedSavingsPull, currency)}; already swept ${money(result.cycle.sweptAmount, currency)}; credit-card payment date ${result.cycle.creditCardPaymentDate ?? "not set"}`,
-    `- Balances used for sweep math: chequing ${money(result.balances.chequing, currency)}; credit card ${money(result.balances.creditCard, currency)}`,
-    `- Safe to sweep: suggested ${money(result.safeToSweep.amount, currency)}; raw room ${signedMoney(result.safeToSweep.rawAmount, currency)}; over-committed ${result.safeToSweep.overCommitted ? "yes" : "no"}; buffer ${money(result.safeToSweep.sweepBuffer, currency)}; pending expenses ${money(result.safeToSweep.pendingExpenses, currency)}; unsettled accruals ${money(result.safeToSweep.unsettledAccruals, currency)}; credit-card balance ${money(result.safeToSweep.creditCardBalance, currency)}`,
+    `- Cycle income received ${money(result.cycle.incomeReceived, currency)}; fixed savings pull ${money(result.cycle.fixedSavingsPull, currency)}; already moved to savings ${money(result.cycle.sweptAmount, currency)}; credit-card payment date ${result.cycle.creditCardPaymentDate ?? "not set"}`,
+    `- Balances used for the safe-to-save figure: chequing ${money(result.balances.chequing, currency)}; credit card ${money(result.balances.creditCard, currency)}`,
+    `- Safe to save: suggested ${money(result.safeToSweep.amount, currency)}; raw room ${signedMoney(result.safeToSweep.rawAmount, currency)}; over-committed ${result.safeToSweep.overCommitted ? "yes" : "no"}; buffer ${money(result.safeToSweep.sweepBuffer, currency)}; pending expenses ${money(result.safeToSweep.pendingExpenses, currency)}; unsettled accruals ${money(result.safeToSweep.unsettledAccruals, currency)}; credit-card balance ${money(result.safeToSweep.creditCardBalance, currency)}`,
     `- Pending transactions: ${result.pending.count}; pending spend ${money(result.pending.sum, currency)}`,
     `- Committed expenses: ${result.committed.totalItems} total; ${result.committed.unsettledCount} unsettled; ${result.committed.settledCount} settled; ${result.committed.upcomingCount} upcoming; ${result.committed.accruedCount} accrued; ${result.committed.debitedCount} debited; ${result.committed.paidCount} manually paid; total accrual ${money(result.committed.totalAccrued, currency)}`,
     `- Discretionary: budget ${money(result.discretionary.budget, currency)}; spent ${money(result.discretionary.spent, currency)}; remaining ${money(result.discretionary.remaining, currency)}; daily room ${money(result.discretionary.dailyRoom, currency)}/day`,

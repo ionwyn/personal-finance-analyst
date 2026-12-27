@@ -19,7 +19,7 @@
   border-right: none;
 }
 .kpi-label {
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--text-3);
@@ -57,7 +57,7 @@
 .kpi-meta {
   margin-top: 8px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-3);
   display: flex;
   align-items: center;
@@ -73,7 +73,7 @@
   gap: 3px;
   padding: 1px 5px;
   border-radius: 3px;
-  font-size: 10px;
+  font-size: 12px;
 }
 .kpi-meta .delta.pos {
   color: var(--pos);

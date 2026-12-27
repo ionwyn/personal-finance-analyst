@@ -6,6 +6,7 @@ const databaseUrl = vi.hoisted(() => {
   if (url) process.env.DATABASE_URL = url;
   process.env.APP_URL = "https://finance.example.test";
   process.env.PASSKEY_DOMAIN = "finance.example.test";
+  process.env.TOKEN_ENCRYPTION_KEY = "0123456789abcdef0123456789abcdef";
   process.env.AUTH_SECRET = "only-for-tests-only-for-tests-only-for-tests";
   return url;
 });
@@ -20,11 +21,17 @@ vi.mock("@/lib/snaptrade/client", () => ({
   getSnapTradeCredentials: snaptrade.credentials,
 }));
 
+const plaid = vi.hoisted(() => ({ remove: vi.fn() }));
+vi.mock("@/lib/plaid/client", () => ({ removePlaidItem: plaid.remove, getPlaidClient: vi.fn() }));
+
 import { getAccessRole } from "@/lib/access/access";
-import { getTeam, grantAccess, updateAccess, type Actor } from "@/lib/access/team";
+import { deleteDeparted, deleteOwnAccount } from "@/lib/access/leaving";
+import { createInvite, getTeam, grantAccess, updateAccess, type Actor } from "@/lib/access/team";
 import { getDashboardData } from "@/lib/analytics";
-import { createSetupLink } from "@/lib/auth/enrollment";
+import { createSetupLink, findTicketHolder } from "@/lib/auth/enrollment";
+import { endPlaidAccess } from "@/lib/plaid/disconnect";
 import { prisma } from "@/lib/prisma";
+import { decryptToken, encryptToken } from "@/lib/security/token-crypto";
 import { readSession } from "@/lib/session";
 import { syncSnapTradeTenant } from "@/lib/snaptrade/sync";
 import { getUserTenant, PERSONAL_TENANT_SLUG } from "@/lib/tenant";
@@ -139,6 +146,53 @@ describe.skipIf(!databaseUrl)("access against a real database", () => {
     expect(link?.url).toMatch(/^https:\/\/finance\.example\.test\/setup#[\w-]{43}$/);
   });
 
+  it("invites only people who have never used the app", async () => {
+    await grantAccess(owner, { email: at("admin"), role: "ADMIN" });
+    await grantAccess(admin, { email: at("new"), role: "MEMBER" });
+    const refused = (reason: string) => ({ ok: false, reason });
+
+    const invite = await createInvite(admin, at("New").toUpperCase());
+    if (!invite.ok) throw new Error(invite.reason);
+    const holder = await findTicketHolder(invite.url.split("#")[1]);
+    expect(holder?.email).toBe(at("new"));
+    const ticket = await prisma.enrollmentTicket.findUniqueOrThrow({
+      where: { userId: holder!.id },
+    });
+    const hours = (ticket.expiresAt.getTime() - Date.now()) / 3_600_000;
+    expect(hours).toBeGreaterThan(23.9);
+    expect(hours).toBeLessThanOrEqual(24);
+    expect((await getTeam()).audit).toContainEqual(
+      expect.objectContaining({ action: "INVITED", targetEmail: at("new") })
+    );
+
+    // Once there's something of theirs to see, a link would let the admin see it.
+    const own = await getUserTenant(holder!.id);
+    const slug = `invite-${domain}`;
+    await prisma.plaidItem.create({
+      data: { tenantId: own!.id, plaidItemId: slug, accessTokenEncrypted: "test" },
+    });
+    expect(await createInvite(owner, at("new"))).toEqual(refused("has-data"));
+    await prisma.plaidItem.delete({ where: { plaidItemId: slug } });
+    await prisma.passkey.create({
+      data: {
+        userId: holder!.id,
+        publicKey: "test",
+        credentialID: slug,
+        counter: 0,
+        deviceType: "singleDevice",
+        backedUp: false,
+      },
+    });
+    expect(await createInvite(owner, at("new"))).toEqual(refused("has-passkey"));
+
+    // The owner's partner shares the owner's finances, so that link is the owner's to make.
+    expect(await createInvite(admin, at("partner"))).toEqual(refused("forbidden"));
+    expect(await createInvite(owner, at("partner"))).toMatchObject({ ok: true });
+    expect(await createInvite(admin, at("owner"))).toEqual(refused("forbidden"));
+    expect(await createInvite(admin, at("admin"))).toEqual(refused("self"));
+    expect(await createInvite(owner, at("stranger"))).toEqual(refused("not-found"));
+  });
+
   it("refuses everyone when the allowlist is empty, even with grants", async () => {
     await grantAccess(owner, { email: at("analyst"), role: "ANALYST" });
     vi.stubEnv("OWNER_EMAIL", "");
@@ -199,6 +253,133 @@ describe.skipIf(!databaseUrl)("access against a real database", () => {
       "ROLE_CHANGED",
       "GRANTED",
     ]);
+  });
+
+  describe("leaving", () => {
+    /** A teammate with a linked bank, a transaction and a note of their own. */
+    async function settledIn(name: string) {
+      await grantAccess(owner, { email: at(name), role: "MEMBER" });
+      const user = await newUser(name);
+      const tenant = (await getUserTenant(user.id))!;
+      const id = `${name}-${domain}`;
+      const item = await prisma.plaidItem.create({
+        data: { tenantId: tenant.id, plaidItemId: id, accessTokenEncrypted: encryptToken(id) },
+      });
+      const account = await prisma.plaidAccount.create({
+        data: {
+          tenantId: tenant.id,
+          itemId: item.id,
+          plaidAccountId: id,
+          name: "Chequing",
+          type: "depository",
+        },
+      });
+      await prisma.plaidTransaction.create({
+        data: {
+          tenantId: tenant.id,
+          itemId: item.id,
+          accountId: account.id,
+          plaidTransactionId: id,
+          name: "Coffee",
+          amount: 5,
+          date: new Date("2026-06-01"),
+          raw: {},
+        },
+      });
+      const { actorId } = await prisma.telemetryIdentity.create({
+        data: { userId: user.id, enabled: true, policyVersion: 1 },
+      });
+      return { user, tenant, item, actorId, token: id };
+    }
+    const inDays = (days: number) => new Date(Date.now() + days * 86_400_000);
+    const isThere = async (person: Awaited<ReturnType<typeof settledIn>>) => ({
+      user: await prisma.user.count({ where: { id: person.user.id } }),
+      tenant: await prisma.tenant.count({ where: { id: person.tenant.id } }),
+      transactions: await prisma.plaidTransaction.count({ where: { tenantId: person.tenant.id } }),
+    });
+    const waiting = async (token: string) =>
+      (await prisma.plaidRevocation.findMany()).filter(
+        (row) => decryptToken(row.accessTokenEncrypted) === token
+      ).length;
+
+    beforeEach(() => {
+      plaid.remove.mockReset().mockResolvedValue(undefined);
+    });
+
+    it("disconnects a removed person's banks now and deletes their data after 30 days", async () => {
+      const person = await settledIn("leaver");
+      await updateAccess(owner, await grantId("leaver"), null);
+
+      expect(plaid.remove).toHaveBeenCalledWith(person.token);
+      expect(await waiting(person.token)).toBe(0);
+      const item = await prisma.plaidItem.findUniqueOrThrow({ where: { id: person.item.id } });
+      expect(item).toMatchObject({ status: "DISCONNECTED", accessTokenEncrypted: "" });
+      expect((await getTeam()).leaving.map(({ email }) => email)).toContain(at("leaver"));
+
+      await deleteDeparted(inDays(29));
+      expect(await isThere(person)).toEqual({ user: 1, tenant: 1, transactions: 1 });
+      await deleteDeparted(inDays(31));
+      expect(await isThere(person)).toEqual({ user: 0, tenant: 0, transactions: 0 });
+      expect(await prisma.accessGrant.count({ where: { email: at("leaver") } })).toBe(0);
+      expect(await prisma.telemetryErasure.count({ where: { actorId: person.actorId } })).toBe(1);
+      expect((await getTeam()).audit).toContainEqual(
+        expect.objectContaining({ action: "DATA_DELETED", targetEmail: at("leaver") })
+      );
+    });
+
+    it("keeps everything when they're added back in time", async () => {
+      const person = await settledIn("returner");
+      await updateAccess(owner, await grantId("returner"), null);
+      await grantAccess(owner, { email: at("returner"), role: "MEMBER" });
+      await deleteDeparted(inDays(31));
+      expect(await isThere(person)).toEqual({ user: 1, tenant: 1, transactions: 1 });
+      expect((await getUserTenant(person.user.id))?.id).toBe(person.tenant.id);
+    });
+
+    it("keeps trying when Plaid can't be reached, and stops once the bank is gone", async () => {
+      const person = await settledIn("unlucky");
+      plaid.remove.mockRejectedValue(new Error("offline"));
+      expect(await deleteOwnAccount({ id: person.user.id, email: at("unlucky") })).toBe(true);
+      expect(await isThere(person)).toEqual({ user: 0, tenant: 0, transactions: 0 });
+      expect(await waiting(person.token)).toBe(1);
+
+      plaid.remove.mockRejectedValue({ response: { data: { error_code: "ITEM_NOT_FOUND" } } });
+      await endPlaidAccess();
+      expect(await waiting(person.token)).toBe(0);
+    });
+
+    it("never deletes the workspace that others share, nor the owner", async () => {
+      const ownerUser = await newUser("owner");
+      const partner = await newUser("partner");
+      const shared = (await getUserTenant(ownerUser.id))!;
+      await getUserTenant(partner.id);
+
+      expect(await deleteOwnAccount({ id: ownerUser.id, email: at("Owner") })).toBe(false);
+      expect(await deleteOwnAccount({ id: partner.id, email: at("partner") })).toBe(true);
+      expect(await prisma.user.count({ where: { id: { in: [ownerUser.id, partner.id] } } })).toBe(
+        1
+      );
+      expect(await prisma.tenant.count({ where: { id: shared.id } })).toBe(1);
+      expect(plaid.remove).not.toHaveBeenCalled();
+    });
+
+    it("leaves someone alone whom ADMIN_EMAILS still lets in", async () => {
+      const partner = await newUser("partner");
+      await getUserTenant(partner.id);
+      await grantAccess(owner, { email: at("partner"), role: "ANALYST" });
+      await updateAccess(owner, await grantId("partner"), null);
+      await deleteDeparted(inDays(31));
+      expect(await prisma.user.count({ where: { id: partner.id } })).toBe(1);
+      expect(await getAccessRole(at("partner"))).toBe("MEMBER");
+    });
+  });
+
+  it("saves changes made at the same moment", async () => {
+    const names = ["a", "b", "c", "d"];
+    const results = await Promise.all(
+      names.map((name) => grantAccess(owner, { email: at(name), role: "MEMBER" }))
+    );
+    expect(results).toEqual(names.map(() => ({ ok: true })));
   });
 
   it("never syncs the owner's brokerage into another workspace", async () => {

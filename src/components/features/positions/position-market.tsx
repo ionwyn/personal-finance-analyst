@@ -178,7 +178,7 @@ export function PriceChart({
               tickLine={false}
               axisLine={false}
               interval={Math.floor(data.length / 6)}
-              tick={{ fontSize: 10, fill: "var(--text-3)" }}
+              tick={{ fontSize: 12, fill: "var(--text-3)" }}
               tickFormatter={(v: string) => {
                 const d = new Date(v + "T12:00:00Z");
                 return d.toLocaleString("en-US", { month: "short", day: "numeric" });
@@ -189,7 +189,7 @@ export function PriceChart({
               tickLine={false}
               axisLine={false}
               width={48}
-              tick={{ fontSize: 10, fill: "var(--text-3)" }}
+              tick={{ fontSize: 12, fill: "var(--text-3)" }}
               tickFormatter={(v: number) => "$" + v.toFixed(0)}
             />
             <Tooltip content={<ChartTooltip />} />
@@ -210,7 +210,7 @@ export function PriceChart({
                   value: `MY COST $${avgNative.toFixed(2)}`,
                   position: "insideTopRight",
                   fill: "var(--accent)",
-                  fontSize: 10,
+                  fontSize: 12,
                   offset: 8,
                 }}
               />
@@ -224,7 +224,7 @@ export function PriceChart({
                   value: `50D ${t.sma50.toFixed(0)}`,
                   position: "insideTopLeft",
                   fill: "var(--info)",
-                  fontSize: 10,
+                  fontSize: 12,
                 }}
               />
             )}

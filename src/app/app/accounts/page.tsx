@@ -13,7 +13,7 @@ import { InstitutionLogo } from "@/components/shared/institution-logo";
 import { PageHeader, StatusPill } from "@/components/ui";
 import { getDashboardData } from "@/lib/analytics";
 import { institutionKeyMatches, normalizeInstitutionName } from "@/lib/analytics/duplicates";
-import { formatMoney, formatRelativeTime, formatYearMonth } from "@/lib/format";
+import { formatMoney, formatRelativeTime, formatYearMonth, plural } from "@/lib/format";
 import { getSessionTenant } from "@/lib/session";
 import { ownsBrokerageLogin } from "@/lib/tenant";
 import { inVisitorZone } from "@/lib/visitor-zone";
@@ -43,10 +43,14 @@ export default async function AccountsPage() {
     .sort()
     .pop();
 
+  const needAttention = institutions.filter(
+    (i) => i.status === "ERROR" || i.status === "DISCONNECTED"
+  ).length;
+
   const subLine = [
-    `${institutions.length} INSTITUTIONS`,
-    `${accountCount} ACCOUNTS`,
-    lastSyncAt ? `LAST SYNC ${formatRelativeTime(lastSyncAt)}` : null,
+    plural(institutions.length, "BANK"),
+    plural(accountCount, "ACCOUNT"),
+    lastSyncAt ? `UPDATED ${formatRelativeTime(lastSyncAt).toUpperCase()}` : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -83,7 +87,7 @@ export default async function AccountsPage() {
           <div className="val">{formatMoney(data.totals.currentBalance)}</div>
         </div>
         <div className="cell">
-          <div className="lbl">Plaid status</div>
+          <div className="lbl">Bank connections</div>
           <div
             className="val"
             style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}
@@ -93,14 +97,22 @@ export default async function AccountsPage() {
                 width: 8,
                 height: 8,
                 borderRadius: "50%",
-                background: "var(--pos)",
-                boxShadow: "0 0 0 3px rgba(74,222,128,0.15)",
+                background:
+                  institutions.length === 0
+                    ? "var(--text-4)"
+                    : needAttention > 0
+                      ? "var(--neg)"
+                      : "var(--pos)",
               }}
             />
             <span
               style={{ fontFamily: "var(--font-sans)", fontWeight: 400, color: "var(--text-2)" }}
             >
-              Connected · {process.env.PLAID_ENV ?? "sandbox"}
+              {institutions.length === 0
+                ? "None yet"
+                : needAttention > 0
+                  ? `${needAttention} need${needAttention === 1 ? "s" : ""} attention`
+                  : "All working"}
             </span>
           </div>
         </div>
@@ -109,8 +121,8 @@ export default async function AccountsPage() {
       {institutions.length === 0 ? (
         !isDemo && (
           <section className="empty-state">
-            <h2>No linked institutions</h2>
-            <p>Connect a Plaid account to start syncing accounts and transactions.</p>
+            <h2>No banks linked yet</h2>
+            <p>Link one to see its balances and transactions. The app can only read them.</p>
             <PlaidLinkButton />
           </section>
         )
@@ -132,8 +144,10 @@ export default async function AccountsPage() {
       />
 
       <div className="foot-note">
-        <span>Plaid items stored encrypted at rest · webhook /api/webhooks/plaid online</span>
-        <span>⌘R sync all · ⌘N link new</span>
+        <span>
+          Your bank sign-in stays with Plaid. This app can read your accounts, but it can&rsquo;t
+          move money.
+        </span>
       </div>
     </>
   );
@@ -240,7 +254,7 @@ function InvestmentsSection({
                 <div
                   className={styles.acctRow}
                   key={a.id}
-                  style={a.tracked ? undefined : { opacity: 0.55 }}
+                  style={a.tracked ? undefined : { opacity: 0.8 }}
                 >
                   <div
                     className={styles.acctIcon}
@@ -256,7 +270,7 @@ function InvestmentsSection({
                         <span
                           style={{
                             marginLeft: 8,
-                            fontSize: 10,
+                            fontSize: 12,
                             letterSpacing: 0.5,
                             padding: "1px 6px",
                             borderRadius: 4,
@@ -264,7 +278,7 @@ function InvestmentsSection({
                             color: "var(--text-2)",
                           }}
                         >
-                          UNTRACKED
+                          NOT COUNTED
                         </span>
                       ) : null}
                     </div>
@@ -274,7 +288,7 @@ function InvestmentsSection({
                     </div>
                     {warnDuplicate ? (
                       <div
-                        style={{ marginTop: 3, fontSize: 11, color: "var(--neg)", maxWidth: 470 }}
+                        style={{ marginTop: 3, fontSize: 12, color: "var(--neg)", maxWidth: 470 }}
                       >
                         ⚠ Possibly also linked via Plaid — counting both double-counts this balance
                         in your net worth and totals. Untrack one from the ⋯ menu.
@@ -328,6 +342,12 @@ function InstitutionCard({ institution, isDemo }: { institution: Institution; is
             </span>
             <span className={styles.instSubSep}>·</span>
             <span>Last sync {inst.lastSyncAt ? formatRelativeTime(inst.lastSyncAt) : "never"}</span>
+            {inst.status === "DISCONNECTED" ? (
+              <>
+                <span className={styles.instSubSep}>·</span>
+                <span>Link this bank again to keep it up to date. Your history stays.</span>
+              </>
+            ) : null}
             {inst.errorCode ? (
               <>
                 <span className={styles.instSubSep}>·</span>
@@ -363,7 +383,7 @@ function InstitutionCard({ institution, isDemo }: { institution: Institution; is
             <div
               className={styles.acctRow}
               key={account.id}
-              style={account.tracked ? undefined : { opacity: 0.55 }}
+              style={account.tracked ? undefined : { opacity: 0.8 }}
             >
               <div className={styles.acctIcon} style={{ width: 28, height: 28 }}>
                 <Icon size={14} />
@@ -376,7 +396,7 @@ function InstitutionCard({ institution, isDemo }: { institution: Institution; is
                     <span
                       style={{
                         marginLeft: 8,
-                        fontSize: 10,
+                        fontSize: 12,
                         letterSpacing: 0.5,
                         padding: "1px 6px",
                         borderRadius: 4,
@@ -384,7 +404,7 @@ function InstitutionCard({ institution, isDemo }: { institution: Institution; is
                         color: "var(--text-2)",
                       }}
                     >
-                      UNTRACKED
+                      NOT COUNTED
                     </span>
                   ) : null}
                 </div>
@@ -392,7 +412,7 @@ function InstitutionCard({ institution, isDemo }: { institution: Institution; is
                   {[account.type, account.subtype].filter(Boolean).join(" · ").toUpperCase()}
                 </div>
                 {warnDuplicate ? (
-                  <div style={{ marginTop: 3, fontSize: 11, color: "var(--neg)", maxWidth: 470 }}>
+                  <div style={{ marginTop: 3, fontSize: 12, color: "var(--neg)", maxWidth: 470 }}>
                     ⚠ Possibly already tracked via SnapTrade — counting both double-counts this
                     balance in your net worth and totals. Untrack one from the ⋯ menu.
                   </div>

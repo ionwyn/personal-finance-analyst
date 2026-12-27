@@ -33,7 +33,7 @@ const STRATEGIES: { key: PayoffStrategy; label: string; why: string; color: stri
     key: "avalanche",
     label: "Highest rate first",
     why: "Costs the least interest.",
-    color: "var(--accent)",
+    color: "var(--accent-text)",
   },
   {
     key: "snowball",

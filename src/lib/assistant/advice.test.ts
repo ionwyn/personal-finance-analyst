@@ -121,7 +121,6 @@ const budgetStatusFixture: BudgetStatusResult = {
   monthProgressPct: 63.33,
   warnPct: 80,
   alarmPct: 100,
-  rollForward: false,
   totalBudgets: 0,
   shownBudgets: 0,
   matchedCategory: null,
@@ -221,7 +220,7 @@ describe("fetchSavingsAdvice feasibility", () => {
     expect(fetchSavingsGoalStatusMock).not.toHaveBeenCalled();
   });
 
-  it("is feasible when projected available (safe-to-sweep + discretionary remaining) covers the target", async () => {
+  it("is feasible when projected available (safe-to-save + discretionary remaining) covers the target", async () => {
     fetchCycleStatusMock.mockResolvedValue(
       cycleStatus({ safeToSweepAmount: 300, discretionaryRemaining: 200, daysRemaining: 10 })
     );

@@ -74,10 +74,10 @@
     gap: 8px;
   }
   .panel-title {
-    font-size: 11.5px;
+    font-size: 12px;
   }
   .panel-meta {
-    font-size: 10.5px;
+    font-size: 12px;
   }
   .panel-body {
     padding: 12px;
@@ -88,14 +88,14 @@
 
   // Charts — simplify axes; reduce tick density.
   .recharts-cartesian-axis-tick-value {
-    font-size: 9px;
+    font-size: 12px;
   }
   .chart-legend {
-    font-size: 10.5px;
+    font-size: 12px;
     gap: 10px;
   }
   .chart-anno {
-    font-size: 9.5px;
+    font-size: 12px;
   }
 
   // ═══════════════════════════════════════════════════════════════════════
@@ -118,7 +118,8 @@
     max-height: none !important;
     overflow: visible !important;
   }
-  .panel-body table.table:not(.hold-table):not(:has(td.t-merchant)) {
+  // `.fits` is for tables with so few columns that nothing needs scrolling.
+  .panel-body table.table:not(.hold-table):not(.fits):not(:has(td.t-merchant)) {
     min-width: 540px;
   }
 
@@ -170,7 +171,7 @@
       grid-area: sub;
       margin-top: 3px;
       font-family: var(--font-mono);
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--text-4);
       font-weight: 400;
       letter-spacing: 0.02em;
@@ -187,7 +188,7 @@
     }
     td:nth-child(4) .chip {
       padding: 1px 7px;
-      font-size: 10.5px;
+      font-size: 12px;
       background: var(--surface-3);
       border: 1px solid var(--border-subtle);
       border-radius: 3px;
@@ -246,7 +247,7 @@
     // Description sub-line.
     tbody td:nth-child(2) {
       grid-area: sub;
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--text-4);
       font-weight: 400;
       overflow: hidden;
@@ -366,7 +367,7 @@
     flex-wrap: wrap;
   }
   .cat-toolbar .meta {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   // Category row → name + bar on the left, amount + delta on the right.
@@ -408,7 +409,7 @@
     grid-area: delta;
     justify-self: end;
     align-self: center;
-    font-size: 10.5px;
+    font-size: 12px;
     padding: 1px 5px;
     margin-left: 0;
   }
@@ -454,7 +455,7 @@
   }
 
   .si-caveat {
-    font-size: 10.5px;
+    font-size: 12px;
     padding: 12px;
     margin-top: 14px;
   }
@@ -483,7 +484,7 @@
   .hld-row .desc {
     grid-column: 1 / 4;
     grid-row: 2;
-    font-size: 11px;
+    font-size: 12px;
   }
   .hld-row .pl-pct {
     grid-column: 4;
@@ -542,7 +543,7 @@
     gap: 6px;
     text-align: center;
     margin-top: 24px;
-    font-size: 10px;
+    font-size: 12px;
   }
   // Drop keyboard hints (last span) on mobile.
   .foot-note > span:last-child {

@@ -72,6 +72,7 @@ function currentCycleData() {
     pendingSum: dec(44.25),
     pendingCount: 2,
     lastCycleCarryover: dec(100),
+    hasBankAccount: true,
     chequingBalance: dec(1800),
     creditCardBalance: dec(300),
     sweepBuffer: dec(100),
@@ -91,7 +92,7 @@ function currentCycleData() {
     breakdown: {
       rows: [
         {
-          category: "Food And Drink",
+          category: "Food and drink",
           color: "var(--cat-1)",
           amount: 450,
           pct: 62.03,
@@ -125,7 +126,7 @@ describe("assistant pay-cycle evidence", () => {
     getCurrentCycleDataMock.mockReset();
   });
 
-  it("summarizes current pay-cycle data and safe-to-sweep fields", async () => {
+  it("summarizes current pay-cycle data and safe-to-save fields", async () => {
     getCurrentCycleDataMock.mockResolvedValue(currentCycleData());
 
     const result = await fetchCycleStatus("tenant-1", now);
@@ -162,7 +163,7 @@ describe("assistant pay-cycle evidence", () => {
       "Phone",
     ]);
     expect(result?.topCategories[0]).toEqual(
-      expect.objectContaining({ category: "Food And Drink", amount: 450, delta: 50 })
+      expect.objectContaining({ category: "Food and drink", amount: 450, delta: 50 })
     );
   });
 
@@ -174,13 +175,18 @@ describe("assistant pay-cycle evidence", () => {
 
     expect(block).toContain("PAY CYCLE STATUS");
     expect(block).toContain("current cycle 2026-06-15 to 2026-06-28");
-    expect(block).toContain("Safe to sweep: suggested CAD 715.75");
+    expect(block).toContain("Safe to save: suggested CAD 715.75");
     expect(block).toContain("Pending transactions: 2");
     expect(block).toContain("Committed expenses: 3 total; 2 unsettled");
     expect(block).toContain("daily room CAD 60.45/day");
     expect(block).toContain("Rent");
     expect(block).not.toContain("cycle-1");
     expect(block).not.toContain("txn-1");
+  });
+
+  it("has nothing to say before a bank account is linked", async () => {
+    getCurrentCycleDataMock.mockResolvedValue({ ...currentCycleData(), hasBankAccount: false });
+    expect(await fetchCycleStatus("tenant-1", now)).toBeNull();
   });
 
   it("reports a missing active cycle plainly", () => {

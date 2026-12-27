@@ -4,7 +4,7 @@ import { closeOverdueCycles } from "@/lib/cycles/close";
 import { getCycleHistory } from "@/lib/cycles/getCycleHistory";
 import { formatMoney, formatUtcDate } from "@/lib/format";
 import { getSessionTenant } from "@/lib/session";
-import { visitorToday } from "@/lib/visitor-zone";
+import { inVisitorZone, visitorToday } from "@/lib/visitor-zone";
 
 export const dynamic = "force-dynamic";
 
@@ -19,14 +19,14 @@ export default async function CycleHistoryPage() {
   if (!tenantId) {
     return (
       <section className="empty-state">
-        <h2>No tenant found</h2>
+        <h2>Nothing here yet</h2>
       </section>
     );
   }
 
   const now = await visitorToday();
-  await closeOverdueCycles(tenantId, now);
-  const rows = await getCycleHistory(tenantId, 36);
+  await inVisitorZone(() => closeOverdueCycles(tenantId, now));
+  const rows = await getCycleHistory(tenantId, now, 36);
 
   return (
     <>
@@ -48,8 +48,8 @@ export default async function CycleHistoryPage() {
         <div className="panel-body flush" style={{ overflow: "auto" }}>
           {rows.length === 0 ? (
             <div style={{ padding: 40, textAlign: "center", color: "var(--text-4)", fontSize: 12 }}>
-              No cycles yet. Set your last paycheck date in{" "}
-              <Link href={"/app/settings" as never}>Settings</Link> to generate cycles.
+              No cycles yet. Say when you were last paid in{" "}
+              <Link href={"/app/settings" as never}>Settings</Link> to start.
             </div>
           ) : (
             <table className="table" style={{ width: "100%" }}>
@@ -58,28 +58,23 @@ export default async function CycleHistoryPage() {
                   <th>Cycle</th>
                   <th>Status</th>
                   <th className="num">Income</th>
-                  <th className="num">Stage 1</th>
-                  <th className="num">Stage 2</th>
+                  <th className="num">Automatic savings</th>
+                  <th className="num">Extra saved</th>
                   <th className="num">Spent</th>
-                  <th className="num">Carryover</th>
+                  <th className="num">Left at the end</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((row) => {
-                  const isFuture = !row.closedAt && row.endDate > now;
+                  const ended = row.closedAt !== null;
                   const carry = row.carryover != null ? toNumber(row.carryover) : null;
                   return (
                     <tr key={row.id}>
                       <td>
-                        <Link
-                          href={`/app/cycles?id=${row.id}` as never}
-                          style={{ color: "var(--text)" }}
-                        >
-                          {formatUtcDate(row.startDate)} – {formatUtcDate(row.endDate)}
-                        </Link>
+                        {formatUtcDate(row.startDate)} – {formatUtcDate(row.endDate)}
                       </td>
-                      <td style={{ fontSize: 11, color: "var(--text-3)" }}>
-                        {row.closedAt ? "Closed" : "Open"}
+                      <td style={{ fontSize: 12, color: "var(--text-3)" }}>
+                        {ended ? "Ended" : "Now"}
                       </td>
                       <td className="num mono">{formatMoney(toNumber(row.incomeReceived))}</td>
                       <td className="num mono">{formatMoney(toNumber(row.fixedSavingsPull))}</td>
@@ -89,14 +84,14 @@ export default async function CycleHistoryPage() {
                         className="num mono"
                         style={{
                           color:
-                            isFuture || carry == null
+                            !ended || carry == null
                               ? "var(--text-3)"
                               : carry >= 0
                                 ? "var(--pos)"
                                 : "var(--neg)",
                         }}
                       >
-                        {isFuture ? (
+                        {!ended ? (
                           "—"
                         ) : carry == null ? (
                           "N/A"
@@ -118,10 +113,9 @@ export default async function CycleHistoryPage() {
 
       <div className="foot-note">
         <span>
-          Carryover = chequing balance − credit card balance − unsettled recurring accruals at cycle
-          end. N/A means no balance snapshot was available for that period.
+          Left at the end: bank balance − card balance − bills not yet paid, on the last day. N/A
+          means the app had no balance for that day.
         </span>
-        <span>⌘5 current cycle</span>
       </div>
     </>
   );

@@ -68,8 +68,8 @@ export function ItemActions({ itemId, status }: { itemId: string; status: string
   async function unlink() {
     if (
       !window.confirm(
-        "Unlink this bank? This revokes Plaid access and permanently deletes this connection's " +
-          "accounts, transactions, and balance history. This cannot be undone."
+        "Unlink this bank? This permanently deletes its accounts, transactions and balance " +
+          "history from the app. This can't be undone."
       )
     ) {
       return;
@@ -89,18 +89,21 @@ export function ItemActions({ itemId, status }: { itemId: string; status: string
   }
 
   const isSyncing = busy === "sync" || status === "SYNCING";
+  const connected = status !== "DISCONNECTED";
 
   return (
     <>
-      <Button
-        size="sm"
-        data-track="account.sync"
-        onClick={sync}
-        disabled={Boolean(busy)}
-        icon={<RefreshCcw size={11} className={isSyncing ? "spin" : undefined} />}
-      >
-        Sync
-      </Button>
+      {connected ? (
+        <Button
+          size="sm"
+          data-track="account.sync"
+          onClick={sync}
+          disabled={Boolean(busy)}
+          icon={<RefreshCcw size={11} className={isSyncing ? "spin" : undefined} />}
+        >
+          Sync
+        </Button>
+      ) : null}
       {status === "ERROR" ? (
         <Button
           variant="primary"
@@ -119,9 +122,9 @@ export function ItemActions({ itemId, status }: { itemId: string; status: string
         onClick={unlink}
         disabled={Boolean(busy)}
         icon={<Unlink size={11} />}
-        title="Unlink and delete this connection"
+        title="Unlink this bank and delete its data"
       >
-        Unlink
+        {connected ? "Unlink" : "Delete"}
       </Button>
       {error ? <span className="inline-error">{error}</span> : null}
       {reauthToken ? (

@@ -15,6 +15,8 @@ enum PlaidItemStatus {
   IDLE
   SYNCING
   ERROR
+  // Access has ended and the token is gone, but the history is still here.
+  DISCONNECTED
 }
 
 enum SyncSource {
@@ -72,8 +74,13 @@ enum AccessRole {
 
 enum AccessAuditAction {
   GRANTED
+  INVITED
   ROLE_CHANGED
   REVOKED
+  // They deleted their own account.
+  ACCOUNT_DELETED
+  // The 30 days after losing access were over.
+  DATA_DELETED
 }
 
 enum TelemetryConsentAction {
@@ -114,6 +121,8 @@ model Tenant {
   savingsDestinations   SavingsDestination[]
   settlementPatterns    SettlementPattern[]
   incomeSources         IncomeSource[]
+  customCategories      CustomCategory[]
+  categoryRules         CategoryRule[]
   budgets               Budget[]
   savingsGoals          SavingsGoal[]
   committedSettlements  CommittedSettlement[]
@@ -169,13 +178,15 @@ model User {
 // The owner and the people in ADMIN_EMAILS come from the environment instead, so
 // a mistake here can't lock them out. Emails are stored in lower case.
 model AccessGrant {
-  id        String     @id @default(cuid())
-  email     String     @unique
-  role      AccessRole
-  invitedBy String
-  revokedAt DateTime?
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  id          String     @id @default(cuid())
+  email       String     @unique
+  role        AccessRole
+  invitedBy   String
+  revokedAt   DateTime?
+  // When a removed person's data goes. Adding them back before then clears it.
+  deleteAfter DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
 }
 
 // Every change to who has access. Rows are only ever added.
@@ -399,6 +410,14 @@ model PlaidItem {
   @@index([createdById])
 }
 
+// A bank connection that is gone here, but that Plaid still has to end. Not tied to
+// anyone, so it can outlive the person. Deleted once Plaid confirms.
+model PlaidRevocation {
+  id                   String   @id @default(cuid())
+  accessTokenEncrypted String   @db.Text
+  createdAt            DateTime @default(now())
+}
+
 model PlaidAccount {
   id                     String    @id @default(cuid())
   tenantId               String
@@ -450,8 +469,14 @@ model PlaidTransaction {
   datetime               DateTime?
   authorizedDatetime     DateTime?
   paymentChannel         String?
+  /// The category in use: a code of the bank's, or the name of one of their own categories.
   categoryPrimary        String?
   categoryDetailed       String?
+  /// bank | user (picked for this one) | rule (picked for the merchant). See lib/spending/choices.ts.
+  categorySource         String    @default("bank")
+  /// What the bank said. Only filled in while categorySource isn't "bank".
+  bankCategoryPrimary    String?
+  bankCategoryDetailed   String?
   categoryConfidence     String?
   pending                Boolean   @default(false)
   removed                Boolean   @default(false)
@@ -960,7 +985,7 @@ model RecurringExpense {
   // due date ramp a set-aside up to the full amount; the due cycle reserves the
   // full amount. Null degrades to the flat `accrualPerCycle` slice.
   nextDueDate     DateTime?
-  // Display-only nominal per-cycle slice (amount/2 monthly, amount/26 annual).
+  // What it comes to per pay cycle on average, updated when the pay frequency changes.
   // The live reservation is computed dynamically; this is kept for the Settings
   // table and discovery preview, and as the fallback when nextDueDate is null.
   accrualPerCycle Decimal   @db.Decimal(18, 2)
@@ -1092,6 +1117,38 @@ model IncomeSource {
 // A per-category monthly spending cap. categoryPrimary is a Plaid primary
 // category (e.g. FOOD_AND_DRINK); spend is compared against month-to-date
 // "real spending" for that category. One budget per category per tenant.
+/// A category someone made themselves. Its name is what transactions, limits and rules hold.
+model CustomCategory {
+  id        String   @id @default(cuid())
+  tenantId  String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, name])
+}
+
+/// "Everything from this merchant goes in that category", for past and new transactions.
+model CategoryRule {
+  id        String   @id @default(cuid())
+  tenantId  String
+  /// The merchant as normalizeMerchant() writes it.
+  merchant  String
+  /// The merchant as it's shown.
+  label     String
+  /// out (what they paid, and refunds of it) | in (what they received)
+  direction String
+  category  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, merchant, direction])
+}
+
 model Budget {
   id              String   @id @default(cuid())
   tenantId        String
@@ -1132,12 +1189,26 @@ model SavingsGoal {
 model UserSettings {
   id                      String    @id @default(cuid())
   tenantId                String    @unique
-  payFrequencyDays        Int       @default(14)
+  /// weekly | biweekly | semimonthly | monthly. See lib/cycles/pay-rule.ts.
+  payFrequency            String    @default("biweekly")
+  /// A payday, for weekly and every two weeks. The others follow from it.
   lastPaycheckDate        DateTime?
+  /// Days of the month, for twice a month and monthly. 31 means the last day.
+  payDays                 Int[]     @default([])
+  /// before | after | none: where a payday goes when it lands on a weekend.
+  payWeekendRule          String    @default("before")
+  /// The paydays the pay cycles were last drawn for. They're redrawn when it differs.
+  cyclesDrawnFor          String?
+  /// Left over from before payFrequency, for rolling back. Nothing uses it.
+  payFrequencyDays        Int       @default(14)
   employerMerchantPattern String?
   defaultFixedSavings     Decimal?  @db.Decimal(18, 2)
   sweepBuffer             Decimal   @default(100) @db.Decimal(18, 2)
   ccPaymentDayOfMonth     Int?
+  /// Steps of the setup guide that were ticked off. See lib/setup/steps.ts.
+  setupStepsDone          String[]  @default([])
+  /// When the guide was finished or closed. It never comes back.
+  setupFinishedAt         DateTime?
   defaultLanding          String    @default("dashboard")
   budgetWarnPct           Int       @default(85)
   budgetAlarmPct          Int       @default(100)

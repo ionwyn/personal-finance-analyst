@@ -57,24 +57,20 @@ export function SavingsDestinationsSection({
   }
 
   return (
-    <Panel
-      title="Savings destinations"
-      meta={`${destinations.length} TOTAL · DEBITS TO THESE = SAVINGS`}
-    >
-      <div style={{ fontSize: 11, color: "var(--text-3)", marginBottom: 10, lineHeight: 1.5 }}>
-        Patterns are case-insensitive substring matches against the transaction description (Plaid
-        &quot;name&quot;, always present) plus the merchant name (if Plaid set one). e.g.{" "}
-        <span className="mono">WEALTHSIMPLE</span> matches &quot;Wealthsimple Transfer 1234&quot;
-        and &quot;EFT TO WEALTHSIMPLE&quot;.
+    <Panel title="Where you save" meta={`${destinations.length} TOTAL`}>
+      <div style={{ fontSize: 12, color: "var(--text-3)", marginBottom: 10, lineHeight: 1.5 }}>
+        Money sent to these places counts as saved, not spent. Add words from how the transfer shows
+        on your statement. <span className="mono">WEALTHSIMPLE</span>, for example, matches
+        &quot;EFT TO WEALTHSIMPLE 1234&quot;.
       </div>
       {destinations.length === 0 ? (
-        <div style={{ fontSize: 12, color: "var(--text-3)" }}>None configured.</div>
+        <div style={{ fontSize: 12, color: "var(--text-3)" }}>None added.</div>
       ) : (
         <table className="table" style={{ width: "100%" }}>
           <thead>
             <tr>
               <th>Account</th>
-              <th>Match pattern</th>
+              <th>Words on your statement</th>
               <th>Label</th>
               <th style={{ width: 40 }}></th>
             </tr>
@@ -108,7 +104,7 @@ export function SavingsDestinationsSection({
           />
         </label>
         <label style={LABEL_STYLE}>
-          Match pattern
+          Words on your statement
           <input
             type="text"
             value={draft.matchPattern}

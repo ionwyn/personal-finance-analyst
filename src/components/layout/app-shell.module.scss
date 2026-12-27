@@ -33,12 +33,12 @@
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   height: var(--topbar-h);
 }
 
 .brandMark {
-  width: 22px;
+  width: 30px;
   height: 22px;
   border-radius: 4px;
   background: var(--accent);
@@ -47,7 +47,7 @@
   place-items: center;
   font-family: var(--font-mono);
   font-weight: 700;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: -0.04em;
 }
 
@@ -55,6 +55,7 @@
   font-size: 12px;
   font-weight: 600;
   letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
 .nav {
@@ -66,7 +67,7 @@
 }
 
 .navSection {
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-4);
@@ -126,7 +127,7 @@
 .navKbd {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-4);
   background: var(--surface-2);
   border: 1px solid var(--border);
@@ -179,7 +180,7 @@
   background: linear-gradient(135deg, #5e6ad2, #c084fc);
   display: grid;
   place-items: center;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   flex-shrink: 0;
   color: #fff;
@@ -201,7 +202,7 @@
 
 .userHandle {
   color: var(--text-4);
-  font-size: 11px;
+  font-size: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -338,7 +339,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-3);
   font-family: var(--font-mono);
 }
@@ -358,7 +359,7 @@
 }
 
 .topbarBtn {
-  font-size: 11px;
+  font-size: 12px;
   font-family: var(--font-mono);
   color: var(--text-2);
   padding: 4px 8px;
@@ -402,7 +403,7 @@
     min-width: 0;
   }
   .mBrandMark {
-    width: 24px;
+    width: 30px;
     height: 24px;
     border-radius: 4px;
     background: var(--accent);
@@ -411,7 +412,7 @@
     place-items: center;
     font-family: var(--font-mono);
     font-weight: 700;
-    font-size: 9.5px;
+    font-size: 12px;
     letter-spacing: -0.04em;
     flex-shrink: 0;
   }
@@ -433,7 +434,7 @@
     border-radius: 999px;
     background: var(--surface);
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 12px;
     color: var(--text-2);
     letter-spacing: 0.02em;
     flex-shrink: 0;
@@ -507,7 +508,7 @@
       background: var(--hover);
     }
     &.on {
-      color: var(--accent);
+      color: var(--accent-text);
       background: var(--accent-bg);
       border-color: rgba(245, 165, 36, 0.25);
     }
@@ -522,7 +523,7 @@
     opacity: 1;
   }
   .mTabLbl {
-    font-size: 10.5px;
+    font-size: 12px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     font-weight: 600;

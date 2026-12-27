@@ -19,7 +19,7 @@ export function SummaryBar({
         <div className="lbl">Open P&amp;L</div>
         <div className="val" style={{ color: plPos ? "var(--pos)" : "var(--neg)" }}>
           {formatMoney(summary.plCAD, { sign: true })}{" "}
-          <span style={{ fontSize: "0.78em", opacity: 0.8 }}>({formatPercent(summary.plPct)})</span>
+          <span style={{ fontSize: "0.85em" }}>({formatPercent(summary.plPct)})</span>
         </div>
       </div>
       <div className="cell">

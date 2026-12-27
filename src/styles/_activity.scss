@@ -26,7 +26,7 @@
 }
 .invest-tab {
   font-family: var(--font-sans);
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   font-weight: 600;
@@ -57,7 +57,7 @@
   border-radius: var(--radius);
   background: var(--surface);
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-2);
 }
 .act-banner .pulse,
@@ -79,7 +79,7 @@
 .act-banner.syncing .lbl {
   color: var(--info);
   font-family: var(--font-sans);
-  font-size: 11px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   font-weight: 600;
@@ -94,7 +94,7 @@
 .act-banner.err .lbl {
   color: var(--neg);
   font-family: var(--font-sans);
-  font-size: 11px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   font-weight: 600;
@@ -109,7 +109,7 @@
   align-items: center;
   gap: 5px;
   font-family: var(--font-sans);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   font-weight: 600;
@@ -127,7 +127,7 @@
   display: inline-block;
 }
 .type-chip.g-trade {
-  color: var(--cat-2);
+  color: color-mix(in srgb, var(--cat-2) 65%, var(--text));
   border-color: rgba(96, 165, 250, 0.25);
   background: rgba(96, 165, 250, 0.06);
 }
@@ -142,12 +142,12 @@
   background: var(--invest-bg);
 }
 .type-chip.g-fee {
-  color: var(--cat-7);
+  color: color-mix(in srgb, var(--cat-7) 45%, var(--text));
   border-color: rgba(251, 146, 60, 0.22);
   background: rgba(251, 146, 60, 0.06);
 }
 .type-chip.g-corp {
-  color: var(--cat-4);
+  color: color-mix(in srgb, var(--cat-4) 65%, var(--text));
   border-color: rgba(192, 132, 252, 0.25);
   background: rgba(192, 132, 252, 0.06);
 }
@@ -169,7 +169,7 @@
   background: var(--surface);
   color: var(--text-2);
   font-family: var(--font-sans);
-  font-size: 11px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-weight: 600;
@@ -189,7 +189,7 @@
 }
 .tf-chip .ct {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--text-4);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
@@ -211,7 +211,7 @@
   border-color: var(--accent);
 }
 .tf-chip.all.on .ct {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* ─── Account badge ─── */
@@ -220,7 +220,7 @@
   align-items: center;
   gap: 6px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-2);
 }
 .acct-badge .logo {
@@ -229,14 +229,14 @@
   border-radius: 3px;
   display: grid;
   place-items: center;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 700;
   color: #fff;
   letter-spacing: -0.04em;
 }
 .acct-badge .reg {
   font-family: var(--font-sans);
-  font-size: 10.5px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-weight: 600;
@@ -245,7 +245,7 @@
 .acct-badge.dense .logo {
   width: 14px;
   height: 14px;
-  font-size: 7.5px;
+  font-size: 12px;
 }
 
 /* ─── Account multi-select dropdown ─── */
@@ -259,7 +259,7 @@
   background: var(--surface);
   color: var(--text-2);
   font-family: var(--font-sans);
-  font-size: 11px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   font-weight: 600;
@@ -271,7 +271,7 @@
   background: var(--surface-2);
 }
 .filter-pill.active {
-  color: var(--accent);
+  color: var(--accent-text);
   border-color: rgba(245, 165, 36, 0.4);
   background: var(--accent-bg);
 }
@@ -320,8 +320,8 @@
   place-items: center;
   border: 1px solid var(--border-strong);
   border-radius: 3px;
-  font-size: 10px;
-  color: var(--accent);
+  font-size: 12px;
+  color: var(--accent-text);
   flex-shrink: 0;
 }
 .dd-item .nm {
@@ -330,7 +330,7 @@
 }
 .dd-item .reg {
   font-family: var(--font-sans);
-  font-size: 10.5px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-3);
@@ -345,7 +345,7 @@
 .dd-foot button {
   flex: 1;
   font-family: var(--font-sans);
-  font-size: 10.5px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-3);
@@ -371,7 +371,7 @@
   background: var(--accent);
   color: #0a0a0b;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   margin-left: 2px;
 }
@@ -393,11 +393,11 @@
   display: inline-block;
   margin-left: 4px;
   opacity: 0.45;
-  font-size: 9px;
+  font-size: 12px;
 }
 .act-table th.active .sort-i {
   opacity: 1;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .act-table tr.act-row {
   cursor: pointer;
@@ -435,7 +435,7 @@
   margin-left: 4px;
   color: var(--text-4);
   font-family: var(--font-sans);
-  font-size: 10.5px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   font-weight: 600;
@@ -459,7 +459,7 @@
 }
 .act-table .desc-cell {
   color: var(--text-3);
-  font-size: 11.5px;
+  font-size: 12px;
   max-width: 0;
 }
 .act-table .desc-trunc {
@@ -481,14 +481,14 @@
 }
 .ccy-suffix {
   color: var(--text-4);
-  font-size: 10.5px;
+  font-size: 12px;
   margin-left: 2px;
 }
 .act-table td.num .ccy-tag.mini {
   display: inline-block;
   margin-left: 6px;
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   color: var(--text-4);
   padding: 0 4px;
@@ -497,10 +497,10 @@
   vertical-align: 1px;
 }
 .fee-cell {
-  color: var(--cat-7);
+  color: color-mix(in srgb, var(--cat-7) 45%, var(--text));
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 /* ─── Expanded row detail ─── */
@@ -537,7 +537,7 @@
 }
 .act-detail .dl-k {
   font-family: var(--font-sans);
-  font-size: 10.5px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--text-4);
@@ -552,7 +552,7 @@
 .act-detail .desc-full {
   font-family: var(--font-mono);
   color: var(--text);
-  font-size: 11.5px;
+  font-size: 12px;
   white-space: normal;
   word-break: break-word;
 }
@@ -563,7 +563,7 @@
 }
 .act-detail .ext-ref {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-3);
   background: var(--surface-2);
   border: 1px solid var(--border);
@@ -573,7 +573,7 @@
 }
 .act-detail .copy-btn {
   font-family: var(--font-sans);
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-3);
@@ -598,7 +598,7 @@
 }
 .act-detail .dl-foot-meta {
   font-family: var(--font-sans);
-  font-size: 10.5px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-4);
@@ -646,7 +646,7 @@
 }
 .act-empty-panel .emp-meta {
   font-family: var(--font-sans);
-  font-size: 10.5px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--text-4);
@@ -683,7 +683,7 @@
 .act-no-conn .bullets {
   list-style: none;
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-3);
   line-height: 1.7;
   margin: 0;
@@ -790,7 +790,7 @@
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
     color: var(--text-3);
-    font-size: 11px;
+    font-size: 12px;
     min-width: 50px;
   }
   .act-card .row-1 .sym {
@@ -822,7 +822,7 @@
   .act-card .row-1 .amt .ccy {
     margin-left: 4px;
     font-family: var(--font-mono);
-    font-size: 9.5px;
+    font-size: 12px;
     color: var(--text-4);
     padding: 0 4px;
     border: 1px solid var(--border);
@@ -834,14 +834,14 @@
     align-items: center;
     gap: 8px;
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 12px;
     color: var(--text-3);
     flex-wrap: nowrap;
     overflow: hidden;
   }
   .act-card .row-2 .fee {
     font-family: var(--font-sans);
-    font-size: 10px;
+    font-size: 12px;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--cat-7);
@@ -929,7 +929,7 @@
   }
   .act-sheet .sh-lbl {
     font-family: var(--font-sans);
-    font-size: 11px;
+    font-size: 12px;
     text-transform: uppercase;
     letter-spacing: 0.1em;
     color: var(--text-4);
@@ -968,8 +968,8 @@
     border-radius: 3px;
     display: grid;
     place-items: center;
-    font-size: 10px;
-    color: var(--accent);
+    font-size: 12px;
+    color: var(--accent-text);
   }
   .act-sheet .sh-foot {
     display: flex;

@@ -5,6 +5,9 @@
 export const ACCESS_ROLES = ["MEMBER", "ANALYST", "ADMIN", "OWNER"] as const;
 export type AccessRole = (typeof ACCESS_ROLES)[number];
 
+/** How long a removed person's data is kept, in case they're added back. */
+export const KEEP_DAYS = 30;
+
 export type Permission =
   | "admin:open"
   | "analytics:read"
@@ -37,6 +40,18 @@ const ASSIGNABLE: Record<AccessRole, readonly AccessRole[]> = {
 /** The roles this person may hand out, change or take away. */
 export function assignableRoles(role: AccessRole): readonly AccessRole[] {
   return ASSIGNABLE[role];
+}
+
+/**
+ * Whoever holds a setup link can open the account it's for, so an admin may not make one
+ * for the people who share the owner's workspace.
+ */
+export function mayInvite(
+  actor: AccessRole,
+  person: { role: AccessRole; sharesWorkspace: boolean }
+): boolean {
+  if (person.sharesWorkspace && actor !== "OWNER") return false;
+  return assignableRoles(actor).includes(person.role);
 }
 
 export const ROLE_INFO: Record<AccessRole, { label: string; summary: string }> = {

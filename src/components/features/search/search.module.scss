@@ -32,7 +32,7 @@
   color: inherit;
 
   &:hover {
-    color: var(--accent);
+    color: var(--accent-text);
     text-decoration: underline;
     text-underline-offset: 2px;
   }
@@ -40,7 +40,7 @@
 
 .tag {
   margin-left: 8px;
-  font-size: 10px;
+  font-size: 12px;
   font-family: var(--font-mono);
   color: var(--text-4);
   text-transform: uppercase;
@@ -52,7 +52,7 @@
   padding: 40px;
   color: var(--text-4);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .hideSm {
@@ -76,7 +76,7 @@
   table:global(.table).merchantTable tbody tr td.countCell {
     grid-area: sub;
     justify-self: start;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 400;
     color: var(--text-4);
   }

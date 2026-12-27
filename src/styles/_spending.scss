@@ -33,7 +33,7 @@
 }
 .spend-summary-eyebrow {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--text-4);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -50,7 +50,7 @@
 .spend-summary-sub {
   margin-top: 6px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-3);
 }
 .spend-summary-sub .v {
@@ -84,13 +84,13 @@
   border-radius: 50%;
 }
 .spend-summary-stat-pct .unit {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-4);
   margin-left: 1px;
 }
 .spend-summary-stat-lbl {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-4);
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -121,7 +121,7 @@
   gap: 6px 18px;
   margin-top: 14px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 .spend-summary-leg {
   display: inline-flex;
@@ -156,7 +156,7 @@
 }
 .cat-toolbar .meta {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-3);
@@ -220,7 +220,7 @@
 }
 .cat-row .pct {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-3);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -237,7 +237,7 @@
 .cat-row .delta {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: 11px;
+  font-size: 12px;
   padding: 1px 6px;
   border-radius: 3px;
   text-align: right;
@@ -344,7 +344,7 @@
 }
 .subcat-row .pct {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--text-4);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -359,7 +359,7 @@
 .subcat-row .delta {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: 10.5px;
+  font-size: 12px;
   text-align: right;
   padding: 1px 5px;
   border-radius: 3px;
@@ -414,7 +414,7 @@
 /* Footer caveat */
 .si-caveat {
   margin-top: 16px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-4);
   font-family: var(--font-mono);
   text-align: center;

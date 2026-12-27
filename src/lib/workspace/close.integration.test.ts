@@ -31,6 +31,7 @@ vi.mock("@/lib/security/token-crypto", () => ({
 }));
 
 import { DELETE } from "@/app/api/settings/workspace/route";
+import { endPlaidAccess } from "@/lib/plaid/disconnect";
 import { prisma } from "@/lib/prisma";
 import { removeSnapTradeConnection } from "@/lib/snaptrade/sync";
 import { setConsent } from "@/lib/telemetry/consent";
@@ -243,6 +244,27 @@ describe.skipIf(!databaseUrl)("deleting someone's data", () => {
 
       expect(await closeWorkspace(user, { id: tenantId })).toEqual({ notRevoked: ["Slow Bank"] });
       expect(await prisma.tenant.count({ where: { id: tenantId } })).toBe(0);
+
+      // The key outlives the workspace, so that the daily job can try again.
+      const waiting = { where: { accessTokenEncrypted: { startsWith: run } } };
+      expect(await prisma.plaidRevocation.findMany(waiting)).toMatchObject([
+        { accessTokenEncrypted: `${run}-Slow Bank-key` },
+      ]);
+      mocks.removePlaidItem.mockResolvedValue(undefined);
+      await endPlaidAccess();
+      expect(await prisma.plaidRevocation.count(waiting)).toBe(0);
+    });
+
+    it("says nothing about a bank that was already disconnected", async () => {
+      const user = await newUser("member");
+      const { id } = await linkBank("Old Bank");
+      await prisma.plaidItem.update({
+        where: { id },
+        data: { status: "DISCONNECTED", accessTokenEncrypted: "" },
+      });
+
+      expect(await closeWorkspace(user, { id: tenantId })).toEqual({ notRevoked: [] });
+      expect(mocks.removePlaidItem).not.toHaveBeenCalled();
     });
 
     it("keeps the partner's sign-in and habits, and erases everyone's usage records", async () => {

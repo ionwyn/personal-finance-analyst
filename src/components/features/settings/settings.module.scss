@@ -29,13 +29,6 @@
   letter-spacing: -0.02em;
   color: var(--text);
 }
-.railSub {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  color: var(--text-4);
-  letter-spacing: 0.04em;
-  margin-top: 4px;
-}
 .railNav {
   display: flex;
   flex-direction: column;
@@ -70,11 +63,11 @@
 }
 .railNum {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-4);
 }
 .railItem.on .railNum {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .railLabel {
   white-space: nowrap;
@@ -82,16 +75,6 @@
   text-overflow: ellipsis;
   font-weight: 500;
 }
-.railFoot {
-  margin-top: 14px;
-  padding: 12px 10px 0;
-  border-top: 1px solid var(--border-subtle);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  color: var(--text-4);
-  letter-spacing: 0.04em;
-}
-
 // ─── Pane / section header ───
 .pane {
   min-width: 0;
@@ -152,7 +135,7 @@
   letter-spacing: -0.005em;
 }
 .rowDesc {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-3);
   margin-top: 3px;
   max-width: 540px;
@@ -214,42 +197,25 @@
     cursor: not-allowed;
   }
 }
-.payFreqDays {
-  font-family: var(--font-mono);
-  font-size: 24px;
-  font-weight: 500;
-  letter-spacing: -0.04em;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-
-  .u {
-    font-size: 13px;
-    color: var(--text-3);
-    margin-left: 2px;
-  }
-}
-.payFreqCard.on .payFreqDays {
-  color: var(--accent);
-}
 .payFreqLabel {
   font-size: 13px;
   font-weight: 600;
   color: var(--text);
-  margin-top: 8px;
 }
 .payFreqHint {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--text-4);
   margin-top: 2px;
 }
-.payFreqCheck {
-  position: absolute;
-  top: 10px;
-  right: 12px;
-  color: var(--accent);
-  font-size: 10px;
+.nextPaydays {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--text-3);
+
+  strong {
+    font-weight: 500;
+    color: var(--text);
+  }
 }
 
 // ─── Add-form rows (bottom of list-style panels) ───
@@ -272,8 +238,12 @@
 .addRowSavings {
   grid-template-columns: 2fr 2fr 1fr auto;
 }
+.addRowCategory {
+  grid-template-columns: minmax(0, 320px) auto;
+  justify-content: start;
+}
 .addRowRecurring {
-  grid-template-columns: 1.5fr 1.5fr 1fr 1fr 60px auto;
+  grid-template-columns: 1.4fr 1.4fr 0.8fr 1.2fr 140px auto;
 }
 
 // ─── Connection / runs tables ───
@@ -285,13 +255,13 @@
   place-items: center;
   font-family: var(--font-mono);
   font-weight: 700;
-  font-size: 10.5px;
+  font-size: 12px;
   color: #fff;
   letter-spacing: -0.03em;
 }
 .connErr {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--neg);
   margin-top: 2px;
   letter-spacing: 0.04em;
@@ -302,7 +272,7 @@
 .runDot {
   display: inline-block;
   margin-right: 6px;
-  font-size: 10px;
+  font-size: 12px;
 
   &.pos {
     color: var(--pos);
@@ -316,31 +286,6 @@
 }
 
 // ─── Endpoint pill ───
-.endpointPill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 6px 4px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface-2);
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  color: var(--text-2);
-
-  code {
-    color: var(--text);
-    font-family: inherit;
-  }
-}
-.liveDot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--pos);
-  box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.15);
-}
-
 // ─── Export cards ───
 .exportGrid {
   display: grid;
@@ -363,70 +308,26 @@
   color: var(--text);
 }
 .exportDesc {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-3);
   margin-top: 3px;
   line-height: 1.4;
 }
 .exportSize {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--text-4);
   margin-top: 6px;
   letter-spacing: 0.04em;
 }
 
-// ─── Data & Account: tenant chip + danger zone (ported from the design) ───
-.tenantChip {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--text-3);
-  letter-spacing: 0.02em;
-}
-.tenantChip code {
-  color: var(--text-2);
-  background: var(--surface-3);
-  border: 1px solid var(--border);
-  padding: 1px 6px;
-  border-radius: 3px;
-}
+// ─── Data & Account: tenant chip + deleting the account ───
 .dangerZone {
   margin-top: 4px;
   border: 1px solid rgba(248, 113, 113, 0.3);
   border-radius: var(--radius-lg);
   background: linear-gradient(180deg, rgba(248, 113, 113, 0.04), transparent 40%);
   overflow: hidden;
-}
-.dangerHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 16px 12px;
-  border-bottom: 1px solid rgba(248, 113, 113, 0.18);
-  background: rgba(248, 113, 113, 0.05);
-}
-.dangerTitle {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--neg);
-  letter-spacing: -0.01em;
-}
-.dangerSub {
-  font-size: 11.5px;
-  color: var(--text-3);
-  margin-top: 2px;
-}
-.dangerBadge {
-  font-family: var(--font-sans);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--neg);
-  background: var(--neg-bg);
-  border: 1px solid rgba(248, 113, 113, 0.3);
-  padding: 3px 8px;
-  border-radius: 3px;
-  font-weight: 600;
 }
 .dangerRow {
   display: flex;
@@ -453,7 +354,7 @@
   letter-spacing: -0.005em;
 }
 .dangerRowDesc {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-3);
   margin-top: 3px;
   line-height: 1.45;
@@ -467,7 +368,7 @@
 }
 .dangerConfirmLabel {
   font-family: var(--font-sans);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-4);
@@ -479,7 +380,7 @@
   background: var(--neg-bg);
   padding: 1px 6px;
   border-radius: 3px;
-  font-size: 11px;
+  font-size: 12px;
   text-transform: none;
   letter-spacing: 0;
 }
@@ -499,41 +400,6 @@
 }
 
 // ─── Phase-2/3 placeholder ───
-.placeholder {
-  border: 1px dashed var(--border-strong);
-  border-radius: var(--radius-lg);
-  background: var(--surface-2);
-  padding: 28px 24px;
-  text-align: center;
-}
-.placeholderTag {
-  display: inline-block;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 1px solid rgba(245, 165, 36, 0.3);
-  border-radius: 3px;
-  padding: 3px 8px;
-  margin-bottom: 10px;
-}
-.placeholderTitle {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text);
-}
-.placeholderText {
-  font-size: 12px;
-  color: var(--text-3);
-  margin-top: 6px;
-  line-height: 1.5;
-  max-width: 520px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
 // ─── Stacked sub-panels within a section ───
 .stack {
   display: flex;
@@ -616,7 +482,7 @@
 }
 .themeHint {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--text-4);
   margin-top: 2px;
   letter-spacing: 0.02em;
@@ -625,8 +491,8 @@
   position: absolute;
   top: 8px;
   right: 10px;
-  color: var(--accent);
-  font-size: 10px;
+  color: var(--accent-text);
+  font-size: 12px;
 }
 
 @media (max-width: 860px) {
@@ -680,9 +546,6 @@
     }
   }
   .railHead,
-  .railFoot {
-    display: none;
-  }
   .railNav {
     flex-direction: row;
     gap: 6px;
@@ -759,12 +622,12 @@
 }
 
 .healthLink {
-  font-size: 11px;
+  font-size: 12px;
   font-family: var(--font-mono);
   color: var(--text-3);
 
   &:hover {
-    color: var(--accent);
+    color: var(--accent-text);
   }
 }
 
@@ -810,7 +673,7 @@
 }
 
 .usageHead {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-3);
   margin-bottom: 8px;
 }

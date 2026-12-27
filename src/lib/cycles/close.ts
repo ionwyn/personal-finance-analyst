@@ -2,92 +2,69 @@ import { Prisma } from "@prisma/client";
 
 import { appToday } from "@/lib/app-day";
 import { prisma } from "@/lib/prisma";
+import { alignPayCycles } from "@/lib/cycles/generate";
+import type { PayRule } from "@/lib/cycles/pay-rule";
 import { recomputeCycleTotals } from "@/lib/cycles/recomputeTotals";
-import { computeCycleReservation } from "@/lib/cycles/reservation";
+import { computeCycleReservation, countPayments, stillNeeded } from "@/lib/cycles/reservation";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/**
- * Sum depository and credit balances from the last snapshot at or before the
- * end of cycleEndDate (i.e. before midnight of the following day).
- */
-async function getBalancesAtCycleEnd(
-  tenantId: string,
-  cycleEndDate: Date
-): Promise<{ chequing: Prisma.Decimal; cc: Prisma.Decimal; hasSnapshot: boolean }> {
-  const snapshotCutoff = new Date(cycleEndDate.getTime() + DAY_MS);
+type CycleSpan = { id: string; startDate: Date; endDate: Date };
 
-  const accounts = await prisma.plaidAccount.findMany({
-    where: { tenantId, tracked: true },
-    select: { id: true, type: true },
-  });
-
-  let chequing = new Prisma.Decimal(0);
-  let cc = new Prisma.Decimal(0);
-  let hasSnapshot = false;
-
-  for (const acct of accounts) {
-    const snap = await prisma.balanceSnapshot.findFirst({
-      where: { accountId: acct.id, capturedAt: { lt: snapshotCutoff } },
-      orderBy: { capturedAt: "desc" },
-      select: { currentBalance: true },
-    });
-    if (snap?.currentBalance == null) continue;
-    hasSnapshot = true;
-    if (acct.type === "depository") chequing = chequing.add(snap.currentBalance);
-    else if (acct.type === "credit") cc = cc.add(snap.currentBalance);
-  }
-
-  return { chequing, cc, hasSnapshot };
+/** Money in the bank and owed on cards when each cycle ended, from the last balance seen by then. */
+async function getBalancesAtCycleEnds(tenantId: string, cycleIds: string[]) {
+  const rows = await prisma.$queryRaw<
+    { cycleId: string; chequing: Prisma.Decimal; cards: Prisma.Decimal }[]
+  >`
+    SELECT c."id" AS "cycleId",
+      COALESCE(SUM(s."currentBalance") FILTER (WHERE a."type" = 'depository'), 0) AS "chequing",
+      COALESCE(SUM(s."currentBalance") FILTER (WHERE a."type" = 'credit'), 0) AS "cards"
+    FROM "PayCycle" c
+    JOIN "PlaidAccount" a ON a."tenantId" = c."tenantId" AND a."tracked"
+    JOIN LATERAL (
+      SELECT "currentBalance" FROM "BalanceSnapshot"
+      WHERE "accountId" = a."id" AND "capturedAt" < c."endDate" + interval '1 day'
+      ORDER BY "capturedAt" DESC LIMIT 1
+    ) s ON s."currentBalance" IS NOT NULL
+    WHERE c."tenantId" = ${tenantId} AND c."id" = ANY(${cycleIds})
+    GROUP BY c."id"`;
+  return new Map(rows.map((row) => [row.cycleId, row]));
 }
 
-/**
- * Sum the cumulative-pot reservation for every active confirmed recurring expense
- * that has no matching transaction in the cycle. A recurring expense without a
- * merchant pattern can never match and is always treated as unsettled. Uses the
- * same `computeCycleReservation` as the live view, so the cycle the bill lands in
- * fences the full amount and the cycles before it fence the running pot.
- */
-async function getUnsettledAccruals(
-  tenantId: string,
-  cycle: { id: string; startDate: Date; endDate: Date }
-): Promise<Prisma.Decimal> {
-  const recurring = await prisma.recurringExpense.findMany({
-    where: { tenantId, active: true, confirmed: true },
-    select: {
-      merchantPattern: true,
-      amount: true,
-      frequency: true,
-      nextDueDate: true,
-      accrualPerCycle: true,
-      createdAt: true,
-    },
-  });
+/** What was still needed for bills when each cycle ended, worked out as on the Pay Cycles page. */
+async function getUnpaidBills(tenantId: string, cycles: CycleSpan[], rule: PayRule) {
+  const inCycles = { tenantId, cycleId: { in: cycles.map((cycle) => cycle.id) } };
+  const [bills, transactions, settlements] = await Promise.all([
+    prisma.recurringExpense.findMany({ where: { tenantId, active: true, confirmed: true } }),
+    prisma.plaidTransaction.findMany({
+      where: { ...inCycles, removed: false, supersededById: null, amount: { gt: 0 } },
+      select: { cycleId: true, name: true, merchantName: true },
+    }),
+    prisma.committedSettlement.findMany({
+      where: inCycles,
+      select: { cycleId: true, recurringExpenseId: true },
+    }),
+  ]);
 
-  if (!recurring.length) return new Prisma.Decimal(0);
-
-  const txns = await prisma.plaidTransaction.findMany({
-    where: { tenantId, cycleId: cycle.id, removed: false, supersededById: null },
-    select: { name: true, merchantName: true },
-  });
-
-  let total = new Prisma.Decimal(0);
-  for (const rec of recurring) {
-    const pattern = (rec.merchantPattern ?? "").toUpperCase();
-    const matched = pattern
-      ? txns.some((tx) =>
-          `${tx.name ?? ""} ${tx.merchantName ?? ""}`.toUpperCase().includes(pattern)
+  return (cycle: CycleSpan) => {
+    const seen = transactions.filter((tx) => tx.cycleId === cycle.id);
+    const settled = settlements.filter((row) => row.cycleId === cycle.id);
+    return bills
+      .filter((bill) => !settled.some((row) => row.recurringExpenseId === bill.id))
+      .map((bill) =>
+        stillNeeded(
+          computeCycleReservation(bill, cycle, rule),
+          countPayments(bill.merchantPattern, seen)
         )
-      : false;
-    if (!matched) total = total.add(computeCycleReservation(rec, cycle).reserved);
-  }
-  return total;
+      )
+      .reduce((sum, bill) => sum.add(bill.amount), new Prisma.Decimal(0));
+  };
 }
 
 /**
  * How far back already-closed cycles are re-checked. Plaid can modify or
  * remove transactions for roughly two weeks after they post; 35 days covers
- * two full biweekly cycles beyond that. Cycles older than the window keep
+ * two more weeks and a bit beyond that. Cycles older than the window keep
  * their stored carryover instead of being recomputed on every page render.
  */
 const RECHECK_WINDOW_DAYS = 35;
@@ -97,7 +74,7 @@ const RECHECK_WINDOW_DAYS = 35;
  *
  *   carryover = chequing_balance_at_cycle_end
  *             − cc_balance_at_cycle_end
- *             − unsettled_recurring_accruals
+ *             − bills_still_unpaid
  *
  * Using real balance snapshots avoids the accounting-identity approach which
  * inflated carryover by ignoring unclassified outbound transfers.
@@ -109,6 +86,7 @@ export async function closeOverdueCycles(
   tenantId: string,
   now: Date = appToday()
 ): Promise<number> {
+  const rule = await alignPayCycles(tenantId);
   const recheckCutoff = new Date(now.getTime() - RECHECK_WINDOW_DAYS * DAY_MS);
   const overdue = await prisma.payCycle.findMany({
     where: {
@@ -122,29 +100,26 @@ export async function closeOverdueCycles(
 
   if (!overdue.length) return 0;
 
-  for (const cycle of overdue) {
-    await recomputeCycleTotals(tenantId, cycle.id);
-  }
+  const ids = overdue.map((cycle) => cycle.id);
+  await recomputeCycleTotals(tenantId, ids);
+  const [balances, unpaidBills] = await Promise.all([
+    getBalancesAtCycleEnds(tenantId, ids),
+    getUnpaidBills(tenantId, overdue, rule),
+  ]);
 
   let closed = 0;
-
   for (const cycle of overdue) {
-    const { chequing, cc, hasSnapshot } = await getBalancesAtCycleEnd(tenantId, cycle.endDate);
-    const newCarryover = hasSnapshot
-      ? chequing.sub(cc).sub(await getUnsettledAccruals(tenantId, cycle))
+    const balance = balances.get(cycle.id);
+    const carryover = balance
+      ? balance.chequing.sub(balance.cards).sub(unpaidBills(cycle)).toDecimalPlaces(2)
       : null;
+    const same = carryover ? Boolean(cycle.carryover?.equals(carryover)) : cycle.carryover === null;
+    if (same && cycle.closedAt) continue;
 
-    const carryoverChanged =
-      cycle.carryover == null
-        ? newCarryover !== null
-        : newCarryover == null || !cycle.carryover.equals(newCarryover);
-
-    if (carryoverChanged || !cycle.closedAt) {
-      await prisma.payCycle.update({
-        where: { id: cycle.id },
-        data: { carryover: { set: newCarryover }, closedAt: cycle.closedAt ?? now },
-      });
-    }
+    await prisma.payCycle.updateMany({
+      where: { id: cycle.id },
+      data: { carryover, closedAt: cycle.closedAt ?? now },
+    });
     if (!cycle.closedAt) closed += 1;
   }
 
