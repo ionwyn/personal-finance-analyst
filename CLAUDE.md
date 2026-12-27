@@ -180,7 +180,9 @@ Positive = expense/debit. Negative = income/credit deposit. This is the Plaid co
 ### Sync Triggers
 
 - **Manual**: user clicks "Sync" on `/app/accounts`
-- **Scheduled**: Vercel cron → `/api/jobs/plaid-sync` once a day (`vercel.json`)
+- **Scheduled**: Vercel cron → `/api/jobs/plaid-sync` once a day (`vercel.json`). `lib/plaid/daily-sync.ts` takes banks longest
+  ago first (`PlaidItem.scheduledSyncAt`), and `daily-job.ts` carries on in a new request before the host's time limit.
+  Anything that has to happen daily goes in its `cleanUp()`, which only the last part runs
 - **Webhook**: Plaid `SYNC_UPDATES_AVAILABLE` → `/api/webhooks/plaid`
 
 ### Dashboard Analytics (getDashboardData)

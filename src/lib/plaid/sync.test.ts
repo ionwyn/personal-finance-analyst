@@ -3,7 +3,6 @@ import { PlaidItemStatus, SyncRunStatus, SyncSource, TenantKind } from "@prisma/
 
 const mocks = vi.hoisted(() => ({
   plaidItemFindUniqueOrThrow: vi.fn(),
-  plaidItemFindMany: vi.fn(),
   plaidItemUpdateMany: vi.fn(),
   plaidItemCount: vi.fn(),
   syncRunCreate: vi.fn(),
@@ -12,7 +11,6 @@ const mocks = vi.hoisted(() => ({
   plaidTransactionFindUnique: vi.fn(),
   plaidTransactionUpsert: vi.fn(),
   plaidTransactionUpdateMany: vi.fn(),
-  tenantFindMany: vi.fn(),
   transactionsSync: vi.fn(),
   decryptToken: vi.fn(),
   refreshAccountsForItem: vi.fn(),
@@ -30,7 +28,6 @@ vi.mock("@/lib/prisma", () => ({
     $queryRaw: vi.fn().mockResolvedValue([]),
     plaidItem: {
       findUniqueOrThrow: mocks.plaidItemFindUniqueOrThrow,
-      findMany: mocks.plaidItemFindMany,
       updateMany: mocks.plaidItemUpdateMany,
       count: mocks.plaidItemCount,
     },
@@ -44,7 +41,6 @@ vi.mock("@/lib/prisma", () => ({
       upsert: mocks.plaidTransactionUpsert,
       updateMany: mocks.plaidTransactionUpdateMany,
     },
-    tenant: { findMany: mocks.tenantFindMany },
   },
 }));
 
@@ -112,7 +108,7 @@ vi.mock("@/lib/env", () => ({
   isPlaidRecurringEnabled: () => false,
 }));
 
-import { syncAllPlaidItems, syncPlaidItem } from "@/lib/plaid/sync";
+import { syncPlaidItem, takeScheduledTurn } from "@/lib/plaid/sync";
 
 const TENANT_ID = "tenant_1";
 const ITEM_ID = "item_1";
@@ -500,57 +496,29 @@ describe("syncPlaidItem", () => {
   });
 });
 
-describe("syncAllPlaidItems", () => {
+describe("takeScheduledTurn", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.recoverStuckSyncEntities.mockResolvedValue(undefined);
-    mocks.tenantFindMany.mockResolvedValue([{ id: TENANT_ID }]);
-    mocks.plaidItemFindMany.mockResolvedValue([]);
-  });
-
-  it("runs stuck sync recovery before processing tenants", async () => {
-    await syncAllPlaidItems(SyncSource.SCHEDULED);
-
-    expect(mocks.recoverStuckSyncEntities).toHaveBeenCalled();
-  });
-
-  it("returns an empty array when no items exist", async () => {
-    const results = await syncAllPlaidItems(SyncSource.SCHEDULED);
-
-    expect(results).toEqual([]);
-  });
-
-  it("carries on to the next item when one fails", async () => {
-    mocks.plaidItemFindMany.mockResolvedValue([fakeItem({ id: "broken" }), fakeItem()]);
-    mocks.plaidItemFindUniqueOrThrow
-      .mockRejectedValueOnce(new Error("broken link"))
-      .mockResolvedValueOnce(fakeItem());
-    mocks.plaidItemCount.mockResolvedValue(1);
     mocks.plaidItemUpdateMany.mockResolvedValue({ count: 0 });
     mocks.syncRunCreate.mockResolvedValue(fakeSyncRun({ status: SyncRunStatus.SKIPPED }));
+  });
 
-    const results = await syncAllPlaidItems(SyncSource.SCHEDULED);
+  it("syncs the bank and says how it went", async () => {
+    mocks.plaidItemFindUniqueOrThrow.mockResolvedValue(fakeItem());
+    const run = await takeScheduledTurn(ITEM_ID, SyncSource.SCHEDULED);
+    expect(run?.status).toBe(SyncRunStatus.SKIPPED);
+  });
 
-    expect(results.map((run) => run.status)).toEqual([SyncRunStatus.ERROR, SyncRunStatus.SKIPPED]);
+  it("reports a broken bank instead of throwing", async () => {
+    mocks.plaidItemFindUniqueOrThrow.mockRejectedValue(new Error("broken link"));
+    mocks.plaidItemCount.mockResolvedValue(1);
+    const run = await takeScheduledTurn("broken", SyncSource.SCHEDULED);
+    expect(run).toMatchObject({ itemId: "broken", status: SyncRunStatus.ERROR });
   });
 
   it("doesn't call it a failure when the bank was removed while it synced", async () => {
-    mocks.plaidItemFindMany.mockResolvedValue([fakeItem({ id: "removed" }), fakeItem()]);
-    mocks.plaidItemFindUniqueOrThrow
-      .mockRejectedValueOnce(new Error("no such bank"))
-      .mockResolvedValueOnce(fakeItem());
+    mocks.plaidItemFindUniqueOrThrow.mockRejectedValue(new Error("no such bank"));
     mocks.plaidItemCount.mockResolvedValue(0);
-    mocks.plaidItemUpdateMany.mockResolvedValue({ count: 0 });
-    mocks.syncRunCreate.mockResolvedValue(fakeSyncRun({ status: SyncRunStatus.SKIPPED }));
-
-    const results = await syncAllPlaidItems(SyncSource.SCHEDULED);
-
-    expect(results.map((run) => run.status)).toEqual([SyncRunStatus.SKIPPED]);
-  });
-
-  it("defaults source to SCHEDULED", async () => {
-    await syncAllPlaidItems();
-
-    expect(mocks.tenantFindMany).toHaveBeenCalled();
+    expect(await takeScheduledTurn("removed", SyncSource.SCHEDULED)).toBeNull();
   });
 });

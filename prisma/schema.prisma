@@ -403,6 +403,8 @@ model PlaidItem {
   lastSyncAt           DateTime?
   lastBalanceRefreshAt DateTime?
   lastRecurringFetchAt DateTime?
+  // When the daily job last took this bank, whether or not that worked. Longest ago goes first.
+  scheduledSyncAt      DateTime?
   errorCode            String?
   errorMessage         String?         @db.Text
   createdAt            DateTime        @default(now())
@@ -418,6 +420,7 @@ model PlaidItem {
   @@index([tenantId])
   @@index([status])
   @@index([createdById])
+  @@index([scheduledSyncAt])
 }
 
 // A bank connection that is gone here, but that Plaid still has to end. Not tied to
