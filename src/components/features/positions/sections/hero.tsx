@@ -126,8 +126,8 @@ export function Hero({ p }: { p: PositionDetail }) {
           }
           sub={
             p.performance.totalReturnPct == null
-              ? "open + dividends"
-              : `open + dividends · ${pct(p.performance.totalReturnPct)}`
+              ? "cost basis n/a"
+              : `${pct(p.performance.totalReturnPct)} ${p.performance.realizedCad == null ? "· sales left out" : "all-in"}`
           }
           tone={p.performance.totalReturnCad == null ? undefined : trPos ? "pos" : "neg"}
         />

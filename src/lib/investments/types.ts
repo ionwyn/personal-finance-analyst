@@ -206,7 +206,8 @@ export type PositionActivityRow = {
 export type PositionPerformance = {
   openPlCad: number | null;
   openPlPct: number | null;
-  realizedCad: number | null; // null in Phase 1 — needs lot matching
+  realizedCad: number | null; // null when the history doesn't show what sold shares cost
+  saleCount: number;
   dividendsCad: number;
   dividendCount: number;
   feesCad: number;

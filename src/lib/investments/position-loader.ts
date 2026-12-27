@@ -4,9 +4,12 @@ import { groupOf } from "./activity-types";
 import { loadSymbolIntel } from "./intel-loader";
 import { ledgerSymbol } from "./ledger-symbol";
 import { loadInvestments } from "./loader";
+import { realizedGains } from "./realized";
 import type { PositionActivityRow, PositionDetail, PositionLot } from "./types";
 import { toNullableNumber } from "./shared/decimal";
 
+/** The page lists this many rows. The sums above the list count all of them. */
+const ACTIVITY_SHOWN = 250;
 const FUND_TYPES = new Set(["ETF", "MUTUAL FUND", "CEF", "FUND"]);
 
 function isFundType(type: string) {
@@ -119,10 +122,9 @@ export async function getPositionDetail(
     },
     orderBy: [{ tradeDate: "desc" }, { createdAt: "desc" }],
     include: { account: true },
-    take: 250,
   });
 
-  const activity: PositionActivityRow[] = activityRaw.map((a) => {
+  const allActivity: PositionActivityRow[] = activityRaw.map((a) => {
     const acct = a.accountId ? accountById.get(a.accountId) : undefined;
     const type = canonicalDisplayType(a);
     const amountNative = a.nativeCashAmount?.negated().toNumber() ?? null;
@@ -152,13 +154,31 @@ export async function getPositionDetail(
   });
 
   // ── performance roll-up ──
-  const dividendRows = activity.filter((a) => a.group === "income" && (a.amountCad ?? 0) > 0);
+  const dividendRows = allActivity.filter((a) => a.group === "income" && (a.amountCad ?? 0) > 0);
   const dividendsCad = dividendRows.reduce((s, a) => s + (a.amountCad ?? 0), 0);
-  const feesCad = activity.reduce((s, a) => s + a.fee, 0);
-  const taxesCad = activity.reduce((s, a) => s + a.tax, 0);
-  const totalReturnCad = uplCad == null ? null : uplCad + dividendsCad - feesCad - taxesCad;
+  const feesCad = allActivity.reduce((s, a) => s + a.fee, 0);
+  const taxesCad = allActivity.reduce((s, a) => s + a.tax, 0);
+  const realized = realizedGains(
+    activityRaw.flatMap((entry) =>
+      entry.accountId
+        ? {
+            accountId: entry.accountId,
+            date: entry.tradeDate.toISOString().slice(0, 10),
+            activityType: entry.activityType,
+            activitySubType: entry.activitySubType,
+            units: entry.units.toNumber(),
+            cashCad: toNullableNumber(entry.cashAmount),
+          }
+        : []
+    ),
+    new Map(lots.map((lot) => [lot.accountId, lot.units]))
+  );
+  const totalReturnCad =
+    uplCad == null ? null : uplCad + (realized.gainCad ?? 0) + dividendsCad - feesCad - taxesCad;
+  // Money put in: what's still held and what has been sold.
+  const investedCad = (costCad ?? 0) + (realized.costCad ?? 0);
   const totalReturnPct =
-    totalReturnCad != null && costCad && costCad !== 0 ? (totalReturnCad / costCad) * 100 : null;
+    totalReturnCad != null && investedCad > 0 ? (totalReturnCad / investedCad) * 100 : null;
 
   const lastSync = accounts.reduce<string | null>((acc, a) => {
     if (!a.lastSyncAt) return acc;
@@ -197,11 +217,12 @@ export async function getPositionDetail(
     uplPct,
     weight,
     lots,
-    activity,
+    activity: allActivity.slice(0, ACTIVITY_SHOWN),
     performance: {
       openPlCad: uplCad,
       openPlPct: uplPct,
-      realizedCad: null,
+      realizedCad: realized.gainCad,
+      saleCount: realized.sales,
       dividendsCad,
       dividendCount: dividendRows.length,
       feesCad,
