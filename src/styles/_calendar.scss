@@ -239,6 +239,7 @@
 }
 
 .cal-detail-title {
+  margin: 0;
   font-size: 12px;
   font-weight: 600;
   color: var(--text);
@@ -267,8 +268,8 @@
     border-bottom: 1px solid var(--border-subtle);
   }
 
-  &[data-past] {
-    opacity: 0.85;
+  &[data-past] .cal-detail-name {
+    color: var(--text-3);
   }
 }
 
@@ -332,22 +333,125 @@
   border-radius: 3px;
 }
 
-// Responsive: tighten the grid and drop event labels on small screens.
+// Each day written out. Only phones need it.
+.cal-list {
+  display: none;
+}
+
+.cal-list-today {
+  color: var(--accent-text);
+}
+
+// Phones: a small month to find a day in, and below it what happens on each day.
 @media (max-width: 760px) {
-  .cal-cell {
-    min-height: 64px;
-    padding: 4px;
+  // One line of buttons, so the days below fit on the first screen.
+  .cal-root {
+    .page-header {
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+
+    .page-actions {
+      flex-flow: row wrap;
+      justify-content: space-between;
+
+      > *,
+      .btn {
+        width: auto;
+      }
+    }
+
+    .cal-confirmed {
+      padding: 0;
+      border: 0;
+      letter-spacing: 0;
+      text-transform: none;
+    }
   }
 
-  .cal-ev {
-    padding: 1px 2px;
+  .cal-filter {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -14px;
+    padding-inline: 14px;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
   }
 
-  .cal-ev-label {
-    display: none;
+  .cal-chip {
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding-inline: 12px;
   }
 
   .cal-weekday {
-    padding: 6px 4px;
+    padding: 6px 0;
+    border: 0 !important;
+    text-align: center;
+    letter-spacing: 0;
+  }
+
+  .cal-cell {
+    min-height: 46px;
+    padding: 9px 2px 6px;
+    align-items: center;
+    gap: 7px;
+    border-right: 0;
+  }
+
+  .cal-daynum {
+    font-size: 14px;
+  }
+
+  .cal-events {
+    flex-direction: row;
+    gap: 3px;
+  }
+
+  .cal-ev {
+    padding: 0;
+    background: none;
+  }
+
+  .cal-ev-dot {
+    width: 6px;
+    height: 6px;
+  }
+
+  .cal-ev-label,
+  .cal-more {
+    display: none;
+  }
+
+  .cal-grid-wrap ~ .cal-detail {
+    display: none;
+  }
+
+  .cal-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 14px;
+
+    > .btn {
+      justify-content: center;
+    }
+
+    .cal-detail {
+      margin: 0;
+      scroll-margin: calc(var(--topbar-h) + 12px) 0 calc(var(--phone-bar-h) + 24px);
+    }
+
+    .cal-detail-title,
+    .cal-detail-name {
+      font-size: 14px;
+    }
+
+    .cal-detail-amt {
+      font-size: 13px;
+    }
   }
 }

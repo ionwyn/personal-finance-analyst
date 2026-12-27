@@ -4,7 +4,7 @@ category: Start here
 order: 3
 summary: The menu, keyboard shortcuts, search and using the app on a phone.
 routes: /app/search
-covers: src/components/layout/nav-items.ts, src/components/layout/mobile-nav.tsx, src/components/layout/command-palette.tsx, src/components/features/search/, src/lib/search/, src/lib/pwa/
+covers: src/components/layout/nav-items.ts, src/components/layout/mobile-nav.tsx, src/components/shared/error-page.tsx, src/components/layout/command-palette.tsx, src/components/features/search/, src/lib/search/, src/lib/pwa/
 ---
 
 ## The menu
@@ -26,6 +26,10 @@ On a phone, the magnifier opens a search page instead.
 ## Installing it as an app
 
 Most browsers can install the site like an app. On an iPhone use Safari's **Add to Home Screen**. You can also choose, under **Settings → App & Offline**, to keep copies of some pages to read without a connection. Only your passkey opens them. See [Offline copies](signing-in#offline-copies).
+
+## When something goes wrong
+
+If a page can't load, you see a short message with **Try again** instead. When it shows a code, pass it on to the person who runs the app: it leads them to the cause and says nothing about you or your money.
 
 ## Your timezone
 

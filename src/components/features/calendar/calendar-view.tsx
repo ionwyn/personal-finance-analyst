@@ -12,6 +12,7 @@ import { CALENDAR_CATEGORIES, CATEGORY_META, type CalendarCategory } from "@/lib
 
 import { CategoryFilter } from "./calendar-parts/category-filter";
 import { DayDetail } from "./calendar-parts/day-detail";
+import { MonthList } from "./calendar-parts/month-list";
 import {
   buildWeeks,
   categoryColorVar,
@@ -61,6 +62,13 @@ export function CalendarView({ data }: { data: CalendarData }) {
     (data.eventsByDay[iso] ?? []).filter((e) => visible.has(e.category));
 
   const selectedEvents = selectedDate ? eventsFor(selectedDate) : [];
+  const days = weeks.flat().map((cell) => cell.iso);
+  const listStart =
+    selectedDate && days.includes(selectedDate)
+      ? selectedDate
+      : isCurrent
+        ? data.todayISO
+        : `${month}-01`;
 
   return (
     <div className="cal-root">
@@ -174,6 +182,15 @@ export function CalendarView({ data }: { data: CalendarData }) {
           onClose={() => setSelectedDate(null)}
         />
       ) : null}
+
+      <MonthList
+        days={days}
+        eventsFor={eventsFor}
+        start={listStart}
+        picked={selectedDate}
+        today={data.todayISO}
+        onStart={setSelectedDate}
+      />
 
       <p className="cal-foot">Worked out from your own accounts and public schedules.</p>
     </div>

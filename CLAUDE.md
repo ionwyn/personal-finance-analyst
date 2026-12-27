@@ -51,6 +51,7 @@ src/
       app-shell.tsx
       sidebar.tsx
       topbar.tsx
+      mobile-nav.tsx        # Phones: the bar at the bottom and the menu behind "More" (nav-items.ts)
     shared/                 # Reusable visual primitives/helpers
       big-number.tsx
       charts.tsx            # Recharts: cashflow, category donut, balance line
@@ -422,6 +423,8 @@ as the feature, without being asked. The rules are in `AGENTS.md`, under "User g
 - `SyncRun` records are the primary debugging tool for failed syncs — check `errorCode` and `errorMessage`
 - To test a page that needs signing in, use a browser's virtual passkey with `npm run auth:setup-link`. A
   session token from the database doesn't work: the cookie is signed. Tests use `lib/auth/software-passkey.ts`
+- A page that throws shows `components/shared/error-page.tsx` (`error.tsx` in each part of the site); one that calls
+  `notFound()` shows the nearest `not-found.tsx`. Neither ever shows an error's own message
 - `Account`, `Session` and `VerificationToken` are left over from GitHub sign-in, for rolling back. Nothing uses them
 - Transactions endpoint caps at 250 results — add pagination if needed
 - `getDashboardData` loads all 6-month transactions into memory; fine for personal use, but note this if accounts grow large
