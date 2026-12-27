@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 
 import type { TxnType } from "@/lib/cycles/types";
+import { txnTypeForChoice } from "@/lib/spending/choices";
 
 export type ClassifyInput = {
   amount: Prisma.Decimal | number;
@@ -8,6 +9,8 @@ export type ClassifyInput = {
   name?: string | null;
   categoryPrimary?: string | null;
   categoryDetailed?: string | null;
+  /** Anything but "bank" means someone picked the category themselves. */
+  categorySource?: string;
   existingTxnType?: string | null;
 };
 
@@ -45,6 +48,11 @@ export function classifyTransaction(input: ClassifyInput, ctx: ClassifyContext):
   const categoryDetailed = input.categoryDetailed ?? "";
   const isDebit = amount > 0;
   const isCredit = amount < 0;
+
+  // What someone says about a transaction beats words on the statement.
+  if (input.categorySource && input.categorySource !== "bank") {
+    return { txnType: txnTypeForChoice(input.categoryPrimary ?? null), reason: "category:picked" };
+  }
 
   if (isDebit) {
     for (const dest of ctx.savingsDestinations) {

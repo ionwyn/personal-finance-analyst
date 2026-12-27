@@ -92,7 +92,7 @@ function currentCycleData() {
     breakdown: {
       rows: [
         {
-          category: "Food And Drink",
+          category: "Food and drink",
           color: "var(--cat-1)",
           amount: 450,
           pct: 62.03,
@@ -163,7 +163,7 @@ describe("assistant pay-cycle evidence", () => {
       "Phone",
     ]);
     expect(result?.topCategories[0]).toEqual(
-      expect.objectContaining({ category: "Food And Drink", amount: 450, delta: 50 })
+      expect.objectContaining({ category: "Food and drink", amount: 450, delta: 50 })
     );
   });
 

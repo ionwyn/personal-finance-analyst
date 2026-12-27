@@ -29,6 +29,7 @@ export const FEATURES = {
   "theme.change": "Change the theme",
   "tip.hide": "Stop showing tips",
   "tip.open": "Open what a tip suggests",
+  "transaction.category": "Change a transaction's category",
   "transactions.export": "Export transactions",
   "transactions.filter": "Open more transaction filters",
   "watchlist.add": "Add to the watchlist",
@@ -57,6 +58,7 @@ export const WIDGETS = {
 
 export const FORMS = {
   budget: "Category cap",
+  "custom-category": "Own category",
   debt: "Debt",
   goal: "Savings goal",
   income: "Income source",

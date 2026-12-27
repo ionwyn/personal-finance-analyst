@@ -152,6 +152,8 @@ scripts/
 | `TelemetryConsentLog` | Every tracking decision; only added to                         |
 | `TelemetryErasure`    | Old `actorId`s the event platform still has to delete          |
 | `Experiment`          | Whether each experiment is off, running or on for everyone     |
+| `CustomCategory`      | A category someone made; transactions hold its name            |
+| `CategoryRule`        | "Everything from this merchant goes in that category"          |
 | `HabitTracking`       | Since when habits are on; `HabitPeriod` has earlier times      |
 | `HabitEvent`          | One person's portfolio checks, reading, watchlist changes      |
 | `DecisionNote`        | A decision someone wrote down, and how it turned out           |
@@ -343,6 +345,9 @@ never invents: the server is the source of truth.
   around, and give anything new that hangs off a cycle a way to move by date in `lib/cycles/generate.ts`
 - What counts as spending or income is decided in `lib/spending/classify.ts`, in both its
   in-memory and SQL forms. `finance-totals.integration.test.ts` keeps them equal.
+- `categoryPrimary` is the category in use: a code of Plaid's, or the name of someone's own (`CustomCategory`). Show it with
+  `formatCategoryName()` and colour it with `categoryColor()`. What wins is decided in `lib/spending/choices.ts`: picked for the
+  transaction, then for the merchant (`CategoryRule`), then the bank's. Only change it through `lib/spending/recategorize.ts`
 
 ## Telemetry
 

@@ -23,4 +23,4 @@ Only real spending is counted: transfers, card payments and savings moves are le
 
 ## Where the data comes from
 
-Bank and card transactions and categories from Plaid.
+Bank and card transactions and categories from Plaid, with [any categories you changed](transactions#changing-a-category).

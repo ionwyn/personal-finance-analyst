@@ -1,3 +1,4 @@
+import { CategoryPicker } from "@/components/features/transactions/category-picker";
 import {
   ExportCsvButton,
   TransactionsToolbar,
@@ -9,6 +10,7 @@ import { addUtcDays, toISODate } from "@/lib/calendar/dates";
 import { formatMoney, formatPlaidDate } from "@/lib/format";
 import { getSessionTenant } from "@/lib/session";
 import { formatCategoryName } from "@/lib/spending/category";
+import { listCategories } from "@/lib/spending/recategorize";
 import { visitorToday } from "@/lib/visitor-zone";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +31,7 @@ type Props = {
 };
 
 export default async function TransactionsPage({ searchParams }: Props) {
-  const { tenantSlug: slug } = await getSessionTenant();
+  const { tenantSlug: slug, tenantId, isDemo } = await getSessionTenant();
   const params = await searchParams;
 
   const today = await visitorToday();
@@ -39,27 +41,26 @@ export default async function TransactionsPage({ searchParams }: Props) {
   const from = params.from ?? defaultFrom;
   const to = params.to ?? defaultTo;
 
-  const {
-    rows: transactions,
-    total: totalCount,
-    page,
-    pageCount,
-    income,
-    spend,
-    excludedCount,
-  } = await getTransactionsForTenant({
-    tenantSlug: slug,
-    q: params.q,
-    from,
-    to,
-    category: params.category,
-    account: params.account,
-    bucket: params.bucket,
-    pending: params.pending,
-    amountMin: params.amountMin,
-    amountMax: params.amountMax,
-    page: Number(params.page) || 1,
-  });
+  const [
+    { rows: transactions, total: totalCount, page, pageCount, income, spend, excludedCount },
+    ownCategories,
+  ] = await Promise.all([
+    getTransactionsForTenant({
+      tenantSlug: slug,
+      q: params.q,
+      from,
+      to,
+      category: params.category,
+      account: params.account,
+      bucket: params.bucket,
+      pending: params.pending,
+      amountMin: params.amountMin,
+      amountMax: params.amountMax,
+      page: Number(params.page) || 1,
+    }),
+    !isDemo && tenantId ? listCategories(tenantId) : [],
+  ]);
+  const ownNames = ownCategories.map((category) => category.name);
 
   const net = income - spend;
   const firstRow = (page - 1) * TRANSACTIONS_PAGE_SIZE + 1;
@@ -186,10 +187,14 @@ export default async function TransactionsPage({ searchParams }: Props) {
                     </td>
                     <td className="t-acct">{t.account}</td>
                     <td>
-                      <span className="chip">
-                        <i className="sw" style={{ background: t.categoryColor }} />
-                        {formatCategoryName(t.category)}
-                      </span>
+                      {!isDemo && t.canRecategorize ? (
+                        <CategoryPicker row={t} own={ownNames} />
+                      ) : (
+                        <span className="chip">
+                          <i className="sw" style={{ background: t.categoryColor }} />
+                          {formatCategoryName(t.category)}
+                        </span>
+                      )}
                     </td>
                     <td
                       className="num"

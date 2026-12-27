@@ -164,7 +164,7 @@ function cycleData() {
     breakdown: {
       rows: [
         {
-          category: "Food And Drink",
+          category: "Food and drink",
           color: "var(--cat-1)",
           amount: 450,
           pct: 62.03,

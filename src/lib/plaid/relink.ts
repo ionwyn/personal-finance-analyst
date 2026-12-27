@@ -1,7 +1,9 @@
+import type { Prisma } from "@prisma/client";
 import type { AccountBase } from "plaid";
 
 import { TX_SOURCE_PLAID, TX_SOURCE_PLAID_PREVIOUS } from "@/lib/cycles/types";
 import { prisma } from "@/lib/prisma";
+import { sortAgain } from "@/lib/spending/recategorize";
 
 /**
  * Linking a bank again after it was disconnected. Plaid treats it as a new bank and sends
@@ -62,8 +64,36 @@ export async function dropReplacedTransactions(itemId: string) {
   });
   for (const { accountId, _min } of sentAgain) {
     if (!_min.date) continue;
-    await prisma.plaidTransaction.deleteMany({
-      where: { ...previous, accountId, date: { gte: _min.date } },
-    });
+    const replaced = { ...previous, accountId, date: { gte: _min.date } };
+    await keepPickedCategories(replaced);
+    await prisma.plaidTransaction.deleteMany({ where: replaced });
   }
+}
+
+/** Categories someone picked by hand move to the new copy: same account, day and amount. */
+async function keepPickedCategories(replaced: Prisma.PlaidTransactionWhereInput) {
+  const fields = { id: true, accountId: true, date: true, amount: true, name: true } as const;
+  const picked = await prisma.plaidTransaction.findMany({
+    where: { ...replaced, categorySource: "user" },
+    select: { ...fields, tenantId: true, categoryPrimary: true },
+  });
+  if (picked.length === 0) return;
+
+  const picks = new Map<string, { category: string | null }>();
+  for (const old of picked) {
+    const copies = await prisma.plaidTransaction.findMany({
+      where: {
+        accountId: old.accountId,
+        date: old.date,
+        amount: old.amount,
+        source: TX_SOURCE_PLAID,
+        removed: false,
+        id: { notIn: [...picks.keys()] },
+      },
+      select: fields,
+    });
+    const copy = copies.find((candidate) => candidate.name === old.name) ?? copies[0];
+    if (copy) picks.set(copy.id, { category: old.categoryPrimary });
+  }
+  await sortAgain(picked[0].tenantId, picks);
 }

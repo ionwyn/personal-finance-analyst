@@ -1,7 +1,8 @@
 import { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
-import { hashColor } from "@/lib/spending/color";
+import { formatCategoryName } from "@/lib/spending/category";
+import { categoryColor } from "@/lib/spending/color";
 import { SPENDING_FILTER } from "@/lib/spending/classify";
 
 export type SpendingBreakdownRow = {
@@ -23,19 +24,9 @@ export type SpendingBreakdownData = {
   discretionaryRemaining: number;
 };
 
-const UNCATEGORIZED = "Uncategorized";
-
 function num(value: Prisma.Decimal | number | null | undefined): number {
   if (value == null) return 0;
   return typeof value === "number" ? value : value.toNumber();
-}
-
-function formatCategoryName(raw: string | null): string {
-  if (!raw) return UNCATEGORIZED;
-  return raw
-    .toLowerCase()
-    .replace(/_/g, " ")
-    .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 async function spendByCategory(tenantId: string, cycleId: string) {
@@ -75,7 +66,7 @@ export async function getSpendingBreakdown(
     const previousAmount = previousMap.get(categoryPrimary) ?? 0;
     rows.push({
       category: name,
-      color: hashColor(name),
+      color: categoryColor(categoryPrimary),
       amount,
       pct: total > 0 ? (amount / total) * 100 : 0,
       delta: previousAmount > 0 ? amount - previousAmount : null,

@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
+import { bankCategoryOf } from "@/lib/spending/choices";
 import { categorizeForSpending } from "@/lib/spending/classify";
 
 export type TransactionExportFilters = {
@@ -46,6 +47,9 @@ const EXPORT_COLUMNS = [
   "category_primary",
   "category_detailed",
   "category_confidence",
+  "category_source",
+  "bank_category_primary",
+  "bank_category_detailed",
   "spending_bucket",
   "pending",
   "removed",
@@ -148,6 +152,7 @@ export async function getTransactionExportRows(
 
   return transactions.flatMap((transaction) => {
     const spendingBucket = categorizeForSpending(transaction);
+    const bank = bankCategoryOf(transaction);
     const amount = Number(transaction.amount);
     const absoluteAmount = Math.abs(amount);
 
@@ -184,6 +189,9 @@ export async function getTransactionExportRows(
         category_primary: transaction.categoryPrimary,
         category_detailed: transaction.categoryDetailed,
         category_confidence: transaction.categoryConfidence,
+        category_source: transaction.categorySource,
+        bank_category_primary: bank.primary,
+        bank_category_detailed: bank.detailed,
         spending_bucket: spendingBucket,
         pending: transaction.pending,
         removed: transaction.removed,

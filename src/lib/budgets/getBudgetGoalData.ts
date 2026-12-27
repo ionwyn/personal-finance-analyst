@@ -5,7 +5,8 @@ import { addUtcMonths } from "@/lib/calendar/dates";
 import { prisma } from "@/lib/prisma";
 import { formatCategoryName } from "@/lib/spending/category";
 import { spendingWhere } from "@/lib/spending/classify";
-import { hashColor } from "@/lib/spending/color";
+import { listCategories } from "@/lib/spending/recategorize";
+import { categoryColor, hashColor } from "@/lib/spending/color";
 
 export type BudgetStatus = "under" | "warn" | "over";
 
@@ -48,7 +49,7 @@ export type BudgetGoalData = {
   goals: GoalProgress[];
   totalCap: number;
   totalSpent: number;
-  /** Categories the tenant spends in that aren't budgeted yet (for the add picker). */
+  /** What they spend in, plus their own categories, without a limit yet (for the add picker). */
   availableCategories: CategoryOption[];
   /** Active savings destinations (for linking a goal). */
   destinations: { id: string; label: string }[];
@@ -72,44 +73,53 @@ export async function getBudgetGoalData(
   const monthStart = startOfUtcMonth(today);
   const through = endExclusive(today);
 
-  const [settings, budgets, goals, spendRows, recentSpendRows, savingsTxns, destinations] =
-    await Promise.all([
-      prisma.userSettings.findUnique({
-        where: { tenantId },
-        select: { budgetWarnPct: true, budgetAlarmPct: true },
-      }),
-      prisma.budget.findMany({
-        where: { tenantId, active: true },
-        orderBy: { categoryPrimary: "asc" },
-      }),
-      prisma.savingsGoal.findMany({
-        where: { tenantId, active: true },
-        include: {
-          savingsDestination: { select: { matchPattern: true, label: true, accountName: true } },
-        },
-        orderBy: { name: "asc" },
-      }),
-      prisma.plaidTransaction.groupBy({
-        by: ["categoryPrimary"],
-        where: spendingWhere(tenantId, monthStart, through),
-        _sum: { amount: true },
-      }),
-      // Categories the tenant has spent in over the last 6 months — for the add picker.
-      prisma.plaidTransaction.groupBy({
-        by: ["categoryPrimary"],
-        where: spendingWhere(tenantId, addUtcMonths(today, -6), through),
-        _sum: { amount: true },
-      }),
-      prisma.plaidTransaction.findMany({
-        where: { tenantId, txnType: "savings", removed: false, supersededById: null },
-        select: { name: true, merchantName: true, amount: true, date: true },
-      }),
-      prisma.savingsDestination.findMany({
-        where: { tenantId, active: true },
-        orderBy: [{ accountName: "asc" }],
-        select: { id: true, label: true, accountName: true },
-      }),
-    ]);
+  const [
+    settings,
+    budgets,
+    goals,
+    spendRows,
+    recentSpendRows,
+    savingsTxns,
+    destinations,
+    ownCategories,
+  ] = await Promise.all([
+    prisma.userSettings.findUnique({
+      where: { tenantId },
+      select: { budgetWarnPct: true, budgetAlarmPct: true },
+    }),
+    prisma.budget.findMany({
+      where: { tenantId, active: true },
+      orderBy: { categoryPrimary: "asc" },
+    }),
+    prisma.savingsGoal.findMany({
+      where: { tenantId, active: true },
+      include: {
+        savingsDestination: { select: { matchPattern: true, label: true, accountName: true } },
+      },
+      orderBy: { name: "asc" },
+    }),
+    prisma.plaidTransaction.groupBy({
+      by: ["categoryPrimary"],
+      where: spendingWhere(tenantId, monthStart, through),
+      _sum: { amount: true },
+    }),
+    // Categories the tenant has spent in over the last 6 months — for the add picker.
+    prisma.plaidTransaction.groupBy({
+      by: ["categoryPrimary"],
+      where: spendingWhere(tenantId, addUtcMonths(today, -6), through),
+      _sum: { amount: true },
+    }),
+    prisma.plaidTransaction.findMany({
+      where: { tenantId, txnType: "savings", removed: false, supersededById: null },
+      select: { name: true, merchantName: true, amount: true, date: true },
+    }),
+    prisma.savingsDestination.findMany({
+      where: { tenantId, active: true },
+      orderBy: [{ accountName: "asc" }],
+      select: { id: true, label: true, accountName: true },
+    }),
+    listCategories(tenantId),
+  ]);
 
   const warnPct = settings?.budgetWarnPct ?? 85;
   const alarmPct = settings?.budgetAlarmPct ?? 100;
@@ -129,7 +139,7 @@ export async function getBudgetGoalData(
       id: b.id,
       categoryPrimary: b.categoryPrimary,
       categoryLabel: formatCategoryName(b.categoryPrimary),
-      color: hashColor(formatCategoryName(b.categoryPrimary)),
+      color: categoryColor(b.categoryPrimary),
       cap,
       spent,
       remaining: cap - spent,
@@ -176,11 +186,13 @@ export async function getBudgetGoalData(
   });
 
   const budgeted = new Set(budgets.map((b) => b.categoryPrimary));
-  const availableCategories: CategoryOption[] = recentSpendRows
-    .map((r) => r.categoryPrimary)
-    .filter((c): c is string => Boolean(c) && !budgeted.has(c as string))
-    .sort()
-    .map((raw) => ({ raw, label: formatCategoryName(raw) }));
+  const spentIn = recentSpendRows.flatMap((r) => r.categoryPrimary ?? []);
+  const availableCategories: CategoryOption[] = [
+    ...new Set([...spentIn, ...ownCategories.map((category) => category.name)]),
+  ]
+    .filter((raw) => !budgeted.has(raw))
+    .map((raw) => ({ raw, label: formatCategoryName(raw) }))
+    .sort((a, b) => a.label.localeCompare(b.label));
 
   return {
     monthLabel: formatUtcDay(today, { month: "long", year: "numeric" }),

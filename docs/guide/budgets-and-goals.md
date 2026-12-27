@@ -9,13 +9,13 @@ covers: src/app/app/budgets/, src/components/features/budgets/, src/lib/budgets/
 
 ## Budgets
 
-Give a category a monthly limit. The bar shows what you've spent so far and warns you as you get close (85% by default) and when you go over. You can change both levels with **Alert thresholds**.
+Give a category a monthly limit. [Your own categories](transactions#changing-a-category) can have one too. The bar shows what you've spent so far and warns you as you get close (85% by default) and when you go over. You can change both levels with **Alert thresholds**.
 
 ## Savings goals
 
 Set a target and dates. You may see a few names to pick from: the app is [trying that out](privacy-and-security) with some people. A goal can be tracked in one of two ways:
 
-- **Automatically**, from transfers to a savings destination you've set up, such as your brokerage.
+- **Automatically**, from transfers to a place you save to, such as your brokerage. Add those under **Settings → Categories & Rules**.
 - **By hand**, where you update the saved amount yourself.
 
 ## Where the data comes from

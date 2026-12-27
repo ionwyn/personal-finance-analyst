@@ -27,6 +27,7 @@ export async function reclassifyTenant(tenantId: string) {
       name: true,
       categoryPrimary: true,
       categoryDetailed: true,
+      categorySource: true,
       date: true,
       txnType: true,
       cycleId: true,
@@ -49,6 +50,7 @@ export async function reclassifyTenant(tenantId: string) {
               name: tx.name,
               categoryPrimary: tx.categoryPrimary,
               categoryDetailed: tx.categoryDetailed,
+              categorySource: tx.categorySource,
               existingTxnType: tx.txnType,
             },
             context

@@ -30,6 +30,8 @@ import {
   withLogContext,
 } from "@/lib/logger";
 import { dropReplacedTransactions } from "@/lib/plaid/relink";
+import { chooseCategory, findRule, merchantKey, type Rule } from "@/lib/spending/choices";
+import { loadCategoryRules, sortAgain } from "@/lib/spending/recategorize";
 import { ACTIVE_LOCK_MS, recoverStuckSyncEntities } from "@/lib/sync/lifecycle";
 
 const PAGE_SIZE = 500;
@@ -46,6 +48,7 @@ async function applyAddedOrModified(input: {
   tenantId: string;
   itemId: string;
   transaction: Transaction;
+  rules: Rule[];
   cycleState?: CycleSyncState;
 }) {
   const normalized = normalizeTransaction(input.transaction);
@@ -65,8 +68,28 @@ async function applyAddedOrModified(input: {
 
   const existing = await prisma.plaidTransaction.findUnique({
     where: { plaidTransactionId: normalized.plaidTransactionId },
-    select: { id: true, txnType: true },
+    select: { txnType: true, categoryPrimary: true, categorySource: true, updatedAt: true },
   });
+
+  // A pending transaction comes back under a new id once it's posted. What was picked for it stays.
+  const before =
+    existing ??
+    (normalized.pendingTransactionId
+      ? await prisma.plaidTransaction.findUnique({
+          where: { plaidTransactionId: normalized.pendingTransactionId },
+          select: { categoryPrimary: true, categorySource: true },
+        })
+      : null);
+  const bank = { primary: normalized.categoryPrimary, detailed: normalized.categoryDetailed };
+  const category = chooseCategory(
+    bank,
+    before?.categorySource === "user" ? { category: before.categoryPrimary } : null,
+    findRule(input.rules, {
+      merchant: merchantKey(normalized),
+      amount: Number(normalized.amount),
+      bank,
+    })
+  );
 
   const cycleFields: { cycleId?: string; txnType?: string } = {};
 
@@ -81,8 +104,7 @@ async function applyAddedOrModified(input: {
           amount: normalized.amount,
           merchantName: normalized.merchantName,
           name: normalized.name,
-          categoryPrimary: normalized.categoryPrimary,
-          categoryDetailed: normalized.categoryDetailed,
+          ...category,
           existingTxnType: existing?.txnType ?? null,
         },
         input.cycleState.context
@@ -98,6 +120,8 @@ async function applyAddedOrModified(input: {
   await prisma.plaidTransaction.upsert({
     where: {
       plaidTransactionId: normalized.plaidTransactionId,
+      // If someone changed it since it was read, this fails and saveTransaction starts over.
+      ...(existing ? { updatedAt: existing.updatedAt } : {}),
     },
     update: {
       accountId: account.id,
@@ -112,8 +136,7 @@ async function applyAddedOrModified(input: {
       datetime: normalized.datetime,
       authorizedDatetime: normalized.authorizedDatetime,
       paymentChannel: normalized.paymentChannel,
-      categoryPrimary: normalized.categoryPrimary,
-      categoryDetailed: normalized.categoryDetailed,
+      ...category,
       categoryConfidence: normalized.categoryConfidence,
       pending: normalized.pending,
       removed: false,
@@ -136,8 +159,7 @@ async function applyAddedOrModified(input: {
       datetime: normalized.datetime,
       authorizedDatetime: normalized.authorizedDatetime,
       paymentChannel: normalized.paymentChannel,
-      categoryPrimary: normalized.categoryPrimary,
-      categoryDetailed: normalized.categoryDetailed,
+      ...category,
       categoryConfidence: normalized.categoryConfidence,
       pending: normalized.pending,
       raw: normalized.raw,
@@ -147,15 +169,15 @@ async function applyAddedOrModified(input: {
 }
 
 /**
- * Someone can change their payday while a sync runs. That redraws the pay cycles, so the one
- * just looked up may be gone by the time the transaction is saved. Then it's looked up again.
+ * Someone can change their payday or a category while a sync runs. Then the pay cycle just
+ * looked up may be gone, or the transaction isn't what it was. Either way, it's read again.
  */
 async function saveTransaction(input: Parameters<typeof applyAddedOrModified>[0], tries = 5) {
   try {
     await applyAddedOrModified(input);
   } catch (error) {
     const code = error instanceof Prisma.PrismaClientKnownRequestError ? error.code : null;
-    if (tries <= 1 || (code !== "P2003" && code !== "P2034")) throw error;
+    if (tries <= 1 || !code || !["P2002", "P2003", "P2034"].includes(code)) throw error;
     await saveTransaction(input, tries - 1);
   }
 }
@@ -185,22 +207,15 @@ async function applyTransactionChanges(input: {
   added: Transaction[];
   modified: Transaction[];
   removed: RemovedTransaction[];
+  rules: Rule[];
   cycleState?: CycleSyncState;
 }) {
-  for (const transaction of input.added) {
+  for (const transaction of [...input.added, ...input.modified]) {
     await saveTransaction({
       tenantId: input.tenantId,
       itemId: input.itemId,
       transaction,
-      cycleState: input.cycleState,
-    });
-  }
-
-  for (const transaction of input.modified) {
-    await saveTransaction({
-      tenantId: input.tenantId,
-      itemId: input.itemId,
-      transaction,
+      rules: input.rules,
       cycleState: input.cycleState,
     });
   }
@@ -307,6 +322,7 @@ async function syncPlaidItemWithContext(item: PlaidItemWithTenant, source: SyncS
       logger.warn({ error: safeError(error) }, "failed to load cycle classification context");
     }
 
+    const rules = await loadCategoryRules(item.tenantId);
     const accessToken = decryptToken(item.accessTokenEncrypted);
     accountsCount = await refreshAccountsForItem(item.id);
 
@@ -331,6 +347,7 @@ async function syncPlaidItemWithContext(item: PlaidItemWithTenant, source: SyncS
           added: response.data.added,
           modified: response.data.modified,
           removed: response.data.removed,
+          rules,
           cycleState,
         });
 
@@ -361,6 +378,9 @@ async function syncPlaidItemWithContext(item: PlaidItemWithTenant, source: SyncS
     }
 
     await dropReplacedTransactions(item.id);
+    // A merchant's category changed while this ran, so what was saved after that missed it.
+    const rulesNow = await loadCategoryRules(item.tenantId);
+    if (JSON.stringify(rulesNow) !== JSON.stringify(rules)) await sortAgain(item.tenantId);
 
     if (cycleState && cycleState.affectedCycleIds.size > 0) {
       try {

@@ -9,14 +9,7 @@ import {
 } from "@/lib/app-day";
 import { addUtcDays, addUtcMonths, toISODate } from "@/lib/calendar/dates";
 import { prisma } from "@/lib/prisma";
-import {
-  CATEGORY_COLORS,
-  colorForCategory,
-  delta,
-  hash,
-  isLiabilityType,
-  numberValue,
-} from "@/lib/analytics/dashboard-helpers";
+import { delta, isLiabilityType, numberValue } from "@/lib/analytics/dashboard-helpers";
 import {
   buildBalanceSpark,
   buildNetWorthHistory,
@@ -47,7 +40,11 @@ import type {
 } from "@/lib/analytics/types";
 import { getInvestmentDashboardData } from "@/lib/investments/analytics";
 import type { InvestmentDashboardData } from "@/lib/investments/types";
+import { TX_SOURCE_MANUAL_SWEEP } from "@/lib/cycles/types";
+import { UNCATEGORIZED } from "@/lib/spending/category";
+import { bankCategoryOf, isRefund } from "@/lib/spending/choices";
 import { bucketWhere, categorizeForSpending, isFilterableBucket } from "@/lib/spending/classify";
+import { categoryColor } from "@/lib/spending/color";
 
 export type {
   AccountSummary,
@@ -284,7 +281,7 @@ async function loadDashboardData(tenantSlug: string) {
       amount: numberValue(t.amount),
       date: t.date.toISOString(),
       category: cat,
-      categoryColor: colorForCategory(cat, Math.abs(hash(cat)) % CATEGORY_COLORS.length),
+      categoryColor: categoryColor(t.categoryPrimary),
       account: t.account.name,
       pending: t.pending,
     };
@@ -513,7 +510,8 @@ export async function getTransactionsForTenant(input: TransactionQuery & { page?
   });
 
   const rows = transactions.map((t) => {
-    const cat = t.categoryPrimary ?? "Uncategorized";
+    const cat = t.categoryPrimary ?? UNCATEGORIZED;
+    const bank = bankCategoryOf(t);
     return {
       id: t.id,
       name: t.merchantName ?? t.name,
@@ -524,8 +522,13 @@ export async function getTransactionsForTenant(input: TransactionQuery & { page?
       authorizedDate: t.authorizedDate?.toISOString(),
       amount: numberValue(t.amount),
       category: cat,
-      categoryColor: colorForCategory(cat, Math.abs(hash(cat)) % CATEGORY_COLORS.length),
+      categoryColor: categoryColor(t.categoryPrimary),
       detailedCategory: t.categoryDetailed,
+      bankCategory: bank.primary === t.categoryPrimary ? null : (bank.primary ?? UNCATEGORIZED),
+      byRule: t.categorySource === "rule",
+      isRefund: isRefund(numberValue(t.amount), bank),
+      /** Savings moves noted by hand are what they are. */
+      canRecategorize: t.source !== TX_SOURCE_MANUAL_SWEEP,
       pending: t.pending,
       bucket: categorizeForSpending(t),
     };

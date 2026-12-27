@@ -29,18 +29,28 @@ export async function buildBackup(tenantId: string, dataset: BackupDataset) {
   }
 
   if (dataset !== "holdings") {
-    const [savingsDestinations, settlementPatterns, incomeSources, recurringExpenses] =
-      await Promise.all([
-        prisma.savingsDestination.findMany({ where }),
-        prisma.settlementPattern.findMany({ where }),
-        prisma.incomeSource.findMany({ where }),
-        prisma.recurringExpense.findMany({ where }),
-      ]);
+    const [
+      savingsDestinations,
+      settlementPatterns,
+      incomeSources,
+      recurringExpenses,
+      customCategories,
+      categoryRules,
+    ] = await Promise.all([
+      prisma.savingsDestination.findMany({ where }),
+      prisma.settlementPattern.findMany({ where }),
+      prisma.incomeSource.findMany({ where }),
+      prisma.recurringExpense.findMany({ where }),
+      prisma.customCategory.findMany({ where }),
+      prisma.categoryRule.findMany({ where }),
+    ]);
     Object.assign(data, {
       savingsDestinations,
       settlementPatterns,
       incomeSources,
       recurringExpenses,
+      customCategories,
+      categoryRules,
     });
   }
 

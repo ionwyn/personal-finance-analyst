@@ -121,6 +121,8 @@ model Tenant {
   savingsDestinations   SavingsDestination[]
   settlementPatterns    SettlementPattern[]
   incomeSources         IncomeSource[]
+  customCategories      CustomCategory[]
+  categoryRules         CategoryRule[]
   budgets               Budget[]
   savingsGoals          SavingsGoal[]
   committedSettlements  CommittedSettlement[]
@@ -467,8 +469,14 @@ model PlaidTransaction {
   datetime               DateTime?
   authorizedDatetime     DateTime?
   paymentChannel         String?
+  /// The category in use: a code of the bank's, or the name of one of their own categories.
   categoryPrimary        String?
   categoryDetailed       String?
+  /// bank | user (picked for this one) | rule (picked for the merchant). See lib/spending/choices.ts.
+  categorySource         String    @default("bank")
+  /// What the bank said. Only filled in while categorySource isn't "bank".
+  bankCategoryPrimary    String?
+  bankCategoryDetailed   String?
   categoryConfidence     String?
   pending                Boolean   @default(false)
   removed                Boolean   @default(false)
@@ -1109,6 +1117,38 @@ model IncomeSource {
 // A per-category monthly spending cap. categoryPrimary is a Plaid primary
 // category (e.g. FOOD_AND_DRINK); spend is compared against month-to-date
 // "real spending" for that category. One budget per category per tenant.
+/// A category someone made themselves. Its name is what transactions, limits and rules hold.
+model CustomCategory {
+  id        String   @id @default(cuid())
+  tenantId  String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, name])
+}
+
+/// "Everything from this merchant goes in that category", for past and new transactions.
+model CategoryRule {
+  id        String   @id @default(cuid())
+  tenantId  String
+  /// The merchant as normalizeMerchant() writes it.
+  merchant  String
+  /// The merchant as it's shown.
+  label     String
+  /// out (what they paid, and refunds of it) | in (what they received)
+  direction String
+  category  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, merchant, direction])
+}
+
 model Budget {
   id              String   @id @default(cuid())
   tenantId        String

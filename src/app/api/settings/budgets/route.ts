@@ -22,7 +22,8 @@ export async function POST(request: Request) {
   if ("error" in parsed) return parsed.error;
   const { data: body } = parsed;
 
-  const categoryPrimary = body.categoryPrimary.trim().toUpperCase();
+  // As it is: someone's own category is stored under its name.
+  const categoryPrimary = body.categoryPrimary.trim();
 
   // One budget per category per tenant — upsert so re-adding edits the cap.
   const budget = await prisma.budget.upsert({

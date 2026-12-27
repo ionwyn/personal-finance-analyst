@@ -56,16 +56,15 @@ Legend: `[x]` done · `[~]` partial (see note) · `[ ]` not started · `[—]` i
 
 ## Phase 2 — Classification & money models (net-new) — LANDED (2026-05-26)
 
-> ✅ **Categories decision gate — RESOLVED 2026-05-26 (owner).** Stay on **Plaid
-> `categoryPrimary`**; do **not** rebuild a custom-category override/classification system.
-> Plaid's transaction enrichment + MCC codes beat reinventing it, and a prior custom system was
-> deliberately removed on 2026-05-11 (`20260511000000_remove_custom_categories`). Anything that
-> renames/hides/recolors/overrides categories is **out of scope**. Pattern-based buckets (savings
-> destinations / settlement patterns / income sources) remain the model.
+> 🔁 **Categories decision — REVERSED 2026-12-26 (owner).** People can change a category for one
+> transaction or a whole merchant, and make their own. Before that (2026-05-26) the app stayed on
+> Plaid's `categoryPrimary` only. It's still the column everything reads: see
+> `lib/spending/choices.ts` for how the category in use is picked, and `recategorize.ts` for changing it.
+> Recolouring or hiding the bank's categories is still out of scope.
 
 **Owner decisions captured 2026-05-26:**
 
-- **Categories/rules**: skip entirely (above).
+- **Categories/rules**: skipped then, built in December (above).
 - **Plaid Unlink**: **hard delete** — call Plaid `/item/remove` to revoke the token, then
   cascade-delete the item's accounts, transactions, snapshots, and sync runs. **Re-authenticate**
   needed for compliance and `ERROR` items.
@@ -97,9 +96,8 @@ Legend: `[x]` done · `[~]` partial (see note) · `[ ]` not started · `[—]` i
 
 ### Out of scope (owner decision)
 
-- [—] Custom **Categories** model, rename/hide/recolor, manual per-transaction category override,
-  "Make rule", category auto-classification rules. **Why:** Plaid enrichment + MCC is better; a
-  prior custom system was deliberately removed. Don't reinvent it.
+- [—] Hiding or recolouring the bank's categories. (Own categories and merchant rules were on this
+  list until 2026-12-26, and exist now.)
 
 ### Not worth (now)
 
@@ -246,7 +244,7 @@ Legend: `[x]` done · `[~]` partial (see note) · `[ ]` not started · `[—]` i
 **Known caveats**
 
 - Income sources are pattern-matched only (no credit-side auto-discovery yet).
-- Budgets are calendar-month and per Plaid `categoryPrimary` (no sub-category / per-cycle budgets).
+- Budgets are calendar-month and per category, their own included (no sub-category / per-cycle budgets).
 - `budgetRollForward` is stored but not yet applied — month-rollover carry isn't implemented.
 - Savings-goal progress is windowed to savings on/after the goal's start date (or all-time when no
   start date is set); manual (unlinked) goals show 0.

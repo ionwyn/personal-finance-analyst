@@ -60,6 +60,11 @@ vi.mock("@/lib/plaid/accounts", () => ({
   refreshBalancesForItem: mocks.refreshBalancesForItem,
 }));
 
+vi.mock("@/lib/spending/recategorize", () => ({
+  loadCategoryRules: vi.fn().mockResolvedValue([]),
+  sortAgain: vi.fn(),
+}));
+
 vi.mock("@/lib/plaid/relink", () => ({ dropReplacedTransactions: vi.fn() }));
 
 vi.mock("@/lib/cycles/classify", () => ({

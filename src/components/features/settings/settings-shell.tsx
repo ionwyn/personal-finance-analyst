@@ -18,6 +18,7 @@ import {
 import { AlertThresholdsSection } from "./alert-thresholds-section";
 import { AppOfflineSection } from "./app-offline-section";
 import { CalendarSettingsSection } from "./calendar-settings-section";
+import { CategoriesSection } from "./categories-section";
 import { DataSection } from "./data-section";
 import type { AccountKind } from "./delete-account";
 import { DisplaySection } from "./display-section";
@@ -39,7 +40,7 @@ const META: Record<SectionId, { title: string; sub: string }> = {
   },
   categories: {
     title: "Categories & Rules",
-    sub: "What counts as saving, and which payments aren't spending.",
+    sub: "Your own categories, what counts as saving, and which payments aren't spending.",
   },
   connections: {
     title: "Connections & Sync",
@@ -153,6 +154,7 @@ export function SettingsShell({
 
         {active === "categories" ? (
           <div className={styles.stack}>
+            <CategoriesSection categories={data.categories} rules={data.categoryRules} />
             <SavingsDestinationsSection destinations={data.savingsDestinations} />
             <SettlementPatternsSection patterns={data.settlementPatterns} />
           </div>
