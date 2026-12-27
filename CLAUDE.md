@@ -211,6 +211,9 @@ Positive = expense/debit. Negative = income/credit deposit. This is the Plaid co
   that is stored per person or tenant needs a cascade to `User` or `Tenant`, or a line there
 - Roles: `lib/access/permissions.ts`. Every page under `/admin` calls `requirePagePermission()` and every
   route under `/api/admin` calls `requirePermission()`; the layout alone isn't enough
+- `src/lib/isolation/` proves that nobody can reach someone else's data: it fills every table for one person, then calls
+  every route and page as another. A new route or page fails there until it's listed. Run it with `npm run test:db`
+- `vitest.setup.ts` hides the real settings from tests and blocks the internet, so a test brings its own of both
 - SnapTrade has one app-wide login, the owner's. Check `ownsBrokerageLogin()` before using it
 
 ## Commands

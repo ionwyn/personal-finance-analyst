@@ -353,6 +353,15 @@ describe.skipIf(!databaseUrl)("access against a real database", () => {
       const partner = await newUser("partner");
       const shared = (await getUserTenant(ownerUser.id))!;
       await getUserTenant(partner.id);
+      const token = `shared-${domain}`;
+      const bank = await prisma.plaidItem.create({
+        data: {
+          tenantId: shared.id,
+          plaidItemId: token,
+          accessTokenEncrypted: encryptToken(token),
+          createdById: partner.id,
+        },
+      });
 
       expect(await deleteOwnAccount({ id: ownerUser.id, email: at("Owner") })).toBe(false);
       expect(await deleteOwnAccount({ id: partner.id, email: at("partner") })).toBe(true);
@@ -360,7 +369,10 @@ describe.skipIf(!databaseUrl)("access against a real database", () => {
         1
       );
       expect(await prisma.tenant.count({ where: { id: shared.id } })).toBe(1);
-      expect(plaid.remove).not.toHaveBeenCalled();
+      expect(plaid.remove).not.toHaveBeenCalledWith(token);
+      // Deleting it is the clean-up, and shows it was still there.
+      const { status } = await prisma.plaidItem.delete({ where: { id: bank.id } });
+      expect(status).toBe("IDLE");
     });
 
     it("leaves someone alone whom ADMIN_EMAILS still lets in", async () => {
