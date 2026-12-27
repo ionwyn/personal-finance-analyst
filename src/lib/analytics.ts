@@ -471,6 +471,39 @@ function transactionWhere(
   };
 }
 
+/**
+ * What the Category and Account filters offer. Categories are those of everything the other
+ * filters match, whichever page is showing, and picking one doesn't hide the rest.
+ */
+export async function getTransactionFilterOptions(input: TransactionQuery) {
+  const tenant = await prisma.tenant.findUnique({ where: { slug: input.tenantSlug } });
+  if (!tenant) return { categories: [], accounts: [] };
+
+  const [categories, accounts] = await Promise.all([
+    prisma.plaidTransaction.groupBy({
+      by: ["categoryPrimary"],
+      where: transactionWhere(tenant.id, { ...input, category: undefined }),
+    }),
+    prisma.plaidAccount.findMany({
+      where: { tenantId: tenant.id, tracked: true },
+      select: { name: true },
+    }),
+  ]);
+  const sorted = (values: string[], picked?: string) =>
+    [...new Set(picked ? [...values, picked] : values)].sort((a, b) => a.localeCompare(b));
+
+  return {
+    categories: sorted(
+      categories.map((row) => row.categoryPrimary ?? UNCATEGORIZED),
+      input.category
+    ),
+    accounts: sorted(
+      accounts.map((account) => account.name),
+      input.account
+    ),
+  };
+}
+
 const EMPTY_TRANSACTION_TOTALS = { sumAmount: 0, income: 0, spend: 0, excludedCount: 0 };
 
 export async function getTransactionsForTenant(input: TransactionQuery & { page?: number }) {

@@ -6,11 +6,16 @@ import {
 import { OriginalAmount } from "@/components/shared/original-amount";
 import Link from "next/link";
 
-import { getTransactionsForTenant, TRANSACTIONS_PAGE_SIZE } from "@/lib/analytics";
+import {
+  getTransactionFilterOptions,
+  getTransactionsForTenant,
+  TRANSACTIONS_PAGE_SIZE,
+} from "@/lib/analytics";
 import { addUtcDays, toISODate } from "@/lib/calendar/dates";
 import { formatMoney, formatPlaidDate } from "@/lib/format";
 import { getSessionTenant } from "@/lib/session";
 import { formatCategoryName } from "@/lib/spending/category";
+import { categoryColor } from "@/lib/spending/color";
 import { listCategories } from "@/lib/spending/recategorize";
 import { visitorToday } from "@/lib/visitor-zone";
 
@@ -42,23 +47,25 @@ export default async function TransactionsPage({ searchParams }: Props) {
   const from = params.from ?? defaultFrom;
   const to = params.to ?? defaultTo;
 
+  const filters = {
+    tenantSlug: slug,
+    q: params.q,
+    from,
+    to,
+    category: params.category,
+    account: params.account,
+    bucket: params.bucket,
+    pending: params.pending,
+    amountMin: params.amountMin,
+    amountMax: params.amountMax,
+  };
   const [
     { rows: transactions, total: totalCount, page, pageCount, income, spend, excludedCount },
+    options,
     ownCategories,
   ] = await Promise.all([
-    getTransactionsForTenant({
-      tenantSlug: slug,
-      q: params.q,
-      from,
-      to,
-      category: params.category,
-      account: params.account,
-      bucket: params.bucket,
-      pending: params.pending,
-      amountMin: params.amountMin,
-      amountMax: params.amountMax,
-      page: Number(params.page) || 1,
-    }),
+    getTransactionsForTenant({ ...filters, page: Number(params.page) || 1 }),
+    getTransactionFilterOptions(filters),
     !isDemo && tenantId ? listCategories(tenantId) : [],
   ]);
   const ownNames = ownCategories.map((category) => category.name);
@@ -66,12 +73,9 @@ export default async function TransactionsPage({ searchParams }: Props) {
   const net = income - spend;
   const firstRow = (page - 1) * TRANSACTIONS_PAGE_SIZE + 1;
 
-  const categoryOptions = uniqueSorted(transactions.map((t) => t.category));
-  const accountOptions = uniqueSorted(transactions.map((t) => t.account));
-  const categoryColors: Record<string, string> = {};
-  for (const t of transactions) {
-    categoryColors[t.category] = t.categoryColor;
-  }
+  const categoryColors = Object.fromEntries(
+    options.categories.map((category) => [category, categoryColor(category)])
+  );
 
   const subLine = [
     `${totalCount} ROWS`,
@@ -125,8 +129,8 @@ export default async function TransactionsPage({ searchParams }: Props) {
         initialPending={params.pending}
         initialAmountMin={params.amountMin}
         initialAmountMax={params.amountMax}
-        categoryOptions={categoryOptions}
-        accountOptions={accountOptions}
+        categoryOptions={options.categories}
+        accountOptions={options.accounts}
         categoryColors={categoryColors}
       />
 
@@ -278,10 +282,6 @@ function PageLink({
       {children}
     </Link>
   );
-}
-
-function uniqueSorted(values: string[]) {
-  return [...new Set(values)].sort((a, b) => a.localeCompare(b));
 }
 
 function rangeLabel(from?: string, to?: string) {
