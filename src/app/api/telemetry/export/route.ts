@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 /** "Download" under usage tracking in Settings. */
 export async function GET(request: Request) {
-  const limited = rateLimitRequest(request, {
+  const limited = await rateLimitRequest(request, {
     keyPrefix: "usage-export",
     limit: 10,
     windowMs: 60_000,

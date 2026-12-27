@@ -10,7 +10,7 @@ import { logger, safeError, withRequestLogging } from "@/lib/logger";
 import { recordSyncJob, recordSyncRunStatuses } from "@/lib/metrics";
 import { endPlaidAccess } from "@/lib/plaid/disconnect";
 import { syncAllPlaidItems } from "@/lib/plaid/sync";
-import { rateLimitRequest } from "@/lib/rate-limit";
+import { pruneRateLimits, rateLimitRequest } from "@/lib/rate-limit";
 import { drainToPlatform, isPlatformConfigured } from "@/lib/telemetry/platform";
 import { refreshToolModel } from "@/lib/telemetry/tips";
 import { pruneUsage } from "@/lib/telemetry/usage";
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
     request,
     { route: "/api/jobs/plaid-sync", provider: "plaid", syncSource: "scheduled" },
     async () => {
-      const limited = rateLimitRequest(request, {
+      const limited = await rateLimitRequest(request, {
         keyPrefix: "jobs:plaid-sync",
         limit: 20,
         windowMs: 60_000,
@@ -59,6 +59,9 @@ export async function POST(request: Request) {
         );
         await pruneAuthRecords().catch((error) =>
           logger.warn({ error: safeError(error) }, "sign-in record pruning failed")
+        );
+        await pruneRateLimits().catch((error) =>
+          logger.warn({ error: safeError(error) }, "rate limit pruning failed")
         );
         await deleteDeparted().catch((error) =>
           logger.error({ error: safeError(error) }, "removed people's data is still here")

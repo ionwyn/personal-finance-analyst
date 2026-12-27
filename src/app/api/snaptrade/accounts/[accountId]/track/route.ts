@@ -14,7 +14,7 @@ export async function POST(request: Request, context: { params: Promise<{ accoun
     request,
     { route: "/api/snaptrade/accounts/[accountId]/track", provider: "snaptrade" },
     async () => {
-      const limited = rateLimitRequest(request, {
+      const limited = await rateLimitRequest(request, {
         keyPrefix: "snaptrade:account-track",
         limit: 30,
         windowMs: 60_000,

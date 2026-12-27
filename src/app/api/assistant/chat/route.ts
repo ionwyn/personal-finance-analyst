@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { countQuestion } from "@/lib/assistant/daily-limit";
 import { OllamaUnavailableError } from "@/lib/assistant/ollama";
 import { OpenAIUnavailableError } from "@/lib/assistant/openai";
 import {
@@ -15,6 +16,7 @@ import {
   EVIDENCE_SEP,
   TRAILER_SEP,
 } from "@/lib/assistant/stream-protocol";
+import { clientAddress } from "@/lib/client-address";
 import { parseJson } from "@/lib/http";
 import { setLogContext, withRequestLogging } from "@/lib/logger";
 import { recordAssistantPhase } from "@/lib/metrics";
@@ -70,7 +72,8 @@ function withFrames(
   turn: AssistantTurnResult,
   mode: AssistantMode,
   backend: AssistantModel,
-  startedAt: number
+  startedAt: number,
+  onNoAnswer: () => Promise<void>
 ): ReadableStream<Uint8Array> {
   const reader = turn.stream.getReader();
   const encoder = new TextEncoder();
@@ -88,8 +91,8 @@ function withFrames(
       if (turn.evidence) {
         controller.enqueue(encoder.encode(encodeFrame(EVIDENCE_SEP, { evidence: turn.evidence })));
       }
+      let first = true;
       try {
-        let first = true;
         for (;;) {
           const { done, value } = await reader.read();
           if (done) break;
@@ -104,6 +107,7 @@ function withFrames(
         record("total");
         controller.close();
       } catch (error) {
+        if (first) await onNoAnswer();
         controller.error(error);
       }
     },
@@ -115,7 +119,7 @@ function withFrames(
 
 export async function POST(request: Request) {
   return withRequestLogging(request, { route: "/api/assistant/chat" }, async () => {
-    const limited = rateLimitRequest(request, {
+    const limited = await rateLimitRequest(request, {
       keyPrefix: "assistant:chat",
       limit: 20,
       windowMs: 60_000,
@@ -144,12 +148,22 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "No user message" }, { status: 400 });
     }
 
+    // Only OpenAI's answers cost money. A model on this machine can be asked without limit.
+    let giveBack = async () => {};
+    if (model === "openai") {
+      const person = session?.user.id ?? clientAddress(request.headers) ?? "unknown";
+      const question = await countQuestion(person);
+      if ("refused" in question)
+        return NextResponse.json({ error: question.refused }, { status: 429 });
+      giveBack = question.giveBack;
+    }
+
     const startedAt = performance.now();
     try {
       const result = await inVisitorZone(() =>
         createAssistantTurn({ tenantId, tenantSlug, history, mode, model, webSearch })
       );
-      return new Response(withFrames(result, mode, model, startedAt), {
+      return new Response(withFrames(result, mode, model, startedAt, giveBack), {
         headers: {
           "Content-Type": "text/plain; charset=utf-8",
           "Cache-Control": "no-store",
@@ -157,6 +171,7 @@ export async function POST(request: Request) {
         },
       });
     } catch (error) {
+      await giveBack();
       if (error instanceof OllamaUnavailableError) {
         return NextResponse.json(
           { error: "The local AI model is unavailable. Is Ollama running?" },

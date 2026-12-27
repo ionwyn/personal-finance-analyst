@@ -10,7 +10,11 @@ import { visitorToday } from "@/lib/visitor-zone";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const limited = rateLimitRequest(request, { keyPrefix: "backup", limit: 10, windowMs: 60_000 });
+  const limited = await rateLimitRequest(request, {
+    keyPrefix: "backup",
+    limit: 10,
+    windowMs: 60_000,
+  });
   if (limited) return limited;
 
   const auth = await requireUserTenant();

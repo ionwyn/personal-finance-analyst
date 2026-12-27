@@ -141,6 +141,7 @@ scripts/
 | `AuthEvent`           | Sign-ins, passkey changes, exports; cleared after 180 days     |
 | `AccessGrant`         | Someone allowed to sign in, with a role (Admin → Team)         |
 | `AccessAudit`         | Every change to who has access; only added to                  |
+| `RateLimit`           | How often something was done lately, under a hashed key        |
 | `PlaidRevocation`     | Bank tokens Plaid still has to end; retried by the daily job   |
 | `PlaidItem`           | A linked bank connection (encrypted access token, sync cursor) |
 | `PlaidAccount`        | An individual account under a PlaidItem                        |
@@ -211,6 +212,8 @@ Positive = expense/debit. Negative = income/credit deposit. This is the Plaid co
   that is stored per person or tenant needs a cascade to `User` or `Tenant`, or a line there
 - Roles: `lib/access/permissions.ts`. Every page under `/admin` calls `requirePagePermission()` and every
   route under `/api/admin` calls `requirePermission()`; the layout alone isn't enough
+- Rate limits: `await rateLimitRequest()` counts in Postgres for every copy of the server together. Only `proxy.ts`
+  counts in memory. Anything that costs money per use also gets a limit per person, like `lib/assistant/daily-limit.ts`
 - `src/lib/isolation/` proves that nobody can reach someone else's data: it fills every table for one person, then calls
   every route and page as another. A new route or page fails there until it's listed. Run it with `npm run test:db`
 - `vitest.setup.ts` hides the real settings from tests and blocks the internet, so a test brings its own of both
@@ -265,6 +268,7 @@ TELEMETRY_GATEWAY_KEY=         # Made by npm run telemetry:up
 OPENAI_API_KEY=                # Optional OpenAI assistant backend
 OPENAI_MODEL=                  # Optional OpenAI model (default gpt-5.4-nano)
 OPENAI_REASONING_EFFORT=       # none|minimal|low|medium|high|xhigh (default low)
+ASSISTANT_DAILY_LIMIT=         # Questions a person may have answered by OpenAI in a day (default 50)
 ```
 
 ## Supply Chain (Vala-Fi)

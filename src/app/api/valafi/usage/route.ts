@@ -9,7 +9,7 @@ import { getUsage } from "@/lib/valafi/governor";
 // /dev/usage once a day, or on ?refresh=1 (the meter's manual refresh button).
 export async function GET(request: Request) {
   return withRequestLogging(request, { route: "/api/valafi/usage" }, async () => {
-    const limited = rateLimitRequest(request, {
+    const limited = await rateLimitRequest(request, {
       keyPrefix: "valafi:usage",
       limit: 60,
       windowMs: 60_000,

@@ -12,7 +12,7 @@ import { getCompanyBundle } from "@/lib/valafi/service";
 // tell the client what happened.
 export async function GET(request: Request, context: { params: Promise<{ ticker: string }> }) {
   return withRequestLogging(request, { route: "/api/valafi/company/[ticker]" }, async () => {
-    const limited = rateLimitRequest(request, {
+    const limited = await rateLimitRequest(request, {
       keyPrefix: "valafi:company",
       limit: 40,
       windowMs: 60_000,

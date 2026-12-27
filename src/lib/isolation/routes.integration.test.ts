@@ -314,7 +314,7 @@ async function send(
   const sent = target?.body ?? body;
   const request = new Request(url, {
     method,
-    headers: { "x-forwarded-for": `198.51.100.${Math.floor(Math.random() * 250)}`, ...headers },
+    headers: { "x-forwarded-for": `test-${Math.random()}`, ...headers },
     body: sent === undefined ? undefined : JSON.stringify(sent),
   });
   const filler = Object.fromEntries(

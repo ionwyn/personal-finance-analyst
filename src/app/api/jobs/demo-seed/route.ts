@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   }
 
   return withRequestLogging(request, { route: "/api/jobs/demo-seed" }, async () => {
-    const limited = rateLimitRequest(request, {
+    const limited = await rateLimitRequest(request, {
       keyPrefix: "jobs:demo-seed",
       limit: 3,
       windowMs: 60_000,

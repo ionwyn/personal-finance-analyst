@@ -14,7 +14,7 @@ function defaultSince(): string {
 // Cross-company "what changed" feed. One request, cached 12h.
 export async function GET(request: Request) {
   return withRequestLogging(request, { route: "/api/valafi/feed" }, async () => {
-    const limited = rateLimitRequest(request, {
+    const limited = await rateLimitRequest(request, {
       keyPrefix: "valafi:feed",
       limit: 30,
       windowMs: 60_000,

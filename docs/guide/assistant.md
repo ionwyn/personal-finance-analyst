@@ -29,4 +29,6 @@ The app does all the arithmetic. The model only reads the figures it's given and
 - **Cloud** sends the question and the supporting figures to OpenAI. That can include merchant names, amounts and
   account names from the rows used. Email addresses, phone numbers and long account numbers are removed first.
 
+Cloud answers cost money, so each person gets 50 a day, or another number chosen by whoever runs the app. Your day starts with your first question, and a question that gets no answer isn't counted. Local has no limit.
+
 The assistant needs one of those two to be set up, so it may not answer on the public demo. It isn't a financial adviser.

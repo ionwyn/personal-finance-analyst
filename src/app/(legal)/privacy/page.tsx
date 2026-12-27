@@ -71,6 +71,11 @@ export default function PrivacyPage() {
           together with the time, the IP address, and the type of browser and device. These records
           are kept for 180 days.
         </p>
+        <p>
+          To stop abuse, we also count how many requests come from one network address, or how many
+          questions a person asks the Cloud assistant. We keep only the count, under a scrambled key
+          instead of the address or the name, and clear it once a day.
+        </p>
 
         <h3>Financial account data</h3>
         <p>

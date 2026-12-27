@@ -14,7 +14,7 @@ export async function DELETE(
     request,
     { route: "/api/snaptrade/connections/[connectionId]", provider: "snaptrade" },
     async () => {
-      const limited = rateLimitRequest(request, {
+      const limited = await rateLimitRequest(request, {
         keyPrefix: "snaptrade:connection-delete",
         limit: 10,
         windowMs: 60_000,

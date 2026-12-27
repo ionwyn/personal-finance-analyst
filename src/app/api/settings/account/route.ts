@@ -11,8 +11,11 @@ const bodySchema = z.strictObject({ confirm: z.literal("delete") });
 /** Deletes the signed-in person's account, and their workspace when it's theirs alone. */
 export async function DELETE(request: Request) {
   const refused =
-    rateLimitRequest(request, { keyPrefix: "settings:account", limit: 5, windowMs: 60_000 }) ??
-    validateRequestOrigin(request);
+    (await rateLimitRequest(request, {
+      keyPrefix: "settings:account",
+      limit: 5,
+      windowMs: 60_000,
+    })) ?? validateRequestOrigin(request);
   if (refused) return refused;
 
   const auth = await requireFreshPasskey();

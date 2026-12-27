@@ -14,7 +14,7 @@ export async function POST(request: Request, context: { params: Promise<{ accoun
     request,
     { route: "/api/plaid/accounts/[accountId]/track", provider: "plaid" },
     async () => {
-      const limited = rateLimitRequest(request, {
+      const limited = await rateLimitRequest(request, {
         keyPrefix: "plaid:account-track",
         limit: 30,
         windowMs: 60_000,

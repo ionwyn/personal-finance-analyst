@@ -10,7 +10,7 @@ export async function GET(request: Request, context: { params: Promise<{ logoId:
     request,
     { route: "/api/snaptrade/logos/[logoId]", provider: "twelvedata" },
     async () => {
-      const limited = rateLimitRequest(request, {
+      const limited = await rateLimitRequest(request, {
         keyPrefix: "snaptrade:logos",
         limit: 300,
         windowMs: 60_000,

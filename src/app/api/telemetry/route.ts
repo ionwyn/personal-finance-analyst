@@ -16,7 +16,7 @@ import {
 } from "@/lib/telemetry/usage";
 
 export async function POST(request: Request) {
-  const limited = rateLimitRequest(request, {
+  const limited = await rateLimitRequest(request, {
     keyPrefix: "telemetry",
     limit: 60,
     windowMs: 60_000,

@@ -282,6 +282,16 @@ model AuthRateLimit {
   lastRequest BigInt
 }
 
+// How often something was done lately, counted for every copy of the server together.
+// `key` is a keyed hash, so it holds no address and no id. The daily job clears old rows.
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}
+
 enum EnrollmentPurpose {
   SETUP
   RECOVERY

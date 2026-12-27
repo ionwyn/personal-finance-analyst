@@ -18,7 +18,7 @@ export async function POST(request: Request, context: { params: Promise<{ itemId
     request,
     { route: "/api/plaid/items/[itemId]/recurring", provider: "plaid", syncSource: "manual" },
     async () => {
-      const limited = rateLimitRequest(request, {
+      const limited = await rateLimitRequest(request, {
         keyPrefix: "plaid:item-recurring",
         limit: 6,
         windowMs: 60_000,
