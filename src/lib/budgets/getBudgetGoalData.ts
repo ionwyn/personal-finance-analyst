@@ -1,10 +1,11 @@
 import type { Prisma } from "@prisma/client";
 
 import { appToday, endExclusive, formatUtcDay, startOfUtcMonth } from "@/lib/app-day";
+import { allocateSavings } from "@/lib/budgets/allocate";
 import { addUtcMonths } from "@/lib/calendar/dates";
 import { prisma } from "@/lib/prisma";
 import { formatCategoryName } from "@/lib/spending/category";
-import { spendingWhere } from "@/lib/spending/classify";
+import { categorizeForSpending, spendingWhere } from "@/lib/spending/classify";
 import { listCategories } from "@/lib/spending/recategorize";
 import { categoryColor, hashColor } from "@/lib/spending/color";
 
@@ -35,6 +36,8 @@ export type GoalProgress = {
   targetDate: string | null;
   savingsDestinationId: string | null;
   destinationLabel: string | null;
+  /** Other goals that fill up from the same place. */
+  sharedWith: string[];
   manualAmount: number;
   tracked: boolean;
 };
@@ -60,9 +63,43 @@ function num(value: Prisma.Decimal | number | null | undefined): number {
   return typeof value === "number" ? value : Number(value.toString());
 }
 
-function matches(haystack: string, pattern: string) {
-  if (!pattern) return false;
-  return haystack.includes(pattern.toUpperCase());
+const MOVE = {
+  name: true,
+  merchantName: true,
+  amount: true,
+  date: true,
+  accountId: true,
+} satisfies Prisma.PlaidTransactionSelect;
+
+/** Money that may have come back from the places in `patterns`. */
+async function returnsFrom(tenantId: string, patterns: string[]) {
+  if (patterns.length === 0) return [];
+  const rows = await prisma.plaidTransaction.findMany({
+    where: {
+      tenantId,
+      amount: { lt: 0 },
+      removed: false,
+      supersededById: null,
+      OR: patterns.flatMap((contains) => [
+        { name: { contains, mode: "insensitive" as const } },
+        { merchantName: { contains, mode: "insensitive" as const } },
+      ]),
+    },
+    select: {
+      ...MOVE,
+      txnType: true,
+      categoryPrimary: true,
+      categoryDetailed: true,
+      categorySource: true,
+      removed: true,
+      supersededById: true,
+    },
+  });
+  return rows.filter((row) => {
+    const bucket = categorizeForSpending(row);
+    // Income from there is new money. Spending someone picked themselves is a refund.
+    return bucket !== "income" && (bucket !== "spending" || row.categorySource === "bank");
+  });
 }
 
 export async function getBudgetGoalData(
@@ -111,7 +148,7 @@ export async function getBudgetGoalData(
     }),
     prisma.plaidTransaction.findMany({
       where: { tenantId, txnType: "savings", removed: false, supersededById: null },
-      select: { name: true, merchantName: true, amount: true, date: true },
+      select: MOVE,
     }),
     prisma.savingsDestination.findMany({
       where: { tenantId, active: true },
@@ -148,22 +185,35 @@ export async function getBudgetGoalData(
     };
   });
 
+  const tracked = goals.flatMap((g) => {
+    const pattern = g.savingsDestination?.matchPattern;
+    return pattern
+      ? {
+          id: g.id,
+          target: num(g.targetAmount),
+          pattern,
+          // Goals with no start date count everything ever saved there.
+          startDate: g.startDate,
+          targetDate: g.targetDate,
+          createdAt: g.createdAt,
+        }
+      : [];
+  });
+  const returns = await returnsFrom(tenantId, [...new Set(tracked.map((g) => g.pattern))]);
+  const savedFor = allocateSavings(
+    tracked,
+    [...savingsTxns, ...returns].map((tx) => ({
+      text: `${tx.name} ${tx.merchantName ?? ""}`,
+      accountId: tx.accountId,
+      amount: num(tx.amount),
+      date: tx.date,
+    }))
+  );
+
   const goalProgress: GoalProgress[] = goals.map((g) => {
     const target = num(g.targetAmount);
     const pattern = g.savingsDestination?.matchPattern ?? null;
-    // Only count savings on or after the goal's start date (inclusive). Goals
-    // with no start date count all-time savings to the destination.
-    const since = g.startDate ? g.startDate.getTime() : null;
-    let saved = 0;
-    if (pattern) {
-      for (const tx of savingsTxns) {
-        if (since !== null && tx.date.getTime() < since) continue;
-        const merchant = `${tx.name ?? ""} ${tx.merchantName ?? ""}`.toUpperCase();
-        if (matches(merchant, pattern)) saved += Math.max(0, num(tx.amount));
-      }
-    } else {
-      saved = Math.max(0, num(g.manualAmount));
-    }
+    const saved = savedFor.get(g.id) ?? Math.max(0, num(g.manualAmount));
     const pct = target > 0 ? Math.min(100, (saved / target) * 100) : 0;
     return {
       id: g.id,
@@ -180,6 +230,10 @@ export async function getBudgetGoalData(
       destinationLabel: g.savingsDestination
         ? (g.savingsDestination.label ?? g.savingsDestination.accountName)
         : null,
+      sharedWith: goals
+        .filter((other) => other.id !== g.id && other.savingsDestinationId !== null)
+        .filter((other) => other.savingsDestinationId === g.savingsDestinationId)
+        .map((other) => other.name),
       manualAmount: Math.max(0, num(g.manualAmount)),
       tracked: Boolean(pattern),
     };
