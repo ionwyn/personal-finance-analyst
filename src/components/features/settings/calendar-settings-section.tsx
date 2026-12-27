@@ -62,7 +62,7 @@ export function CalendarSettingsSection({ data }: { data: CalendarSettingsData }
               No items in the current window.
             </div>
           ) : (
-            <table className="table">
+            <table className="table fits">
               <thead>
                 <tr>
                   <th>Item</th>
@@ -71,11 +71,14 @@ export function CalendarSettingsSection({ data }: { data: CalendarSettingsData }
               </thead>
               <tbody>
                 {cat.items.map((item) => (
-                  <tr key={item.key} style={{ opacity: item.hidden ? 0.5 : 1 }}>
-                    <td>{item.label}</td>
+                  <tr key={item.key}>
+                    <td style={item.hidden ? { color: "var(--text-4)" } : undefined}>
+                      {item.label}
+                    </td>
                     <td>
                       <Switch
                         isSelected={!item.hidden}
+                        aria-label={`Show ${item.label}`}
                         onChange={(on) => toggleItem(item.key, !on)}
                       >
                         {item.hidden ? "Hidden" : "Shown"}

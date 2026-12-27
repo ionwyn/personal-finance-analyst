@@ -61,7 +61,7 @@ export function CategoriesSection({
           Transactions page, by pressing their category.
         </p>
         {categories.length > 0 ? (
-          <table className="table" style={{ width: "100%" }}>
+          <table className="table fits" style={{ width: "100%" }}>
             <tbody>
               {categories.map((category) => (
                 <tr key={category.id}>
@@ -134,7 +134,7 @@ export function CategoriesSection({
             Everything from these goes in the category you picked, except transactions you changed
             one by one. Removing a merchant puts the rest back in the bank&rsquo;s category.
           </p>
-          <table className="table" style={{ width: "100%" }}>
+          <table className="table fits" style={{ width: "100%" }}>
             <thead>
               <tr>
                 <th>Merchant</th>

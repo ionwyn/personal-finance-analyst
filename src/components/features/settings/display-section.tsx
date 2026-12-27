@@ -143,6 +143,7 @@ export function DisplaySection({ settings }: { settings: SettingsData["settings"
       <Panel title="Opening page">
         <Row title="Start on" desc="The page you see first after signing in.">
           <select
+            aria-label="Page to open first"
             value={landing}
             disabled={busy}
             onChange={(e) => saveLanding(e.target.value)}

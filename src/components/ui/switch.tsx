@@ -9,6 +9,8 @@ export type SwitchProps = {
   isSelected: boolean;
   onChange: (isSelected: boolean) => void;
   isDisabled?: boolean;
+  /** For when the visible text doesn't say what it switches. */
+  "aria-label"?: string;
   /** Visible label text. */
   children: ReactNode;
 };

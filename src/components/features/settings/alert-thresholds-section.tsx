@@ -49,6 +49,7 @@ export function AlertThresholdsSection({ settings }: { settings: SettingsData["s
             min={0}
             max={200}
             value={warn}
+            aria-label="Warn at this percentage"
             onChange={(e) => setWarn(e.target.value)}
             onBlur={saveWarn}
             style={{ ...NUMBER_INPUT_STYLE, width: 92 }}
@@ -70,6 +71,7 @@ export function AlertThresholdsSection({ settings }: { settings: SettingsData["s
             min={0}
             max={200}
             value={alarm}
+            aria-label="Mark as over at this percentage"
             onChange={(e) => setAlarm(e.target.value)}
             onBlur={saveAlarm}
             style={{ ...NUMBER_INPUT_STYLE, width: 92 }}

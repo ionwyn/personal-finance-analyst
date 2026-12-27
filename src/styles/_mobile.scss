@@ -118,7 +118,8 @@
     max-height: none !important;
     overflow: visible !important;
   }
-  .panel-body table.table:not(.hold-table):not(:has(td.t-merchant)) {
+  // `.fits` is for tables with so few columns that nothing needs scrolling.
+  .panel-body table.table:not(.hold-table):not(.fits):not(:has(td.t-merchant)) {
     min-width: 540px;
   }
 

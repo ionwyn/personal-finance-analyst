@@ -128,13 +128,14 @@ export function RecurringExpensesSection({
             {expenses.map((e) => {
               const cellKey = (field: string) => `${e.id}:${field}`;
               return (
-                <tr key={e.id} style={{ opacity: e.active ? 1 : 0.5 }}>
-                  <td>{e.name}</td>
+                <tr key={e.id}>
+                  <td style={e.active ? undefined : { color: "var(--text-4)" }}>{e.name}</td>
                   <td style={{ minWidth: 100 }}>
                     <input
                       style={focusedCell === cellKey("pattern") ? CELL_INPUT_FOCUS : CELL_INPUT}
                       value={edits[e.id]?.merchantPattern ?? ""}
                       placeholder="—"
+                      aria-label={`Words on your statement for ${e.name}`}
                       onFocus={() => setFocusedCell(cellKey("pattern"))}
                       onChange={(ev) =>
                         setLocalEdits((prev) => ({
@@ -151,6 +152,7 @@ export function RecurringExpensesSection({
                   <td style={{ width: 130 }}>
                     <input
                       type="date"
+                      aria-label={`Next due date of ${e.name}`}
                       style={focusedCell === cellKey("due") ? CELL_INPUT_FOCUS : CELL_INPUT}
                       value={edits[e.id]?.nextDueDate ?? ""}
                       onFocus={() => setFocusedCell(cellKey("due"))}
