@@ -26,9 +26,8 @@ const CELL_INPUT: React.CSSProperties = {
   border: "1px solid transparent",
   color: "var(--text)",
   padding: "2px 4px",
-  fontSize: 12,
-  borderRadius: 3,
-  fontFamily: "var(--font-mono)",
+  fontSize: 14,
+  borderRadius: "var(--radius)",
   width: "100%",
   minWidth: 0,
 };
@@ -104,7 +103,7 @@ export function RecurringExpensesSection({
   return (
     <Panel title="Bills" meta={`${expenses.length} total`}>
       {expenses.length === 0 ? (
-        <div style={{ fontSize: 12, color: "var(--text-3)" }}>
+        <div style={{ fontSize: 13, color: "var(--text-3)" }}>
           None yet. Add rent, subscriptions and other regular bills, and the app sets money aside
           for them each cycle.
         </div>
@@ -132,7 +131,7 @@ export function RecurringExpensesSection({
               const cellKey = (field: string) => `${e.id}:${field}`;
               return (
                 <tr key={e.id}>
-                  <td style={e.active ? undefined : { color: "var(--text-4)" }}>{e.name}</td>
+                  <td style={e.active ? undefined : { color: "var(--text-3)" }}>{e.name}</td>
                   <td style={{ minWidth: 100 }}>
                     <input
                       style={focusedCell === cellKey("pattern") ? CELL_INPUT_FOCUS : CELL_INPUT}
@@ -172,8 +171,8 @@ export function RecurringExpensesSection({
                     />
                   </td>
                   <td>{BILL_FREQUENCY_WORDS[e.frequency as Frequency] ?? e.frequency}</td>
-                  <td className="num mono">{formatMoney(e.amount)}</td>
-                  <td className="num mono">{formatMoney(e.accrualPerCycle)}</td>
+                  <td className="num">{formatMoney(e.amount)}</td>
+                  <td className="num">{formatMoney(e.accrualPerCycle)}</td>
                   <td>
                     <Button
                       variant="ghost"

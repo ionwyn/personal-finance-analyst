@@ -13,7 +13,8 @@ import type {
   InvestmentPosition,
 } from "./types";
 import { toNullableNumber, toNumber } from "./shared/decimal";
-import { hashColor, logoText } from "./shared/logo";
+import { hashColor } from "@/lib/spending/color";
+import { logoText } from "./shared/logo";
 
 const STALE_MS = 24 * 60 * 60 * 1000;
 

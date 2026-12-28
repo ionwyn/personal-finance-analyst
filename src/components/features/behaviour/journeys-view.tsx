@@ -33,9 +33,7 @@ function Side({
         >
           {rows.slice(0, 12).map((row) => (
             <tr key={row.path}>
-              <td>
-                {row.path ? <span className={styles.mono}>{row.path}</span> : <em>{edge}</em>}
-              </td>
+              <td>{row.path ? <span>{row.path}</span> : <em>{edge}</em>}</td>
               <td className="num">{formatCount(row.visits)}</td>
               <td className="num">{formatShare(shareOf(row.visits, total))}</td>
               <td className={styles.meterCell}>

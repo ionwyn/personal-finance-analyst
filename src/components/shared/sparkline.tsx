@@ -1,41 +1,52 @@
+const WIDTH = 100;
+const HEIGHT = 100;
+
+/** A line without axes. It stretches to fill its box, and stays as thin. */
 export function Sparkline({
   data,
   color = "var(--accent)",
-  width = 64,
-  height = 22,
+  width = "100%",
+  height = "100%",
   fill = false,
+  floor = 0,
 }: {
   data: number[];
   color?: string;
-  width?: number;
-  height?: number;
+  width?: number | string;
+  height?: number | string;
   fill?: boolean;
+  /** How far above the bottom the lowest point sits, in percent. */
+  floor?: number;
 }) {
   if (!data?.length) return null;
 
   const min = Math.min(...data);
-  const max = Math.max(...data);
-  const range = max - min || 1;
-  const stepX = data.length > 1 ? width / (data.length - 1) : 0;
-  const points = data.map((v, i) => [i * stepX, height - ((v - min) / range) * height] as const);
-
-  const path = points
-    .map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`)
+  const range = Math.max(...data) - min || 1;
+  const stepX = data.length > 1 ? WIDTH / (data.length - 1) : 0;
+  const path = data
+    .map((value, i) => {
+      const y = HEIGHT - floor - ((value - min) / range) * (HEIGHT - floor);
+      return `${i === 0 ? "M" : "L"}${(i * stepX).toFixed(1)},${y.toFixed(1)}`;
+    })
     .join(" ");
-  const area = `${path} L${width},${height} L0,${height} Z`;
 
   return (
     <svg
-      viewBox={`0 0 ${width} ${height}`}
+      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
       width={width}
       height={height}
       preserveAspectRatio="none"
+      overflow="visible"
+      aria-hidden="true"
     >
-      {fill ? <path d={area} fill={color} fillOpacity={0.12} /> : null}
+      {fill ? (
+        <path d={`${path} L${WIDTH},${HEIGHT} L0,${HEIGHT} Z`} fill={color} fillOpacity={0.12} />
+      ) : null}
       <path
         d={path}
         stroke={color}
-        strokeWidth={1.4}
+        strokeWidth={2}
+        vectorEffect="non-scaling-stroke"
         fill="none"
         strokeLinecap="round"
         strokeLinejoin="round"

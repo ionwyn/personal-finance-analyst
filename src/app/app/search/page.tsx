@@ -83,13 +83,13 @@ export default async function SearchPage({
                           {m.name}
                         </Link>
                       </td>
-                      <td className={`num mono ${styles.countCell}`}>
+                      <td className={`num ${styles.countCell}`}>
                         {m.count}
                         <span className={styles.showSm}>
                           {m.count === 1 ? " transaction" : " transactions"}
                         </span>
                       </td>
-                      <td className={`num mono ${styles.lastSeenCell}`}>
+                      <td className={`num ${styles.lastSeenCell}`}>
                         {m.lastDate ? formatPlaidDate(m.lastDate) : "—"}
                       </td>
                       <td className={clsx("num", m.net < 0 && "t-in")}>

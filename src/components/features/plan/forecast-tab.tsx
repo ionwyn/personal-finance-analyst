@@ -283,7 +283,7 @@ export function ForecastTab({
               <tbody>
                 {upcoming.map((event, index) => (
                   <tr key={`${event.date}-${event.label}-${index}`}>
-                    <td className="mono">{formatUtcDate(event.date)}</td>
+                    <td>{formatUtcDate(event.date)}</td>
                     <td>{event.label}</td>
                     <td className={`num ${event.amount > 0 ? "pos" : ""}`}>
                       {event.amount > 0 ? "+" : "−"}

@@ -106,18 +106,16 @@ export default async function AccountsPage() {
               style={{
                 width: 8,
                 height: 8,
-                borderRadius: "50%",
+                borderRadius: "var(--radius-full)",
                 background:
                   institutions.length === 0
-                    ? "var(--text-4)"
+                    ? "var(--text-3)"
                     : needAttention > 0
                       ? "var(--neg)"
                       : "var(--pos)",
               }}
             />
-            <span
-              style={{ fontFamily: "var(--font-sans)", fontWeight: 400, color: "var(--text-2)" }}
-            >
+            <span style={{ fontWeight: 400, color: "var(--text-2)" }}>
               {institutions.length === 0
                 ? "None yet"
                 : needAttention > 0
@@ -318,9 +316,8 @@ function BrokerageCard({
                       style={{
                         marginLeft: 8,
                         fontSize: 12,
-                        letterSpacing: 0.5,
                         padding: "1px 6px",
-                        borderRadius: 4,
+                        borderRadius: "var(--radius-full)",
                         border: "1px solid var(--border)",
                         color: "var(--text-2)",
                       }}
@@ -334,7 +331,7 @@ function BrokerageCard({
                   {a.openedAt ? ` · opened ${formatYearMonth(a.openedAt)}` : ""}
                 </div>
                 {warnDuplicate ? (
-                  <div style={{ marginTop: 3, fontSize: 12, color: "var(--neg)", maxWidth: 470 }}>
+                  <div style={{ marginTop: 3, fontSize: 13, color: "var(--neg)", maxWidth: 470 }}>
                     ⚠ Possibly also linked via Plaid — counting both double-counts this balance in
                     your net worth and totals. Untrack one from the ⋯ menu.
                   </div>
@@ -466,9 +463,8 @@ function InstitutionCard({ institution, isDemo }: { institution: Institution; is
                       style={{
                         marginLeft: 8,
                         fontSize: 12,
-                        letterSpacing: 0.5,
                         padding: "1px 6px",
-                        borderRadius: 4,
+                        borderRadius: "var(--radius-full)",
                         border: "1px solid var(--border)",
                         color: "var(--text-2)",
                       }}
@@ -481,7 +477,7 @@ function InstitutionCard({ institution, isDemo }: { institution: Institution; is
                   {accountTypeName(account.type, account.subtype)}
                 </div>
                 {warnDuplicate ? (
-                  <div style={{ marginTop: 3, fontSize: 12, color: "var(--neg)", maxWidth: 470 }}>
+                  <div style={{ marginTop: 3, fontSize: 13, color: "var(--neg)", maxWidth: 470 }}>
                     ⚠ Possibly already tracked via SnapTrade — counting both double-counts this
                     balance in your net worth and totals. Untrack one from the ⋯ menu.
                   </div>

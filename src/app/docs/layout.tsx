@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { Logo } from "@/components/shared/logo";
 import { SessionAppShell } from "@/components/layout/session-app-shell";
 import { getDeploymentMode } from "@/lib/env";
 import { getSessionTenant } from "@/lib/session";
@@ -21,7 +22,10 @@ export default async function DocsLayout({ children }: { children: ReactNode }) 
     return (
       <div className={styles.publicPage}>
         <header className={styles.publicHeader}>
-          <Link href="/docs">WYN Financial · Docs</Link>
+          <Link href="/docs">
+            <Logo size={26} />
+            WYN Financial · Docs
+          </Link>
           <Link href="/signin">Sign in</Link>
         </header>
         <main>{children}</main>

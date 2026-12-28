@@ -5,13 +5,18 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Check, Pencil, Plus, Trash2, X } from "lucide-react";
 
+import { CategoryIcon } from "@/components/shared/category-icon";
 import { Button, DateRangePicker, IconButton, PageHeader, Panel } from "@/components/ui";
-import { formatCurrency, formatUtcDate } from "@/lib/format";
+import { formatCurrency, formatMoney, formatUtcDate } from "@/lib/format";
 import { formSubmitted } from "@/lib/telemetry/capture";
 import type { BudgetGoalData, BudgetProgress, GoalProgress } from "@/lib/budgets/getBudgetGoalData";
 
 import styles from "./budgets.module.scss";
 import { GoalIdeas } from "./goal-ideas";
+
+/** Goals are mostly whole amounts, and then the cents only take up room. */
+const inFull = (amount: number) =>
+  formatMoney(amount, { digits: Number.isInteger(amount) ? 0 : 2 });
 
 async function api(url: string, method: string, body?: unknown) {
   const res = await fetch(url, {
@@ -74,7 +79,7 @@ function CapRow({
   return (
     <div className={styles.capRow}>
       <div className={styles.capRowHead}>
-        <span className={styles.swLg} style={{ background: b.color }} />
+        <CategoryIcon category={b.categoryPrimary} />
         <span className={styles.capName}>{b.categoryLabel}</span>
         <span className={styles.capSpent}>
           {formatCurrency(b.spent)}
@@ -154,8 +159,8 @@ function GoalCard({
         ) : null}
       </div>
       <div className={styles.goalAmts}>
-        <span className={styles.goalCurrent}>{formatCurrency(g.saved)}</span>
-        <span className={styles.goalTarget}>/ {formatCurrency(g.target)}</span>
+        <span className={styles.goalCurrent}>{inFull(g.saved)}</span>
+        <span className={styles.goalTarget}>/ {inFull(g.target)}</span>
         <span className={styles.goalPct}>{Math.round(g.pct)}%</span>
       </div>
       <div className={styles.goalBar}>

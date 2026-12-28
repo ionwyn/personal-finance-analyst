@@ -24,14 +24,11 @@
 .instLogo {
   width: 36px;
   height: 36px;
-  border-radius: 7px;
+  border-radius: var(--radius);
   display: grid;
   place-items: center;
-  font-family: var(--font-mono);
   font-weight: 700;
-  font-size: 13px;
-  color: #fff;
-  letter-spacing: -0.04em;
+  font-size: 14px;
   flex-shrink: 0;
 }
 
@@ -43,7 +40,6 @@
 .instName {
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: -0.01em;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -51,9 +47,8 @@
 }
 
 .instSub {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
-  font-family: var(--font-mono);
   margin-top: 2px;
   display: flex;
   gap: 10px;
@@ -65,7 +60,7 @@
 .notice {
   margin: 4px 0 0;
   max-width: 60ch;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
   color: var(--text-2);
 
@@ -75,25 +70,21 @@
 }
 
 .instSubSep {
-  color: var(--text-4);
+  color: var(--text-3);
 }
 
 .instBalance {
   text-align: right;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
 }
 
 .instBalanceV {
   font-size: 16px;
   font-weight: 500;
-  letter-spacing: -0.02em;
 }
 
 .instBalanceL {
-  font-size: 12px;
-  color: var(--text-4);
-  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--text-3);
 }
 
 .instActions {
@@ -120,7 +111,7 @@
   align-items: center;
   padding: 10px 16px;
   border-bottom: 1px solid var(--border-subtle);
-  font-size: 12px;
+  font-size: 14px;
 
   &:last-child {
     border-bottom: none;
@@ -134,7 +125,7 @@
 .acctIcon {
   width: 24px;
   height: 24px;
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: var(--surface-3);
   border: 1px solid var(--border);
   display: grid;
@@ -148,24 +139,22 @@
 }
 
 .acctMask {
-  color: var(--text-4);
-  font-family: var(--font-mono);
-  font-size: 12px;
+  // Its own line when there's no room for all of it.
+  display: inline-block;
+  color: var(--text-3);
+  font-size: 13px;
   margin-left: 6px;
 }
 
 .acctType {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
   margin-top: 2px;
 }
 
 .acctBal {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
   font-size: 14px;
   font-weight: 500;
-  letter-spacing: -0.01em;
   text-align: right;
   min-width: 110px;
 }
@@ -182,14 +171,14 @@
   justify-content: center;
   gap: 10px;
   color: var(--text-3);
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
   transition:
     border-color 80ms ease,
     color 80ms ease;
 
   &:hover {
-    border-color: var(--text-4);
+    border-color: var(--text-3);
     color: var(--text-2);
   }
 }
@@ -203,7 +192,7 @@
 }
 
 .sectionDividerLbl {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
   font-weight: 500;
   white-space: nowrap;
@@ -216,9 +205,8 @@
 }
 
 .sectionDividerMeta {
-  font-size: 12px;
-  color: var(--text-4);
-  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-3);
 }
 
 /* ── Mobile (≤760px) ──────────────────────────────────── */
@@ -229,7 +217,7 @@
   .acctRow {
     grid-template-columns: 28px minmax(0, 1fr) auto;
     column-gap: 12px;
-    padding: 12px 14px;
+    padding: 12px 16px;
   }
   /* Bank rows carry a 4th child (the row menu); drop it so the row fits three
      tracks. Investment rows only have three children, so this is a no-op. */

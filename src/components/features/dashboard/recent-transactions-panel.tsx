@@ -2,6 +2,7 @@ import Link from "next/link";
 import clsx from "clsx";
 import { ChevronRight } from "lucide-react";
 
+import { CategoryIcon } from "@/components/shared/category-icon";
 import { OriginalAmount } from "@/components/shared/original-amount";
 import { formatMoney, formatPlaidDate } from "@/lib/format";
 import { formatCategoryName } from "@/lib/spending/category";
@@ -40,13 +41,13 @@ export function RecentTransactionsPanel({
             {transactions.map((t) => (
               <tr key={t.id}>
                 <td className="t-date">{formatPlaidDate(t.date)}</td>
-                <td className="t-merchant">{t.name}</td>
+                <td className="t-merchant">
+                  <CategoryIcon category={t.category} size={24} />
+                  {t.name}
+                </td>
                 <td className="t-acct">{t.account}</td>
                 <td className="t-cat">
-                  <span className="chip">
-                    <i className="sw" style={{ background: t.categoryColor }} />
-                    {formatCategoryName(t.category)}
-                  </span>
+                  <span className="chip">{formatCategoryName(t.category)}</span>
                 </td>
                 <td className={clsx("num", t.amount < 0 && "t-in")}>
                   {formatMoney(-t.amount, { sign: true })}

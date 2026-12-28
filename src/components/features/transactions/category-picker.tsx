@@ -49,7 +49,6 @@ export function CategoryPicker({ row, own }: { row: CategorizedRow; own: string[
         aria-label={`${label}. Change the category of ${row.name}`}
         data-track="transaction.category"
       >
-        <i className="sw" style={{ background: row.categoryColor }} />
         {label}
         {saving ? (
           <Loader2 size={11} className="spin" aria-hidden="true" />

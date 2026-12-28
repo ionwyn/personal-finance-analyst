@@ -22,14 +22,14 @@ It ends with what's [safe to save](pay-cycles) today. **Hide this** closes the s
 
 ## What you see
 
-- **Net worth:** cash in your bank accounts, minus what you owe on cards and loans, plus your investments.
-- **Income, spend and net cashflow:** this calendar month so far, compared with the same days of last month. On the 9th, that's the first nine days of each.
+- **Net worth**, the largest figure: cash in your bank accounts, minus what you owe on cards and loans, plus your investments. The percentage compares it with 30 days ago. The line beside it covers the last six months, and the amber bar at its end is today.
+- **Income, spent and left over:** this calendar month so far, compared with the same days of last month. On the 9th, that's the first nine days of each.
 
   Press one of these figures to see the transactions behind it. Net worth opens your accounts.
 
-- **For you:** short notes worth acting on.
+- **For you:** short notes worth acting on. When a budget is over, its bar shows in red how much of the spending is past the limit.
 - **New to you:** sometimes, one part of the app you haven't opened yet.
-- **Charts:** income against spending and net worth over six months, and spending by category for the last week, 30 days or month so far. Press a category to see its transactions.
+- **Charts:** income against spending and net worth over six months, and spending by category for the last week, 30 days or month so far. Press a category to see its transactions. Amber always marks today or the current month.
 - **Recent transactions, investments** and a few quick figures, such as average daily spend and how much of this month's income you've kept so far.
 
 Each part appears as soon as its own numbers are ready, so a slow brokerage doesn't hold up the rest.

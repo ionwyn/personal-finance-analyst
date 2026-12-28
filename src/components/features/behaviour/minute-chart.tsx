@@ -28,7 +28,7 @@ function MinuteTooltip({ active, payload }: { active?: boolean; payload?: { payl
   );
 }
 
-const TICK = { fontSize: 12, fill: "var(--text-3)", fontFamily: "var(--font-mono)" } as const;
+const TICK = { fontSize: 12, fill: "var(--text-3)" } as const;
 
 export function MinuteChart({ minutes }: { minutes: Minute[] }) {
   const points: Point[] = minutes.map(({ events }, i) => ({ ago: minutes.length - 1 - i, events }));
@@ -51,7 +51,7 @@ export function MinuteChart({ minutes }: { minutes: Minute[] }) {
         />
         <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={TICK} width={48} />
         <Tooltip content={<MinuteTooltip />} cursor={{ fill: "var(--surface-2)" }} />
-        <Bar dataKey="events" fill="var(--info)" radius={[2, 2, 0, 0]} isAnimationActive={false} />
+        <Bar dataKey="events" fill="var(--info)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
       </BarChart>
     </ResponsiveContainer>
   );

@@ -4,12 +4,11 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: var(--font-mono);
   font-size: 12px;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   padding: 2px 7px;
-  border-radius: 3px;
+  border-radius: var(--radius-full);
   border: 1px solid;
   font-weight: 500;
 }
@@ -20,22 +19,22 @@
 }
 .status.syncing {
   color: var(--info);
-  border-color: rgba(96, 165, 250, 0.25);
-  background: rgba(96, 165, 250, 0.08);
+  border-color: color-mix(in srgb, var(--info) 35%, transparent);
+  background: var(--info-bg);
 }
 .status.error {
   color: var(--neg);
-  border-color: rgba(248, 113, 113, 0.25);
+  border-color: color-mix(in srgb, var(--neg) 35%, transparent);
   background: var(--neg-bg);
 }
 .status.success {
   color: var(--pos);
-  border-color: rgba(74, 222, 128, 0.25);
+  border-color: color-mix(in srgb, var(--pos) 35%, transparent);
   background: var(--pos-bg);
 }
 .status.brokerage {
   color: var(--invest);
-  border-color: rgba(94, 234, 212, 0.22);
+  border-color: color-mix(in srgb, var(--invest) 35%, transparent);
   background: var(--invest-bg);
 }
 .status.brokerage .pulse {
@@ -52,7 +51,7 @@
 .status .pulse {
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   background: currentColor;
 }
 .status.syncing .pulse {

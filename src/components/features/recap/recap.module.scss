@@ -19,6 +19,7 @@
 .stack {
   display: grid;
   gap: 16px;
+  margin-bottom: 16px;
 
   /* The grid gap does the spacing here, not the global panel margin. */
   > * {
@@ -34,14 +35,14 @@
 
 .note {
   margin: 10px 0 0;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
 }
 
 .empty {
   margin: 0;
   padding: 16px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--text-3);
 }
 
@@ -55,7 +56,7 @@
 .weekday {
   padding-bottom: 4px;
   font-size: 12px;
-  color: var(--text-4);
+  color: var(--text-3);
 }
 
 .day {
@@ -65,21 +66,19 @@
   flex-direction: column;
   justify-content: space-between;
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: var(--surface-2);
   color: var(--text-2);
   text-decoration: none;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
 
   &[data-future] {
     background: none;
     border-color: var(--border-subtle);
-    color: var(--text-4);
+    color: var(--text-3);
   }
 }
 
-/* Fades the accent into the surface, so the steps hold up in both themes. */
+/* Fades the colour of spending into the surface, so the steps hold up in both themes. */
 .calendar,
 .legend {
   [data-level="0"] {
@@ -87,22 +86,26 @@
     border: 1px solid var(--border);
   }
   [data-level="1"] {
-    background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+    background: color-mix(in srgb, var(--spend) 14%, var(--surface));
   }
   [data-level="2"] {
-    background: color-mix(in srgb, var(--accent) 28%, var(--surface));
+    background: color-mix(in srgb, var(--spend) 28%, var(--surface));
   }
   [data-level="3"] {
-    background: color-mix(in srgb, var(--accent) 45%, var(--surface));
+    background: color-mix(in srgb, var(--spend) 45%, var(--surface));
     color: var(--text);
   }
   [data-level="4"] {
-    background: color-mix(in srgb, var(--accent) 66%, var(--surface));
+    background: color-mix(in srgb, var(--spend) 70%, var(--surface));
 
     &,
     .dayAmount {
-      color: #0a0a0b;
+      color: var(--text);
     }
+  }
+  [data-today] {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
   }
   a[data-level]:hover {
     border-color: var(--text-3);
@@ -124,13 +127,13 @@
   align-items: center;
   gap: 5px;
   margin-top: 14px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
 
   i {
     width: 14px;
     height: 14px;
-    border-radius: 3px;
+    border-radius: var(--radius-full);
   }
 }
 
@@ -148,7 +151,7 @@
     gap: 16px;
     padding: 11px 16px;
     border-bottom: 1px solid var(--border-subtle);
-    font-size: 12.5px;
+    font-size: 14px;
 
     &:last-child {
       border-bottom: none;
@@ -178,7 +181,7 @@
     align-items: center;
     padding: 9px 16px;
     border-bottom: 1px solid var(--border-subtle);
-    font-size: 12.5px;
+    font-size: 14px;
     color: var(--text);
 
     &:last-child {
@@ -196,14 +199,12 @@
 }
 
 .visits {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
   text-align: right;
 }
 
 .amount {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
   text-align: right;
 }
 
@@ -217,12 +218,12 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    background: var(--cat-2);
-    border-radius: 3px 0 0 3px;
+    background: var(--pos);
+    border-radius: var(--radius-full) 0 0 var(--radius-full);
 
     &[data-direction="up"] {
-      background: var(--accent);
-      border-radius: 0 3px 3px 0;
+      background: var(--neg);
+      border-radius: 0 var(--radius-full) var(--radius-full) 0;
     }
   }
 }

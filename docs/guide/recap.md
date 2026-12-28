@@ -12,7 +12,7 @@ covers: src/app/app/recap/, src/components/features/recap/, src/lib/recap/
 - What you spent against what you'd usually have spent by the same day.
 - What you kept, or how far you spent beyond your income.
 - **No-spend days** and your longest run of them.
-- A calendar shaded by how much you spent each day. Pick a day to see its transactions.
+- A calendar shaded by how much you spent each day, with today outlined in amber. Pick a day to see its transactions.
 - Your biggest day and purchase, the places you visit most, and the categories that moved most.
 
 Use the arrows to look at earlier months.

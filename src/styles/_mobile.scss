@@ -8,7 +8,7 @@
 @use "breakpoints" as *;
 
 @include respond-to("sm") {
-  // Density bump — terminal still, but breathed out for thumbs.
+  // More room for thumbs.
   html,
   body {
     font-size: 16px;
@@ -24,11 +24,11 @@
     margin-bottom: 14px;
   }
   .page-title {
-    font-size: 22px;
-    letter-spacing: -0.025em;
+    font-size: 28px;
+    letter-spacing: -0.02em;
   }
   .page-sub {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-3);
   }
   // Header actions stack full-width on their own lines rather than crowding
@@ -45,7 +45,7 @@
     width: 100%;
     justify-content: center;
     min-height: 38px;
-    font-size: 13px;
+    font-size: 14px;
     padding: 8px 12px;
   }
 
@@ -53,22 +53,22 @@
   .btn {
     min-height: 36px;
     padding: 7px 12px;
-    font-size: 13px;
+    font-size: 14px;
   }
   .btn-sm {
     min-height: 30px;
     padding: 5px 10px;
-    font-size: 12px;
+    font-size: 14px;
   }
 
   // ── Panels: keep, but tighten ────────────────────────────────────────
   .panel-head {
-    padding: 12px 14px 10px;
+    padding: 12px 16px 10px;
     flex-wrap: wrap;
     gap: 8px;
   }
   .panel-meta {
-    font-size: 12px;
+    font-size: 13px;
   }
   .panel-body {
     padding: 12px;
@@ -82,7 +82,7 @@
     font-size: 12px;
   }
   .chart-legend {
-    font-size: 12px;
+    font-size: 13px;
     gap: 10px;
   }
   .chart-anno {
@@ -128,7 +128,7 @@
       align-items: baseline;
       column-gap: 14px;
       row-gap: 3px;
-      padding: 14px;
+      padding: 16px;
       border-bottom: 1px solid var(--border-subtle);
       cursor: pointer;
     }
@@ -148,24 +148,33 @@
 
     td.t-merchant {
       grid-area: primary;
-      font-size: 15px;
+      position: static;
+      font-size: 14px;
       font-weight: 500;
       color: var(--text);
-      letter-spacing: -0.005em;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
       min-width: 0;
     }
+    // The category's picture stands before both lines.
+    tbody tr:has(.t-merchant .cat-icon) {
+      position: relative;
+      padding-left: 54px;
+    }
+    td.t-merchant .cat-icon {
+      position: absolute;
+      left: 16px;
+      top: 18px;
+      translate: none;
+    }
     // Date drops under the merchant as the sub-line.
     td.t-date {
       grid-area: sub;
       margin-top: 3px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--text-4);
+      font-size: 13px;
+      color: var(--text-3);
       font-weight: 400;
-      letter-spacing: 0.02em;
     }
     // Account column is dropped on mobile (available in the detail sheet).
     td.t-acct {
@@ -182,22 +191,14 @@
       font-size: 12px;
       background: var(--surface-3);
       border: 1px solid var(--border-subtle);
-      border-radius: 3px;
-      letter-spacing: 0.04em;
-    }
-    td.t-cat .chip .sw {
-      width: 6px;
-      height: 6px;
+      border-radius: var(--radius-full);
     }
     // Amount, right-aligned top line.
     td.num {
       grid-area: value;
       justify-self: end;
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 500;
-      letter-spacing: -0.01em;
       white-space: nowrap;
     }
   }
@@ -208,7 +209,7 @@
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      padding: 16px 14px 8px;
+      padding: 16px 16px 8px;
       cursor: auto;
 
       th,
@@ -217,7 +218,7 @@
         border: none;
       }
       td.num {
-        font-size: 12px;
+        font-size: 14px;
         font-weight: 400;
       }
       &:active {
@@ -245,7 +246,7 @@
       align-items: baseline;
       column-gap: 14px;
       row-gap: 3px;
-      padding: 14px;
+      padding: 16px;
       border-bottom: 1px solid var(--border-subtle);
     }
     tbody tr:last-child {
@@ -266,13 +267,12 @@
     // Description sub-line.
     tbody td:nth-child(2) {
       grid-area: sub;
-      font-size: 12px;
-      color: var(--text-4);
+      font-size: 13px;
+      color: var(--text-3);
       font-weight: 400;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      letter-spacing: 0;
     }
     // Units, Avg, Price — hidden.
     tbody td:nth-child(3),
@@ -285,12 +285,9 @@
       grid-area: value;
       justify-self: end;
       text-align: right;
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 500;
       color: var(--text);
-      letter-spacing: -0.01em;
       white-space: nowrap;
     }
     // P&L $ — right bottom (delta).
@@ -298,11 +295,8 @@
       grid-area: delta;
       justify-self: end;
       text-align: right;
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 500;
-      letter-spacing: 0;
       white-space: nowrap;
       margin-top: 2px;
     }
@@ -318,26 +312,26 @@
   // name/bar and amount/delta never collide on narrow screens.
   // ═══════════════════════════════════════════════════════════════════════
   .cat-toolbar {
-    padding: 10px 14px;
+    padding: 10px 16px;
     gap: 8px;
     flex-wrap: wrap;
   }
 
   // Category row → name + bar on the left, amount + delta on the right.
   .cat-row {
-    grid-template-columns: 14px 10px minmax(0, 1fr) auto;
+    grid-template-columns: 14px 28px minmax(0, 1fr) auto;
     grid-template-areas:
       "chev dot name amt"
       "chev dot bar  delta";
     column-gap: 10px;
     row-gap: 4px;
-    padding: 14px;
+    padding: 16px;
     align-items: center;
   }
   .cat-row .chev {
     grid-area: chev;
   }
-  .cat-row .dot {
+  .cat-row .cat-icon {
     grid-area: dot;
   }
   .cat-row .nm {
@@ -352,7 +346,7 @@
     grid-area: amt;
     justify-self: end;
     align-self: end;
-    font-size: 15px;
+    font-size: 14px;
   }
   .cat-row .bar-wrap {
     grid-area: bar;
@@ -362,7 +356,7 @@
     grid-area: delta;
     justify-self: end;
     align-self: center;
-    font-size: 12px;
+    font-size: 13px;
     padding: 1px 5px;
     margin-left: 0;
   }
@@ -372,7 +366,7 @@
     grid-template-areas:
       "stub dot name amt"
       "stub dot bar  delta";
-    padding: 12px 14px;
+    padding: 12px 16px;
     column-gap: 10px;
     row-gap: 4px;
     align-items: center;
@@ -389,7 +383,7 @@
   }
   .subcat-row .nm {
     grid-area: name;
-    font-size: 13px;
+    font-size: 14px;
     align-self: end;
   }
   .subcat-row .amt {
@@ -408,7 +402,7 @@
   }
 
   .si-caveat {
-    font-size: 12px;
+    font-size: 13px;
     padding: 12px;
     margin-top: 14px;
   }
@@ -432,12 +426,12 @@
     grid-template-columns: 24px 60px minmax(0, 1fr) auto;
     grid-template-rows: auto auto;
     gap: 6px 10px;
-    padding: 10px 14px;
+    padding: 10px 16px;
   }
   .hld-row .desc {
     grid-column: 1 / 4;
     grid-row: 2;
-    font-size: 12px;
+    font-size: 13px;
   }
   .hld-row .pl-pct {
     grid-column: 4;
@@ -446,7 +440,7 @@
   .hld-row .mv {
     grid-column: 4;
     grid-row: 2;
-    font-size: 13px;
+    font-size: 14px;
   }
 
   // Per-account brokerage strip → logo + name/value on top, status/ccy below.
@@ -455,7 +449,7 @@
     grid-template-rows: auto auto;
     column-gap: 12px;
     row-gap: 4px;
-    padding: 12px 14px;
+    padding: 12px 16px;
     align-items: center;
   }
   .brok-row > .sym-logo {
@@ -473,7 +467,7 @@
     grid-row: 1;
     justify-self: end;
     text-align: right;
-    font-size: 15px;
+    font-size: 14px;
     min-width: 0;
   }
   .brok-row > .status {
@@ -496,7 +490,7 @@
     gap: 6px;
     text-align: center;
     margin-top: 24px;
-    font-size: 12px;
+    font-size: 13px;
   }
   // Drop keyboard hints (last span) on mobile.
   .foot-note > span:last-child {

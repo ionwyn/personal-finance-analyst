@@ -6,7 +6,7 @@
   gap: 8px;
   cursor: pointer;
   user-select: none;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-2);
   padding: 4px 8px;
   border-radius: var(--radius);
@@ -23,7 +23,7 @@
 .track {
   width: 26px;
   height: 14px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--surface-3);
   border: 1px solid var(--border-strong);
   position: relative;
@@ -35,7 +35,7 @@
   position: absolute;
   width: 10px;
   height: 10px;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   background: var(--text-3);
   top: 1px;
   left: 1px;
@@ -45,7 +45,7 @@
 }
 .switch[data-selected] .track {
   background: var(--accent-bg);
-  border-color: rgba(245, 165, 36, 0.3);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
 }
 .switch[data-selected] .track::after {
   background: var(--accent);

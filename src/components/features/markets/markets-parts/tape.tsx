@@ -2,14 +2,6 @@ import type { TapeQuote } from "@/lib/investments/markets-loader";
 
 // ─── Index tape — the pulse strip across the top of the Markets sheet ──────
 
-const KIND_LABEL: Record<string, string> = {
-  index: "EQUITY",
-  vol: "RISK",
-  fx: "FX",
-  commodity: "CMDTY",
-  crypto: "CRYPTO",
-};
-
 function fmtValue(v: number | null, decimals: number): string {
   if (v == null) return "—";
   return v.toLocaleString("en-US", {
@@ -25,10 +17,7 @@ export function Tape({ tape }: { tape: TapeQuote[] }) {
         const dir = t.changePct == null ? "flat" : t.changePct >= 0 ? "pos" : "neg";
         return (
           <div key={t.id} className="mkt-tape-cell" role="listitem">
-            <div className="mkt-tape-head">
-              <span className="lbl">{t.label}</span>
-              <span className="kind">{KIND_LABEL[t.kind] ?? ""}</span>
-            </div>
+            <div className="mkt-tape-lbl">{t.label}</div>
             <div className="mkt-tape-val">{fmtValue(t.value, t.decimals)}</div>
             <div className={"mkt-tape-chg " + dir}>
               {t.changePct == null ? (

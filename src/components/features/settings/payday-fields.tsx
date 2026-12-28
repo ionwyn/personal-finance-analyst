@@ -148,7 +148,7 @@ export function PaydayFields({
               type="date"
               value={value.lastPaycheckDate ?? ""}
               onChange={(e) => onChange({ ...value, lastPaycheckDate: e.target.value || null })}
-              style={{ ...INPUT_STYLE, fontFamily: "var(--font-mono)" }}
+              style={{ ...INPUT_STYLE }}
             />
           </label>
         )}

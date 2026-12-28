@@ -1,14 +1,8 @@
 // Shared style patterns. Reference design tokens via `var(--*)` (defined in _tokens).
 
-// Monospace, tabular figures — for numeric/financial values.
-@mixin mono-num {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-
 // Small label above something bigger.
 @mixin eyebrow {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 // Standard raised surface (panels, cards).

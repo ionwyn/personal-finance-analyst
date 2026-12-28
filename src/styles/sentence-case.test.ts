@@ -4,13 +4,12 @@ import { describe, expect, it } from "vitest";
 
 const SRC = join(__dirname, "..");
 
-/** Where capitals still help: a group's name in a menu, a one-word tag, a code to copy. */
+/** Where capitals still help: a one-word tag, a code to copy. */
 const MAY_BE_CAPITALS = [
   ".codeInput", // auth
   ".pathRel", // supply chain
   ".level", // sync health
   ".badge", // budgets
-  ".navSection", // the menu
   ".group", // the command palette
   ".status",
   ".pos-news-tag",

@@ -15,7 +15,7 @@
   padding: 6px 12px;
   border: 1px solid transparent;
   border-radius: var(--radius);
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-3);
 
   &:hover {
@@ -43,22 +43,22 @@
   border: 1px solid var(--warn);
   border-radius: var(--radius);
   background: var(--accent-bg);
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text);
 }
 .note {
   margin: 0;
   max-width: 78ch;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--text-3);
 }
 .lead {
-  padding: 12px 14px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--border-subtle);
 }
 .foot {
-  padding: 10px 14px;
+  padding: 10px 16px;
   border-top: 1px solid var(--border-subtle);
 }
 /* Panels bring their own space below. */
@@ -78,15 +78,15 @@
 }
 .chart {
   height: 230px;
-  padding: 14px 14px 6px;
+  padding: 14px 16px 6px;
 }
 
 .details {
   border-top: 1px solid var(--border-subtle);
 
   > summary {
-    padding: 9px 14px;
-    font-size: 12px;
+    padding: 9px 16px;
+    font-size: 13px;
     color: var(--text-3);
     cursor: pointer;
 
@@ -102,13 +102,13 @@
   width: 100%;
   min-width: 90px;
   height: 6px;
-  border-radius: 0 3px 3px 0;
+  border-radius: 0 var(--radius-full) var(--radius-full) 0;
   background: var(--surface-3);
 
   > i {
     display: block;
     height: 100%;
-    border-radius: 0 3px 3px 0;
+    border-radius: 0 var(--radius-full) var(--radius-full) 0;
     background: var(--info);
   }
 }
@@ -116,7 +116,7 @@
   width: 30%;
 }
 .quiet {
-  color: var(--text-4);
+  color: var(--text-3);
 }
 .flag {
   display: inline-flex;
@@ -127,11 +127,6 @@
   svg {
     color: var(--warn);
   }
-}
-.mono {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-2);
 }
 
 /* Funnel */
@@ -145,9 +140,9 @@
   grid-template-columns: minmax(150px, 1.2fr) minmax(110px, 2fr) 120px;
   align-items: center;
   gap: 6px 16px;
-  padding: 12px 14px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--border-subtle);
-  font-size: 12.5px;
+  font-size: 14px;
 
   @media (max-width: 760px) {
     grid-template-columns: 1fr auto;
@@ -163,7 +158,6 @@
   color: var(--text);
 }
 .stepCount {
-  font-family: var(--font-mono);
   text-align: right;
   color: var(--text);
 }
@@ -172,9 +166,9 @@
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 6px 20px;
-  padding: 12px 14px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--border-subtle);
-  font-size: 12.5px;
+  font-size: 14px;
 
   &:last-child {
     border-bottom: none;
@@ -192,7 +186,7 @@
   }
 }
 .evidence {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-2);
   text-decoration: underline;
   text-decoration-color: var(--border-strong);
@@ -204,10 +198,10 @@
   }
 }
 .drop {
-  padding: 5px 14px;
+  padding: 5px 16px;
   border-bottom: 1px solid var(--border-subtle);
   background: var(--surface-2);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
 }
 .dropWorst {
@@ -217,18 +211,17 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 14px;
+  padding: 16px;
 }
 .builderRow {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
 
   > span:first-child {
     min-width: 16px;
-    font-variant-numeric: tabular-nums;
   }
   select {
     flex: 1 1 200px;
@@ -239,11 +232,11 @@
 .select {
   padding: 6px 8px;
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
 }
 .presets {
   display: flex;
@@ -255,7 +248,7 @@
 .cohorts {
   border-collapse: separate;
   border-spacing: 2px;
-  font-size: 12px;
+  font-size: 14px;
 
   th {
     padding: 4px 8px;
@@ -267,8 +260,7 @@
   td {
     min-width: 48px;
     padding: 6px 8px;
-    border-radius: 2px;
-    font-family: var(--font-mono);
+    border-radius: var(--radius-sm);
     text-align: center;
     color: var(--text);
   }

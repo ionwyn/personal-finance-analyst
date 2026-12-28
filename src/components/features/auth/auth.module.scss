@@ -2,7 +2,7 @@
   width: 100%;
   justify-content: center;
   padding: 8px 12px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .links {
@@ -11,7 +11,7 @@
   justify-content: space-between;
   gap: 8px 16px;
   margin-top: 8px;
-  font-size: 12px;
+  font-size: 14px;
 
   a {
     color: var(--text-2);
@@ -37,7 +37,6 @@
 
 .codeInput {
   width: 100%;
-  font-family: var(--font-mono);
   text-transform: uppercase;
 }
 
@@ -46,8 +45,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--bg);
-  font-family: var(--font-mono);
-  font-size: 15px;
+  font-size: 16px;
   text-align: center;
   user-select: all;
   overflow-wrap: anywhere;
@@ -57,7 +55,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .passkeys {
@@ -66,7 +64,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 12px;
+  font-size: 14px;
 
   li {
     display: flex;
@@ -78,7 +76,7 @@
 
 .added {
   color: var(--text-3);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .actions {

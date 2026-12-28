@@ -20,13 +20,13 @@
   align-items: center;
   gap: 16px;
   max-width: 480px;
-  padding: 10px 14px;
+  padding: 10px 16px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
   background: var(--surface-3);
   color: var(--text);
-  font-size: 13px;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  font-size: 14px;
+  box-shadow: var(--shadow);
   pointer-events: auto;
   animation: toast-in 140ms ease-out;
 }

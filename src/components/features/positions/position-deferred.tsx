@@ -10,7 +10,7 @@ import type { PositionDetail } from "@/lib/investments/types";
 export function DecisionDeferred({ p }: { p: PositionDetail }) {
   const cases = [
     { k: "bull", lbl: "Bull case", color: "var(--pos)", bg: "var(--pos-bg)" },
-    { k: "base", lbl: "Base case", color: "var(--info)", bg: "rgba(96,165,250,0.08)" },
+    { k: "base", lbl: "Base case", color: "var(--info)", bg: "var(--info-bg)" },
     { k: "bear", lbl: "Bear case", color: "var(--neg)", bg: "var(--neg-bg)" },
   ];
   return (
@@ -70,7 +70,7 @@ export function AiInsightsDeferred({ symbol }: { symbol: string }) {
               style={
                 {
                   "--ins-color": "var(--info)",
-                  "--ins-bg": "rgba(96,165,250,0.08)",
+                  "--ins-bg": "var(--info-bg)",
                 } as React.CSSProperties
               }
             >

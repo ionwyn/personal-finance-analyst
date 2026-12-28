@@ -1,9 +1,11 @@
 import Link from "next/link";
 
+import { LocalTime } from "@/components/shared/local-time";
 import { Panel } from "@/components/ui";
 import { ItemActions, type BankWarnings } from "@/components/actions/item-actions";
 import { SnapTradeConnectionActions } from "@/components/actions/snaptrade-actions";
-import { formatDateTime, formatMonthDay, formatRelativeTime } from "@/lib/format";
+import { InstitutionLogo } from "@/components/shared/institution-logo";
+import { formatMonthDay, formatRelativeTime } from "@/lib/format";
 import type { SyncRunRow } from "@/lib/settings/getSyncRuns";
 
 import styles from "./settings.module.scss";
@@ -17,29 +19,6 @@ export type ConnectedPlace = {
 };
 
 export type ConnectionItem = ConnectedPlace & BankWarnings;
-
-const LOGO_PALETTE = [
-  "#117ACA",
-  "#016FD0",
-  "#138138",
-  "#6B21A8",
-  "#dc2626",
-  "#0891b2",
-  "#f59e0b",
-  "#7c3aed",
-];
-function logoFor(name: string) {
-  let h = 0;
-  for (let i = 0; i < name.length; i += 1) h = (h * 31 + name.charCodeAt(i)) | 0;
-  const text =
-    name
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((w) => w[0]?.toUpperCase() ?? "")
-      .join("") || "—";
-  return { bg: LOGO_PALETTE[Math.abs(h) % LOGO_PALETTE.length], text };
-}
 
 const STATUS_PILLS: Record<string, [className: string, label: string]> = {
   SYNCING: ["syncing", "SYNCING"],
@@ -92,7 +71,7 @@ export function ConnectionsSection({
 
       <Panel title="Banks" meta={`${items.length} linked`} flush>
         {items.length === 0 ? (
-          <div style={{ padding: 16, fontSize: 12, color: "var(--text-3)" }}>
+          <div style={{ padding: 16, fontSize: 13, color: "var(--text-3)" }}>
             No linked banks yet.
           </div>
         ) : (
@@ -109,16 +88,13 @@ export function ConnectionsSection({
             </thead>
             <tbody>
               {items.map((inst) => {
-                const logo = logoFor(inst.name);
                 return (
                   <tr
                     key={inst.id}
                     className={inst.status === "ERROR" ? styles.rowWarn : undefined}
                   >
                     <td>
-                      <div className={styles.connLogo} style={{ background: logo.bg }}>
-                        {logo.text}
-                      </div>
+                      <InstitutionLogo name={inst.name} size={26} />
                     </td>
                     <td>
                       <div className="t-merchant">{inst.name}</div>
@@ -133,10 +109,8 @@ export function ConnectionsSection({
                         </div>
                       ) : null}
                     </td>
-                    <td className="num mono">{inst.accountCount}</td>
-                    <td className="mono">
-                      {inst.lastSyncAt ? formatRelativeTime(inst.lastSyncAt) : "never"}
-                    </td>
+                    <td className="num">{inst.accountCount}</td>
+                    <td>{inst.lastSyncAt ? formatRelativeTime(inst.lastSyncAt) : "never"}</td>
                     <td>{statusPill(inst.status)}</td>
                     {!isDemo ? (
                       <td style={{ textAlign: "right" }}>
@@ -173,7 +147,6 @@ export function ConnectionsSection({
             </thead>
             <tbody>
               {brokerages.map((brokerage) => {
-                const logo = logoFor(brokerage.name);
                 return (
                   <tr
                     key={brokerage.id}
@@ -182,15 +155,13 @@ export function ConnectionsSection({
                     }
                   >
                     <td>
-                      <div className={styles.connLogo} style={{ background: logo.bg }}>
-                        {logo.text}
-                      </div>
+                      <InstitutionLogo name={brokerage.name} size={26} />
                     </td>
                     <td>
                       <div className="t-merchant">{brokerage.name}</div>
                     </td>
-                    <td className="num mono">{brokerage.accountCount}</td>
-                    <td className="mono">
+                    <td className="num">{brokerage.accountCount}</td>
+                    <td>
                       {brokerage.lastSyncAt ? formatRelativeTime(brokerage.lastSyncAt) : "never"}
                     </td>
                     <td>
@@ -231,7 +202,7 @@ export function ConnectionsSection({
         flush
       >
         {syncRuns.length === 0 ? (
-          <div style={{ padding: 16, fontSize: 12, color: "var(--text-3)" }}>No updates yet.</div>
+          <div style={{ padding: 16, fontSize: 13, color: "var(--text-3)" }}>No updates yet.</div>
         ) : (
           <table className="table" style={{ width: "100%" }}>
             <thead>
@@ -246,7 +217,9 @@ export function ConnectionsSection({
             <tbody>
               {syncRuns.map((r) => (
                 <tr key={r.id} className={r.status === "ERROR" ? styles.rowWarn : undefined}>
-                  <td className="mono">{formatDateTime(r.startedAt)}</td>
+                  <td>
+                    <LocalTime at={r.startedAt} />
+                  </td>
                   <td>{r.institution}</td>
                   <td>
                     <span
@@ -256,8 +229,8 @@ export function ConnectionsSection({
                     </span>
                     {RUN_LABELS[r.status] ?? "Running"}
                   </td>
-                  <td className="num mono">{r.added || "—"}</td>
-                  <td className="num mono">{r.modified || "—"}</td>
+                  <td className="num">{r.added || "—"}</td>
+                  <td className="num">{r.modified || "—"}</td>
                 </tr>
               ))}
             </tbody>

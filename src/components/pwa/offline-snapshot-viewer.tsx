@@ -17,7 +17,7 @@ import {
 /** Copies on this device, still locked. */
 type Saved = { lock: OfflineLock; latest: string };
 
-const text = { color: "var(--text-3)", fontSize: 12 } as const;
+const text = { color: "var(--text-3)", fontSize: 13 } as const;
 const metrics = {
   display: "grid",
   gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))",
@@ -187,9 +187,15 @@ export function OfflineSnapshotViewer() {
 
 function OfflineMetric({ label, value }: { label: string; value: string }) {
   return (
-    <div style={{ border: "1px solid var(--border-subtle)", borderRadius: 8, padding: 12 }}>
+    <div
+      style={{
+        border: "1px solid var(--border-subtle)",
+        borderRadius: "var(--radius)",
+        padding: 12,
+      }}
+    >
       <div className="panel-meta">{label}</div>
-      <div style={{ fontFamily: "var(--font-mono)", fontSize: 18, marginTop: 4 }}>{value}</div>
+      <div style={{ fontSize: 16, marginTop: 4 }}>{value}</div>
     </div>
   );
 }

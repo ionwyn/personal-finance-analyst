@@ -7,15 +7,13 @@ export const INPUT_STYLE: CSSProperties = {
   border: "1px solid var(--border)",
   color: "var(--text)",
   padding: "6px 8px",
-  fontSize: 12,
-  borderRadius: 4,
-  fontFamily: "var(--font-sans)",
+  fontSize: 14,
+  borderRadius: "var(--radius)",
   width: "100%",
 };
 
 export const NUMBER_INPUT_STYLE: CSSProperties = {
   ...INPUT_STYLE,
-  fontFamily: "var(--font-mono)",
   textAlign: "right",
 };
 
@@ -23,14 +21,13 @@ export const LABEL_STYLE: CSSProperties = {
   display: "flex",
   flexDirection: "column",
   gap: 4,
-  fontSize: 12,
+  fontSize: 14,
   color: "var(--text-3)",
 };
 
 export const HINT_STYLE: CSSProperties = {
-  fontSize: 12,
-  letterSpacing: 0,
-  color: "var(--text-4)",
+  fontSize: 13,
+  color: "var(--text-3)",
   lineHeight: 1.4,
   fontWeight: 400,
 };

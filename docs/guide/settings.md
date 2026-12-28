@@ -16,7 +16,7 @@ Settings are available in your own private workspace, not on the demo.
 | Connections & Sync    | Each linked bank and brokerage, whether it works, and recent updates                            |
 | Budgets & Goals       | When budgets warn you                                                                           |
 | Calendar              | Which calendar sources show                                                                     |
-| Display & Preferences | Theme and default page                                                                          |
+| Display & Preferences | Light, dark or the same as your device, and the page the app opens on                           |
 | Notifications         | What the app may tell you about when it's closed, and on which devices                          |
 | App & Offline         | Installing the app and keeping offline copies that only your passkey opens                      |
 | Security              | Passkeys, recovery code, where you're signed in and recent activity                             |

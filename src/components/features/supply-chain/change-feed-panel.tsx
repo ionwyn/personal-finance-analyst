@@ -90,7 +90,7 @@ export function ChangeFeedPanel({ registered }: { registered: boolean }) {
         <ul className={styles.changeList}>
           {changeList.slice(0, 10).map((e, i) => (
             <li key={i} className={styles.changeRow}>
-              <span className={`${styles.changeLine} mono`}>{eventLine(e)}</span>
+              <span className={styles.changeLine}>{eventLine(e)}</span>
               {e.filing_date ? (
                 <span className={styles.changeDate}>{formatUtcDate(e.filing_date)}</span>
               ) : null}

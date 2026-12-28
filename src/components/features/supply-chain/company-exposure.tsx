@@ -33,7 +33,7 @@ export function CompanyExposure({
     <div className={styles.exposure}>
       {score != null ? (
         <div className={styles.exposureScore}>
-          <span className={`${styles.exposureScoreVal} mono`} style={{ color: impactColor(score) }}>
+          <span className={styles.exposureScoreVal} style={{ color: impactColor(score) }}>
             {Math.round(score * 100)}
           </span>
           <span className={styles.exposureScoreLbl}>exposure score</span>

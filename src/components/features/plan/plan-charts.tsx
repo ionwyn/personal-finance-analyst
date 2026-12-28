@@ -19,7 +19,7 @@ import type { PayoffResult, PayoffStrategy } from "@/lib/planning/debt";
 import type { ForecastPoint } from "@/lib/planning/forecast";
 import type { LongTermResult } from "@/lib/planning/longterm";
 
-const AXIS_TICK = { fontSize: 12, fill: "var(--text-3)", fontFamily: "var(--font-mono)" } as const;
+const AXIS_TICK = { fontSize: 12, fill: "var(--text-3)" } as const;
 const CURSOR = { stroke: "var(--border-strong)" } as const;
 
 /** Labels come from "YYYY-MM-DD"; noon keeps them on the same day in any timezone. */
@@ -54,7 +54,7 @@ function ForecastTooltip({ active, payload }: TooltipProps<ForecastPoint>) {
   return (
     <div className={chartStyles.tt}>
       <div className={chartStyles.ttLabel}>{dayLabel(point.date)}</div>
-      <Row name="Balance" value={formatCurrency(point.balance)} color="var(--accent)" />
+      <Row name="Balance" value={formatCurrency(point.balance)} color="var(--text-2)" />
       <Row name="Likely range" value={`${moneyTick(point.low)} to ${moneyTick(point.high)}`} />
       {point.events.map((event, index) => (
         <Row
@@ -68,6 +68,7 @@ function ForecastTooltip({ active, payload }: TooltipProps<ForecastPoint>) {
 }
 
 export function ForecastChart({ points, cushion }: { points: ForecastPoint[]; cushion: number }) {
+  const today = points[0];
   return (
     <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 1, height: 1 }}>
       <ComposedChart data={points} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
@@ -91,8 +92,8 @@ export function ForecastChart({ points, cushion }: { points: ForecastPoint[]; cu
         <Area
           dataKey={(point: ForecastPoint) => [point.low, point.high]}
           stroke="none"
-          fill="var(--accent)"
-          fillOpacity={0.12}
+          fill="var(--text-3)"
+          fillOpacity={0.18}
           isAnimationActive={false}
           activeDot={false}
         />
@@ -112,12 +113,24 @@ export function ForecastChart({ points, cushion }: { points: ForecastPoint[]; cu
         ) : null}
         <Line
           dataKey="balance"
-          stroke="var(--accent)"
+          stroke="var(--text-2)"
           strokeWidth={2}
           dot={false}
           isAnimationActive={false}
-          activeDot={{ r: 4, fill: "var(--accent)", stroke: "var(--surface)", strokeWidth: 2 }}
+          activeDot={{ r: 4, fill: "var(--text)", stroke: "var(--surface)", strokeWidth: 2 }}
         />
+        {/* Today's bar, as in the logo. */}
+        {today ? (
+          <ReferenceLine
+            segment={[
+              { x: today.date, y: 0 },
+              { x: today.date, y: today.balance },
+            ]}
+            stroke="var(--accent)"
+            strokeWidth={5}
+            strokeLinecap="round"
+          />
+        ) : null}
       </ComposedChart>
     </ResponsiveContainer>
   );

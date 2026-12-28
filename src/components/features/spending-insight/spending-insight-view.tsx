@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { ChevronRight } from "lucide-react";
 
+import { CategoryIcon } from "@/components/shared/category-icon";
 import { BigNumber } from "@/components/shared/big-number";
 import { formatMoney } from "@/lib/format";
 import { SegmentedControl, Switch } from "@/components/ui";
@@ -131,10 +132,7 @@ export function SpendingInsightView({
 
       <div className="kpi-grid">
         <div className="kpi">
-          <div className="kpi-label">
-            <span className="dot" style={{ background: "var(--spend)" }} />
-            Total spent
-          </div>
+          <div className="kpi-label">Total spent</div>
           <BigNumber value={data.totalSpending} />
           <div className="kpi-meta">
             <span>{data.periodLabel}</span>
@@ -143,10 +141,6 @@ export function SpendingInsightView({
 
         <div className="kpi">
           <div className="kpi-label">
-            <span
-              className="dot"
-              style={{ background: totalDelta > 0 ? "var(--neg)" : "var(--pos)" }}
-            />
             {totalDelta > 0 ? "More" : "Less"} than last {period === "MTD" ? "month" : "year"}
           </div>
           <BigNumber value={Math.abs(totalDelta)} />
@@ -156,10 +150,7 @@ export function SpendingInsightView({
         </div>
 
         <div className="kpi">
-          <div className="kpi-label">
-            <span className="dot" style={{ background: "var(--accent)" }} />
-            Share of income
-          </div>
+          <div className="kpi-label">Share of income</div>
           <span className="kpi-value">
             {pctOfIncome.toFixed(1)}
             <span className="frac">%</span>
@@ -170,10 +161,7 @@ export function SpendingInsightView({
         </div>
 
         <div className="kpi">
-          <div className="kpi-label">
-            <span className="dot" style={{ background: "var(--pos)" }} />
-            Income received
-          </div>
+          <div className="kpi-label">Income received</div>
           <BigNumber value={data.totalIncome} />
           <div className="kpi-meta">
             <span>{formatMoney(data.prevTotalIncome)} by the same day</span>
@@ -216,7 +204,7 @@ export function SpendingInsightView({
         ) : null}
 
         {sortedCategories.length === 0 ? (
-          <div style={{ padding: 18, color: "var(--text-3)", fontSize: 12 }}>
+          <div style={{ padding: 18, color: "var(--text-3)", fontSize: 13 }}>
             No spending recorded yet for this period.
           </div>
         ) : (
@@ -294,7 +282,7 @@ function CategoryRowItem({
         <span className="chev">
           <ChevronRight size={11} />
         </span>
-        <i className="dot" style={{ background: cat.color }} />
+        <CategoryIcon category={cat.primaryRaw} />
         <span className="nm">{cat.primary}</span>
         <span className="pct">{share.toFixed(1)}%</span>
         <span className="amt">{formatMoney(cat.amount)}</span>
@@ -367,7 +355,6 @@ function PeriodToggle({ period, onChange }: { period: Period; onChange: (p: Peri
   return (
     <SegmentedControl
       label="Period"
-      variant="accent"
       size="md"
       block
       value={period}

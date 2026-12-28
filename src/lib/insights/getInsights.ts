@@ -88,6 +88,7 @@ export async function getInsights(tenantId: string, now: Date = new Date()): Pro
     unconfirmedBills: source.unconfirmedBills,
     budgets: budgetData.budgets.map((b) => ({
       id: b.id,
+      category: b.categoryPrimary,
       label: b.categoryLabel,
       cap: b.cap,
       spent: b.spent,

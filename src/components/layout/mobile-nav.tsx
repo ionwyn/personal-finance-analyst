@@ -8,6 +8,7 @@ import clsx from "clsx";
 import { LogIn, LogOut, Menu, Moon, Search, Sun, X } from "lucide-react";
 
 import { useMessages } from "@/components/actions/messages";
+import { Logo } from "@/components/shared/logo";
 import { signOut } from "@/lib/auth/client";
 import { useMounted } from "@/lib/use-mounted";
 import { isOpenPage, pageLabelsFor, phoneNavFor, type NavAudience } from "./nav-items";
@@ -25,7 +26,7 @@ export function MobileTopbar({ mode }: { mode: "private" | "demo" }) {
   return (
     <header className={styles.mTopbar}>
       <div className={styles.mBrand}>
-        <div className={styles.mBrandMark}>WYN</div>
+        <Logo size={26} />
         <div className={styles.mTitle}>{title}</div>
       </div>
       {mode === "demo" ? (

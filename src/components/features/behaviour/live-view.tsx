@@ -34,7 +34,7 @@ function AlertRow({ alert, now }: { alert: Alert; now: number }) {
         )}
       </td>
       <td>{TROUBLE[alert.kind]}</td>
-      <td className={styles.mono}>{alert.path}</td>
+      <td>{alert.path}</td>
       <td>{formatRelativeTime(new Date(alert.from))}</td>
       <td className="num">{formatSeconds(lasted)}</td>
       <td className="num">{formatCount(alert.times)}</td>
@@ -142,7 +142,7 @@ export function LiveView({ data, now }: { data: QueryResults["live"]; now: numbe
             >
               {pages.map((page) => (
                 <tr key={page.path}>
-                  <td className={styles.mono}>{page.path}</td>
+                  <td>{page.path}</td>
                   <ShareCells part={page.people} total={people} />
                 </tr>
               ))}

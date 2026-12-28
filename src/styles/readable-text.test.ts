@@ -2,25 +2,14 @@ import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { LOGO_PALETTE, textOn } from "@/lib/investments/shared/logo";
+import { tint } from "@/components/shared/tint";
 
 const SRC = join(__dirname, "..");
 const MIN_CONTRAST = 4.5; // WCAG AA for small text
 const MIN_SIZE = 12;
 
 const SURFACES = ["bg", "surface", "surface-2", "surface-3", "hover"];
-const TEXT = [
-  "text",
-  "text-2",
-  "text-3",
-  "text-4",
-  "accent-text",
-  "pos",
-  "neg",
-  "info",
-  "warn",
-  "invest",
-];
+const TEXT = ["text", "text-2", "text-3", "accent-text", "pos", "neg", "info", "warn", "invest"];
 
 function luminance(hex: string) {
   const [r, g, b] = [1, 3, 5].map((start) => {
@@ -56,8 +45,31 @@ describe("readable text", () => {
     expect(faint).toEqual([]);
   });
 
-  it("letters stand out on every logo colour", () => {
-    const faint = LOGO_PALETTE.filter((colour) => contrast(textOn(colour), colour) < MIN_CONTRAST);
+  it.each([
+    ["dark", colours(darkTokens)],
+    ["light", colours(lightTokens)],
+  ])("letters and pictures stand out on their tinted tiles in the %s theme", (_, theme) => {
+    // The same mix as `tint()` makes in the browser.
+    const mix = (a: string, b: string, share: number) =>
+      `#${[1, 3, 5]
+        .map((start) => {
+          const [x, y] = [a, b].map((colour) => parseInt(colour.slice(start, start + 2), 16));
+          return Math.round(x * share + y * (1 - share))
+            .toString(16)
+            .padStart(2, "0");
+        })
+        .join("")}`;
+    expect(tint("COLOUR")).toEqual({
+      background: "color-mix(in srgb, COLOUR 20%, var(--surface))",
+      color: "color-mix(in srgb, COLOUR 55%, var(--text))",
+    });
+    const faint = Object.keys(theme)
+      .filter((name) => name.startsWith("cat-"))
+      .filter(
+        (name) =>
+          contrast(mix(theme[name], theme.text, 0.55), mix(theme[name], theme.surface, 0.2)) <
+          MIN_CONTRAST
+      );
     expect(faint).toEqual([]);
   });
 

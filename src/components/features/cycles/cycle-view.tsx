@@ -97,7 +97,7 @@ export function CycleView({
 
       {!settingsConfigured ? (
         <section className="panel" style={{ marginBottom: 16, borderColor: "var(--accent-dim)" }}>
-          <div className="panel-body" style={{ fontSize: 13, lineHeight: 1.6 }}>
+          <div className="panel-body" style={{ fontSize: 14, lineHeight: 1.6 }}>
             <strong style={{ color: "var(--accent-text)" }}>When were you last paid?</strong> Set it
             in <Link href={"/app/settings" as never}>Settings → Pay cycle</Link>. Until then, the
             dates and totals on this page are a guess.
@@ -114,7 +114,7 @@ export function CycleView({
           className="panel"
           style={{ marginBottom: 16, borderColor: "var(--neg)", background: "var(--neg-bg)" }}
         >
-          <div className="panel-body" style={{ fontSize: 12, color: "var(--neg)" }}>
+          <div className="panel-body" style={{ fontSize: 13, color: "var(--neg)" }}>
             <strong>You&rsquo;re {formatMoney(shortBy)} short this cycle.</strong> Pending
             purchases, bills, card debt and your safety buffer come to more than what&rsquo;s in
             your account, so there&rsquo;s nothing to move to savings yet.
@@ -130,10 +130,7 @@ export function CycleView({
 
       <div className="kpi-grid">
         <div className="kpi">
-          <div className="kpi-label">
-            <span className="dot" style={{ background: "var(--accent)" }} />
-            Safe to save
-          </div>
+          <div className="kpi-label">Safe to save</div>
           <BigNumber value={sweepSpace} />
           <div className="kpi-meta">
             <span>after a {formatMoney(buffer)} safety buffer</span>
@@ -141,10 +138,7 @@ export function CycleView({
         </div>
 
         <div className="kpi">
-          <div className="kpi-label">
-            <span className="dot" style={{ background: "var(--pos)" }} />
-            Income received
-          </div>
+          <div className="kpi-label">Income received</div>
           <BigNumber value={incomeReceived} />
           <div className="kpi-meta">
             <span>{incomeReceived > 0 ? "Paid" : "Not paid yet"}</span>
@@ -152,10 +146,7 @@ export function CycleView({
         </div>
 
         <div className="kpi">
-          <div className="kpi-label">
-            <span className="dot" style={{ background: "var(--invest)" }} />
-            Automatic savings
-          </div>
+          <div className="kpi-label">Automatic savings</div>
           <BigNumber value={fixedSavingsPull} />
           <div className="kpi-meta">
             <span>{fixedSavingsPull > 0 ? "Moved" : "Not moved yet"}</span>
@@ -163,10 +154,7 @@ export function CycleView({
         </div>
 
         <div className="kpi">
-          <div className="kpi-label">
-            <span className="dot" style={{ background: "var(--spend)" }} />
-            Spent so far
-          </div>
+          <div className="kpi-label">Spent so far</div>
           <BigNumber value={spent} />
           <div className="kpi-meta">
             <span>
@@ -224,15 +212,13 @@ export function CycleView({
               >
                 <span
                   style={{
-                    fontSize: 12,
+                    fontSize: 13,
                     color: "var(--text-3)",
                   }}
                 >
                   {shortBy > 0 ? "Short by" : "Safe to save"}
                 </span>
-                <span className="mono" style={{ fontSize: 14, fontVariantNumeric: "tabular-nums" }}>
-                  {formatMoney(shortBy || sweepSpace)}
-                </span>
+                <span style={{ fontSize: 14 }}>{formatMoney(shortBy || sweepSpace)}</span>
               </div>
             </div>
           </div>
@@ -290,7 +276,7 @@ export function CycleView({
             </div>
             <div className="panel-body" style={{ textAlign: "center" }}>
               <BigNumber value={dailySpendBudget} />
-              <div style={{ fontSize: 12, color: "var(--text-3)", marginTop: 6 }}>
+              <div style={{ fontSize: 13, color: "var(--text-3)", marginTop: 6 }}>
                 {formatMoney(sweepSpace)} safe to save ÷ {daysRemaining}{" "}
                 {daysRemaining === 1 ? "day" : "days"} left
               </div>
@@ -304,20 +290,14 @@ export function CycleView({
           <div className="panel-title">Everyday spending against last cycle</div>
           <div className={styles.discretionaryMeta}>
             <span>
-              This{" "}
-              <span className="mono" style={{ color: "var(--text)" }}>
-                {formatMoney(breakdown.total)}
-              </span>
+              This <span style={{ color: "var(--text)" }}>{formatMoney(breakdown.total)}</span>
             </span>
             <span>
               Last{" "}
-              <span className="mono" style={{ color: "var(--text-3)" }}>
-                {formatMoney(breakdown.previousTotal)}
-              </span>
+              <span style={{ color: "var(--text-3)" }}>{formatMoney(breakdown.previousTotal)}</span>
             </span>
             <span style={{ minWidth: 56 }}>
               <span
-                className="mono"
                 style={{
                   color: breakdown.total > breakdown.previousTotal ? "var(--neg)" : "var(--pos)",
                 }}
@@ -329,20 +309,11 @@ export function CycleView({
         </div>
         <div className="panel-body">
           {breakdown.rows.length === 0 ? (
-            <div style={{ color: "var(--text-3)", fontSize: 12 }}>No expenses this cycle yet.</div>
+            <div style={{ color: "var(--text-3)", fontSize: 13 }}>No expenses this cycle yet.</div>
           ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+            <div>
               {breakdown.rows.map((r) => (
-                <CategoryBar
-                  key={r.category}
-                  label={r.category}
-                  color={r.color}
-                  amount={r.amount}
-                  pct={r.pct}
-                  delta={r.delta}
-                  prevAmount={r.prevAmount}
-                  prevPct={r.prevPct}
-                />
+                <CategoryBar key={r.category} row={r} />
               ))}
             </div>
           )}
@@ -370,15 +341,13 @@ function Row({
         justifyContent: "space-between",
         alignItems: "center",
         padding: "4px 0",
-        fontSize: 12,
+        fontSize: 13,
       }}
     >
       <span style={{ color: "var(--text-3)" }}>{label}</span>
       <span
-        className="mono"
         style={{
-          fontVariantNumeric: "tabular-nums",
-          color: accent ? "var(--accent-text)" : negative ? "var(--neg)" : "var(--text)",
+          color: accent ? "var(--text)" : negative ? "var(--neg)" : "var(--text)",
           fontWeight: accent ? 600 : 400,
         }}
       >
@@ -396,14 +365,12 @@ function BreakdownRow({ label, value, sign }: { label: string; value: number; si
         justifyContent: "space-between",
         alignItems: "center",
         padding: "3px 0",
-        fontSize: 12,
+        fontSize: 13,
       }}
     >
       <span style={{ color: "var(--text-3)" }}>{label}</span>
       <span
-        className="mono"
         style={{
-          fontVariantNumeric: "tabular-nums",
           color: value === 0 ? "var(--text-3)" : sign === "+" ? "var(--pos)" : "var(--text)",
         }}
       >

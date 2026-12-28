@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useState } from "react";
 
+import { Logo } from "@/components/shared/logo";
 import { Panel } from "@/components/ui";
 import type { SettingsData } from "@/lib/cycles/getSettings";
 import { LANDING_OPTIONS } from "@/lib/settings/landing";
@@ -13,37 +14,31 @@ import { useMounted } from "@/lib/use-mounted";
 import { ErrorLine, INPUT_STYLE, postJSON } from "./settings-form";
 import styles from "./settings.module.scss";
 
-const SELECT_STYLE = { ...INPUT_STYLE, width: 200, fontFamily: "var(--font-sans)" } as const;
+const SELECT_STYLE = { ...INPUT_STYLE, width: 200 } as const;
 
 const THEMES = [
-  {
-    value: "dark",
-    label: "Dark",
-    hint: "Always dark",
-    bg: "#0a0a0b",
-    fg: "#e8e8ea",
-    panel: "#141416",
-    accent: "#f5a524",
-  },
-  {
-    value: "light",
-    label: "Light",
-    hint: "Always light",
-    bg: "#e6e1ce",
-    fg: "#181610",
-    panel: "#efe9d4",
-    accent: "#f5a524",
-  },
-  {
-    value: "system",
-    label: "Match OS",
-    hint: "Follow device",
-    bg: "linear-gradient(135deg,#0a0a0b 50%,#e6e1ce 50%)",
-    fg: "#e8e8ea",
-    panel: "#141416",
-    accent: "#f5a524",
-  },
+  { value: "system", label: "Follow my device", hint: "Light or dark, as your device is" },
+  { value: "dark", label: "Dark", hint: "Always dark" },
+  { value: "light", label: "Light", hint: "Always light" },
 ] as const;
+
+/** A small dashboard. It's drawn with the theme's own colours, so it always looks like the app. */
+function ThemePreview({ theme, half = false }: { theme: "dark" | "light"; half?: boolean }) {
+  return (
+    <div className={clsx(styles.themePreview, half && styles.half)} data-theme={theme}>
+      <div className={styles.themePvBar}>
+        <Logo size={16} />
+        <i />
+      </div>
+      <div className={styles.themePvNum}>$54,263</div>
+      <div className={styles.themePvChart}>
+        {[38, 52, 45, 64, 58, 82].map((height) => (
+          <i key={height} style={{ height: `${height}%` }} />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function Row({
   title,
@@ -100,40 +95,18 @@ export function DisplaySection({ settings }: { settings: SettingsData["settings"
                 key={t.value}
                 type="button"
                 className={clsx(styles.themeCard, active && styles.on)}
+                aria-pressed={active}
                 data-track="theme.change"
                 onClick={() => setTheme(t.value)}
               >
-                <div className={styles.themePreview} style={{ background: t.bg }}>
-                  <div
-                    className={styles.themePvBar}
-                    style={{
-                      background: t.panel,
-                      borderColor: t.value === "light" ? "#c3baa0" : "#1f1f23",
-                    }}
-                  >
-                    <div className={styles.themePvDot} style={{ background: t.accent }} />
-                    <div
-                      className={styles.themePvLine}
-                      style={{ background: t.value === "light" ? "#6c6857" : "#71717a" }}
-                    />
-                  </div>
-                  <div className={styles.themePvNum} style={{ color: t.fg }}>
-                    $54,263
-                  </div>
-                  <div
-                    className={styles.themePvRule}
-                    style={{ background: t.value === "light" ? "#d2c9ad" : "#1f1f23" }}
-                  />
-                  <div
-                    className={styles.themePvRule}
-                    style={{ background: t.value === "light" ? "#d2c9ad" : "#1f1f23" }}
-                  />
+                <div className={styles.themePicture} aria-hidden="true">
+                  <ThemePreview theme={t.value === "light" ? "light" : "dark"} />
+                  {t.value === "system" ? <ThemePreview theme="light" half /> : null}
                 </div>
                 <div className={styles.themeInfo}>
                   <div className={styles.themeName}>{t.label}</div>
                   <div className={styles.themeHint}>{t.hint}</div>
                 </div>
-                {active ? <span className={styles.themeCheck}>●</span> : null}
               </button>
             );
           })}

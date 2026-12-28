@@ -1,5 +1,6 @@
 import { getMarketDataService } from "@/lib/market-data";
 import { prisma } from "@/lib/prisma";
+import { hashColor } from "@/lib/spending/color";
 
 import { loadInvestments } from "./loader";
 import type {
@@ -13,12 +14,12 @@ import type {
 
 const TYPE_COLORS: Record<string, string> = {
   ETF: "var(--invest)",
-  Stock: "var(--cat-2)",
+  Stock: "var(--cat-1)",
   ADR: "var(--cat-4)",
   "Mutual Fund": "var(--cat-5)",
-  Bond: "var(--cat-6)",
-  CEF: "var(--cat-7)",
-  Crypto: "var(--cat-3)",
+  Bond: "var(--cat-7)",
+  CEF: "var(--cat-6)",
+  Crypto: "var(--cat-2)",
   Other: "var(--cat-8)",
 };
 
@@ -27,24 +28,7 @@ const CCY_COLORS: Record<string, string> = {
   USD: "var(--cat-2)",
 };
 
-const FALLBACK_COLORS = [
-  "var(--cat-1)",
-  "var(--cat-2)",
-  "var(--cat-3)",
-  "var(--cat-4)",
-  "var(--cat-5)",
-  "var(--cat-6)",
-  "var(--cat-7)",
-  "var(--cat-8)",
-];
-
 const FUND_TYPES = new Set(["ETF", "MUTUAL FUND", "CEF", "FUND"]);
-
-function fallbackColor(name: string) {
-  let h = 0;
-  for (let i = 0; i < name.length; i += 1) h = (h * 31 + name.charCodeAt(i)) | 0;
-  return FALLBACK_COLORS[Math.abs(h) % FALLBACK_COLORS.length];
-}
 
 async function fetchSectors(
   tenantId: string,
@@ -244,7 +228,7 @@ async function getInvestmentDashboardDataWithOptions(
   const summary = {
     institution: accounts[0]?.institution ?? "Unknown Institution",
     institutionLogo: accounts[0]?.institutionLogo ?? null,
-    institutionLogoBg: accounts[0]?.institutionLogoBg ?? "#000000",
+    institutionLogoBg: accounts[0]?.institutionLogoBg ?? hashColor(""),
     institutionLogoText: accounts[0]?.institutionLogoText ?? "WS",
     accountCount: accounts.length,
     positionCount: holdings.length,
@@ -278,7 +262,7 @@ async function getInvestmentDashboardDataWithOptions(
       name,
       value,
       pct: (value / totalAlloc) * 100,
-      color: TYPE_COLORS[name] ?? fallbackColor(name),
+      color: TYPE_COLORS[name] ?? hashColor(name),
     }))
     .sort((a, b) => b.value - a.value);
 
@@ -291,7 +275,7 @@ async function getInvestmentDashboardDataWithOptions(
       name,
       value,
       pct: (value / totalAlloc) * 100,
-      color: CCY_COLORS[name] ?? fallbackColor(name),
+      color: CCY_COLORS[name] ?? hashColor(name),
     }))
     .sort((a, b) => b.value - a.value);
 

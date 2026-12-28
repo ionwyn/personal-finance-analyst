@@ -136,9 +136,9 @@ export function EarningsPanel({ earnings }: { earnings: EarningsQuarter[] }) {
 
 const REC_SEGMENTS = [
   { key: "strongBuy", lbl: "Strong buy", color: "var(--pos)" },
-  { key: "buy", lbl: "Buy", color: "var(--pos-dim)" },
-  { key: "hold", lbl: "Hold", color: "var(--text-4)" },
-  { key: "sell", lbl: "Sell", color: "var(--neg-dim)" },
+  { key: "buy", lbl: "Buy", color: "var(--pos)" },
+  { key: "hold", lbl: "Hold", color: "var(--text-3)" },
+  { key: "sell", lbl: "Sell", color: "var(--neg)" },
   { key: "strongSell", lbl: "Strong sell", color: "var(--neg)" },
 ] as const;
 

@@ -4,7 +4,6 @@ import {
   SkeletonPanel,
   SkeletonTable,
 } from "@/components/shared/skeleton";
-import chartStyles from "@/components/shared/charts.module.scss";
 
 // One per panel, as tall as the panel usually is, so that little moves when it arrives.
 
@@ -30,10 +29,7 @@ export const InvestmentsSkeleton = () => <SkeletonPanel bodyStyle={{ height: 224
 
 export const CategoriesSkeleton = () => (
   <SkeletonPanel bodyClassName="flush">
-    <div className={chartStyles.pieRow}>
-      <SkeletonChart variant="donut" />
-      <SkeletonLine width={110} />
-    </div>
+    <SkeletonLine width="calc(100% - 32px)" style={{ margin: "14px 16px 10px" }} />
     <SkeletonTable rows={8} cols={3} gridTemplate="1fr 50px 80px" />
   </SkeletonPanel>
 );

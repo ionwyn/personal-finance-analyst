@@ -18,17 +18,17 @@ export function InsightsPanel({
         <div className="insights-list">
           <div className="row">
             <span>Avg daily spend</span>
-            <span className="mono tabular">{formatMoney(insights.avgDailySpend)}</span>
+            <span>{formatMoney(insights.avgDailySpend)}</span>
           </div>
           <div className="row">
             <span>Largest expense</span>
-            <span className="mono tabular">
+            <span>
               {insights.largestExpense ? formatMoney(insights.largestExpense.amount) : "—"}
             </span>
           </div>
           <div className="row">
             <span>Subscriptions</span>
-            <span className="mono tabular">
+            <span>
               {insights.subscriptionsCount
                 ? `${formatMoney(insights.subscriptionsTotal)} · ${insights.subscriptionsCount}`
                 : "—"}
@@ -37,7 +37,6 @@ export function InsightsPanel({
           <div className="row">
             <span>Savings rate, {month} so far</span>
             <span
-              className="mono tabular"
               style={{
                 color:
                   insights.savingsRate != null && insights.savingsRate > 0
@@ -52,7 +51,7 @@ export function InsightsPanel({
           </div>
           <div className="row">
             <span>Days remaining</span>
-            <span className="mono tabular">{insights.daysRemaining}</span>
+            <span>{insights.daysRemaining}</span>
           </div>
         </div>
       </div>

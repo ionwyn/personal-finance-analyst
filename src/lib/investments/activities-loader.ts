@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { groupOf, type ActivityGroupKey } from "./activity-types";
 import { toNullableNumber } from "./shared/decimal";
-import { hashColor, logoText } from "./shared/logo";
+import { hashColor } from "@/lib/spending/color";
+import { logoText } from "./shared/logo";
 
 const ACTIVITY_CAP = 1000;
 

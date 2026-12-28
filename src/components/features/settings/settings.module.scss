@@ -1,6 +1,4 @@
 // Settings — left-rail sub-nav shell + section chrome.
-// Ported/adapted from the designer mockup (styles-2.css). The design's
-// `--font-cond` token does not exist in this app; mapped to `--font-sans`.
 @use "breakpoints" as *;
 
 .shell {
@@ -26,7 +24,6 @@
 .railTitle {
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: -0.02em;
   color: var(--text);
 }
 .railNav {
@@ -42,7 +39,7 @@
   padding: 8px 10px;
   border-radius: var(--radius);
   color: var(--text-3);
-  font-size: 12.5px;
+  font-size: 14px;
   text-align: left;
   background: none;
   border: none;
@@ -50,7 +47,6 @@
   transition:
     background 80ms ease,
     color 80ms ease;
-  letter-spacing: -0.005em;
 
   &:hover {
     background: var(--hover);
@@ -62,9 +58,8 @@
   }
 }
 .railNum {
-  font-family: var(--font-mono);
   font-size: 12px;
-  color: var(--text-4);
+  color: var(--text-3);
 }
 .railItem.on .railNum {
   color: var(--accent-text);
@@ -100,13 +95,13 @@
   border-bottom: 1px solid var(--border-subtle);
 }
 .sectionTitle {
-  font-size: 20px;
+  font-size: 28px;
   font-weight: 600;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
   color: var(--text);
 }
 .sectionSub {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--text-3);
   margin-top: 4px;
   max-width: 640px;
@@ -137,13 +132,12 @@
   min-width: 220px;
 }
 .rowTitle {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--text);
-  letter-spacing: -0.005em;
 }
 .rowDesc {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
   margin-top: 3px;
   max-width: 540px;
@@ -161,7 +155,7 @@
   gap: 10px;
   max-width: 420px;
   padding: 8px 0;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 // ─── Pay cycle: 4-field input grid ───
@@ -184,7 +178,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface-2);
-  padding: 14px;
+  padding: 16px;
   text-align: left;
   position: relative;
   cursor: pointer;
@@ -206,18 +200,18 @@
   }
 }
 .payFreqLabel {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text);
 }
 .payFreqHint {
-  font-size: 12px;
-  color: var(--text-4);
+  font-size: 13px;
+  color: var(--text-3);
   margin-top: 2px;
 }
 .nextPaydays {
   margin: 12px 0 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-3);
 
   strong {
@@ -268,31 +262,18 @@
 }
 
 // ─── Connection / runs tables ───
-.connLogo {
-  width: 26px;
-  height: 26px;
-  border-radius: 5px;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 12px;
-  color: #fff;
-  letter-spacing: -0.03em;
-}
 .connErr {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--neg);
   margin-top: 2px;
 }
 .rowWarn {
-  background: rgba(248, 113, 113, 0.03);
+  background: color-mix(in srgb, var(--neg-bg) 45%, transparent);
 }
 .runDot {
   display: inline-block;
   margin-right: 6px;
-  font-size: 12px;
+  font-size: 14px;
 
   &.pos {
     color: var(--pos);
@@ -316,36 +297,39 @@
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 14px;
-  padding: 14px;
+  padding: 16px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface-2);
   align-items: center;
 }
 .exportName {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text);
 }
 .exportDesc {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
   margin-top: 3px;
   line-height: 1.4;
 }
 .exportSize {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-4);
+  font-size: 13px;
+  color: var(--text-3);
   margin-top: 6px;
 }
 
 // ─── Data & Account: tenant chip + deleting the account ───
 .dangerZone {
   margin-top: 4px;
-  border: 1px solid rgba(248, 113, 113, 0.3);
+  border: 1px solid color-mix(in srgb, var(--neg) 35%, transparent);
   border-radius: var(--radius-lg);
-  background: linear-gradient(180deg, rgba(248, 113, 113, 0.04), transparent 40%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--neg-bg) 45%, transparent),
+    transparent 40%
+  );
   overflow: hidden;
 }
 .dangerRow {
@@ -353,7 +337,7 @@
   flex-wrap: wrap;
   gap: 12px 20px;
   padding: 14px 16px;
-  border-bottom: 1px solid rgba(248, 113, 113, 0.14);
+  border-bottom: 1px solid var(--neg-bg);
   align-items: center;
 }
 .dangerRow:last-child {
@@ -367,13 +351,12 @@
   min-width: 240px;
 }
 .dangerRowTitle {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text);
-  letter-spacing: -0.005em;
 }
 .dangerRowDesc {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
   margin-top: 3px;
   line-height: 1.45;
@@ -386,30 +369,27 @@
   margin-top: 10px;
 }
 .dangerConfirmLabel {
-  font-family: var(--font-sans);
-  font-size: 12px;
-  color: var(--text-4);
+  font-size: 13px;
+  color: var(--text-3);
   font-weight: 600;
 }
 .dangerConfirmLabel code {
-  font-family: var(--font-mono);
   color: var(--neg);
   background: var(--neg-bg);
   padding: 1px 6px;
-  border-radius: 3px;
-  font-size: 12px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
   text-transform: none;
-  letter-spacing: 0;
 }
 .btnDangerSolid {
   color: var(--neg);
-  border-color: rgba(248, 113, 113, 0.4);
+  border-color: color-mix(in srgb, var(--neg) 35%, transparent);
   background: var(--neg-bg);
 }
 .btnDangerSolid:hover:not(:disabled) {
-  color: #fff;
-  background: var(--neg-dim);
-  border-color: var(--neg-dim);
+  color: var(--bg);
+  background: var(--neg);
+  border-color: var(--neg);
 }
 .btnDangerSolid:disabled {
   opacity: 0.45;
@@ -424,7 +404,7 @@
   gap: 16px;
 }
 
-// ─── Theme cards (Display & Preferences) — ported from the design mockup ───
+// ─── Theme cards ───
 .themeGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -447,69 +427,74 @@
 }
 .themeCard.on {
   border-color: var(--accent);
+  outline: 1px solid var(--accent);
+}
+.themePicture {
+  position: relative;
+  height: 116px;
+  border-bottom: 1px solid var(--border);
 }
 .themePreview {
-  height: 110px;
-  padding: 10px 12px;
-  position: relative;
-  border-bottom: 1px solid var(--border);
+  position: absolute;
+  inset: 0;
+  padding: 12px;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  background: var(--bg);
+  color: var(--text);
+}
+.themePreview.half {
+  clip-path: inset(0 0 0 50%);
 }
 .themePvBar {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 7px;
-  border: 1px solid;
-  border-radius: 3px;
-}
-.themePvDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-}
-.themePvLine {
-  flex: 1;
-  height: 2px;
-  border-radius: 1px;
-  opacity: 0.6;
+  padding: 3px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+
+  i {
+    flex: 1;
+    height: 3px;
+    border-radius: var(--radius-full);
+    background: var(--border-strong);
+  }
 }
 .themePvNum {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 17px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  margin-top: 4px;
+  font-size: 16px;
+  font-weight: 600;
 }
-.themePvRule {
-  height: 1px;
-  width: 100%;
+.themePvChart {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+
+  i {
+    flex: 1;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    background: var(--spend);
+
+    &:last-child {
+      background: var(--accent);
+    }
+  }
 }
 .themeInfo {
   padding: 10px 12px;
 }
 .themeName {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text);
-  letter-spacing: -0.01em;
 }
 .themeHint {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-4);
+  font-size: 13px;
+  color: var(--text-3);
   margin-top: 2px;
-  letter-spacing: 0.02em;
-}
-.themeCheck {
-  position: absolute;
-  top: 8px;
-  right: 10px;
-  color: var(--accent-text);
-  font-size: 12px;
 }
 
 @media (max-width: 860px) {
@@ -553,7 +538,7 @@
     gap: 6px;
     overflow-x: auto;
     margin: 0 -14px 14px;
-    padding: 8px 14px;
+    padding: 8px 16px;
     background: var(--bg);
     border-bottom: 1px solid var(--border-subtle);
     scrollbar-width: none;
@@ -574,9 +559,9 @@
     min-height: 36px;
     padding: 8px 12px;
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     background: var(--surface);
-    font-size: 12.5px;
+    font-size: 14px;
   }
   .railNum {
     display: none;
@@ -639,8 +624,7 @@
 }
 
 .healthLink {
-  font-size: 12px;
-  font-family: var(--font-mono);
+  font-size: 13px;
   color: var(--text-3);
 
   &:hover {
@@ -662,7 +646,7 @@
 .usageDetails {
   padding: 12px 0;
   border-bottom: 1px solid var(--border-subtle);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--text-3);
 
@@ -690,7 +674,7 @@
 }
 
 .usageHead {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
   margin-bottom: 8px;
 }
@@ -705,13 +689,11 @@
     justify-content: space-between;
     gap: 16px;
     padding: 4px 0;
-    font-size: 12px;
+    font-size: 14px;
     color: var(--text-2);
   }
 
   li span:last-child {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 }

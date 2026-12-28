@@ -34,7 +34,7 @@ export function CalendarPanel({ calendar }: { calendar: CalendarEntry[] }) {
       </div>
       <div className="panel-body flush">
         {calendar.length === 0 ? (
-          <div className="mkt-empty" style={{ padding: "18px 14px" }}>
+          <div className="mkt-empty" style={{ padding: "18px 16px" }}>
             No earnings or dividend dates published for your top holdings in the next 60 days.
           </div>
         ) : (

@@ -5,7 +5,7 @@
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(0, 0, 0, 0.45);
+  background: var(--scrim);
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -24,9 +24,7 @@
   background: var(--surface);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
-  box-shadow:
-    0 16px 48px rgba(0, 0, 0, 0.45),
-    0 0 0 1px rgba(255, 255, 255, 0.04);
+  box-shadow: var(--shadow);
   overflow: hidden;
 }
 
@@ -34,7 +32,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0 14px;
+  padding: 0 16px;
   height: 48px;
   border-bottom: 1px solid var(--border);
 }
@@ -53,16 +51,14 @@
   outline: none;
   color: var(--text);
   font-size: 14px;
-  font-family: var(--font-sans);
 
   &::placeholder {
-    color: var(--text-4);
+    color: var(--text-3);
   }
 }
 
 .searching {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
 }
 
@@ -74,11 +70,10 @@
 
 .group {
   padding: 10px 8px 4px;
-  font-family: var(--font-mono);
   font-size: 12px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--text-4);
+  color: var(--text-3);
 }
 
 .item {
@@ -88,7 +83,7 @@
   height: 34px;
   padding: 0 8px;
   border-radius: var(--radius);
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-2);
   cursor: pointer;
 
@@ -119,11 +114,9 @@
 .itemMeta {
   display: inline-flex;
   gap: 12px;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 
 .amount {
@@ -142,13 +135,12 @@
 }
 
 .kbd {
-  font-family: var(--font-mono);
   font-size: 12px;
   line-height: 1;
   color: var(--text-3);
   padding: 3px 5px;
   border: 1px solid var(--border);
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   background: var(--surface-2);
   white-space: nowrap;
 
@@ -159,7 +151,7 @@
 
 .empty {
   padding: 18px 8px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
 }
 
@@ -167,9 +159,9 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 8px 14px;
+  padding: 8px 16px;
   border-top: 1px solid var(--border);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
 
   .kbd {
@@ -182,6 +174,5 @@
 }
 
 .status {
-  font-family: var(--font-mono);
   color: var(--text-2);
 }

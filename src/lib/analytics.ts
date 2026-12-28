@@ -87,12 +87,6 @@ function emptyDashboardData(slug: string, investments: InvestmentDashboardData) 
       spend: null as number | null,
       cashflow: null as number | null,
     },
-    sparks: {
-      balance: [] as number[],
-      income: [] as number[],
-      spend: [] as number[],
-      cashflow: [] as number[],
-    },
     insights: {
       avgDailySpend: 0,
       largestExpense: null as { name: string; amount: number; date: string } | null,
@@ -284,7 +278,6 @@ async function loadSpending(tenantId: string, today: Date, windows: DateWindows)
   });
 
   const agg = aggregateTransactions(transactions, windows);
-  const monthlySeries = windows.monthKeys.map((k) => agg.monthlyMap.get(k));
   const { largestExpense } = agg;
 
   return {
@@ -299,11 +292,6 @@ async function loadSpending(tenantId: string, today: Date, windows: DateWindows)
         agg.monthlyIncome - agg.monthlySpend,
         agg.prevMonthIncome - agg.prevMonthSpend
       ),
-    },
-    sparks: {
-      income: monthlySeries.map((m) => m?.income ?? 0),
-      spend: monthlySeries.map((m) => m?.spending ?? 0),
-      cashflow: monthlySeries.map((m) => (m?.income ?? 0) - (m?.spending ?? 0)),
     },
     insights: {
       ...buildInsights({
@@ -454,7 +442,6 @@ export async function getDashboardData(tenantSlug: string) {
       netCashflow: spending.netCashflow,
     },
     deltas: { balance: netWorth.delta, ...spending.deltas },
-    sparks: { balance: netWorth.spark, ...spending.sparks },
     insights: spending.insights,
     institutions: parts.institutions,
     accounts: parts.accounts,

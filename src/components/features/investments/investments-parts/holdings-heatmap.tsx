@@ -8,26 +8,21 @@ import type { InvestmentPosition } from "@/lib/investments/types";
 
 import { mergePositionsBySymbol } from "./merge-positions";
 
-// ─── Color: pure red/green gradient, dark → bright with magnitude ─────────────
-
+/** Neutral at zero, and fuller the more a holding gained or lost. Full at 25%. */
 function plColor(plPct: number | null): string {
-  if (plPct == null) return "#1a1a1d";
-  const ratio = Math.min(Math.abs(plPct) / 25, 1); // saturates at ±25%
-  const l = Math.round(10 + ratio * 28); // 10% → 38% lightness
-  const s = Math.round(30 + ratio * 50); // 30% → 80% saturation
-  return plPct >= 0 ? `hsl(142 ${s}% ${l}%)` : `hsl(0 ${s}% ${l}%)`;
+  if (!plPct) return "var(--surface-3)";
+  const strength = Math.round(10 + Math.min(Math.abs(plPct) / 25, 1) * 35);
+  return `color-mix(in srgb, var(${plPct > 0 ? "--pos" : "--neg"}) ${strength}%, var(--surface-3))`;
 }
 
-// ─── Font: proportional to min cell dimension ─────────────────────────────────
+const LINE = 16;
 
-function cellFonts(w: number, h: number, margin: number) {
-  const side = Math.min(w - margin * 2, h - margin * 2);
-  const rawPx = Math.floor(side / 6);
-  if (rawPx < 9) return { symPx: 0, pctPx: 0, showPct: false };
-  const symPx = Math.min(rawPx, 18);
-  const showPct = symPx >= 11 && side > 44;
-  const pctPx = showPct ? Math.max(8, Math.round(symPx * 0.76)) : 0;
-  return { symPx, pctPx, showPct };
+/** The largest text that fits a cell. The full figures are always in the title. */
+function cellText(name: string, width: number, height: number) {
+  const symbolSize = Math.min(width, height) >= 96 ? 16 : 12;
+  const showSymbol = width >= name.length * symbolSize * 0.68 + 8 && height >= LINE + 6;
+  const showPct = showSymbol && width >= 52 && height >= LINE * 2 + 8;
+  return { symbolSize, showSymbol, showPct };
 }
 
 // ─── Cell renderer (created as closure to capture isSectorMode) ───────────────
@@ -56,7 +51,7 @@ function makeRenderer(isSectorMode: boolean) {
             width={width}
             height={height}
             fill="none"
-            stroke="rgba(255,255,255,0.22)"
+            stroke="var(--border-strong)"
             strokeWidth={4}
           />
         </g>
@@ -68,8 +63,11 @@ function makeRenderer(isSectorMode: boolean) {
     const fill = plColor(plPct ?? null);
     const cx = x + width / 2;
     const cy = y + height / 2;
-    const { symPx, pctPx, showPct } = cellFonts(width, height, margin);
-    const showSym = symPx > 0 && width > margin * 2 + 16;
+    const { symbolSize, showSymbol, showPct } = cellText(
+      String(name),
+      width - margin * 2,
+      height - margin * 2
+    );
     const pctStr = plPct != null ? `${plPct >= 0 ? "+" : "−"}${Math.abs(plPct).toFixed(1)}%` : null;
 
     return (
@@ -85,7 +83,7 @@ function makeRenderer(isSectorMode: boolean) {
           width={Math.max(0, width - margin * 2)}
           height={Math.max(0, height - margin * 2)}
           fill={fill}
-          rx={2}
+          rx={4}
         />
 
         {/* Sector label: top-left chip on the largest cell of each sector */}
@@ -96,14 +94,14 @@ function makeRenderer(isSectorMode: boolean) {
               y={y + margin + 2}
               width={Math.min(width - margin * 2 - 6, sectorLabel.length * 8.6 + 12)}
               height={18}
-              fill="rgba(0,0,0,0.6)"
-              rx={2}
+              fill="var(--surface)"
+              rx={4}
             />
             <text
               x={x + margin + 7}
               y={y + margin + 15}
               fontSize={12}
-              fill="rgba(255,255,255,0.85)"
+              fill="var(--text)"
               style={{ userSelect: "none" }}
             >
               {sectorLabel}
@@ -112,16 +110,15 @@ function makeRenderer(isSectorMode: boolean) {
         )}
 
         {/* Symbol */}
-        {showSym && (
+        {showSymbol && (
           <text
             x={cx}
-            y={cy + (showPct && pctStr ? -(pctPx * 0.65) : 0)}
+            y={cy - (showPct && pctStr ? LINE / 2 : 0)}
             textAnchor="middle"
             dominantBaseline="middle"
-            fontSize={symPx}
+            fontSize={symbolSize}
             fontWeight={600}
-            fill="rgba(255,255,255,0.9)"
-            fontFamily="var(--font-mono, monospace)"
+            fill="var(--text)"
             style={{ userSelect: "none", pointerEvents: "none" }}
           >
             {name}
@@ -132,12 +129,11 @@ function makeRenderer(isSectorMode: boolean) {
         {showPct && pctStr && (
           <text
             x={cx}
-            y={cy + symPx * 0.6 + 1}
+            y={cy + LINE / 2}
             textAnchor="middle"
             dominantBaseline="middle"
-            fontSize={pctPx}
-            fill="rgba(255,255,255,0.9)"
-            fontFamily="var(--font-mono, monospace)"
+            fontSize={12}
+            fill="var(--text)"
             style={{ userSelect: "none", pointerEvents: "none" }}
           >
             {pctStr}
@@ -233,9 +229,9 @@ export function HoldingsHeatmap({
       <div className="panel">
         <div className="panel-head">
           <div className="panel-title">
-            {isSectorMode ? "Holdings by Sector" : "Holdings"} · {merged.length}
+            {isSectorMode ? "Holdings by sector" : "Holdings"} · {merged.length}
           </div>
-          <div className="panel-meta">Size = market value (CAD) · color = total P&L %</div>
+          <div className="panel-meta">Size = market value (CAD) · colour = total P&L %</div>
         </div>
         <div className="panel-body flush">
           <ResponsiveContainer width="100%" height={480}>

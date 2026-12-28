@@ -16,7 +16,21 @@
   }
   .kpi:nth-child(1),
   .kpi:nth-child(2) {
-    border-bottom: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border);
+  }
+  // Net worth on a line of its own, and the month under it.
+  .kpi-grid--led {
+    grid-template-columns: repeat(3, 1fr);
+
+    .kpi:first-child {
+      grid-column: 1 / -1;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .kpi:nth-child(2) {
+      border-right: 1px solid var(--border);
+      border-bottom: none;
+    }
   }
 }
 
@@ -45,21 +59,19 @@
   .kpi {
     padding: 12px;
   }
-  .kpi-value {
-    font-size: 20px;
+  .kpi-grid--led .kpi {
+    padding: 14px;
   }
-  .kpi-value .frac {
-    font-size: 14px;
-  }
-  .kpi-meta {
-    flex-wrap: wrap;
-    gap: 4px 8px;
-  }
-  // There's no room beside the text.
-  .kpi-spark {
-    display: none;
-  }
-  .kpi:has(.kpi-spark) .kpi-meta {
-    padding-right: 0;
+  // "Left over" is the third of three, so it takes the full width under the other two.
+  .kpi-grid--led {
+    grid-template-columns: repeat(2, 1fr);
+
+    .kpi:nth-child(3) {
+      border-right: none;
+    }
+    .kpi:nth-child(4) {
+      grid-column: 1 / -1;
+      border-top: 1px solid var(--border);
+    }
   }
 }

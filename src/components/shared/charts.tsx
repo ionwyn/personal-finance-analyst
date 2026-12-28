@@ -6,9 +6,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Cell,
-  Pie,
-  PieChart,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -21,7 +19,6 @@ import styles from "./charts.module.scss";
 
 type CashflowDatum = { month: string; income: number; spending: number; net: number };
 type BalanceDatum = { date: string; balance: number };
-type CategoryDatum = { category: string; amount: number; pct: number; color: string };
 
 type RechartsTooltipProps = {
   active?: boolean;
@@ -74,14 +71,52 @@ function BalanceTooltip({ active, payload, label }: RechartsTooltipProps) {
   );
 }
 
-const AXIS_TICK = { fontSize: 12, fill: "var(--text-3)", fontFamily: "var(--font-mono)" } as const;
+const AXIS_TICK = { fontSize: 12, fill: "var(--text-3)" } as const;
+
+/** The current month is the last one, and has today's amber under it. */
+function MonthTick({
+  x = 0,
+  y = 0,
+  index,
+  payload,
+  last,
+}: {
+  x?: number;
+  y?: number;
+  index?: number;
+  payload?: { value: string };
+  last: number;
+}) {
+  const isNow = index === last;
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <text
+        y={10}
+        textAnchor="middle"
+        fontSize={12}
+        fontWeight={isNow ? 600 : 400}
+        fill={isNow ? "var(--text)" : "var(--text-3)"}
+      >
+        {payload?.value}
+      </text>
+      {isNow ? <rect x={-11} y={18} width={22} height={4} rx={2} fill="var(--accent)" /> : null}
+    </g>
+  );
+}
 
 export function CashflowChart({ data }: { data: CashflowDatum[] }) {
   return (
     <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 1, height: 1 }}>
       <BarChart data={data} margin={{ top: 6, right: 6, bottom: 0, left: -8 }} barCategoryGap="22%">
         <CartesianGrid vertical={false} stroke="var(--border-subtle)" />
-        <XAxis dataKey="month" tickLine={false} axisLine={false} tick={AXIS_TICK} />
+        <XAxis
+          dataKey="month"
+          tickLine={false}
+          axisLine={false}
+          height={34}
+          interval={0}
+          tick={<MonthTick last={data.length - 1} />}
+        />
         <YAxis
           tickLine={false}
           axisLine={false}
@@ -89,24 +124,24 @@ export function CashflowChart({ data }: { data: CashflowDatum[] }) {
           tick={AXIS_TICK}
           width={50}
         />
-        <Tooltip content={<CashflowTooltip />} cursor={{ fill: "rgba(255,255,255,0.03)" }} />
-        <Bar dataKey="income" fill="var(--pos)" radius={[2, 2, 0, 0]} />
-        <Bar dataKey="spending" fill="var(--spend)" radius={[2, 2, 0, 0]} />
+        <Tooltip content={<CashflowTooltip />} cursor={{ fill: "var(--surface-2)" }} />
+        <Bar dataKey="income" fill="var(--pos)" radius={[4, 4, 0, 0]} />
+        <Bar dataKey="spending" fill="var(--spend)" radius={[4, 4, 0, 0]} />
       </BarChart>
     </ResponsiveContainer>
   );
 }
 
+/** Room above and below the line, so that small changes show without filling the chart. */
+const MARGIN = 2000;
+
 export function BalanceChart({ data }: { data: BalanceDatum[] }) {
+  const values = data.map((point) => point.balance);
+  const low = Math.min(...values) - MARGIN;
+  const today = data[data.length - 1];
   return (
     <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 1, height: 1 }}>
-      <AreaChart data={data} margin={{ top: 6, right: 6, bottom: 0, left: -8 }}>
-        <defs>
-          <linearGradient id="balGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--accent)" stopOpacity={0.25} />
-            <stop offset="100%" stopColor="var(--accent)" stopOpacity={0} />
-          </linearGradient>
-        </defs>
+      <AreaChart data={data} margin={{ top: 6, right: 8, bottom: 0, left: -8 }}>
         <CartesianGrid vertical={false} stroke="var(--border-subtle)" />
         <XAxis dataKey="date" tickLine={false} axisLine={false} tick={AXIS_TICK} />
         <YAxis
@@ -115,7 +150,7 @@ export function BalanceChart({ data }: { data: BalanceDatum[] }) {
           tickFormatter={(v: number) => "$" + (v / 1000).toFixed(0) + "k"}
           tick={AXIS_TICK}
           width={50}
-          domain={["dataMin - 2000", "dataMax + 2000"]}
+          domain={[low, Math.max(...values) + MARGIN]}
         />
         <Tooltip
           content={<BalanceTooltip />}
@@ -124,70 +159,24 @@ export function BalanceChart({ data }: { data: BalanceDatum[] }) {
         <Area
           type="monotone"
           dataKey="balance"
-          stroke="var(--accent)"
-          strokeWidth={1.6}
-          fill="url(#balGrad)"
+          stroke="var(--text-2)"
+          strokeWidth={2}
+          fill="var(--text-3)"
+          fillOpacity={0.1}
           dot={false}
-          activeDot={{ r: 3, fill: "var(--accent)", stroke: "var(--bg)", strokeWidth: 2 }}
+          activeDot={{ r: 4, fill: "var(--text)", stroke: "var(--surface)", strokeWidth: 2 }}
+        />
+        {/* Today's bar, as in the logo. */}
+        <ReferenceLine
+          segment={[
+            { x: today.date, y: low },
+            { x: today.date, y: today.balance },
+          ]}
+          stroke="var(--accent)"
+          strokeWidth={5}
+          strokeLinecap="round"
         />
       </AreaChart>
     </ResponsiveContainer>
-  );
-}
-
-export function CategoryDonut({ data, total }: { data: CategoryDatum[]; total: number }) {
-  return (
-    <div style={{ position: "relative", width: 120, height: 120 }}>
-      <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 1, height: 1 }}>
-        <PieChart>
-          <Pie
-            data={data}
-            dataKey="amount"
-            nameKey="category"
-            innerRadius={36}
-            outerRadius={56}
-            stroke="var(--surface)"
-            strokeWidth={2}
-            paddingAngle={1}
-            isAnimationActive={false}
-          >
-            {data.map((c, i) => (
-              <Cell key={`${c.category}-${i}`} fill={c.color} />
-            ))}
-          </Pie>
-        </PieChart>
-      </ResponsiveContainer>
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          display: "grid",
-          placeItems: "center",
-          pointerEvents: "none",
-        }}
-      >
-        <div style={{ textAlign: "center" }}>
-          <div
-            style={{
-              fontFamily: "var(--font-mono)",
-              fontSize: 14,
-              fontWeight: 500,
-              letterSpacing: "-0.02em",
-            }}
-          >
-            ${(total / 1000).toFixed(1)}k
-          </div>
-          <div
-            style={{
-              fontSize: 12,
-              color: "var(--text-4)",
-              marginTop: 1,
-            }}
-          >
-            Total
-          </div>
-        </div>
-      </div>
-    </div>
   );
 }

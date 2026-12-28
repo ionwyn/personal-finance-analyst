@@ -24,38 +24,20 @@
     background: var(--surface-2);
   }
 }
-.mkt-tape-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 6px;
-
-  .lbl {
-    font-family: var(--font-cond);
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-2);
-    white-space: nowrap;
-  }
-  .kind {
-    font-size: 12px;
-    color: var(--text-4);
-    white-space: nowrap;
-  }
+.mkt-tape-lbl {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+  white-space: nowrap;
 }
 .mkt-tape-val {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500;
-  letter-spacing: -0.02em;
   margin-top: 3px;
   white-space: nowrap;
 }
 .mkt-tape-chg {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 12px;
+  font-size: 13px;
   margin-top: 2px;
 
   .arrow {
@@ -64,7 +46,7 @@
     vertical-align: 1px;
   }
   .abs {
-    color: var(--text-4);
+    color: var(--text-3);
     margin-left: 6px;
   }
   &.pos {
@@ -74,7 +56,7 @@
     color: var(--neg);
   }
   &.flat {
-    color: var(--text-4);
+    color: var(--text-3);
   }
 }
 
@@ -88,13 +70,11 @@
 }
 
 /* ── My movers ──────────────────────────────────────────────────────────── */
-.mkt-movers {
-}
 
 .mkt-empty {
   padding: 22px 4px;
   color: var(--text-3);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -103,23 +83,20 @@
   align-items: stretch;
   justify-content: space-between;
   gap: 16px;
-  padding: 12px 14px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--border-subtle);
   background: linear-gradient(180deg, var(--surface-2) 0%, transparent 130%);
 }
 .mkt-pulse-main {
   .lbl {
-    font-family: var(--font-cond);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
-    color: var(--text-4);
+    color: var(--text-3);
   }
   .val {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    font-size: 24px;
+    font-size: 26px;
     font-weight: 500;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
     line-height: 1.15;
     margin-top: 2px;
     white-space: nowrap;
@@ -132,10 +109,10 @@
     }
   }
   .pct {
-    font-size: 12px;
+    font-size: 13px;
     margin-left: 8px;
     padding: 2px 7px;
-    border-radius: 3px;
+    border-radius: var(--radius-full);
     vertical-align: 3px;
 
     &.pos {
@@ -159,13 +136,11 @@
     gap: 10px;
   }
   .k {
-    font-size: 12px;
-    color: var(--text-4);
+    font-size: 13px;
+    color: var(--text-3);
   }
   .v {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    font-size: 12px;
+    font-size: 14px;
     color: var(--text-2);
 
     &.pos {
@@ -186,7 +161,7 @@
   grid-template-columns: 26px minmax(0, 1fr) 110px 76px 84px 90px;
   align-items: center;
   gap: 10px;
-  padding: 8px 14px;
+  padding: 8px 16px;
   border-bottom: 1px solid var(--border-subtle);
   text-decoration: none;
   color: inherit;
@@ -205,13 +180,11 @@
   min-width: 0;
 
   .sym {
-    font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
-    letter-spacing: 0.01em;
   }
   .name {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-3);
     white-space: nowrap;
     overflow: hidden;
@@ -219,22 +192,18 @@
   }
 }
 .mkt-mover-px {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 12px;
+  font-size: 13px;
   text-align: right;
 
   .ccy {
     font-size: 12px;
-    color: var(--text-4);
+    color: var(--text-3);
     margin-left: 4px;
   }
 }
 .mkt-mover-chg,
 .mkt-mover-pl {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 12px;
+  font-size: 13px;
   text-align: right;
 
   &.pos {
@@ -244,7 +213,7 @@
     color: var(--neg);
   }
   &.flat {
-    color: var(--text-4);
+    color: var(--text-3);
   }
 }
 .mkt-mover-wt {
@@ -255,24 +224,22 @@
   i {
     display: block;
     height: 3px;
-    border-radius: 2px;
+    border-radius: var(--radius-full);
     background: var(--invest);
     opacity: 0.7;
     min-width: 2px;
   }
   span {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-3);
     white-space: nowrap;
   }
 }
 .mkt-mover-foot {
-  padding: 8px 14px;
+  padding: 8px 16px;
   border-top: 1px solid var(--border-subtle);
-  font-size: 12px;
-  color: var(--text-4);
+  font-size: 13px;
+  color: var(--text-3);
 }
 
 /* ── Treasury curve ─────────────────────────────────────────────────────── */
@@ -297,13 +264,11 @@
   i {
     width: 12px;
     height: 2px;
-    border-radius: 1px;
+    border-radius: var(--radius-full);
   }
 }
 .mkt-curve-spread {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 12px;
+  font-size: 13px;
 
   &.pos {
     color: var(--pos);
@@ -312,8 +277,8 @@
     color: var(--neg);
   }
   .st {
-    font-size: 12px;
-    color: var(--text-4);
+    font-size: 13px;
+    color: var(--text-3);
     margin-left: 7px;
   }
 }
@@ -333,9 +298,9 @@
   gap: 4px;
   background: none;
   border: 1px solid var(--border-strong);
-  border-radius: 3px;
+  border-radius: var(--radius);
   color: var(--text-2);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   padding: 2px 7px;
   cursor: pointer;
@@ -349,7 +314,7 @@
   }
 }
 .mkt-watch-search {
-  padding: 10px 14px;
+  padding: 10px 16px;
   border-bottom: 1px solid var(--border-subtle);
   position: relative;
 
@@ -358,9 +323,9 @@
   }
 }
 .mkt-watch-error {
-  padding: 7px 14px;
+  padding: 7px 16px;
   border-bottom: 1px solid var(--border-subtle);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--neg);
 }
 .mkt-watch-results {
@@ -395,20 +360,19 @@
   }
 
   .sym {
-    font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
   }
   .nm {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-3);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .ex {
-    font-size: 12px;
-    color: var(--text-4);
+    font-size: 13px;
+    color: var(--text-3);
   }
 }
 .mkt-watch-list {
@@ -448,8 +412,7 @@
   min-width: 0;
 
   .sym {
-    font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     display: flex;
     align-items: center;
@@ -458,14 +421,13 @@
   .held {
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.12em;
     color: var(--invest);
     background: var(--invest-bg);
-    border-radius: 2px;
+    border-radius: var(--radius-full);
     padding: 1px 4px;
   }
   .nm {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-3);
     white-space: nowrap;
     overflow: hidden;
@@ -481,14 +443,10 @@
   align-items: flex-end;
 
   .px {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    font-size: 12px;
+    font-size: 13px;
   }
   .chg {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    font-size: 12px;
+    font-size: 13px;
 
     &.pos {
       color: var(--pos);
@@ -497,7 +455,7 @@
       color: var(--neg);
     }
     &.flat {
-      color: var(--text-4);
+      color: var(--text-3);
     }
   }
 }
@@ -510,7 +468,7 @@
   align-self: stretch;
   background: none;
   border: none;
-  color: var(--text-4);
+  color: var(--text-3);
   cursor: pointer;
   transition:
     opacity 0.12s ease,
@@ -548,13 +506,12 @@
       font-weight: 700;
     }
     .asof {
-      font-size: 12px;
-      color: var(--text-4);
+      font-size: 13px;
+      color: var(--text-3);
     }
   }
   .lbl {
-    font-family: var(--font-cond);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     color: var(--text-2);
     margin-top: 5px;
@@ -563,11 +520,8 @@
     text-overflow: ellipsis;
   }
   .val {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 500;
-    letter-spacing: -0.02em;
     margin-top: 1px;
   }
   .spark {
@@ -585,11 +539,9 @@
     min-height: 18px;
 
     .chip {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
       font-size: 12px;
       padding: 1px 6px;
-      border-radius: 3px;
+      border-radius: var(--radius-full);
       background: var(--surface-2);
       color: var(--text-3);
 
@@ -600,7 +552,7 @@
         color: var(--info);
       }
       .per {
-        color: var(--text-4);
+        color: var(--text-3);
       }
     }
   }
