@@ -8,6 +8,11 @@
   grid-template-columns: 1fr 1fr;
   gap: 16px;
   align-items: start;
+
+  // The gap does the spacing, so the panels' own margin would double it.
+  > :global(.panel) {
+    margin-bottom: 0;
+  }
 }
 @media (max-width: 1100px) {
   .grid2 {
@@ -65,6 +70,10 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+}
+// Without buttons or a badge beside it, the amount goes to the edge.
+.capSpent:has(+ .capControls:empty) {
+  margin-right: -10px;
 }
 .capInput {
   width: 110px;
@@ -154,6 +163,13 @@
   padding: 12px 16px;
   border-top: 1px dashed var(--border-strong);
   background: var(--surface-2);
+
+  // One height for everything in the row, so fields and buttons line up.
+  .input,
+  .select,
+  :global(.btn) {
+    height: 32px;
+  }
 }
 .field {
   display: flex;

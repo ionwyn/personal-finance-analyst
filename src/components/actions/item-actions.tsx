@@ -10,6 +10,7 @@ import { Button } from "@/components/ui";
 import { requestApi } from "@/lib/client-api";
 
 import { useConfirmIdentity } from "./confirm-identity";
+import { useMessages } from "./messages";
 
 // react-plaid-link only loads when a re-auth (update mode) flow starts.
 const PlaidLinkLauncher = dynamic(
@@ -38,6 +39,7 @@ export function ItemActions({
 }) {
   const router = useRouter();
   const confirmThen = useConfirmIdentity();
+  const { ask } = useMessages();
   const [busy, setBusy] = useState<"sync" | "unlink" | "reauth" | "accounts" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [linkToken, setLinkToken] = useState<string | null>(null);
@@ -93,10 +95,12 @@ export function ItemActions({
 
   async function unlink() {
     if (
-      !window.confirm(
-        "Unlink this bank? This permanently deletes its accounts, transactions and balance " +
-          "history from the app. This can't be undone."
-      )
+      !(await ask({
+        title: "Unlink this bank?",
+        text: "This deletes its accounts, transactions and balance history from the app. It can't be undone.",
+        yes: "Unlink and delete",
+        danger: true,
+      }))
     ) {
       return;
     }

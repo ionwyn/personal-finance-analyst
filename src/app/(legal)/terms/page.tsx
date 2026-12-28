@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import styles from "../legal.module.css";
 
 export const metadata: Metadata = {
-  title: "Terms of Service — WYN Financial",
+  title: "Terms of Service",
   description: "The terms governing your use of the WYN Financial read-only finance dashboard.",
 };
 

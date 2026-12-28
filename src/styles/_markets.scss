@@ -9,7 +9,7 @@
   border-radius: var(--radius-lg);
   background: var(--surface);
   overflow: hidden;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 .mkt-tape-cell {
   padding: 9px 12px 8px;
@@ -83,8 +83,8 @@
 .mkt-grid {
   display: grid;
   grid-template-columns: 1.45fr 1fr;
-  gap: 14px;
-  margin-bottom: 14px;
+  gap: 16px;
+  margin-bottom: 16px;
   align-items: start;
 }
 
@@ -325,7 +325,7 @@
 .mkt-col {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
 }
 
@@ -528,7 +528,7 @@
 
 /* ── Macro dashboard ────────────────────────────────────────────────────── */
 .mkt-macro {
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 .mkt-macro-grid {
   display: grid;

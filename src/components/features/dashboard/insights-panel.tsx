@@ -1,13 +1,18 @@
 import { formatMoney } from "@/lib/format";
 
-import type { DashboardData } from "./types";
+import type { DashboardSpending } from "./types";
 
-export function InsightsPanel({ data }: { data: DashboardData }) {
-  const insights = data.insights;
+export function InsightsPanel({
+  insights,
+  month,
+}: {
+  insights: DashboardSpending["insights"];
+  month: string;
+}) {
   return (
     <div className="panel" data-widget="dashboard.insights">
       <div className="panel-head">
-        <div className="panel-title">Insights · {data.currentMonthLabel}</div>
+        <div className="panel-title">Insights · {month}</div>
       </div>
       <div className="panel-body">
         <div className="insights-list">
@@ -30,7 +35,7 @@ export function InsightsPanel({ data }: { data: DashboardData }) {
             </span>
           </div>
           <div className="row">
-            <span>Savings rate</span>
+            <span>Savings rate, {month} so far</span>
             <span
               className="mono tabular"
               style={{

@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { PlaidLinkButton } from "@/components/actions/plaid-link-button";
 import { CycleView } from "@/components/features/cycles/cycle-view";
 import { PageHeader } from "@/components/ui";
@@ -7,6 +9,7 @@ import { getSessionTenant } from "@/lib/session";
 import { inVisitorZone } from "@/lib/visitor-zone";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Pay Cycles" };
 
 export default async function CyclesPage() {
   const { tenantId, isDemo } = await getSessionTenant();
@@ -42,7 +45,7 @@ export default async function CyclesPage() {
 
   return (
     <>
-      <CycleView data={data} discoveryCandidates={discoveryCandidates} />
+      <CycleView data={data} discoveryCandidates={discoveryCandidates} canEdit={!isDemo} />
 
       <div className="foot-note">
         <span>

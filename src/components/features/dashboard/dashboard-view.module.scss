@@ -16,4 +16,9 @@
   flex-direction: column;
   gap: 16px;
   min-width: 0;
+
+  // The gap does the spacing, so the panels' own margin would double it.
+  > :global(.panel) {
+    margin-bottom: 0;
+  }
 }

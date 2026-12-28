@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { AuthPanel } from "@/components/features/auth/auth-panel";
@@ -8,6 +9,7 @@ import { getSession } from "@/lib/session";
 import { inVisitorZone } from "@/lib/visitor-zone";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Keep your way back in" };
 
 export default async function FinishSetupPage() {
   const session = await getSession();

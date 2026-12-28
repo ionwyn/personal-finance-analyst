@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState, useTransition } from "react";
 
+import { useMessages } from "@/components/actions/messages";
 import { Button, Input, Panel, SegmentedControl } from "@/components/ui";
 import { requestApi } from "@/lib/client-api";
 import {
@@ -222,8 +223,20 @@ function BeingRight({ judged, levels }: Calibration) {
 
 function Decision({ note }: { note: Note }) {
   const { save, busy, error } = useSave();
+  const { removeWithUndo } = useMessages();
   const [reviewing, setReviewing] = useState(false);
+  const [removed, setRemoved] = useState(false);
 
+  function remove() {
+    setRemoved(true);
+    removeWithUndo({
+      text: "Decision deleted",
+      url: `/api/habits/notes/${note.id}`,
+      restore: () => setRemoved(false),
+    });
+  }
+
+  if (removed) return null;
   return (
     <li>
       <div className={styles.noteHead}>
@@ -259,16 +272,7 @@ function Decision({ note }: { note: Note }) {
           >
             {note.verdict ? "Change your answer" : "Look back"}
           </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            disabled={busy}
-            onClick={() => {
-              if (window.confirm("Delete this decision? This can’t be undone.")) {
-                void save(`/${note.id}`, "DELETE");
-              }
-            }}
-          >
+          <Button size="sm" variant="ghost" disabled={busy} onClick={remove}>
             Delete
           </Button>
         </div>

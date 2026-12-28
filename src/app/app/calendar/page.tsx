@@ -1,22 +1,14 @@
-import { Suspense } from "react";
+import type { Metadata } from "next";
 
 import { CalendarView } from "@/components/features/calendar/calendar-view";
-import { CalendarSkeleton } from "@/components/features/calendar/calendar-parts/calendar-skeleton";
 import { getCalendarEvents } from "@/lib/calendar/get-calendar-events";
 import { getSessionTenant } from "@/lib/session";
 import { inVisitorZone } from "@/lib/visitor-zone";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Calendar" };
 
-export default function CalendarPage() {
-  return (
-    <Suspense fallback={<CalendarSkeleton />}>
-      <CalendarLoader />
-    </Suspense>
-  );
-}
-
-async function CalendarLoader() {
+export default async function CalendarPage() {
   const { tenantId } = await getSessionTenant();
   if (!tenantId) {
     return (

@@ -123,7 +123,7 @@ export function SymbolView({ data, canEdit }: { data: SymbolDetail; canEdit: boo
               >
                 {data.symbol.replace(/\..*$/, "").slice(0, 4)}
               </div>
-              <div className="pos-symbol">{data.symbol}</div>
+              <h1 className="pos-symbol">{data.symbol}</h1>
               <div className="pos-name">{data.name ?? ""}</div>
               <div className="pos-chips">
                 <span className="pos-chip">{data.isFund ? "FUND" : "EQUITY"}</span>

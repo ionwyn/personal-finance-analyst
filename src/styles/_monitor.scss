@@ -5,7 +5,7 @@
   grid-template-columns: repeat(4, 1fr);
   gap: 10px;
   margin-top: 14px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 .mon-callout {
   display: flex;
@@ -68,7 +68,7 @@
 }
 
 .mon-panel {
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 .mon-table {
   font-family: var(--font-mono);
@@ -218,7 +218,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 .tape-cluster {
   display: inline-flex;

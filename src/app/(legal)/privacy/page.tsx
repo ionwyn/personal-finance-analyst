@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import styles from "../legal.module.css";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — WYN Financial",
+  title: "Privacy Policy",
   description:
     "How WYN Financial collects, uses, stores, and protects your financial and account information.",
 };

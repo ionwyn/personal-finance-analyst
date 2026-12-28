@@ -178,12 +178,21 @@ export function SkeletonChartPanel({
   );
 }
 
-/** Page-header placeholder — mirrors the global `.page-header` (title + sub + actions). */
-export function PageHeaderSkeleton({ actions = true }: { actions?: boolean }) {
+/**
+ * Page-header placeholder — mirrors the global `.page-header` (title + sub + actions). Give it the
+ * page's title when that's known, so people see at once where they've landed.
+ */
+export function PageHeaderSkeleton({
+  title,
+  actions = true,
+}: {
+  title?: string;
+  actions?: boolean;
+}) {
   return (
     <div className="page-header" aria-busy="true">
       <div>
-        <SkeletonLine width={140} height={18} />
+        {title ? <h1 className="page-title">{title}</h1> : <SkeletonLine width={140} height={18} />}
         <SkeletonLine width={260} height={11} style={{ marginTop: 10 }} />
       </div>
       {actions ? (
@@ -195,15 +204,36 @@ export function PageHeaderSkeleton({ actions = true }: { actions?: boolean }) {
   );
 }
 
+/** One cell of the strip below. */
+export function KpiSkeleton() {
+  return (
+    <div className="kpi" aria-busy="true">
+      <SkeletonLine width={72} height={10} style={{ marginBottom: 12 }} />
+      <SkeletonNumber width="64%" />
+      <SkeletonLine width={96} height={11} style={{ marginTop: 12 }} />
+    </div>
+  );
+}
+
 /** KPI strip placeholder — mirrors the global `.kpi-grid` (N `.kpi` cells). */
 export function KpiStripSkeleton({ cells = 4 }: { cells?: number }) {
   return (
     <div className="kpi-grid" aria-busy="true">
       {Array.from({ length: cells }).map((_, i) => (
-        <div className="kpi" key={i}>
-          <SkeletonLine width={72} height={10} style={{ marginBottom: 12 }} />
-          <SkeletonNumber width="64%" />
-          <SkeletonLine width={96} height={11} style={{ marginTop: 12 }} />
+        <KpiSkeleton key={i} />
+      ))}
+    </div>
+  );
+}
+
+/** Summary bar placeholder — mirrors the global `.summary-bar` (N `.cell`s). */
+export function SummaryBarSkeleton({ cells = 4 }: { cells?: number }) {
+  return (
+    <div className="summary-bar" aria-busy="true">
+      {Array.from({ length: cells }).map((_, i) => (
+        <div className="cell" key={i}>
+          <SkeletonLine width={60} height={10} />
+          <SkeletonLine width={88} height={18} style={{ marginTop: 8 }} />
         </div>
       ))}
     </div>

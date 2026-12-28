@@ -17,6 +17,10 @@ On a phone, the bar at the bottom opens the pages used most: **Home** (the Dashb
 
 Press **G**, then a letter, to jump to a page. The letter is shown beside each menu item: **G** then **D** for the Dashboard, **G** then **T** for Transactions, **G** then **U** for these docs.
 
+On Transactions, press **/** to go to the search box.
+
+If you move around with **Tab**, the first stop on every page is **Skip to content**, which takes you past the menu. An outline shows where you are.
+
 ## Search and commands
 
 Press **⌘K** (Mac) or **Ctrl K** (Windows and Linux), or click the magnifier. From there you can search transactions and merchants across your whole history, open a page or a settings section, switch between light and dark, and sync your accounts.

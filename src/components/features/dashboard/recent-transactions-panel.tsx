@@ -5,13 +5,13 @@ import { OriginalAmount } from "@/components/shared/original-amount";
 import { formatMoney, formatPlaidDate } from "@/lib/format";
 import { formatCategoryName } from "@/lib/spending/category";
 
-import type { DashboardData } from "./types";
+import type { DashboardSpending } from "./types";
 
 export function RecentTransactionsPanel({
-  data,
+  transactions,
   isDemo,
 }: {
-  data: DashboardData;
+  transactions: DashboardSpending["recentTransactions"];
   isDemo: boolean;
 }) {
   return (
@@ -40,7 +40,7 @@ export function RecentTransactionsPanel({
             </tr>
           </thead>
           <tbody>
-            {data.recentTransactions.map((t) => (
+            {transactions.map((t) => (
               <tr key={t.id}>
                 <td className="t-date">{formatPlaidDate(t.date)}</td>
                 <td className="t-merchant">{t.name}</td>

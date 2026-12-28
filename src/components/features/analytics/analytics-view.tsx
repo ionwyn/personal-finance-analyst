@@ -19,7 +19,7 @@ export function AnalyticsView({ tenantId }: { tenantId: string | null | undefine
       <div className="page-header">
         <div>
           <div className="invest-header-row">
-            <div className="page-title">Performance</div>
+            <h1 className="page-title">Performance</h1>
             <PortfolioTabs active="performance" />
           </div>
           <div className="page-sub">

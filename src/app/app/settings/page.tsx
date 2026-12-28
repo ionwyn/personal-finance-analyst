@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import {
@@ -16,6 +17,7 @@ import { getUserTenant, mayCloseWorkspace } from "@/lib/tenant";
 import { inVisitorZone } from "@/lib/visitor-zone";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
   const session = await getSession();

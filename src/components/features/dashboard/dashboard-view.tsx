@@ -1,37 +1,57 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { CategorySpendPanel } from "@/components/features/dashboard/category-spend-panel";
 import { OfflineSnapshotWriter } from "@/components/pwa/offline-snapshot-writer";
 import styles from "./dashboard-view.module.scss";
 import { CashflowPanel, NetWorthPanel } from "@/components/features/dashboard/chart-panels";
+import {
+  CashflowSkeleton,
+  CategoriesSkeleton,
+  InsightsSkeleton,
+  InvestmentsSkeleton,
+  NetWorthSkeleton,
+  RecentTransactionsSkeleton,
+} from "@/components/features/dashboard/dashboard-skeletons";
 import { InsightsPanel } from "@/components/features/dashboard/insights-panel";
 import { DashboardKpiStrip } from "@/components/features/dashboard/kpi-strip";
 import { LinkedItemsPanel } from "@/components/features/dashboard/linked-items-panel";
 import { RecentTransactionsPanel } from "@/components/features/dashboard/recent-transactions-panel";
-import type { DashboardData, DashboardMode } from "@/components/features/dashboard/types";
+import type {
+  DashboardData,
+  DashboardMode,
+  DashboardParts,
+} from "@/components/features/dashboard/types";
 import { InvestmentsCard } from "@/components/features/dashboard/investments-card";
 import { SupplyChainRiskPanel } from "@/components/features/dashboard/supply-chain-risk-panel";
 import { PlaidLinkButton } from "@/components/actions/plaid-link-button";
+import { When } from "@/components/shared/when";
 import { PageHeader } from "@/components/ui";
 import { SyncAllButton } from "@/components/actions/sync-all-button";
 import { formatRelativeTime, plural } from "@/lib/format";
 
+/** Every panel waits only for its own numbers, so a slow brokerage doesn't hold up the rest. */
 export function DashboardView({
-  data,
+  parts,
+  all,
   mode,
+  hasSupplyChain,
   setup,
   feed,
 }: {
-  data: DashboardData;
+  /** Null when the workspace doesn't exist yet. */
+  parts: DashboardParts | null;
+  /** The same numbers in one go, for the offline copy. */
+  all: Promise<DashboardData>;
   mode: DashboardMode;
+  /** Whether the supply-chain service is set up, which takes a key. */
+  hasSupplyChain: boolean;
   /** The setup guide, while there's something left to set up. */
   setup?: ReactNode;
   /** The "For you" list, streamed in by the page. */
   feed?: ReactNode;
 }) {
   const isDemo = mode === "demo";
-  const totals = data.totals;
-  const lastSyncAt = data.plaidItems
+  const lastSyncAt = parts?.plaidItems
     .map((p) => p.lastSyncAt)
     .filter((s): s is string => Boolean(s))
     .sort()
@@ -39,14 +59,14 @@ export function DashboardView({
 
   const subLine = [
     isDemo ? "SAMPLE DATA" : null,
-    data.plaidItems.length ? plural(data.plaidItems.length, "BANK") : null,
-    totals.accountCount ? plural(totals.accountCount, "ACCOUNT") : null,
+    parts?.plaidItems.length ? plural(parts.plaidItems.length, "BANK") : null,
+    parts?.accountCount ? plural(parts.accountCount, "ACCOUNT") : null,
     lastSyncAt ? `UPDATED ${formatRelativeTime(lastSyncAt).toUpperCase()}` : null,
   ]
     .filter(Boolean)
     .join(" · ");
 
-  if (!data.hasTenant || totals.accountCount === 0) {
+  if (!parts?.accountCount) {
     return (
       <>
         <PageHeader
@@ -71,17 +91,16 @@ export function DashboardView({
 
   return (
     <>
-      <OfflineSnapshotWriter kind="dashboard" data={data} />
+      <Suspense fallback={null}>
+        <When ready={all}>{(data) => <OfflineSnapshotWriter kind="dashboard" data={data} />}</When>
+      </Suspense>
       <PageHeader
         title="Overview"
         subtitle={subLine}
         actions={
           <>
             {!isDemo ? (
-              <SyncAllButton
-                items={data.plaidItems}
-                hasSnaptrade={data.investments.summary.connectionCount > 0}
-              />
+              <SyncAllButton items={parts.plaidItems} hasSnaptrade={parts.hasBrokerage} />
             ) : null}
             {!isDemo ? <PlaidLinkButton /> : null}
           </>
@@ -89,38 +108,87 @@ export function DashboardView({
       />
 
       {setup}
-      <DashboardKpiStrip data={data} />
+      <DashboardKpiStrip parts={parts} />
 
       {feed}
 
       <div className={styles.dashGrid}>
         <div className={styles.col}>
-          <CashflowPanel data={data} />
-          <NetWorthPanel data={data} />
-          <RecentTransactionsPanel data={data} isDemo={isDemo} />
+          <Suspense fallback={<CashflowSkeleton />}>
+            <When ready={parts.spending}>
+              {(spending) => <CashflowPanel months={spending.monthlyCashflow} />}
+            </When>
+          </Suspense>
+          <Suspense fallback={<NetWorthSkeleton />}>
+            <When ready={parts.netWorth}>{(netWorth) => <NetWorthPanel data={netWorth} />}</When>
+          </Suspense>
+          <Suspense fallback={<RecentTransactionsSkeleton />}>
+            <When ready={parts.spending}>
+              {(spending) => (
+                <RecentTransactionsPanel
+                  transactions={spending.recentTransactions}
+                  isDemo={isDemo}
+                />
+              )}
+            </When>
+          </Suspense>
         </div>
 
         <div className={styles.col}>
-          {data.investments.summary.positionCount > 0 ? (
-            <InvestmentsCard data={data.investments} />
+          {parts.hasPositions ? (
+            <Suspense fallback={<InvestmentsSkeleton />}>
+              <When ready={parts.investments}>
+                {(investments) =>
+                  investments.summary.positionCount > 0 ? (
+                    <>
+                      <InvestmentsCard data={investments} />
+                      {hasSupplyChain ? <SupplyChainRiskPanel /> : null}
+                    </>
+                  ) : null
+                }
+              </When>
+            </Suspense>
           ) : null}
-          {!isDemo && data.investments.summary.positionCount > 0 ? <SupplyChainRiskPanel /> : null}
-          <CategorySpendPanel
-            spend7d={data.categorySpend7d}
-            spend30d={data.categorySpend30d}
-            spendMTD={data.categorySpendMTD}
-          />
-          <InsightsPanel data={data} />
-          {!isDemo ? <LinkedItemsPanel data={data} /> : null}
+          <Suspense
+            fallback={
+              <>
+                <CategoriesSkeleton />
+                <InsightsSkeleton />
+              </>
+            }
+          >
+            <When ready={parts.spending}>
+              {(spending) => (
+                <>
+                  <CategorySpendPanel
+                    spend7d={spending.categorySpend7d}
+                    spend30d={spending.categorySpend30d}
+                    spendMTD={spending.categorySpendMTD}
+                  />
+                  <InsightsPanel
+                    insights={spending.insights}
+                    month={parts.labels.currentMonthLabel}
+                  />
+                </>
+              )}
+            </When>
+          </Suspense>
+          {!isDemo ? <LinkedItemsPanel items={parts.plaidItems} /> : null}
         </div>
       </div>
 
       <div className="foot-note">
-        <span>
-          {isDemo
-            ? "Made-up accounts and transactions"
-            : `${totals.transactionCount} transactions in the last 6 months`}
-        </span>
+        {isDemo ? (
+          <span>Made-up accounts and transactions</span>
+        ) : (
+          <Suspense fallback={<span>&nbsp;</span>}>
+            <When ready={parts.spending}>
+              {(spending) => (
+                <span>{spending.transactionCount} transactions in the last 6 months</span>
+              )}
+            </When>
+          </Suspense>
+        )}
       </div>
     </>
   );

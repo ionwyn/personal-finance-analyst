@@ -18,6 +18,8 @@ export type HealthInput = {
   cash: number;
   monthlySpending: number;
   monthlyIncome: number;
+  /** How many whole months those two are the average of. */
+  monthsMeasured: number;
   cardOwed: number;
   cardLimit: number;
   lowestForecast: number | null;
@@ -47,6 +49,8 @@ export function checkFinancialHealth(input: HealthInput): HealthReport {
 
   if (input.monthlyIncome > 0) {
     const rate = ((input.monthlyIncome - input.monthlySpending) / input.monthlyIncome) * 100;
+    const period =
+      input.monthsMeasured > 1 ? `the last ${input.monthsMeasured} full months` : "last month";
     checks.push({
       id: "savings_rate",
       label: "Money kept",
@@ -54,10 +58,10 @@ export function checkFinancialHealth(input: HealthInput): HealthReport {
       value: `${Math.round(rate)}%`,
       detail:
         rate >= 20
-          ? "You keep a fifth of your income or more."
+          ? `Over ${period}, you kept a fifth of your income or more.`
           : rate > 0
-            ? `You keep ${Math.round(rate)}% of your income. 20% is a common goal.`
-            : "You've been spending more than you bring in.",
+            ? `Over ${period}, you kept ${Math.round(rate)}% of your income. 20% is a common goal.`
+            : `Over ${period}, you spent more than you brought in.`,
     });
   }
 

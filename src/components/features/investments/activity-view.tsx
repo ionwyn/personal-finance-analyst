@@ -36,6 +36,12 @@ type Props = {
 type SortKey = "date" | "amount" | "fees";
 type SortDir = "asc" | "desc";
 
+const SORT_ORDER: Record<SortKey, Record<SortDir, string>> = {
+  date: { asc: "OLDEST FIRST", desc: "NEWEST FIRST" },
+  amount: { asc: "LOWEST FIRST", desc: "HIGHEST FIRST" },
+  fees: { asc: "LOWEST FIRST", desc: "HIGHEST FIRST" },
+};
+
 export function ActivityView({
   rows,
   totalRowCount,
@@ -140,7 +146,7 @@ export function ActivityView({
       <div className="page-header">
         <div>
           <div className="invest-header-row">
-            <div className="page-title">Activity</div>
+            <h1 className="page-title">Activity</h1>
             <PortfolioTabs active="activity" />
           </div>
           <div className="page-sub">
@@ -240,7 +246,8 @@ export function ActivityView({
                 <div className="panel-head">
                   <div className="panel-title">Activity · {filtered.length}</div>
                   <div className="panel-meta">
-                    SORTED BY {sortKey.toUpperCase()} {sortDir.toUpperCase()} · CLICK ROW TO EXPAND
+                    SORTED BY {sortKey.toUpperCase()}, {SORT_ORDER[sortKey][sortDir]} · CLICK ROW TO
+                    EXPAND
                   </div>
                 </div>
                 <div

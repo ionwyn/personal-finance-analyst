@@ -4,12 +4,15 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
 
+import { useMessages } from "@/components/actions/messages";
 import { Button, IconButton, Panel } from "@/components/ui";
 import type { SettingsData } from "@/lib/cycles/getSettings";
 import type { Frequency } from "@/lib/cycles/types";
+import { formatMoney } from "@/lib/format";
 
 import { AddBill, BILL_FREQUENCY_WORDS } from "./add-bill";
 import { ErrorLine, postJSON } from "./settings-form";
+import styles from "./settings.module.scss";
 
 type EditState = { nextDueDate: string; merchantPattern: string };
 
@@ -37,13 +40,17 @@ const CELL_INPUT_FOCUS: React.CSSProperties = {
 };
 
 export function RecurringExpensesSection({
-  expenses,
+  expenses: saved,
 }: {
   expenses: SettingsData["recurringExpenses"];
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { removeWithUndo } = useMessages();
+  /** Hidden while they can still be taken back. */
+  const [removed, setRemoved] = useState<string[]>([]);
+  const expenses = saved.filter((expense) => !removed.includes(expense.id));
   const [localEdits, setLocalEdits] = useState<Record<string, Partial<EditState>>>({});
   const edits: Record<string, EditState> = Object.fromEntries(
     expenses.map((e) => [
@@ -73,17 +80,13 @@ export function RecurringExpensesSection({
     }
   }
 
-  async function remove(id: string) {
-    if (!confirm("Delete this recurring expense?")) return;
-    setBusy(true);
-    try {
-      await postJSON(`/api/settings/recurring-expenses/${id}`, "DELETE", null);
-      router.refresh();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to delete recurring expense.");
-    } finally {
-      setBusy(false);
-    }
+  function remove({ id, name }: { id: string; name: string }) {
+    setRemoved((ids) => [...ids, id]);
+    removeWithUndo({
+      text: `${name} deleted`,
+      url: `/api/settings/recurring-expenses/${id}`,
+      restore: () => setRemoved((ids) => ids.filter((other) => other !== id)),
+    });
   }
 
   async function toggleActive(id: string, active: boolean) {
@@ -106,7 +109,7 @@ export function RecurringExpensesSection({
           for them each cycle.
         </div>
       ) : (
-        <table className="table" style={{ width: "100%" }}>
+        <table className={`table ${styles.bills}`} style={{ width: "100%" }}>
           <thead>
             <tr>
               <th>Name</th>
@@ -169,8 +172,8 @@ export function RecurringExpensesSection({
                     />
                   </td>
                   <td>{BILL_FREQUENCY_WORDS[e.frequency as Frequency] ?? e.frequency}</td>
-                  <td className="num mono">${e.amount.toFixed(2)}</td>
-                  <td className="num mono">${e.accrualPerCycle.toFixed(2)}</td>
+                  <td className="num mono">{formatMoney(e.amount)}</td>
+                  <td className="num mono">{formatMoney(e.accrualPerCycle)}</td>
                   <td>
                     <Button
                       variant="ghost"
@@ -185,7 +188,7 @@ export function RecurringExpensesSection({
                     <IconButton
                       label={`Delete ${e.name}`}
                       disabled={busy}
-                      onClick={() => remove(e.id)}
+                      onClick={() => remove(e)}
                     >
                       <Trash2 size={11} />
                     </IconButton>

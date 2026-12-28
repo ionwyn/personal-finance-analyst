@@ -1,11 +1,13 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 
 import { SnapTradeLinkButton, SnapTradeSyncButton } from "@/components/actions/snaptrade-actions";
 import { OfflineSnapshotWriter } from "@/components/pwa/offline-snapshot-writer";
+import { SkeletonPanel } from "@/components/shared/skeleton";
 import { SegmentedControl } from "@/components/ui";
 import { formatRelativeTime } from "@/lib/format";
 import type {
@@ -15,11 +17,17 @@ import type {
 } from "@/lib/investments/types";
 
 import { CashBalancesPanel } from "./investments-parts/cash-balances-panel";
-import { HoldingsHeatmap, type HeatmapGroupBy } from "./investments-parts/holdings-heatmap";
+import type { HeatmapGroupBy } from "./investments-parts/holdings-heatmap";
 import { HoldingsTable } from "./investments-parts/holdings-table";
 import { mergePositionsBySymbol } from "./investments-parts/merge-positions";
 import type { SortDir, SortKey, ViewMode } from "./investments-parts/types";
 import { PortfolioTabs } from "./portfolio-tabs";
+
+// Most visits only look at the list, which needs no drawing.
+const HoldingsHeatmap = dynamic(
+  () => import("./investments-parts/holdings-heatmap").then((m) => m.HoldingsHeatmap),
+  { ssr: false, loading: () => <SkeletonPanel bodyStyle={{ height: 508 }} /> }
+);
 
 type DisplayMode = "list" | "heatmap";
 
@@ -99,7 +107,7 @@ export function HoldingsView({ data }: { data: InvestmentDashboardData }) {
       <div className="page-header">
         <div>
           <div className="invest-header-row">
-            <div className="page-title">Holdings</div>
+            <h1 className="page-title">Holdings</h1>
             <PortfolioTabs active="holdings" />
           </div>
           <div className="page-sub">

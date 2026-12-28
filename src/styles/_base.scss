@@ -62,7 +62,13 @@ textarea {
   color: inherit;
   background: none;
   border: none;
-  outline: none;
+}
+
+// Where the keyboard is. Browsers show it for keys, not for clicks. `:where` lets any
+// component that marks its focus in its own way win.
+:where(:focus-visible) {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
 }
 
 button {

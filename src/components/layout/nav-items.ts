@@ -217,7 +217,7 @@ const PAGE_LABELS: Record<string, [string, string]> = {
   ...Object.fromEntries(
     NAV_ENTRIES.map((entry): [string, [string, string]] => [
       entry.href.split("?")[0],
-      ["Workspace", entry.label],
+      [entry.section, entry.label],
     ])
   ),
   "/app/search": ["Workspace", "Search"],

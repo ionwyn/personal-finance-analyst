@@ -1,9 +1,11 @@
 export function formatCurrency(value: number, currency = "USD") {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 2,
-  }).format(value);
+  return (
+    new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 2 })
+      // No sign on what rounds to zero.
+      .format(Math.abs(value) < 0.005 ? 0 : value)
+      // The minus sign the rest of the app uses, not a hyphen.
+      .replace("-", "−")
+  );
 }
 
 /** "1 bank", "3 banks". */
@@ -34,14 +36,18 @@ export function formatRelativeTime(value?: Date | string | null) {
   return `${days}d ago`;
 }
 
-export function formatMoney(value: number, opts: { sign?: boolean; ccy?: boolean } = {}) {
-  const { sign = false, ccy = true } = opts;
-  const abs = Math.abs(value);
-  const str = abs.toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+export function formatMoney(
+  value: number,
+  opts: { sign?: boolean; ccy?: boolean; digits?: number } = {}
+) {
+  const { sign = false, ccy = true, digits = 2 } = opts;
+  const str = Math.abs(value).toLocaleString("en-US", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
   });
-  const prefix = sign ? (value > 0 ? "+" : value < 0 ? "−" : "") : value < 0 ? "−" : "";
+  // Less than half a cent shows as 0.00, which is neither up nor down.
+  const isZero = !/[1-9]/.test(str);
+  const prefix = isZero ? "" : value < 0 ? "−" : sign ? "+" : "";
   return `${prefix}${ccy ? "$" : ""}${str}`;
 }
 

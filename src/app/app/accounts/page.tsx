@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { CreditCard, Landmark, TrendingUp } from "lucide-react";
 
 import { AccountRowMenu } from "@/components/actions/account-row-menu";
@@ -28,6 +30,7 @@ import { inVisitorZone } from "@/lib/visitor-zone";
 import styles from "./accounts.module.scss";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Accounts" };
 
 export default async function AccountsPage() {
   const { tenantSlug, isDemo } = await getSessionTenant();

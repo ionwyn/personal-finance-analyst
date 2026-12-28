@@ -22,7 +22,10 @@ const fontCond = IBM_Plex_Sans_Condensed({
 });
 
 export const metadata: Metadata = {
-  title: "WYN Financial — Read-only finance terminal",
+  title: {
+    default: "WYN Financial — Read-only finance terminal",
+    template: "%s · WYN Financial",
+  },
   description: "See every bank, card, and brokerage account in one read-only dashboard.",
 };
 

@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { CategoryDonut } from "@/components/shared/lazy-charts";
+import { OnScroll } from "@/components/shared/on-scroll";
 import { formatMoney } from "@/lib/format";
 import { formatCategoryName } from "@/lib/spending/category";
 import { SegmentedControl } from "@/components/ui";
@@ -47,7 +48,9 @@ export function CategorySpendPanel({
       {data.length ? (
         <>
           <div className={chartStyles.pieRow}>
-            <CategoryDonut data={data} total={total} />
+            <OnScroll width={120} height={120}>
+              <CategoryDonut data={data} total={total} />
+            </OnScroll>
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 12, color: "var(--text-3)", marginBottom: 6 }}>
                 Top category

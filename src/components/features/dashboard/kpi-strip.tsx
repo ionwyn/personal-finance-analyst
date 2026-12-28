@@ -1,54 +1,80 @@
 import { ArrowDown, ArrowUp } from "lucide-react";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { BigNumber } from "@/components/shared/big-number";
+import { KpiSkeleton } from "@/components/shared/skeleton";
 import { Sparkline } from "@/components/shared/sparkline";
+import { When } from "@/components/shared/when";
 import { formatCompactMoney } from "@/lib/format";
 
-import type { DashboardData } from "./types";
+import type { DashboardParts } from "./types";
 
-export function DashboardKpiStrip({ data }: { data: DashboardData }) {
-  const totals = data.totals;
+export function DashboardKpiStrip({
+  parts: { labels, netWorth, spending },
+}: {
+  parts: DashboardParts;
+}) {
   return (
     <div className="kpi-grid" data-widget="dashboard.kpis">
-      <KpiCell
-        label="Net worth"
-        dot="var(--accent)"
-        value={<BigNumber value={totals.currentBalance} />}
-        delta={data.deltas.balance}
-        versus={data.previousMonthLabel}
-        spark={data.sparks.balance}
-        sparkColor="var(--accent)"
-        subline={`cash ${formatCompactMoney(totals.cashBalance)} · inv ${formatCompactMoney(totals.investmentBalance)}`}
-      />
-      <KpiCell
-        label={`Income · ${data.currentMonthLabel}`}
-        dot="var(--pos)"
-        value={<BigNumber value={totals.monthlyIncome} />}
-        delta={data.deltas.income}
-        versus={data.previousMonthLabel}
-        spark={data.sparks.income}
-        sparkColor="var(--pos)"
-      />
-      <KpiCell
-        label={`Spend · ${data.currentMonthLabel}`}
-        dot="var(--neg)"
-        value={<BigNumber value={totals.monthlySpend} />}
-        delta={data.deltas.spend}
-        versus={data.previousMonthLabel}
-        spark={data.sparks.spend}
-        sparkColor="var(--neg)"
-        deltaInvert
-      />
-      <KpiCell
-        label="Net cashflow"
-        dot="var(--info)"
-        value={<BigNumber value={totals.netCashflow} signed />}
-        delta={data.deltas.cashflow}
-        versus={data.previousMonthLabel}
-        spark={data.sparks.cashflow}
-        sparkColor="var(--info)"
-      />
+      <Suspense fallback={<KpiSkeleton />}>
+        <When ready={netWorth}>
+          {(money) => (
+            <KpiCell
+              label="Net worth"
+              dot="var(--accent)"
+              value={<BigNumber value={money.currentBalance} />}
+              delta={money.delta}
+              spark={money.spark}
+              sparkColor="var(--accent)"
+              subline={`cash ${formatCompactMoney(money.cashBalance)} · inv ${formatCompactMoney(money.investmentBalance)}`}
+            />
+          )}
+        </When>
+      </Suspense>
+      <Suspense
+        fallback={
+          <>
+            <KpiSkeleton />
+            <KpiSkeleton />
+            <KpiSkeleton />
+          </>
+        }
+      >
+        <When ready={spending}>
+          {(month) => (
+            <>
+              <KpiCell
+                label={`Income · ${labels.currentMonthLabel}`}
+                dot="var(--pos)"
+                value={<BigNumber value={month.monthlyIncome} />}
+                delta={month.deltas.income}
+                spark={month.sparks.income}
+                sparkColor="var(--pos)"
+                subline={`vs ${labels.comparedWithLabel}`}
+              />
+              <KpiCell
+                label={`Spend · ${labels.currentMonthLabel}`}
+                dot="var(--neg)"
+                value={<BigNumber value={month.monthlySpend} />}
+                delta={month.deltas.spend}
+                spark={month.sparks.spend}
+                sparkColor="var(--neg)"
+                subline={`vs ${labels.comparedWithLabel}`}
+                deltaInvert
+              />
+              <KpiCell
+                label="Net cashflow"
+                dot="var(--info)"
+                value={<BigNumber value={month.netCashflow} signed />}
+                delta={month.deltas.cashflow}
+                spark={month.sparks.cashflow}
+                sparkColor="var(--info)"
+                subline={`vs ${labels.comparedWithLabel}`}
+              />
+            </>
+          )}
+        </When>
+      </Suspense>
     </div>
   );
 }
@@ -58,7 +84,6 @@ function KpiCell({
   dot,
   value,
   delta,
-  versus,
   spark,
   sparkColor,
   deltaInvert = false,
@@ -68,11 +93,10 @@ function KpiCell({
   dot: string;
   value: ReactNode;
   delta: number | null;
-  versus: string;
   spark: number[];
   sparkColor: string;
   deltaInvert?: boolean;
-  subline?: string;
+  subline: string;
 }) {
   const deltaIsPositive = delta == null ? null : delta >= 0;
   const isGood = deltaIsPositive == null ? null : deltaInvert ? !deltaIsPositive : deltaIsPositive;
@@ -94,7 +118,7 @@ function KpiCell({
             —
           </span>
         )}
-        <span>{subline ?? `vs ${versus}`}</span>
+        <span>{subline}</span>
       </div>
       {spark.length > 1 ? (
         <div className="kpi-spark">

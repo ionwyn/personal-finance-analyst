@@ -4,7 +4,7 @@ import { SymLogo } from "@/components/shared/sym-logo";
 import { formatMoney, formatPercent } from "@/lib/format";
 import type { InvestmentPosition } from "@/lib/investments/types";
 
-import type { SortDir, SortKey } from "./types";
+import { sortedByLabel, type SortDir, type SortKey } from "./types";
 
 export function HoldingsTable({
   rows,
@@ -27,9 +27,7 @@ export function HoldingsTable({
     <div className="panel">
       <div className="panel-head">
         <div className="panel-title">{title ?? `Holdings · ${rows.length}`}</div>
-        <div className="panel-meta">
-          SORTED BY {sortKey.toUpperCase()} {sortDir.toUpperCase()}
-        </div>
+        <div className="panel-meta">{sortedByLabel(sortKey, sortDir)}</div>
       </div>
       <div className="panel-body flush">
         <table className="table hold-table">

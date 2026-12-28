@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Bell, GitCompareArrows } from "lucide-react";
 
 import { Panel } from "@/components/ui";
+import { formatUtcDate } from "@/lib/format";
 import type { ValafiChangeEvent, ValafiPortfolioAlert } from "@/lib/valafi/types";
 
 import { fetchAlerts, fetchChanges } from "./api";
@@ -90,7 +91,9 @@ export function ChangeFeedPanel({ registered }: { registered: boolean }) {
           {changeList.slice(0, 10).map((e, i) => (
             <li key={i} className={styles.changeRow}>
               <span className={`${styles.changeLine} mono`}>{eventLine(e)}</span>
-              {e.filing_date ? <span className={styles.changeDate}>{e.filing_date}</span> : null}
+              {e.filing_date ? (
+                <span className={styles.changeDate}>{formatUtcDate(e.filing_date)}</span>
+              ) : null}
               <RiskBadge level={e.severity} />
             </li>
           ))}

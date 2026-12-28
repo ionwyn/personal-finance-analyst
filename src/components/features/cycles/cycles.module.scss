@@ -12,6 +12,17 @@
   margin-top: 16px;
 }
 
+.panelCol {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  // The gap does the spacing, so the panels' own margin would double it.
+  > :global(.panel) {
+    margin-bottom: 0;
+  }
+}
+
 // Stay single-column through the whole narrow/tablet band: the two-column layout
 // needs ~740px of content before the committed table fits beside the summary
 // rail, which only happens above ~960px viewport once the 200px sidebar is
@@ -33,4 +44,82 @@
   text-align: right;
   flex-wrap: wrap;
   justify-content: flex-end;
+}
+
+.bills .billFrequency {
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+// Bills on a phone: two short lines each, so the button is on the screen and not behind a scroll.
+@include respond-to("sm") {
+  .bills:global(.table) {
+    display: block;
+
+    thead {
+      display: none;
+    }
+    tbody {
+      display: block;
+    }
+    tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "name      amount"
+        "status    action"
+        "frequency aside";
+      align-items: center;
+      gap: 6px 14px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    tr:last-child {
+      border-bottom: none;
+    }
+    td {
+      padding: 0;
+      border: none;
+    }
+    .billName {
+      grid-area: name;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .billAmount {
+      grid-area: amount;
+      font-size: 15px;
+    }
+    .billStatus {
+      grid-area: status;
+    }
+    .billFrequency {
+      grid-area: frequency;
+    }
+    .billSetAside {
+      grid-area: aside;
+      font-size: 12px;
+      color: var(--text-3);
+
+      &::before {
+        content: "Set aside ";
+      }
+    }
+    .billAction {
+      grid-area: action;
+
+      :global(.btn) {
+        min-height: 36px;
+      }
+    }
+    .billDetail {
+      display: block;
+      padding: 0;
+
+      td {
+        display: block;
+      }
+    }
+  }
 }

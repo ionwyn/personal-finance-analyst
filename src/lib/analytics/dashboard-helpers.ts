@@ -1,16 +1,20 @@
 import { format } from "date-fns";
 import type { Prisma } from "@prisma/client";
 
-export const CATEGORY_COLORS = [
-  "var(--cat-1)",
-  "var(--cat-2)",
-  "var(--cat-3)",
-  "var(--cat-4)",
-  "var(--cat-5)",
-  "var(--cat-6)",
-  "var(--cat-7)",
-  "var(--cat-8)",
-];
+import { formatUtcDay, startOfUtcMonth } from "@/lib/app-day";
+import { addUtcMonths } from "@/lib/calendar/dates";
+
+/**
+ * What this month so far is compared with: last month up to the same day, or up to its
+ * last day when it was shorter. All of last month would make every month look good at first.
+ */
+export function samePartOfLastMonth(today: Date) {
+  const end = addUtcMonths(today, -1);
+  const start = startOfUtcMonth(end);
+  const first = formatUtcDay(start, { month: "short", day: "numeric" });
+  const lastDay = end.getUTCDate();
+  return { start, end, label: lastDay === 1 ? first : `${first}–${lastDay}` };
+}
 
 export function numberValue(value: Prisma.Decimal | number | null | undefined) {
   if (value == null) return 0;
@@ -27,18 +31,7 @@ export function delta(curr: number, prev: number) {
   return ((curr - prev) / Math.abs(prev)) * 100;
 }
 
-export function colorForCategory(category: string, index: number) {
-  if (category === "Income" || /income/i.test(category)) return "var(--pos)";
-  return CATEGORY_COLORS[index % CATEGORY_COLORS.length];
-}
-
 export function isLiabilityType(type: string) {
   const lower = type.toLowerCase();
   return lower.includes("credit") || lower.includes("loan");
-}
-
-export function hash(s: string) {
-  let h = 0;
-  for (let i = 0; i < s.length; i += 1) h = (h * 31 + s.charCodeAt(i)) | 0;
-  return h;
 }

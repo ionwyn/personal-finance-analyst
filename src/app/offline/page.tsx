@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { OfflineSnapshotViewer } from "@/components/pwa/offline-snapshot-viewer";
 import { Button } from "@/components/ui";
+
+export const metadata: Metadata = { title: "Offline" };
 
 export default function OfflinePage() {
   return (

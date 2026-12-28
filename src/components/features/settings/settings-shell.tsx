@@ -117,7 +117,7 @@ export function SettingsShell({
     <div className={styles.shell}>
       <aside className={styles.rail}>
         <div className={styles.railHead}>
-          <div className={styles.railTitle}>Settings</div>
+          <h1 className={styles.railTitle}>Settings</h1>
         </div>
         <nav className={styles.railNav}>
           {SETTINGS_SECTIONS.map((s) => (
@@ -137,7 +137,7 @@ export function SettingsShell({
       <section className={styles.pane}>
         <div className={styles.sectionHead}>
           <div>
-            <div className={styles.sectionTitle}>{META[active].title}</div>
+            <h2 className={styles.sectionTitle}>{META[active].title}</h2>
             <div className={styles.sectionSub}>{META[active].sub}</div>
           </div>
           {active === "connections" && !isDemo ? (

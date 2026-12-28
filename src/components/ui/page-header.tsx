@@ -12,7 +12,7 @@ export function PageHeader({
   return (
     <div className="page-header">
       <div>
-        <div className="page-title">{title}</div>
+        <h1 className="page-title">{title}</h1>
         {subtitle ? <div className="page-sub">{subtitle}</div> : null}
       </div>
       {actions ? <div className="page-actions">{actions}</div> : null}

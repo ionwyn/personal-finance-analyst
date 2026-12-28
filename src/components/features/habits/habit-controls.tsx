@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { useDownload } from "@/components/actions/confirm-identity";
+import { useMessages } from "@/components/actions/messages";
 import { Button, Panel, Switch } from "@/components/ui";
 import { requestApi } from "@/lib/client-api";
 
@@ -20,6 +21,7 @@ export function HabitControls({
   hasRecords: boolean;
 }) {
   const router = useRouter();
+  const { ask } = useMessages();
   const [refreshing, startRefresh] = useTransition();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -49,10 +51,14 @@ export function HabitControls({
       `Couldn’t save that. Habits are still ${next ? "off" : "on"}. Try again.`
     );
 
-  function erase() {
-    const question =
-      "Delete everything on this page, including the decisions you wrote down? This can’t be undone.";
-    if (window.confirm(question)) void run({ method: "DELETE" }, "Couldn’t delete it. Try again.");
+  async function erase() {
+    const sure = await ask({
+      title: "Delete everything on this page?",
+      text: "That includes the decisions you wrote down. It can’t be undone.",
+      yes: "Delete",
+      danger: true,
+    });
+    if (sure) void run({ method: "DELETE" }, "Couldn’t delete it. Try again.");
   }
 
   return (

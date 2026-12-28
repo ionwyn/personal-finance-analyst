@@ -5,6 +5,7 @@ import { useState, useTransition, type FormEvent } from "react";
 
 import { useConfirmIdentity } from "@/components/actions/confirm-identity";
 import { CopyButton } from "@/components/actions/copy-button";
+import { useMessages } from "@/components/actions/messages";
 import { Button, Input, Panel } from "@/components/ui";
 import { KEEP_DAYS, mayInvite, ROLE_INFO, type AccessRole } from "@/lib/access/permissions";
 import type { TeamMember } from "@/lib/access/team";
@@ -56,6 +57,7 @@ export function TeamView({
   self: string;
 }) {
   const router = useRouter();
+  const { ask } = useMessages();
   const confirmThen = useConfirmIdentity();
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<AccessRole>("ANALYST");
@@ -102,11 +104,17 @@ export function TeamView({
     setInvite({ email: address, url });
   }
 
-  function remove(member: TeamMember) {
+  async function remove(member: TeamMember) {
     const consequence = member.sharesWorkspace
       ? "They keep using the owner's workspace, because ADMIN_EMAILS lists them."
       : `They're signed out and their banks are disconnected now. Their data is deleted in ${KEEP_DAYS} days, unless you add them back before then.`;
-    if (!window.confirm(`Remove ${member.email}? ${consequence}`)) return;
+    const sure = await ask({
+      title: `Remove ${member.email}?`,
+      text: consequence,
+      yes: "Remove",
+      danger: true,
+    });
+    if (!sure) return;
     void send(`${TEAM_API}/${member.grantId}`, "DELETE");
   }
 

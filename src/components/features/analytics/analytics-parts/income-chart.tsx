@@ -2,6 +2,8 @@
 
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
+import { formatMoney } from "@/lib/format";
+
 export type IncomeChartPoint = {
   label: string;
   amount: number;
@@ -25,7 +27,7 @@ function IncomeTip({
           <i className="tt-sw" style={{ background: "var(--accent)" }} />
           Income
         </span>
-        <span className="v">${payload[0].value.toFixed(0)}</span>
+        <span className="v">{formatMoney(payload[0].value, { digits: 0 })}</span>
       </div>
     </div>
   );
@@ -47,7 +49,7 @@ export function IncomeChart({ data }: { data: IncomeChartPoint[] }) {
             axisLine={false}
             width={48}
             tick={{ fontSize: 12, fill: "var(--text-4)" }}
-            tickFormatter={(v: number) => "$" + v.toFixed(0)}
+            tickFormatter={(v: number) => formatMoney(v, { digits: 0 })}
           />
           <Tooltip content={<IncomeTip />} cursor={{ fill: "var(--hover)" }} />
           <Bar dataKey="amount" fill="var(--accent)" radius={[2, 2, 0, 0]} maxBarSize={20} />

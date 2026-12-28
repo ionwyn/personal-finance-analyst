@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { formatMoney } from "@/lib/format";
 import type { ActivityRow } from "@/lib/investments/activities-loader";
 
 import { dateFull } from "./format";
@@ -30,14 +31,14 @@ export function RowDetail({ row }: { row: ActivityRow }) {
     fields.push(["Units", row.units.toLocaleString("en-US", { maximumFractionDigits: 4 })]);
   }
   if (row.price != null) {
-    fields.push(["Price", `$${row.price.toFixed(2)} ${row.currency}`]);
+    fields.push(["Price", `${formatMoney(row.price)} ${row.currency}`]);
   }
   fields.push(["Amount", <FmtAmount key="a" value={row.amount} ccy={row.currency} />]);
   if (row.fee > 0) {
     fields.push([
       "Fees",
       <span key="f" className="amt-neg">
-        −${row.fee.toFixed(2)} <span className="ccy-suffix">{row.currency}</span>
+        {formatMoney(-row.fee)} <span className="ccy-suffix">{row.currency}</span>
       </span>,
     ]);
   }

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { useConfirmIdentity } from "@/components/actions/confirm-identity";
+import { useMessages } from "@/components/actions/messages";
 import { createPasskey } from "@/lib/auth/client";
 import { requestApi } from "@/lib/client-api";
 
@@ -12,6 +13,7 @@ type Passkey = { id: string; name: string };
 /** Changing passkeys and the recovery code, for setup and for Settings → Security. */
 export function useSignInMethods() {
   const router = useRouter();
+  const { ask } = useMessages();
   const confirmThen = useConfirmIdentity();
   /** Only here right after it's made. It can't be read again. */
   const [code, setCode] = useState<string | null>(null);
@@ -53,7 +55,13 @@ export function useSignInMethods() {
         })
       ),
     removePasskey: async ({ id, name }: Passkey) => {
-      if (!window.confirm(`Remove "${name}"? You'll be signed out everywhere else.`)) return false;
+      const sure = await ask({
+        title: `Remove "${name}"?`,
+        text: "It stops working for signing in, and you'll be signed out everywhere else.",
+        yes: "Remove",
+        danger: true,
+      });
+      if (!sure) return false;
       return run(() => requestApi(`/api/auth/passkeys/${id}`, { method: "DELETE" }));
     },
   };

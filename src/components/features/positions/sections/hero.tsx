@@ -60,7 +60,7 @@ export function Hero({ p }: { p: PositionDetail }) {
             >
               {p.logoId ? null : p.symbol.replace(/\..*$/, "").slice(0, 4)}
             </div>
-            <div className="pos-symbol">{p.symbol}</div>
+            <h1 className="pos-symbol">{p.symbol}</h1>
             <div className="pos-name">{p.name}</div>
             <div className="pos-chips">
               <span className="pos-chip">{p.type.toUpperCase()}</span>

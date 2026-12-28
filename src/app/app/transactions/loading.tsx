@@ -3,22 +3,16 @@ import {
   SkeletonLine,
   SkeletonPanel,
   SkeletonTable,
+  SummaryBarSkeleton,
 } from "@/components/shared/skeleton";
 
 export default function Loading() {
   return (
     <>
-      <PageHeaderSkeleton />
+      <PageHeaderSkeleton title="Transactions" />
 
-      {/* Summary bar — Rows / Income / Spending / Net */}
-      <div className="summary-bar" aria-busy="true">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <div className="cell" key={i}>
-            <SkeletonLine width={60} height={10} />
-            <SkeletonLine width={88} height={18} style={{ marginTop: 8 }} />
-          </div>
-        ))}
-      </div>
+      {/* Rows / Income / Spending / Net */}
+      <SummaryBarSkeleton />
 
       {/* Filter toolbar */}
       <div style={{ margin: "14px 0" }}>

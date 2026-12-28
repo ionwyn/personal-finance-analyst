@@ -1,0 +1,57 @@
+@use "../../styles/breakpoints" as *;
+
+.toasts {
+  position: fixed;
+  z-index: 90;
+  inset: auto 16px 20px;
+  display: flex;
+  justify-content: center;
+  // The strip is as wide as the page, and what's under it still has to be clickable.
+  pointer-events: none;
+
+  // Above the bar at the bottom of a phone.
+  @include respond-to("sm") {
+    bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 480px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-3);
+  color: var(--text);
+  font-size: 13px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  pointer-events: auto;
+  animation: toast-in 140ms ease-out;
+}
+
+.undo {
+  min-height: 24px;
+  padding: 0 4px;
+  color: var(--accent-text);
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}

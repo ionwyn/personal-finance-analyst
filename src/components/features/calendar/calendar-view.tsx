@@ -9,6 +9,7 @@ import { OfflineSnapshotWriter } from "@/components/pwa/offline-snapshot-writer"
 import { Button, IconButton, PageHeader } from "@/components/ui";
 import type { CalendarData } from "@/lib/calendar/get-calendar-events";
 import { CALENDAR_CATEGORIES, CATEGORY_META, type CalendarCategory } from "@/lib/calendar/types";
+import { formatUtcDate } from "@/lib/format";
 
 import { CategoryFilter } from "./calendar-parts/category-filter";
 import { DayDetail } from "./calendar-parts/day-detail";
@@ -80,7 +81,7 @@ export function CalendarView({ data }: { data: CalendarData }) {
             <span>{monthLabel(month)}</span>
             {data.confirmedThrough ? (
               <span className="cal-confirmed">
-                Schedules confirmed through {data.confirmedThrough}
+                Schedules confirmed through {formatUtcDate(data.confirmedThrough)}
               </span>
             ) : null}
           </span>

@@ -113,7 +113,7 @@ export function MonitorView({
       <div className="page-header">
         <div>
           <div className="invest-header-row">
-            <div className="page-title">Watch &amp; Intel</div>
+            <h1 className="page-title">Watch &amp; Intel</h1>
             <MarketsTabs active="intel" />
           </div>
           <div className="page-sub">

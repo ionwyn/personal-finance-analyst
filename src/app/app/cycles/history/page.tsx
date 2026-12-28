@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { closeOverdueCycles } from "@/lib/cycles/close";
@@ -7,6 +8,7 @@ import { getSessionTenant } from "@/lib/session";
 import { inVisitorZone, visitorToday } from "@/lib/visitor-zone";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Cycle History" };
 
 function toNumber(value: { toString(): string } | null | undefined): number {
   if (value == null) return 0;
@@ -32,7 +34,7 @@ export default async function CycleHistoryPage() {
     <>
       <div className="page-header">
         <div>
-          <div className="page-title">Cycle history</div>
+          <h1 className="page-title">Cycle history</h1>
           <div className="page-sub">
             {rows.length} {rows.length === 1 ? "CYCLE" : "CYCLES"} · MOST RECENT FIRST
           </div>

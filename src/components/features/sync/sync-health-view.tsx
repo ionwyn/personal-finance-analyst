@@ -6,7 +6,7 @@ import { ItemActions } from "@/components/actions/item-actions";
 import { SnapTradeConnectionActions } from "@/components/actions/snaptrade-actions";
 import { SyncAllButton } from "@/components/actions/sync-all-button";
 import { Panel } from "@/components/ui";
-import { formatDateTime, formatRelativeTime } from "@/lib/format";
+import { formatDateTime, formatRelativeTime, formatUtcDate } from "@/lib/format";
 import type { ConnectionHealth, DayCell, HealthLevel, SyncHealth } from "@/lib/sync/health";
 
 import styles from "./sync-health.module.scss";
@@ -143,7 +143,7 @@ export function SyncHealthView({ health, isDemo }: { health: SyncHealth; isDemo:
     <>
       <div className="page-header">
         <div>
-          <div className="page-title">Sync Health</div>
+          <h1 className="page-title">Sync Health</h1>
           <div className="page-sub">
             {connections.length} CONNECTIONS · LAST 14 DAYS · UPDATED{" "}
             {formatDateTime(health.generatedAt)}
@@ -274,7 +274,10 @@ export function SyncHealthView({ health, isDemo }: { health: SyncHealth; isDemo:
         </Panel>
 
         <div className={styles.quotaGrid}>
-          <Panel title="Vala-Fi quota" meta={`TODAY · ${valafi.date} UTC`}>
+          <Panel
+            title="Vala-Fi quota"
+            meta={`${formatUtcDate(valafi.date).toUpperCase()} · UTC DAY`}
+          >
             {valafi.source === "disabled" ? (
               <div className={styles.muted}>
                 Not configured — set VALAFI_API_KEY to enable supply-chain data.

@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Check, Pencil, Plus, Trash2, X } from "lucide-react";
 
 import { Button, DateRangePicker, IconButton, PageHeader, Panel } from "@/components/ui";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatUtcDate } from "@/lib/format";
 import { formSubmitted } from "@/lib/telemetry/capture";
 import type { BudgetGoalData, BudgetProgress, GoalProgress } from "@/lib/budgets/getBudgetGoalData";
 
@@ -55,12 +55,14 @@ function CapRow({
   b,
   warnPct,
   busy,
+  canEdit,
   onSave,
   onRemove,
 }: {
   b: BudgetProgress;
   warnPct: number;
   busy: boolean;
+  canEdit: boolean;
   onSave: (amount: number) => void;
   onRemove: () => void;
 }) {
@@ -79,28 +81,32 @@ function CapRow({
           <span className={styles.of}>/ {formatCurrency(b.cap)}</span>
         </span>
         <div className={styles.capControls}>
-          <input
-            type="number"
-            min={0}
-            step={25}
-            defaultValue={b.cap}
-            disabled={busy}
-            aria-label={`${b.categoryLabel} monthly cap`}
-            className={styles.capInput}
-            onBlur={(e) => {
-              const v = Number(e.target.value);
-              if (Number.isFinite(v) && v > 0 && v !== b.cap) onSave(v);
-            }}
-          />
+          {canEdit ? (
+            <input
+              type="number"
+              min={0}
+              step={25}
+              defaultValue={b.cap}
+              disabled={busy}
+              aria-label={`${b.categoryLabel} monthly cap`}
+              className={styles.capInput}
+              onBlur={(e) => {
+                const v = Number(e.target.value);
+                if (Number.isFinite(v) && v > 0 && v !== b.cap) onSave(v);
+              }}
+            />
+          ) : null}
           {b.status === "over" ? (
             <span className={`${styles.badge} ${styles.badgeOver}`}>Over</span>
           ) : null}
           {b.status === "warn" ? (
             <span className={`${styles.badge} ${styles.badgeWarn}`}>Warn</span>
           ) : null}
-          <IconButton label="Remove budget" data-track="budget.remove" onClick={onRemove}>
-            <Trash2 size={11} />
-          </IconButton>
+          {canEdit ? (
+            <IconButton label="Remove budget" data-track="budget.remove" onClick={onRemove}>
+              <Trash2 size={11} />
+            </IconButton>
+          ) : null}
         </div>
       </div>
       <div className={styles.capBar}>
@@ -125,16 +131,18 @@ function CapRow({
 
 function GoalCard({
   g,
+  canEdit,
   onEdit,
   onRemove,
 }: {
   g: GoalProgress;
+  canEdit: boolean;
   onEdit: () => void;
   onRemove: () => void;
 }) {
   const range =
     g.startDate || g.targetDate
-      ? `${g.startDate ? g.startDate.slice(0, 10) : "—"} → ${g.targetDate ? g.targetDate.slice(0, 10) : "—"}`
+      ? `${g.startDate ? formatUtcDate(g.startDate) : "—"} → ${g.targetDate ? formatUtcDate(g.targetDate) : "—"}`
       : "No timeframe";
   return (
     <div className={styles.goalCard}>
@@ -146,14 +154,16 @@ function GoalCard({
             {g.sharedWith.length > 0 ? ` · shared with ${g.sharedWith.join(", ")}` : null}
           </div>
         </div>
-        <div className={styles.goalActions}>
-          <IconButton label="Edit goal" data-track="goal.edit" onClick={onEdit}>
-            <Pencil size={11} />
-          </IconButton>
-          <IconButton label="Delete goal" onClick={onRemove}>
-            <Trash2 size={11} />
-          </IconButton>
-        </div>
+        {canEdit ? (
+          <div className={styles.goalActions}>
+            <IconButton label="Edit goal" data-track="goal.edit" onClick={onEdit}>
+              <Pencil size={11} />
+            </IconButton>
+            <IconButton label="Delete goal" onClick={onRemove}>
+              <Trash2 size={11} />
+            </IconButton>
+          </div>
+        ) : null}
       </div>
       <div className={styles.goalAmts}>
         <span className={styles.goalCurrent}>{formatCurrency(g.saved)}</span>
@@ -174,7 +184,7 @@ function GoalCard({
   );
 }
 
-export function BudgetsView({ data }: { data: BudgetGoalData }) {
+export function BudgetsView({ data, canEdit }: { data: BudgetGoalData; canEdit: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -244,9 +254,11 @@ export function BudgetsView({ data }: { data: BudgetGoalData }) {
         title="Budgets & Goals"
         subtitle={`Category caps for ${data.monthLabel} · savings targets`}
         actions={
-          <Link href="/app/settings?s=budgets" className="btn btn-sm">
-            Alert thresholds
-          </Link>
+          canEdit ? (
+            <Link href="/app/settings?s=budgets" className="btn btn-sm">
+              Alert thresholds
+            </Link>
+          ) : null
         }
       />
 
@@ -258,7 +270,9 @@ export function BudgetsView({ data }: { data: BudgetGoalData }) {
           bodyStyle={{ padding: 0 }}
         >
           {data.budgets.length === 0 ? (
-            <div className={styles.empty}>No category caps yet — add one below.</div>
+            <div className={styles.empty}>
+              No category caps yet{canEdit ? " — add one below" : null}.
+            </div>
           ) : (
             <div className={styles.capsList}>
               {data.budgets.map((b) => (
@@ -267,6 +281,7 @@ export function BudgetsView({ data }: { data: BudgetGoalData }) {
                   b={b}
                   warnPct={data.warnPct}
                   busy={busy}
+                  canEdit={canEdit}
                   onSave={(amount) => {
                     void run(() => api(`/api/settings/budgets/${b.id}`, "PATCH", { amount }));
                   }}
@@ -277,51 +292,53 @@ export function BudgetsView({ data }: { data: BudgetGoalData }) {
               ))}
             </div>
           )}
-          <div className={styles.addRow} data-form="budget">
-            <label className={styles.field}>
-              Category
-              <select
-                className={styles.select}
-                value={newCat}
-                disabled={busy || data.availableCategories.length === 0}
-                onChange={(e) => setNewCat(e.target.value)}
-              >
-                <option value="">
-                  {data.availableCategories.length
-                    ? "Select a category…"
-                    : "All categories budgeted"}
-                </option>
-                {data.availableCategories.map((c) => (
-                  <option key={c.raw} value={c.raw}>
-                    {c.label}
+          {canEdit ? (
+            <div className={styles.addRow} data-form="budget">
+              <label className={styles.field}>
+                Category
+                <select
+                  className={styles.select}
+                  value={newCat}
+                  disabled={busy || data.availableCategories.length === 0}
+                  onChange={(e) => setNewCat(e.target.value)}
+                >
+                  <option value="">
+                    {data.availableCategories.length
+                      ? "Select a category…"
+                      : "All categories budgeted"}
                   </option>
-                ))}
-              </select>
-            </label>
-            <label className={styles.field}>
-              Monthly cap
-              <input
-                type="number"
-                min={0}
-                step={25}
-                className={`${styles.input} ${styles.inputNum}`}
-                style={{ width: 110 }}
-                placeholder="500"
-                value={newCap}
-                onChange={(e) => setNewCap(e.target.value)}
-              />
-            </label>
-            <Button
-              variant="primary"
-              size="sm"
-              data-track="budget.add"
-              onClick={addBudget}
-              disabled={busy}
-              icon={<Plus size={11} />}
-            >
-              Add cap
-            </Button>
-          </div>
+                  {data.availableCategories.map((c) => (
+                    <option key={c.raw} value={c.raw}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className={styles.field}>
+                Monthly cap
+                <input
+                  type="number"
+                  min={0}
+                  step={25}
+                  className={`${styles.input} ${styles.inputNum}`}
+                  style={{ width: 110 }}
+                  placeholder="500"
+                  value={newCap}
+                  onChange={(e) => setNewCap(e.target.value)}
+                />
+              </label>
+              <Button
+                variant="primary"
+                size="sm"
+                data-track="budget.add"
+                onClick={addBudget}
+                disabled={busy}
+                icon={<Plus size={11} />}
+              >
+                Add cap
+              </Button>
+            </div>
+          ) : null}
         </Panel>
 
         <Panel
@@ -329,14 +346,16 @@ export function BudgetsView({ data }: { data: BudgetGoalData }) {
           widget="budgets.goals"
           meta={`${data.goals.length} ACTIVE`}
           actions={
-            <Button
-              size="sm"
-              data-track={goal ? undefined : "goal.new"}
-              onClick={() => setGoal(goal ? null : { ...emptyGoal })}
-              icon={goal ? <X size={11} /> : <Plus size={11} />}
-            >
-              {goal ? "Close" : "New goal"}
-            </Button>
+            canEdit ? (
+              <Button
+                size="sm"
+                data-track={goal ? undefined : "goal.new"}
+                onClick={() => setGoal(goal ? null : { ...emptyGoal })}
+                icon={goal ? <X size={11} /> : <Plus size={11} />}
+              >
+                {goal ? "Close" : "New goal"}
+              </Button>
+            ) : undefined
           }
           bodyStyle={{ padding: 0 }}
         >
@@ -351,6 +370,7 @@ export function BudgetsView({ data }: { data: BudgetGoalData }) {
                 <GoalCard
                   key={g.id}
                   g={g}
+                  canEdit={canEdit}
                   onEdit={() =>
                     setGoal({
                       id: g.id,

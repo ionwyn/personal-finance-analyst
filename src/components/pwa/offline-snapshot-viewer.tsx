@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import { Button, Panel } from "@/components/ui";
 import { IDLE_MS } from "@/lib/auth/limits";
-import { formatMoney, formatRelativeTime } from "@/lib/format";
+import { formatMoney, formatRelativeTime, formatUtcDate } from "@/lib/format";
 import type { OfflineLock } from "@/lib/pwa/offline-lock";
 import {
   clearOfflineSnapshots,
@@ -175,7 +175,7 @@ export function OfflineSnapshotViewer() {
             title="Upcoming"
             rows={snapshots.calendar.data.upcomingEvents.slice(0, 10).map((event) => ({
               key: event.id,
-              label: `${event.date} · ${event.title}`,
+              label: `${formatUtcDate(event.date)} · ${event.title}`,
               value: event.source,
             }))}
           />

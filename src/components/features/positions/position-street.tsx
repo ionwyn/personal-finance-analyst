@@ -1,8 +1,16 @@
 "use client";
 
-import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import dynamic from "next/dynamic";
 
+import { OnScroll } from "@/components/shared/on-scroll";
+import { SkeletonChart } from "@/components/shared/skeleton";
+import { formatMoney } from "@/lib/format";
 import type { PositionMarketData } from "@/lib/market-data";
+
+const DividendsChart = dynamic(() => import("./dividends-chart").then((m) => m.DividendsChart), {
+  ssr: false,
+  loading: () => <SkeletonChart variant="bar" />,
+});
 
 // ─── Street data: analyst consensus + dividend history ─────────────────────
 // Third-party aggregates surfaced as-is. Framed as data, never as advice.
@@ -68,23 +76,24 @@ export function AnalystPanel({ md }: { md: PositionMarketData | null }) {
                     <i
                       className="pin mean"
                       style={{ left: posOf(mean) + "%" }}
-                      title={`Mean $${mean.toFixed(2)}`}
+                      title={`Mean ${formatMoney(mean)}`}
                     />
                   )}
                   {price != null && (
                     <i
                       className="pin px"
                       style={{ left: posOf(price) + "%" }}
-                      title={`Current $${price.toFixed(2)}`}
+                      title={`Current ${formatMoney(price)}`}
                     />
                   )}
                 </div>
                 <div className="pos-target-scale">
                   <span>
-                    LOW <b>${lo.toFixed(0)}</b>
+                    LOW <b>{formatMoney(lo, { digits: 0 })}</b>
                   </span>
                   <span className="mid">
-                    MEAN <b className="mean">${mean != null ? mean.toFixed(0) : "—"}</b>
+                    MEAN{" "}
+                    <b className="mean">{mean != null ? formatMoney(mean, { digits: 0 }) : "—"}</b>
                     {upside != null && (
                       <em className={upside >= 0 ? "pos" : "neg"}>
                         {(upside >= 0 ? "+" : "−") + Math.abs(upside).toFixed(1)}% vs price
@@ -92,7 +101,7 @@ export function AnalystPanel({ md }: { md: PositionMarketData | null }) {
                     )}
                   </span>
                   <span className="hi">
-                    HIGH <b>${hi.toFixed(0)}</b>
+                    HIGH <b>{formatMoney(hi, { digits: 0 })}</b>
                   </span>
                 </div>
               </>
@@ -137,30 +146,6 @@ export function AnalystPanel({ md }: { md: PositionMarketData | null }) {
 }
 
 // ─── Dividend history ───────────────────────────────────────────────────────
-
-function DivTooltip({
-  active,
-  payload,
-  label,
-}: {
-  active?: boolean;
-  payload?: { value: number }[];
-  label?: string;
-}) {
-  if (!active || !payload?.[0]) return null;
-  return (
-    <div className="tt">
-      <div className="tt-label">{label}</div>
-      <div className="tt-row">
-        <span className="k">
-          <i className="tt-sw" style={{ background: "var(--accent)" }} />
-          Per share
-        </span>
-        <span className="v">${payload[0].value.toFixed(4)}</span>
-      </div>
-    </div>
-  );
-}
 
 function computeDividendStats(dividends: { date: string; amount: number }[]) {
   const now = Date.now();
@@ -212,7 +197,7 @@ export function DividendsPanel({
         <div className="pos-divs-stats">
           <div>
             <span className="lbl">TTM / SHARE</span>
-            <span className="val">${ttm.toFixed(2)}</span>
+            <span className="val">{formatMoney(ttm)}</span>
           </div>
           <div>
             <span className="lbl">YOY GROWTH</span>
@@ -228,36 +213,15 @@ export function DividendsPanel({
             <div className="mine">
               <span className="lbl">MY EST. ANNUAL INCOME</span>
               <span className="val">
-                ${annualIncome.toFixed(0)} <em>{currency} · units × TTM</em>
+                {formatMoney(annualIncome, { digits: 0 })} <em>{currency} · units × TTM</em>
               </span>
             </div>
           )}
         </div>
         <div style={{ width: "100%", height: 120 }}>
-          <ResponsiveContainer initialDimension={{ width: 1, height: 1 }}>
-            <BarChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: -18 }}>
-              <XAxis
-                dataKey="label"
-                tickLine={false}
-                axisLine={false}
-                interval={Math.max(0, Math.floor(data.length / 6) - 1)}
-                tick={{ fontSize: 12, fill: "var(--text-4)" }}
-              />
-              <YAxis
-                tickLine={false}
-                axisLine={false}
-                width={44}
-                tick={{ fontSize: 12, fill: "var(--text-4)" }}
-                tickFormatter={(v: number) => "$" + v.toFixed(2)}
-              />
-              <Tooltip content={<DivTooltip />} cursor={{ fill: "var(--hover)" }} />
-              <Bar dataKey="amount" radius={[2, 2, 0, 0]} maxBarSize={18}>
-                {data.map((d, i) => (
-                  <Cell key={i} fill={d.recent ? "var(--accent)" : "var(--accent-dim)"} />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
+          <OnScroll>
+            <DividendsChart data={data} />
+          </OnScroll>
         </div>
       </div>
     </div>

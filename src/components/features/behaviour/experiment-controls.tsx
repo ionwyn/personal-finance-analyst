@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import { useMessages } from "@/components/actions/messages";
 import { Button, SegmentedControl } from "@/components/ui";
 import { requestApi } from "@/lib/client-api";
 import type { ExperimentAction } from "@/lib/experiments/experiments";
@@ -11,8 +12,16 @@ import { type ExperimentId, type Share, SHARES } from "@/lib/telemetry/contract/
 import styles from "./behaviour.module.scss";
 
 const QUESTIONS = {
-  stop: "Stop this? Everyone goes back to the usual version, and starting again begins from zero.",
-  ship: "Give everyone the new version, including people with tracking off? This ends the experiment.",
+  stop: {
+    title: "Stop this experiment?",
+    text: "Everyone goes back to the usual version, and starting again begins from zero.",
+    yes: "Stop",
+  },
+  ship: {
+    title: "Give everyone the new version?",
+    text: "That includes people with tracking off. It ends the experiment.",
+    yes: "Give it to everyone",
+  },
 };
 
 export function ExperimentControls({
@@ -25,6 +34,7 @@ export function ExperimentControls({
   hasRun: boolean;
 }) {
   const router = useRouter();
+  const { ask } = useMessages();
   const [share, setShare] = useState<Share>(100);
   const [saving, setSaving] = useState(false);
   const [refreshing, startRefresh] = useTransition();
@@ -32,7 +42,7 @@ export function ExperimentControls({
   const busy = saving || refreshing;
 
   async function send(change: ExperimentAction) {
-    if (change.action !== "start" && !window.confirm(QUESTIONS[change.action])) return;
+    if (change.action !== "start" && !(await ask(QUESTIONS[change.action]))) return;
     setSaving(true);
     setError(null);
     try {

@@ -4,10 +4,10 @@ import { ChevronRight } from "lucide-react";
 import { StatusPill } from "@/components/ui";
 import { formatRelativeTime } from "@/lib/format";
 
-import type { DashboardData } from "./types";
+import type { DashboardParts } from "./types";
 
-export function LinkedItemsPanel({ data }: { data: DashboardData }) {
-  if (!data.plaidItems.length) return null;
+export function LinkedItemsPanel({ items }: { items: DashboardParts["plaidItems"] }) {
+  if (!items.length) return null;
 
   return (
     <div className="panel" data-widget="dashboard.accounts">
@@ -22,7 +22,7 @@ export function LinkedItemsPanel({ data }: { data: DashboardData }) {
         </Link>
       </div>
       <div className="panel-body flush">
-        {data.plaidItems.slice(0, 4).map((item) => (
+        {items.slice(0, 4).map((item) => (
           <div
             key={item.id}
             style={{

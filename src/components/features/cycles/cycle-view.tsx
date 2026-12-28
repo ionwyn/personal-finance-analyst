@@ -19,9 +19,12 @@ function toNumber(value: { toString(): string } | null | undefined): number {
 export function CycleView({
   data,
   discoveryCandidates,
+  canEdit,
 }: {
   data: CurrentCycleData;
   discoveryCandidates: DiscoveryCandidate[];
+  /** False in the demo, which can't save anything. */
+  canEdit: boolean;
 }) {
   const {
     cycle,
@@ -84,9 +87,11 @@ export function CycleView({
             <Link className="btn btn-sm" href={"/app/cycles/history" as never}>
               History
             </Link>
-            <Link className="btn btn-sm" href={"/app/settings" as never}>
-              Settings
-            </Link>
+            {canEdit ? (
+              <Link className="btn btn-sm" href={"/app/settings" as never}>
+                Settings
+              </Link>
+            ) : null}
           </>
         }
       />
@@ -101,7 +106,7 @@ export function CycleView({
         </section>
       ) : null}
 
-      {settingsConfigured && daysRemaining <= 1 ? (
+      {canEdit && settingsConfigured && daysRemaining <= 1 ? (
         <SweepPrompt suggestedAmount={sweepSpace} alreadySwept={toNumber(cycle.sweptAmount)} />
       ) : null}
 
@@ -118,7 +123,7 @@ export function CycleView({
         </section>
       ) : null}
 
-      {discoveryCandidates.length > 0 ? (
+      {canEdit && discoveryCandidates.length > 0 ? (
         <div style={{ marginBottom: 16 }}>
           <DiscoveryPanel candidates={discoveryCandidates} />
         </div>
@@ -173,7 +178,7 @@ export function CycleView({
       </div>
 
       <div className={styles.panelGrid}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        <div className={styles.panelCol}>
           <div className="panel">
             <div className="panel-head">
               <div className="panel-title">Bills this cycle</div>
@@ -182,7 +187,7 @@ export function CycleView({
               </div>
             </div>
             <div className="panel-body flush">
-              <CommittedTable rows={committedRows} />
+              <CommittedTable rows={committedRows} canEdit={canEdit} />
             </div>
           </div>
 
@@ -236,7 +241,7 @@ export function CycleView({
           </div>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        <div className={styles.panelCol}>
           <div className="panel">
             <div className="panel-head">
               <div className="panel-title">Cycle summary</div>
@@ -402,11 +407,10 @@ function BreakdownRow({ label, value, sign }: { label: string; value: number; si
         className="mono"
         style={{
           fontVariantNumeric: "tabular-nums",
-          color: sign === "+" ? "var(--pos)" : "var(--neg)",
+          color: value === 0 ? "var(--text-3)" : sign === "+" ? "var(--pos)" : "var(--neg)",
         }}
       >
-        {sign}
-        {formatMoney(value)}
+        {formatMoney(sign === "+" ? value : -value, { sign: true })}
       </span>
     </div>
   );

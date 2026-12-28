@@ -3,13 +3,19 @@ import type { Prisma } from "@prisma/client";
 import {
   appToday,
   daysInUtcMonth,
+  endExclusive,
   formatUtcDay,
   startOfUtcMonth,
   trailingMonthKeys,
 } from "@/lib/app-day";
 import { addUtcDays, addUtcMonths, toISODate } from "@/lib/calendar/dates";
 import { prisma } from "@/lib/prisma";
-import { delta, isLiabilityType, numberValue } from "@/lib/analytics/dashboard-helpers";
+import {
+  delta,
+  isLiabilityType,
+  numberValue,
+  samePartOfLastMonth,
+} from "@/lib/analytics/dashboard-helpers";
 import {
   buildBalanceSpark,
   buildNetWorthHistory,
@@ -118,7 +124,7 @@ function monthLabels(today: Date) {
   const label = (day: Date) => formatUtcDay(day, { month: "short" });
   return {
     currentMonthLabel: label(today),
-    previousMonthLabel: label(addUtcMonths(startOfUtcMonth(today), -1)),
+    comparedWithLabel: samePartOfLastMonth(today).label,
   };
 }
 
@@ -126,6 +132,7 @@ function monthLabels(today: Date) {
 function buildDateWindows(today: Date) {
   const currentMonthStart = startOfUtcMonth(today);
   const lastInstantBefore = (day: Date) => new Date(day.getTime() - 1);
+  const lastMonth = samePartOfLastMonth(today);
   return {
     monthKeys: trailingMonthKeys(today, 6),
     sixMonthsAgo: addUtcMonths(currentMonthStart, -5),
@@ -134,8 +141,8 @@ function buildDateWindows(today: Date) {
     sevenDaysAgo: addUtcDays(today, -7),
     currentMonthStart,
     currentMonthEnd: lastInstantBefore(addUtcMonths(currentMonthStart, 1)),
-    prevMonthStart: addUtcMonths(currentMonthStart, -1),
-    prevMonthEnd: lastInstantBefore(currentMonthStart),
+    prevMonthStart: lastMonth.start,
+    prevMonthEnd: lastInstantBefore(endExclusive(lastMonth.end)),
   };
 }
 
@@ -205,73 +212,52 @@ function buildInsights(input: {
   };
 }
 
-const inFlight = new Map<string, Promise<DashboardData>>();
-export type DashboardData = Awaited<ReturnType<typeof loadDashboardData>>;
-
-/**
- * Everything the dashboard shows. Concurrent callers for the same tenant share
- * one load: a single assistant question needs these numbers more than once. The day is
- * part of the key because two people in different timezones can be on different days.
- */
-export function getDashboardData(tenantSlug: string): Promise<DashboardData> {
-  const key = `${tenantSlug}:${toISODate(appToday())}`;
-  const pending = inFlight.get(key);
-  if (pending) return pending;
-  const load = loadDashboardData(tenantSlug).finally(() => inFlight.delete(key));
-  inFlight.set(key, load);
-  return load;
-}
-
-async function loadDashboardData(tenantSlug: string) {
-  const tenant = await prisma.tenant.findUnique({
-    where: { slug: tenantSlug },
+function findTenant(slug: string) {
+  return prisma.tenant.findUnique({
+    where: { slug },
     include: {
       plaidAccounts: { orderBy: [{ type: "asc" }, { name: "asc" }] },
       plaidItems: {
         orderBy: { createdAt: "desc" },
         include: { accounts: { orderBy: [{ type: "asc" }, { name: "asc" }] } },
       },
+      snapTradeConnections: { select: { brokerageName: true, disabled: true } },
+      _count: { select: { snapTradePositions: true } },
     },
   });
+}
 
-  if (!tenant) return emptyDashboardData(tenantSlug, await getInvestmentDashboardData(undefined));
+type TenantWithBanks = NonNullable<Awaited<ReturnType<typeof findTenant>>>;
+type DateWindows = ReturnType<typeof buildDateWindows>;
 
-  const today = appToday();
-  const windows = buildDateWindows(today);
-
-  const [investments, snapTradeConnections, transactions, balanceSnapshots, investmentHistory] =
-    await Promise.all([
-      getInvestmentDashboardData(tenant.id),
-      prisma.snapTradeConnection.findMany({
-        where: { tenantId: tenant.id, disabled: false },
-        select: { brokerageName: true },
-      }),
-      prisma.plaidTransaction.findMany({
-        where: {
-          tenantId: tenant.id,
-          removed: false,
-          date: { gte: windows.sixMonthsAgo },
-          account: { is: { tracked: true } },
-        },
-        orderBy: { date: "desc" },
-        select: DASHBOARD_TX_SELECT,
-      }),
-      prisma.balanceSnapshot.findMany({
-        where: {
-          tenantId: tenant.id,
-          capturedAt: { gte: windows.sixMonthsAgo },
-          account: { is: { tracked: true } },
-        },
-        select: { accountId: true, capturedAt: true, currentBalance: true },
-        orderBy: { capturedAt: "asc" },
-      }),
-      loadInvestmentHistory(tenant.id, windows.sixMonthsAgo),
-    ]);
-
+/** The linked banks and their accounts. */
+function summarizeBanks(tenant: TenantWithBanks) {
   const duplicateAccountIds = findDuplicatePlaidAccountIds(
     tenant.plaidItems,
-    snapTradeConnections.map((c) => c.brokerageName)
+    tenant.snapTradeConnections.filter((c) => !c.disabled).map((c) => c.brokerageName)
   );
+  return {
+    accountCount: tenant.plaidAccounts.length,
+    institutions: tenant.plaidItems.map((item) => mapInstitutionSummary(item, duplicateAccountIds)),
+    accounts: tenant.plaidAccounts.map((a) => mapAccountSummary(a, duplicateAccountIds)),
+    plaidItems: tenant.plaidItems.map(mapPlaidItemSummary),
+    hasBrokerage: tenant.snapTradeConnections.length > 0,
+    hasPositions: tenant._count.snapTradePositions > 0,
+  };
+}
+
+/** Income, spending and everything else that comes from transactions. */
+async function loadSpending(tenantId: string, today: Date, windows: DateWindows) {
+  const transactions = await prisma.plaidTransaction.findMany({
+    where: {
+      tenantId,
+      removed: false,
+      date: { gte: windows.sixMonthsAgo },
+      account: { is: { tracked: true } },
+    },
+    orderBy: { date: "desc" },
+    select: DASHBOARD_TX_SELECT,
+  });
 
   const recentTransactions: TransactionSummary[] = transactions.slice(0, 10).map((t) => {
     const cat = t.categoryPrimary ?? "Uncategorized";
@@ -290,70 +276,15 @@ async function loadDashboardData(tenantSlug: string) {
   });
 
   const agg = aggregateTransactions(transactions, windows);
-
-  const { history: balanceHistory, investmentsHeldFlat } = buildNetWorthHistory({
-    snapshots: balanceSnapshots,
-    accountTypes: new Map(tenant.plaidAccounts.map((a) => [a.id, a.type])),
-    investments: investmentHistory,
-    currentInvestmentValue: investments.summary.portfolioCAD,
-    today,
-  });
-
-  const { totalAssets, totalLiabilities, currentBalance } = computeNetTotals(
-    tenant.plaidAccounts.filter((a) => a.tracked)
-  );
-
   const monthlySeries = windows.monthKeys.map((k) => agg.monthlyMap.get(k));
-  const incomeSpark = monthlySeries.map((m) => m?.income ?? 0);
-  const spendSpark = monthlySeries.map((m) => m?.spending ?? 0);
-  const cashflowSpark = monthlySeries.map((m) => (m?.income ?? 0) - (m?.spending ?? 0));
-  const balanceSparkSeries = buildBalanceSpark(balanceHistory);
-
-  const balanceDelta = computeBalanceDelta(balanceHistory, today);
-
-  const categorySpend = buildCategorySpend(agg.categoryMap);
-  const categorySpend30d = buildCategorySpend(agg.categoryMap30);
-  const categorySpendMTD = buildCategorySpend(agg.categoryMapMTD);
-  const categorySpend7d = buildCategorySpend(agg.categoryMap7);
-  const merchantSpend = buildMerchantSpend(agg.merchantMap);
-
-  const accounts: AccountSummary[] = tenant.plaidAccounts.map((a) =>
-    mapAccountSummary(a, duplicateAccountIds)
-  );
-  const plaidItems: PlaidItemSummary[] = tenant.plaidItems.map(mapPlaidItemSummary);
-  const institutions: InstitutionSummary[] = tenant.plaidItems.map((item) =>
-    mapInstitutionSummary(item, duplicateAccountIds)
-  );
-
-  const insights = buildInsights({
-    today,
-    monthlySpend: agg.monthlySpend,
-    monthlyIncome: agg.monthlyIncome,
-    monthExpenseCount: agg.monthExpenseCount,
-    subscriptionMerchants: agg.subscriptionMerchants,
-  });
-
-  const cashBalance = currentBalance;
-  const investmentBalance = investments.summary.portfolioCAD;
-  const unifiedBalance = cashBalance + investmentBalance;
+  const { largestExpense } = agg;
 
   return {
-    tenantSlug,
-    hasTenant: true,
-    totals: {
-      accountCount: tenant.plaidAccounts.length,
-      transactionCount: transactions.length,
-      currentBalance: unifiedBalance,
-      cashBalance,
-      investmentBalance,
-      totalAssets: totalAssets + investmentBalance,
-      totalLiabilities,
-      monthlySpend: agg.monthlySpend,
-      monthlyIncome: agg.monthlyIncome,
-      netCashflow: agg.monthlyIncome - agg.monthlySpend,
-    },
+    transactionCount: transactions.length,
+    monthlySpend: agg.monthlySpend,
+    monthlyIncome: agg.monthlyIncome,
+    netCashflow: agg.monthlyIncome - agg.monthlySpend,
     deltas: {
-      balance: balanceDelta,
       income: delta(agg.monthlyIncome, agg.prevMonthIncome),
       spend: delta(agg.monthlySpend, agg.prevMonthSpend),
       cashflow: delta(
@@ -362,35 +293,169 @@ async function loadDashboardData(tenantSlug: string) {
       ),
     },
     sparks: {
-      balance: balanceSparkSeries,
-      income: incomeSpark,
-      spend: spendSpark,
-      cashflow: cashflowSpark,
+      income: monthlySeries.map((m) => m?.income ?? 0),
+      spend: monthlySeries.map((m) => m?.spending ?? 0),
+      cashflow: monthlySeries.map((m) => (m?.income ?? 0) - (m?.spending ?? 0)),
     },
     insights: {
-      ...insights,
-      largestExpense: agg.largestExpense
-        ? {
-            name: agg.largestExpense.name,
-            amount: agg.largestExpense.amount,
-            date: agg.largestExpense.date,
-          }
+      ...buildInsights({
+        today,
+        monthlySpend: agg.monthlySpend,
+        monthlyIncome: agg.monthlyIncome,
+        monthExpenseCount: agg.monthExpenseCount,
+        subscriptionMerchants: agg.subscriptionMerchants,
+      }),
+      largestExpense: largestExpense
+        ? { name: largestExpense.name, amount: largestExpense.amount, date: largestExpense.date }
         : null,
     },
-    institutions,
-    accounts,
-    plaidItems,
     recentTransactions,
     monthlyCashflow: [...agg.monthlyMap.values()],
-    categorySpend,
-    categorySpend30d,
-    categorySpendMTD,
-    categorySpend7d,
-    merchantSpend,
-    balanceHistory,
-    investmentsHeldFlat,
+    categorySpend: buildCategorySpend(agg.categoryMap),
+    categorySpend30d: buildCategorySpend(agg.categoryMap30),
+    categorySpendMTD: buildCategorySpend(agg.categoryMapMTD),
+    categorySpend7d: buildCategorySpend(agg.categoryMap7),
+    merchantSpend: buildMerchantSpend(agg.merchantMap),
+  };
+}
+
+/** What everything adds up to, and how that changed. The only part that needs all the others' accounts. */
+async function loadNetWorth(
+  tenant: TenantWithBanks,
+  today: Date,
+  windows: DateWindows,
+  investments: Promise<InvestmentDashboardData>
+) {
+  const [{ summary }, snapshots, investmentHistory] = await Promise.all([
     investments,
-    ...monthLabels(today),
+    prisma.balanceSnapshot.findMany({
+      where: {
+        tenantId: tenant.id,
+        capturedAt: { gte: windows.sixMonthsAgo },
+        account: { is: { tracked: true } },
+      },
+      select: { accountId: true, capturedAt: true, currentBalance: true },
+      orderBy: { capturedAt: "asc" },
+    }),
+    loadInvestmentHistory(tenant.id, windows.sixMonthsAgo),
+  ]);
+
+  const investmentBalance = summary.portfolioCAD;
+  const { history, investmentsHeldFlat } = buildNetWorthHistory({
+    snapshots,
+    accountTypes: new Map(tenant.plaidAccounts.map((a) => [a.id, a.type])),
+    investments: investmentHistory,
+    currentInvestmentValue: investmentBalance,
+    today,
+  });
+  const { totalAssets, totalLiabilities, currentBalance } = computeNetTotals(
+    tenant.plaidAccounts.filter((a) => a.tracked)
+  );
+
+  return {
+    currentBalance: currentBalance + investmentBalance,
+    cashBalance: currentBalance,
+    investmentBalance,
+    totalAssets: totalAssets + investmentBalance,
+    totalLiabilities,
+    delta: computeBalanceDelta(history, today),
+    spark: buildBalanceSpark(history),
+    balanceHistory: history,
+    investmentsHeldFlat,
+  };
+}
+
+async function loadDashboardParts(tenantSlug: string) {
+  const tenant = await findTenant(tenantSlug);
+  if (!tenant) return null;
+
+  const today = appToday();
+  const windows = buildDateWindows(today);
+  const investments = getInvestmentDashboardData(tenant.id);
+  return {
+    ...summarizeBanks(tenant),
+    labels: monthLabels(today),
+    spending: loadSpending(tenant.id, today, windows),
+    investments,
+    netWorth: loadNetWorth(tenant, today, windows, investments),
+  };
+}
+
+export type DashboardParts = NonNullable<Awaited<ReturnType<typeof loadDashboardParts>>>;
+export type DashboardLabels = DashboardParts["labels"];
+export type DashboardSpending = Awaited<DashboardParts["spending"]>;
+export type DashboardNetWorth = Awaited<DashboardParts["netWorth"]>;
+
+const inFlight = new Map<string, ReturnType<typeof loadDashboardParts>>();
+
+/**
+ * The dashboard in the pieces it's shown in. The banks are there at once; the rest are promises that
+ * load side by side, so the page can show each when it's ready. Null when there's no such workspace.
+ *
+ * Concurrent callers for the same tenant share one load: a single assistant question needs these
+ * numbers more than once. The day is part of the key because two people in different timezones can
+ * be on different days.
+ */
+export function getDashboardParts(tenantSlug: string) {
+  const key = `${tenantSlug}:${toISODate(appToday())}`;
+  const pending = inFlight.get(key);
+  if (pending) return pending;
+  const load = loadDashboardParts(tenantSlug);
+  inFlight.set(key, load);
+  // Waits for every piece, and so also stands in for whoever hasn't asked for one that fails.
+  const settled = load.then(
+    (parts) => parts && Promise.allSettled([parts.spending, parts.investments, parts.netWorth]),
+    () => null
+  );
+  void settled.then(() => inFlight.delete(key));
+  return load;
+}
+
+export type DashboardData = Awaited<ReturnType<typeof getDashboardData>>;
+
+/** Everything the dashboard shows, once all of it is ready. */
+export async function getDashboardData(tenantSlug: string) {
+  const parts = await getDashboardParts(tenantSlug);
+  if (!parts) return emptyDashboardData(tenantSlug, await getInvestmentDashboardData(undefined));
+
+  const [spending, investments, netWorth] = await Promise.all([
+    parts.spending,
+    parts.investments,
+    parts.netWorth,
+  ]);
+
+  return {
+    tenantSlug,
+    hasTenant: true,
+    totals: {
+      accountCount: parts.accountCount,
+      transactionCount: spending.transactionCount,
+      currentBalance: netWorth.currentBalance,
+      cashBalance: netWorth.cashBalance,
+      investmentBalance: netWorth.investmentBalance,
+      totalAssets: netWorth.totalAssets,
+      totalLiabilities: netWorth.totalLiabilities,
+      monthlySpend: spending.monthlySpend,
+      monthlyIncome: spending.monthlyIncome,
+      netCashflow: spending.netCashflow,
+    },
+    deltas: { balance: netWorth.delta, ...spending.deltas },
+    sparks: { balance: netWorth.spark, ...spending.sparks },
+    insights: spending.insights,
+    institutions: parts.institutions,
+    accounts: parts.accounts,
+    plaidItems: parts.plaidItems,
+    recentTransactions: spending.recentTransactions,
+    monthlyCashflow: spending.monthlyCashflow,
+    categorySpend: spending.categorySpend,
+    categorySpend30d: spending.categorySpend30d,
+    categorySpendMTD: spending.categorySpendMTD,
+    categorySpend7d: spending.categorySpend7d,
+    merchantSpend: spending.merchantSpend,
+    balanceHistory: netWorth.balanceHistory,
+    investmentsHeldFlat: netWorth.investmentsHeldFlat,
+    investments,
+    ...parts.labels,
   };
 }
 

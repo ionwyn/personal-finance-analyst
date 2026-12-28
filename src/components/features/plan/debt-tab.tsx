@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { OnScroll } from "@/components/shared/on-scroll";
 import chartStyles from "@/components/shared/charts.module.scss";
 import { Button, IconButton, Panel } from "@/components/ui";
 import { requestApi } from "@/lib/client-api";
@@ -367,10 +368,12 @@ export function DebtTab({
               ))}
             </div>
             <div className={styles.chart}>
-              <DebtChart
-                results={results}
-                series={strategies.map(({ key, label, color }) => ({ key, label, color }))}
-              />
+              <OnScroll>
+                <DebtChart
+                  results={results}
+                  series={strategies.map(({ key, label, color }) => ({ key, label, color }))}
+                />
+              </OnScroll>
             </div>
             <p className={styles.note}>Assumes fixed rates, fixed minimums, and no new charges.</p>
           </Panel>

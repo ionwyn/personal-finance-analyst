@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { formatCompactMoney, formatDate, formatMoney, formatPlaidDate } from "@/lib/format";
+import {
+  formatCompactMoney,
+  formatCurrency,
+  formatDate,
+  formatMoney,
+  formatPlaidDate,
+} from "@/lib/format";
 
 describe("date formatting", () => {
   it("preserves Plaid calendar dates stored at UTC midnight in Pacific time", () => {
@@ -24,6 +30,18 @@ describe("money formatting", () => {
     expect(formatMoney(28.75, { sign: true })).toBe("+$28.75");
     expect(formatMoney(0, { sign: true })).toBe("$0.00");
     expect(formatMoney(-1234.5, { ccy: false })).toBe("−1,234.50");
+  });
+
+  it("gives no sign to what rounds to nothing", () => {
+    expect(formatMoney(-0.004, { sign: true })).toBe("$0.00");
+    expect(formatMoney(-0.4, { digits: 0 })).toBe("$0");
+    expect(formatMoney(-0.6, { digits: 0 })).toBe("−$1");
+  });
+
+  it("writes currencies with the same signs", () => {
+    expect(formatCurrency(-6754.1)).toBe("−$6,754.10");
+    expect(formatCurrency(12)).toBe("$12.00");
+    expect(formatCurrency(-0.004)).toBe("$0.00");
   });
 
   it("shortens large amounts", () => {

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -7,6 +8,7 @@ import { RecoverForm } from "@/components/features/auth/recover-form";
 import { getDeploymentMode } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Use your recovery code" };
 
 export default function RecoverPage() {
   if (getDeploymentMode() === "demo") notFound();

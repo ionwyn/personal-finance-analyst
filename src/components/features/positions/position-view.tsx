@@ -1,5 +1,6 @@
 "use client";
 
+import { OnScroll } from "@/components/shared/on-scroll";
 import { useEffect, useState } from "react";
 
 import type { PositionDetail } from "@/lib/investments/types";
@@ -167,7 +168,9 @@ export function PositionView({ data: p }: { data: PositionDetail }) {
             title="Optional context"
             meta="secondary for long-hold investors"
           >
-            <TechnicalsPanelDynamic md={p.marketData} />
+            <OnScroll height={72}>
+              <TechnicalsPanelDynamic md={p.marketData} />
+            </OnScroll>
           </Section>
 
           <Section id="news" eyebrow="09 · NEWS & EVENTS" title="Curated, relevance-weighted">

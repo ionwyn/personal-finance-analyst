@@ -234,6 +234,7 @@ describe("financial health", () => {
       cash: 9000,
       monthlySpending: 3000,
       monthlyIncome: 0,
+      monthsMeasured: 6,
       cardOwed: 0,
       cardLimit: 0,
       lowestForecast: null,
@@ -244,7 +245,14 @@ describe("financial health", () => {
   });
 
   it("has no score at all without data", () => {
-    const empty = { cash: 0, monthlySpending: 0, monthlyIncome: 0, cardOwed: 0, cardLimit: 0 };
+    const empty = {
+      cash: 0,
+      monthlySpending: 0,
+      monthlyIncome: 0,
+      monthsMeasured: 0,
+      cardOwed: 0,
+      cardLimit: 0,
+    };
     expect(
       checkFinancialHealth({ ...empty, lowestForecast: null, lowBalanceAlert: 0 }).score
     ).toBeNull();

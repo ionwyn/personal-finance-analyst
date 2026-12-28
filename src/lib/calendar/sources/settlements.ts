@@ -6,6 +6,7 @@
 
 import { fromISODate, toISODate } from "@/lib/calendar/dates";
 import type { CalendarEvent, CalendarSource } from "@/lib/calendar/types";
+import { ledgerEventName } from "@/lib/investments/activity-types";
 import { prisma } from "@/lib/prisma";
 
 const num = (d: { toString(): string } | null) => (d == null ? undefined : Number(d.toString()));
@@ -25,6 +26,7 @@ export const settlementsSource: CalendarSource = {
         id: true,
         settlementDate: true,
         activityType: true,
+        activitySubType: true,
         symbol: true,
         cashAmount: true,
         currency: true,
@@ -35,7 +37,8 @@ export const settlementsSource: CalendarSource = {
     for (const e of entries) {
       if (!e.settlementDate) continue;
       const date = toISODate(e.settlementDate);
-      const title = e.symbol ? `${e.activityType} · ${e.symbol}` : e.activityType;
+      const name = ledgerEventName(e.activityType, e.activitySubType);
+      const title = e.symbol ? `${name} · ${e.symbol}` : name;
       events.push({
         id: `settlement:${e.id}`,
         date,

@@ -77,15 +77,15 @@ export function CategoryBar({
             style={{
               fontSize: 12,
               color: delta > 0 ? "var(--neg)" : "var(--pos)",
-              width: 56,
+              minWidth: 76,
               textAlign: "right",
+              whiteSpace: "nowrap",
             }}
           >
-            {delta > 0 ? "+" : ""}
-            {formatMoney(delta, { sign: false })}
+            {formatMoney(delta, { sign: true })}
           </span>
         ) : (
-          <span style={{ width: 56 }} />
+          <span style={{ minWidth: 76 }} />
         )}
       </span>
     </div>
@@ -130,10 +130,10 @@ export function CategoryBar({
         onClick={onToggle}
         aria-expanded={expanded}
         style={{
-          all: "unset",
           display: "block",
           width: "100%",
-          cursor: "pointer",
+          textAlign: "left",
+          lineHeight: "inherit",
         }}
       >
         {Header}

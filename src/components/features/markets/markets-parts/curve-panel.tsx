@@ -1,3 +1,5 @@
+import { formatUtcDate } from "@/lib/format";
+import { OnScroll } from "@/components/shared/on-scroll";
 import type { YieldCurveData } from "@/lib/market-data";
 
 import { CurveChartDynamic } from "./curve-panel-dynamic";
@@ -26,14 +28,18 @@ export function CurvePanel({ curve }: { curve: YieldCurveData }) {
     <div className="panel mkt-curve">
       <div className="panel-head">
         <div className="panel-title">US Treasury curve</div>
-        <div className="panel-meta">FRED · AS OF {curve.asOf ?? "—"}</div>
+        <div className="panel-meta">
+          FRED · AS OF {curve.asOf ? formatUtcDate(curve.asOf).toUpperCase() : "—"}
+        </div>
       </div>
       <div className="panel-body" style={{ paddingBottom: 6 }}>
         {data.length === 0 ? (
           <div className="mkt-empty">Yield curve unavailable.</div>
         ) : (
           <>
-            <CurveChartDynamic data={data} domain={[lo, hi]} />
+            <OnScroll height={216}>
+              <CurveChartDynamic data={data} domain={[lo, hi]} />
+            </OnScroll>
             <div className="mkt-curve-foot">
               <div className="mkt-curve-legend">
                 <span>

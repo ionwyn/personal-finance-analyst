@@ -43,4 +43,4 @@ After that, a card at the top asks whether the app may record how you use it. It
 
 ## The demo
 
-The public demo shows made-up accounts and can't be changed. Buttons that would edit something are hidden or do nothing there.
+The public demo shows made-up accounts and can't be changed. Most buttons that would edit something are hidden there, and the rest do nothing.
