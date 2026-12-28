@@ -18,7 +18,7 @@ export function CashflowPanel({ months }: { months: DashboardSpending["monthlyCa
               Income
             </span>
             <span className={chartStyles.lgItem}>
-              <i className={chartStyles.lgSw} style={{ background: "var(--neg)" }} />
+              <i className={chartStyles.lgSw} style={{ background: "var(--spend)" }} />
               Spending
             </span>
           </div>
@@ -67,7 +67,7 @@ export function NetWorthPanel({ data }: { data: DashboardNetWorth }) {
 
 function monthRangeLabel(months: { month: string }[]) {
   if (!months.length) return "";
-  return `${months[0].month.toUpperCase()} — ${months[months.length - 1].month.toUpperCase()}`;
+  return `${months[0].month} — ${months[months.length - 1].month}`;
 }
 
 function netWorthChange(balanceHistory: { balance: number }[]) {

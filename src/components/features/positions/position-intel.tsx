@@ -81,22 +81,22 @@ export function EarningsPanel({ earnings }: { earnings: EarningsQuarter[] }) {
     <div className="panel pos-earn">
       <div className="panel-head">
         <div className="panel-title">Earnings vs street</div>
-        <div className="panel-meta">EPS SURPRISE · THIRD-PARTY DATA — NOT ADVICE</div>
+        <div className="panel-meta">EPS surprise · third-party data — not advice</div>
       </div>
       <div className="panel-body">
         <div className="pos-earn-stats">
           <div>
-            <span className="lbl">BEAT RATE</span>
+            <span className="lbl">Beat rate</span>
             <span className="val">
               {beats}/{rows.length} <em>quarters</em>
             </span>
           </div>
           <div>
-            <span className="lbl">AVG SURPRISE</span>
+            <span className="lbl">Average surprise</span>
             <span className={"val " + (avg >= 0 ? "pos" : "neg")}>{signed(avg)}%</span>
           </div>
           <div>
-            <span className="lbl">LAST QUARTER</span>
+            <span className="lbl">Last quarter</span>
             <span className={"val " + ((rows.at(-1)!.surprisePct ?? 0) >= 0 ? "pos" : "neg")}>
               {signed(rows.at(-1)!.surprisePct ?? 0)}%
             </span>
@@ -126,7 +126,7 @@ export function EarningsPanel({ earnings }: { earnings: EarningsQuarter[] }) {
             );
           })}
         </div>
-        <div className="pos-earn-foot">ACT / EST · EPS, NATIVE CURRENCY</div>
+        <div className="pos-earn-foot">Act / est · EPS, native currency</div>
       </div>
     </div>
   );
@@ -154,7 +154,7 @@ export function RecMomentumPanel({ recTrends }: { recTrends: RecTrendMonth[] }) 
     <div className="panel pos-recmo">
       <div className="panel-head">
         <div className="panel-title">Recommendation momentum</div>
-        <div className="panel-meta">MONTHLY · THIRD-PARTY DATA — NOT ADVICE</div>
+        <div className="panel-meta">Monthly · third-party data — not advice</div>
       </div>
       <div className="panel-body">
         <div className="pos-recmo-rows">
@@ -182,7 +182,7 @@ export function RecMomentumPanel({ recTrends }: { recTrends: RecTrendMonth[] }) 
         </div>
         <div className="pos-recmo-foot">
           <span className="pos-recmo-delta">
-            BUY-RATED ANALYSTS{" "}
+            Buy-rated analysts{" "}
             <b className={delta > 0 ? "pos" : delta < 0 ? "neg" : ""}>
               {delta === 0 ? "unch" : signed(delta, 0)}
             </b>{" "}
@@ -240,24 +240,24 @@ export function InsiderPanel({ insiders }: { insiders: InsiderTx[] }) {
     <div className="panel pos-insider">
       <div className="panel-head">
         <div className="panel-title">Insider activity</div>
-        <div className="panel-meta">SEC FORMS 3/4/5 · NON-DERIVATIVE</div>
+        <div className="panel-meta">SEC forms 3/4/5 · non-derivative</div>
       </div>
       <div className="panel-body">
         <div className="pos-insider-stats">
           <div>
-            <span className="lbl">BOUGHT · 90D</span>
+            <span className="lbl">Bought · 90D</span>
             <span className={"val" + (boughtUsd > 0 ? " pos" : "")}>
               {boughtUsd > 0 ? "$" + compact(boughtUsd) : "—"}
             </span>
           </div>
           <div>
-            <span className="lbl">SOLD · 90D</span>
+            <span className="lbl">Sold · 90D</span>
             <span className={"val" + (soldUsd > 0 ? " neg" : "")}>
               {soldUsd > 0 ? "$" + compact(soldUsd) : "—"}
             </span>
           </div>
           <div>
-            <span className="lbl">INSIDERS · 90D</span>
+            <span className="lbl">Insiders · 90D</span>
             <span className="val">{people || "—"}</span>
           </div>
         </div>
@@ -305,22 +305,22 @@ export function PeersPanel({ peerRows }: { peerRows: PeerQuoteRow[] }) {
     <div className="panel pos-peers">
       <div className="panel-head">
         <div className="panel-title">Peer tape</div>
-        <div className="panel-meta">SAME INDUSTRY · DELAYED QUOTES</div>
+        <div className="panel-meta">Same industry · delayed quotes</div>
       </div>
       <div className="panel-body flush">
         <div className="pos-peers-table">
           <div className="pos-peers-row head">
-            <span>SYM</span>
-            <span className="num">LAST</span>
-            <span className="num">DAY</span>
-            <span className="num">MKT CAP</span>
-            <span className="range">52W RANGE</span>
+            <span>Symbol</span>
+            <span className="num">Last</span>
+            <span className="num">Day</span>
+            <span className="num">Mkt cap</span>
+            <span className="range">52-week range</span>
           </div>
           {rows.map((r) => (
             <div key={r.symbol} className={"pos-peers-row" + (r.isSelf ? " self" : "")}>
               <span className="sym">
                 {r.symbol}
-                {r.isSelf && <em>THIS</em>}
+                {r.isSelf && <em>This</em>}
               </span>
               <span className="num">{r.price.toFixed(2)}</span>
               <span className={"num " + (r.changePct >= 0 ? "pos" : "neg")}>
@@ -375,7 +375,7 @@ export function FilingsPanel({ filings }: { filings: SecFiling[] }) {
     <div className="panel pos-filings">
       <div className="panel-head">
         <div className="panel-title">SEC filings</div>
-        <div className="panel-meta">EDGAR · PRIMARY DOCUMENTS</div>
+        <div className="panel-meta">EDGAR · primary documents</div>
       </div>
       <div className="panel-body flush">
         <div className="pos-filings-list">
@@ -424,18 +424,18 @@ export function FinancialsPanel({ financials }: { financials: AnnualFinancials[]
     <div className="panel pos-fins">
       <div className="panel-head">
         <div className="panel-title">Annual financials</div>
-        <div className="panel-meta">FISCAL YEARS · {last.currency ?? "USD"} · AS REPORTED</div>
+        <div className="panel-meta">Fiscal years · {last.currency ?? "USD"} · as reported</div>
       </div>
       <div className="panel-body">
         <div className="pos-fins-stats">
           <div>
-            <span className="lbl">REVENUE CAGR · {years}Y</span>
+            <span className="lbl">Revenue CAGR · {years}Y</span>
             <span className={"val " + ((cagr ?? 0) >= 0 ? "pos" : "neg")}>
               {cagr != null ? signed(cagr) + "%" : "—"}
             </span>
           </div>
           <div>
-            <span className="lbl">NET MARGIN · FY{last.fiscalYear.slice(2)}</span>
+            <span className="lbl">Net margin · FY{last.fiscalYear.slice(2)}</span>
             <span className={"val " + ((lastMargin ?? 0) >= 0 ? "" : "neg")}>
               {lastMargin != null ? lastMargin.toFixed(1) + "%" : "—"}
             </span>
@@ -462,8 +462,8 @@ export function FinancialsPanel({ financials }: { financials: AnnualFinancials[]
           })}
         </div>
         <div className="pos-fins-foot">
-          <span>BARS — REVENUE</span>
-          <span>ROWS — NET INCOME · MARGIN · DILUTED EPS</span>
+          <span>Bars — revenue</span>
+          <span>Rows — net income · margin · diluted EPS</span>
         </div>
       </div>
     </div>

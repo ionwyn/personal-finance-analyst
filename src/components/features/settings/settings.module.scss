@@ -285,7 +285,6 @@
   font-size: 12px;
   color: var(--neg);
   margin-top: 2px;
-  letter-spacing: 0.04em;
 }
 .rowWarn {
   background: rgba(248, 113, 113, 0.03);
@@ -339,7 +338,6 @@
   font-size: 12px;
   color: var(--text-4);
   margin-top: 6px;
-  letter-spacing: 0.04em;
 }
 
 // ─── Data & Account: tenant chip + deleting the account ───
@@ -390,8 +388,6 @@
 .dangerConfirmLabel {
   font-family: var(--font-sans);
   font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--text-4);
   font-weight: 600;
 }

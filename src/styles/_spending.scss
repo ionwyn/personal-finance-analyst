@@ -1,149 +1,18 @@
-// Spending insight — period toggle, summary strip, category tree, spend bars.
+// Spending insight — category tree and spend bars.
 @use "breakpoints" as *;
 
-.si-sub {
-  font-size: 12px;
-  color: var(--text-3);
-  font-family: var(--font-mono);
-}
-.si-sub .vs {
-  color: var(--text-4);
-  margin-left: 6px;
-}
-
-/* Spend summary strip (stacked composition bar) */
-.spend-summary-strip {
-  padding: 16px 18px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  margin-top: 16px;
-}
-.spend-summary-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: flex-end;
-  gap: 24px;
-  margin-bottom: 14px;
-}
-@include respond-to("sm") {
-  .spend-summary-head {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-.spend-summary-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-4);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  margin-bottom: 4px;
-}
-.spend-summary-total {
-  font-size: 32px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
-  line-height: 1.05;
-}
-.spend-summary-sub {
-  margin-top: 6px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-3);
-}
-.spend-summary-sub .v {
-  color: var(--text);
-  font-weight: 500;
-}
-.spend-summary-stat-row {
+/* How the categories below divide up the total */
+.spend-mix {
   display: flex;
-  gap: 22px;
-  align-items: flex-end;
-}
-.spend-summary-stat {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-  min-width: 64px;
-}
-.spend-summary-stat-pct {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 18px;
-  color: var(--text);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.spend-summary-stat-pct .dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-}
-.spend-summary-stat-pct .unit {
-  font-size: 12px;
-  color: var(--text-4);
-  margin-left: 1px;
-}
-.spend-summary-stat-lbl {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-4);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-}
-.spend-summary-bar {
-  display: flex;
+  gap: 1px;
   height: 10px;
-  width: 100%;
+  margin: 14px 16px 4px;
   border-radius: 3px;
   overflow: hidden;
-  background: var(--surface-3);
-}
-.spend-summary-seg {
-  height: 100%;
-  min-width: 2px;
-  transition: filter 120ms ease;
-}
-.spend-summary-seg + .spend-summary-seg {
-  box-shadow: inset 1px 0 0 var(--surface);
-}
-.spend-summary-seg:hover {
-  filter: brightness(1.15);
-}
-.spend-summary-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 18px;
-  margin-top: 14px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-.spend-summary-leg {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-}
-.spend-summary-leg .dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  transform: translateY(-1px);
-}
-.spend-summary-leg .nm {
-  color: var(--text-2);
-}
-.spend-summary-leg .amt {
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-.spend-summary-leg .pct {
-  color: var(--text-4);
-  font-variant-numeric: tabular-nums;
+
+  i {
+    min-width: 2px;
+  }
 }
 
 /* Category toolbar */
@@ -153,14 +22,6 @@
   gap: 10px;
   padding: 10px 14px;
   border-bottom: 1px solid var(--border-subtle);
-}
-.cat-toolbar .meta {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-3);
-  font-weight: 500;
 }
 .cat-toolbar .spacer {
   flex: 1;
@@ -416,7 +277,6 @@
   margin-top: 16px;
   font-size: 12px;
   color: var(--text-4);
-  font-family: var(--font-mono);
   text-align: center;
   padding: 12px;
   border-top: 1px solid var(--border-subtle);

@@ -145,33 +145,33 @@ export function InsiderTapeView({ data }: { data: InsiderTape }) {
             <MarketsTabs active="insiders" />
           </div>
           <div className="page-sub">
-            OPEN-MARKET FORM 4 · HELD + WATCH · AS OF {asOfLabel(data.asOf).toUpperCase()} · FINNHUB
-            · THIRD-PARTY DATA — NOT ADVICE
+            Open-market form 4 · held + watch · as of {asOfLabel(data.asOf)} · Finnhub · third-party
+            data — not advice
           </div>
         </div>
       </div>
 
       <div className="mon-callouts">
         <div className="mon-callout">
-          <span className="lbl">BOUGHT · {windowDays}D</span>
+          <span className="lbl">Bought · {windowDays}D</span>
           <span className={"val mono" + (summary.boughtUsd > 0 ? " pos" : "")}>
             {summary.boughtUsd > 0 ? "$" + compact(summary.boughtUsd) : "—"}
           </span>
         </div>
         <div className="mon-callout">
-          <span className="lbl">SOLD · {windowDays}D</span>
+          <span className="lbl">Sold · {windowDays}D</span>
           <span className={"val mono" + (summary.soldUsd > 0 ? " neg" : "")}>
             {summary.soldUsd > 0 ? "$" + compact(summary.soldUsd) : "—"}
           </span>
         </div>
         <div className="mon-callout">
-          <span className="lbl">NET · HELD · {windowDays}D</span>
+          <span className="lbl">Net · held · {windowDays}D</span>
           <span className={"val mono " + (summary.bookNetUsd >= 0 ? "pos" : "neg")}>
             {(summary.bookNetUsd >= 0 ? "+$" : "−$") + compact(Math.abs(summary.bookNetUsd))}
           </span>
         </div>
         <div className="mon-callout">
-          <span className="lbl">COVERAGE</span>
+          <span className="lbl">Coverage</span>
           <span className="val mono">
             {data.coveredCount}/{data.heldCount} <em className="none">held + watch scanned</em>
           </span>
@@ -228,14 +228,14 @@ export function InsiderTapeView({ data }: { data: InsiderTape }) {
         <div className="panel-body flush">
           <div className="tape-table">
             <div className="tape-row head">
-              <span>DATE</span>
-              <span>SYM</span>
-              <span>INSIDER</span>
+              <span>Date</span>
+              <span>Symbol</span>
+              <span>Insider</span>
               <span className="code">P/S</span>
-              <span className="num">SHARES</span>
-              <span className="num">PRICE</span>
-              <span className="num">VALUE</span>
-              <span className="num">ΔOWN</span>
+              <span className="num">Shares</span>
+              <span className="num">Price</span>
+              <span className="num">Value</span>
+              <span className="num">ΔOwn</span>
             </div>
             {rows.length === 0 ? (
               <div className="tape-empty">
@@ -256,7 +256,7 @@ export function InsiderTapeView({ data }: { data: InsiderTape }) {
                       {r.held ? (
                         <em className="wt">{r.weight.toFixed(1)}%</em>
                       ) : (
-                        <em className="watch">WATCH</em>
+                        <em className="watch">Watch</em>
                       )}
                     </span>
                     <span className="who" title={r.person}>

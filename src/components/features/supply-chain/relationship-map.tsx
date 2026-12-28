@@ -112,10 +112,10 @@ export function RelationshipMap({
         aria-label={`Supply chain map for ${center.ticker}`}
       >
         <text x={SUP_X + 4} y={16} className={styles.svgColHead} fill={supColor}>
-          SUPPLIERS · {suppliers.length}
+          Suppliers · {suppliers.length}
         </text>
         <text x={CUS_X + 4} y={16} className={styles.svgColHead} fill={cusColor}>
-          CUSTOMERS · {customers.length}
+          Customers · {customers.length}
         </text>
 
         {/* Edges (behind nodes) */}
@@ -174,7 +174,7 @@ export function RelationshipMap({
       {competitors.length > 0 ? (
         <div className={styles.compRow}>
           <span className={styles.compLabel} style={{ color: relColor("competitor") }}>
-            COMPETITORS
+            Competitors
           </span>
           <div className={styles.compChips}>
             {competitors.slice(0, 5).map((e) => {

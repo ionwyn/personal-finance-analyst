@@ -21,7 +21,7 @@ export function MoversPanel({
       <div className="panel mkt-movers">
         <div className="panel-head">
           <div className="panel-title">My movers · today</div>
-          <div className="panel-meta">HOLDINGS × LIVE QUOTES</div>
+          <div className="panel-meta">Holdings × live quotes</div>
         </div>
         <div className="panel-body">
           <div className="mkt-empty">
@@ -43,12 +43,12 @@ export function MoversPanel({
     <div className="panel mkt-movers">
       <div className="panel-head">
         <div className="panel-title">My movers · today</div>
-        <div className="panel-meta">PRICE MOVE ONLY · EX-FX · CAD-EQUIV</div>
+        <div className="panel-meta">Price move only · excluding FX · in CAD</div>
       </div>
 
       <div className="mkt-pulse">
         <div className="mkt-pulse-main">
-          <div className="lbl">EST. DAY P&amp;L</div>
+          <div className="lbl">Est. day P&amp;L</div>
           <div className={"val " + dayDir}>
             {sign(dayPlCad)}
             {money0(dayPlCad)}
@@ -60,13 +60,13 @@ export function MoversPanel({
         </div>
         <div className="mkt-pulse-stats">
           <div>
-            <span className="k">VS S&amp;P 500</span>
+            <span className="k">Against the S&amp;P 500</span>
             <span className={"v " + (relToSpx == null ? "" : relToSpx >= 0 ? "pos" : "neg")}>
               {relToSpx == null ? "—" : sign(relToSpx) + Math.abs(relToSpx).toFixed(2) + " pts"}
             </span>
           </div>
           <div>
-            <span className="k">QUOTE COVERAGE</span>
+            <span className="k">Quote coverage</span>
             <span className="v">{coveragePct.toFixed(0)}% of MV</span>
           </div>
         </div>

@@ -45,7 +45,7 @@ export function CalendarSettingsSection({ data }: { data: CalendarSettingsData }
         <Panel
           key={cat.category}
           title={cat.label}
-          meta={cat.disabled ? "HIDDEN" : `${cat.items.length} ITEMS`}
+          meta={cat.disabled ? "Hidden" : `${cat.items.length} items`}
           actions={
             <Switch isSelected={!cat.disabled} onChange={(on) => toggleCategory(cat.category, on)}>
               {cat.disabled ? "Off" : "On"}

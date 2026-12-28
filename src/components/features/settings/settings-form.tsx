@@ -24,15 +24,12 @@ export const LABEL_STYLE: CSSProperties = {
   flexDirection: "column",
   gap: 4,
   fontSize: 12,
-  letterSpacing: "0.04em",
-  textTransform: "uppercase",
   color: "var(--text-3)",
 };
 
 export const HINT_STYLE: CSSProperties = {
   fontSize: 12,
   letterSpacing: 0,
-  textTransform: "none",
   color: "var(--text-4)",
   lineHeight: 1.4,
   fontWeight: 400,

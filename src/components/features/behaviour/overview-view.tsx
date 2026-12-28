@@ -52,11 +52,11 @@ export function OverviewView({ data }: { data: QueryResults["overview"] }) {
         />
       </div>
 
-      <Panel title="People each day" meta="UTC DAYS · THE CIRCLE IS TODAY SO FAR" flush>
+      <Panel title="People each day" meta="UTC days · the circle is today so far" flush>
         <DailyChart days={daily} />
       </Panel>
 
-      <Panel title="Devices" meta="SOME PEOPLE USE SEVERAL" flush>
+      <Panel title="Devices" meta="Some people use several" flush>
         <Table
           head={
             <>

@@ -80,7 +80,7 @@ export function DateRangePicker({ from, to, onChange }: DateRangePickerProps) {
       </Group>
       <Popover className={styles.popover} placement="bottom start">
         <Dialog className={styles.dialog}>
-          <RangeCalendar className={styles.calendar}>
+          <RangeCalendar className={styles.calendar} firstDayOfWeek="sun">
             <header className={styles.calHeader}>
               <Button slot="previous" className={styles.navBtn}>
                 ‹

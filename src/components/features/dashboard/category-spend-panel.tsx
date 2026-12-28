@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 import { CategoryDonut } from "@/components/shared/lazy-charts";
@@ -8,24 +9,38 @@ import { formatMoney } from "@/lib/format";
 import { formatCategoryName } from "@/lib/spending/category";
 import { SegmentedControl } from "@/components/ui";
 import type { CategorySpend } from "@/lib/analytics";
+import { transactionsHref } from "@/lib/transactions-href";
 
 import chartStyles from "@/components/shared/charts.module.scss";
 
 type Period = "7d" | "30d" | "mtd";
+type PerPeriod<T> = Record<Period, T>;
 
 export function CategorySpendPanel({
-  spend7d,
-  spend30d,
-  spendMTD,
+  categories,
+  spentIn,
+  since,
+  today,
 }: {
-  spend7d: CategorySpend[];
-  spend30d: CategorySpend[];
-  spendMTD: CategorySpend[];
+  /** The largest ones. */
+  categories: PerPeriod<CategorySpend[]>;
+  /** Everything spent, also outside those. */
+  spentIn: PerPeriod<number>;
+  since: PerPeriod<string>;
+  today: string;
 }) {
   const [period, setPeriod] = useState<Period>("30d");
 
-  const data = period === "7d" ? spend7d : period === "mtd" ? spendMTD : spend30d;
-  const total = data.reduce((s, c) => s + c.amount, 0);
+  const data = categories[period];
+  const total = spentIn[period];
+  const rest = total - data.reduce((s, c) => s + c.amount, 0);
+  const spendingHref = (category?: string) =>
+    transactionsHref({
+      from: since[period],
+      to: today,
+      bucket: "spending",
+      ...(category ? { category } : {}),
+    });
 
   return (
     <div className="panel" data-widget="dashboard.categories">
@@ -72,13 +87,25 @@ export function CategorySpendPanel({
           </div>
           <div className={chartStyles.catList}>
             {data.map((c) => (
-              <div className={chartStyles.catItem} key={c.category}>
+              <Link
+                className={chartStyles.catItem}
+                key={c.category}
+                href={spendingHref(c.category)}
+              >
                 <i className={chartStyles.catSw} style={{ background: c.color }} />
                 <span className={chartStyles.catName}>{formatCategoryName(c.category)}</span>
                 <span className={chartStyles.catPct}>{c.pct.toFixed(1)}%</span>
                 <span className={chartStyles.catAmt}>{formatMoney(c.amount)}</span>
-              </div>
+              </Link>
             ))}
+            {rest >= 0.01 ? (
+              <Link className={chartStyles.catItem} href={spendingHref()}>
+                <i className={chartStyles.catSw} style={{ background: "var(--border-strong)" }} />
+                <span className={chartStyles.catName}>Everything else</span>
+                <span className={chartStyles.catPct}>{((rest / total) * 100).toFixed(1)}%</span>
+                <span className={chartStyles.catAmt}>{formatMoney(rest)}</span>
+              </Link>
+            ) : null}
           </div>
         </>
       ) : (

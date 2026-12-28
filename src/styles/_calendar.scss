@@ -19,8 +19,6 @@
 .cal-confirmed {
   font-family: var(--font-mono);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--text-4);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -111,8 +109,6 @@
   padding: 7px 10px;
   font-size: 12px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   color: var(--text-4);
 
   &:not(:last-child) {
@@ -292,8 +288,6 @@
 .cal-detail-tag {
   font-family: var(--font-mono);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--text-4);
   border: 1px solid var(--border);
   border-radius: 3px;

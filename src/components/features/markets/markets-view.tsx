@@ -35,8 +35,8 @@ export function MarketsView() {
             <MarketsTabs active="overview" />
           </div>
           <div className="page-sub">
-            INDICES · RATES · MACRO · AS OF {asOfLabel(new Date().toISOString()).toUpperCase()} ·
-            YAHOO FINANCE + FRED + STATCAN
+            Indices · rates · macro · as of {asOfLabel(new Date().toISOString())} · Yahoo Finance +
+            FRED + StatCan
           </div>
         </div>
       </div>
@@ -86,7 +86,7 @@ async function CanadaMacroSection() {
     <MacroPanel
       macro={canada}
       title="Canada macro"
-      meta="STATISTICS CANADA · REFRESHED EVERY 12 HOURS"
+      meta="Statistics Canada · refreshed every 12 hours"
       order={["CA_OVERNIGHT", "CA_CPI_YOY", "CA_UNEMP", "CA_GDP_YOY"]}
     />
   );

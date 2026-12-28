@@ -40,7 +40,7 @@ export function Performance({ p, periods }: { p: PositionDetail; periods: Return
       v: -perf.feesCad,
       sub: "commissions + fees",
       note: perf.feesCad > 0 ? "from synced activity" : "none recorded",
-      tone: "neg",
+      tone: perf.feesCad > 0 ? "neg" : "neutral",
     },
     {
       lbl: "Total return",

@@ -41,14 +41,25 @@
   .summary-bar .cell:nth-child(2) {
     border-bottom: 1px solid var(--border-subtle);
   }
-  .kpi-grid {
-    grid-template-columns: 1fr;
-  }
+  // Four figures stay two by two, so what matters next is still on the first screen.
   .kpi {
-    border-right: none;
-    border-bottom: 1px solid var(--border-subtle);
+    padding: 12px;
   }
-  .kpi:last-child {
-    border-bottom: none;
+  .kpi-value {
+    font-size: 20px;
+  }
+  .kpi-value .frac {
+    font-size: 14px;
+  }
+  .kpi-meta {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  // There's no room beside the text.
+  .kpi-spark {
+    display: none;
+  }
+  .kpi:has(.kpi-spark) .kpi-meta {
+    padding-right: 0;
   }
 }

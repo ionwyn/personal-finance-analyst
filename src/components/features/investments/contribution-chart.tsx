@@ -90,7 +90,7 @@ function ContribTooltip({ active, payload, label }: TTProps) {
       {withdrawal > 0 && (
         <div className={chartStyles.ttRow}>
           <span className={chartStyles.ttKey}>
-            <i className={chartStyles.ttSw} style={{ background: "var(--neg)" }} />
+            <i className={chartStyles.ttSw} style={{ background: "var(--spend)" }} />
             Withdrawn
           </span>
           <span className={chartStyles.ttVal}>{formatMoney(withdrawal)}</span>
@@ -164,7 +164,7 @@ export function ContributionChart({ contributions }: { contributions: Contributi
                 display: "inline-block",
                 width: 10,
                 height: 10,
-                background: "var(--neg)",
+                background: "var(--spend)",
                 borderRadius: 2,
                 flexShrink: 0,
               }}
@@ -240,7 +240,7 @@ export function ContributionChart({ contributions }: { contributions: Contributi
               <Bar
                 yAxisId="bar"
                 dataKey="withdrawal"
-                fill="var(--neg)"
+                fill="var(--spend)"
                 radius={[0, 0, 2, 2]}
                 maxBarSize={14}
                 isAnimationActive={false}

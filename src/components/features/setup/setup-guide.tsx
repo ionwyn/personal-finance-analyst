@@ -89,7 +89,7 @@ export function SetupGuide({ setup }: { setup: Setup }) {
       actions={
         <div className={styles.head}>
           <span className="panel-meta">
-            {count} OF {SETUP_STEPS.length} DONE
+            {count} of {SETUP_STEPS.length} done
           </span>
           {done.bank && !result ? (
             <button

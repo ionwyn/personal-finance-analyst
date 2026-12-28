@@ -40,7 +40,7 @@ export function Exposure({ p }: { p: PositionDetail }) {
       <div className="panel">
         <div className="panel-head">
           <div className="panel-title">How this position contributes</div>
-          <div className="panel-meta">PORTFOLIO IMPACT</div>
+          <div className="panel-meta">Portfolio impact</div>
         </div>
         <div className="panel-body">
           <div className="pos-exp-bars">
@@ -70,7 +70,7 @@ export function Exposure({ p }: { p: PositionDetail }) {
       <div className="panel">
         <div className="panel-head">
           <div className="panel-title">Classification</div>
-          <div className="panel-meta">FROM YOUR BROKERAGE</div>
+          <div className="panel-meta">From your brokerage</div>
         </div>
         <div className="panel-body">
           <div className="pos-cls-grid">

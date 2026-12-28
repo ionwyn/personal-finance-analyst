@@ -359,6 +359,9 @@ never invents: the server is the source of truth.
   checks the sizes and colour tokens. Never fade text with `opacity`; use `--text-4`, the quietest that's still readable
 - The amber accent as the colour of words is `--accent-text`; `--accent` is for lines, fills and dots. Category colours
   are for shapes. As words, mix them: `color-mix(in srgb, var(--cat-7) 45%, var(--text))`
+- Red (`--neg`) means something is wrong or got worse. Money spent is neutral: `--text` for amounts, `--spend` in charts.
+  Money in is green
+- Titles and labels are in sentence case. Capitals are only for menu groups and small tags (`src/styles/sentence-case.test.ts`)
 
 ## Notifications
 
@@ -375,7 +378,7 @@ never invents: the server is the source of truth.
 - "Today" comes from `lib/app-day.ts`, never `new Date()`. Pages and routes load dated data inside
   `inVisitorZone()` (`lib/visitor-zone.ts`), which uses the browser's timezone from the `tz` cookie;
   scheduled work falls back to `APP_TIMEZONE`. Transaction dates are UTC midnights, so month and day
-  maths use UTC.
+  maths use UTC. Weeks start on Sunday (`WEEKDAYS` in `lib/calendar/dates.ts`).
 - When payday is, and which pay cycle a date falls in, comes from `lib/cycles/pay-rule.ts` only. `alignPayCycles()` redraws all
   cycles, deleting the old rows, when the paydays in Settings differ from `UserSettings.cyclesDrawnFor`. Don't keep a cycle's id
   around, and give anything new that hangs off a cycle a way to move by date in `lib/cycles/generate.ts`
@@ -439,6 +442,8 @@ never invents: the server is the source of truth.
 - Every page under `/app` needs its own `loading.tsx` with the page's title, and `metadata.title`. `pages.test.ts` checks both
 - Charts further down go in `<OnScroll>` and load through `next/dynamic`, so the charting code isn't in the page itself
 - The demo can't save, so don't show what would: pass `canEdit={!isDemo}`
+- A page with nothing to add up shows `<LinkBankFirst>` or `<LinkBrokerageFirst>` (`components/shared/link-first.tsx`), not $0.00
+- To show the transactions behind a figure, link to `transactionsHref()`
 
 ## User Guides
 

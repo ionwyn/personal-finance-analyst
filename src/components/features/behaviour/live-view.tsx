@@ -82,7 +82,7 @@ export function LiveView({ data, now }: { data: QueryResults["live"]; now: numbe
         />
       </div>
 
-      <Panel title="Suddenly worse" meta="LAST DAY" flush>
+      <Panel title="Suddenly worse" meta="Last day" flush>
         <Lead>
           Pages where something went wrong at least 5 times in 10 minutes, and more than three times
           as often as in the hour before.
@@ -111,7 +111,7 @@ export function LiveView({ data, now }: { data: QueryResults["live"]; now: numbe
         )}
       </Panel>
 
-      <Panel title="Events each minute" meta="LAST HOUR" flush>
+      <Panel title="Events each minute" meta="Last hour" flush>
         {minutes.every((minute) => minute.events === 0) ? (
           <NothingYet>
             {lastHour === null ? "Too few people to show." : "Nothing in the last hour."}
@@ -124,7 +124,7 @@ export function LiveView({ data, now }: { data: QueryResults["live"]; now: numbe
       </Panel>
 
       <div className={styles.columns}>
-        <Panel title="Where people are" meta="LAST 5 MINUTES" flush>
+        <Panel title="Where people are" meta="Last 5 minutes" flush>
           {pages.length === 0 ? (
             <NothingYet>
               {people === null ? "Too few people to show." : "Nobody is here."}
@@ -150,7 +150,7 @@ export function LiveView({ data, now }: { data: QueryResults["live"]; now: numbe
           )}
         </Panel>
 
-        <Panel title="Whole visits" meta="LAST DAY" flush>
+        <Panel title="Whole visits" meta="Last day" flush>
           <Lead>
             A visit is everything one person does with less than 30 quiet minutes in between, in
             whichever tabs. The other pages count each tab on its own.

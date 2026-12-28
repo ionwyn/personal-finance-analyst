@@ -90,7 +90,7 @@ export function ConnectionsSection({
         </div>
       </Panel>
 
-      <Panel title="Banks" meta={`${items.length} LINKED`} flush>
+      <Panel title="Banks" meta={`${items.length} linked`} flush>
         {items.length === 0 ? (
           <div style={{ padding: 16, fontSize: 12, color: "var(--text-3)" }}>
             No linked banks yet.
@@ -159,7 +159,7 @@ export function ConnectionsSection({
       </Panel>
 
       {brokerages.length > 0 ? (
-        <Panel title="Brokerages" meta={`${brokerages.length} LINKED`} flush>
+        <Panel title="Brokerages" meta={`${brokerages.length} linked`} flush>
           <table className="table" style={{ width: "100%" }}>
             <thead>
               <tr>
@@ -197,7 +197,7 @@ export function ConnectionsSection({
                       {brokerage.status === "ERROR" ? (
                         <span className="status error">
                           <i className="pulse" />
-                          LAST SYNC FAILED
+                          Last sync failed
                         </span>
                       ) : (
                         statusPill(brokerage.status, "brokerage")
@@ -225,7 +225,7 @@ export function ConnectionsSection({
         title="Recent updates"
         actions={
           <Link href="/app/sync" className={styles.healthLink}>
-            SEE SYNC HEALTH →
+            See sync health →
           </Link>
         }
         flush

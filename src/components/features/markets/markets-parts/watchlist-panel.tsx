@@ -99,10 +99,10 @@ export function WatchlistPanel({ rows, canEdit }: { rows: WatchlistRow[]; canEdi
               }}
             >
               {adding ? <X size={11} /> : <Plus size={11} />}
-              {adding ? "CLOSE" : "ADD SYMBOL"}
+              {adding ? "Close" : "Add symbol"}
             </button>
           ) : (
-            "SIGN IN TO EDIT"
+            "Sign in to edit"
           )}
         </div>
       </div>

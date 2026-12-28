@@ -83,10 +83,10 @@ export function Hero({ p }: { p: PositionDetail }) {
                   {(quote.changePct >= 0 ? "+" : "−") + Math.abs(quote.changePct).toFixed(2)}%)
                   today
                 </span>
-                <span className="pos-day-meta"> · DELAYED QUOTE</span>
+                <span className="pos-day-meta"> · delayed quote</span>
               </>
             ) : (
-              <span className="pos-day-meta">LAST SYNCED PRICE</span>
+              <span className="pos-day-meta">Last synced price</span>
             )}
           </div>
         </div>

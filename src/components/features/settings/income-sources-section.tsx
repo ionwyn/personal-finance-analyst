@@ -52,7 +52,7 @@ export function IncomeSourcesSection({ sources }: { sources: SettingsData["incom
   }
 
   return (
-    <Panel title="Income sources" meta={`${sources.length} TOTAL`}>
+    <Panel title="Income sources" meta={`${sources.length} total`}>
       <div style={{ fontSize: 12, color: "var(--text-3)", marginBottom: 10, lineHeight: 1.5 }}>
         Deposits your bank already marks as salary count as income. Add any others here, with words
         from how they show on your statement. Every deposit with those words then counts.

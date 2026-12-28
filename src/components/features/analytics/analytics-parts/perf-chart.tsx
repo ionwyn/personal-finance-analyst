@@ -64,7 +64,7 @@ export function PerfChart({
       <div className="panel">
         <div className="panel-head">
           <div className="panel-title">My holdings vs market</div>
-          <div className="panel-meta">INSUFFICIENT PRICE HISTORY</div>
+          <div className="panel-meta">Insufficient price history</div>
         </div>
         <div className="panel-body">
           <div className="mkt-empty">Price history is still warming up — check back shortly.</div>
@@ -104,7 +104,7 @@ export function PerfChart({
     <div className="panel">
       <div className="panel-head">
         <div className="panel-title">My holdings vs market</div>
-        <div className="panel-meta">TIME-WEIGHTED RETURN · {fxNote.toUpperCase()}</div>
+        <div className="panel-meta">Time-weighted return · {fxNote}</div>
       </div>
       <div className="panel-body" style={{ paddingBottom: 6 }}>
         <div className="ana-perf-toolbar">

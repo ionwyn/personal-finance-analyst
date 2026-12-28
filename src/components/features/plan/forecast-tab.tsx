@@ -263,7 +263,7 @@ export function ForecastTab({
         </Panel>
       </div>
 
-      <Panel title="Coming up" meta={`${upcoming.length} IN ${days} DAYS`} flush>
+      <Panel title="Coming up" meta={`${upcoming.length} in ${days} days`} flush>
         {upcoming.length === 0 ? (
           <p className={styles.note} style={{ padding: 16 }}>
             No pay or bills on the calendar. Confirm your regular bills in{" "}

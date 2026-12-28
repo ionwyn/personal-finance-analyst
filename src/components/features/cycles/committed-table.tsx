@@ -397,8 +397,6 @@ function SettlePicker({
         <div
           style={{
             fontSize: 12,
-            textTransform: "uppercase",
-            letterSpacing: "0.08em",
             color: "var(--text-3)",
             marginBottom: 6,
           }}
@@ -450,8 +448,6 @@ function SettlePicker({
         <div
           style={{
             fontSize: 12,
-            textTransform: "uppercase",
-            letterSpacing: "0.08em",
             color: "var(--text-3)",
             marginBottom: 6,
           }}

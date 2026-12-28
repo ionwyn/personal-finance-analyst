@@ -106,7 +106,7 @@ function makeRenderer(isSectorMode: boolean) {
               fill="rgba(255,255,255,0.85)"
               style={{ userSelect: "none" }}
             >
-              {sectorLabel.toUpperCase()}
+              {sectorLabel}
             </text>
           </>
         )}
@@ -235,7 +235,7 @@ export function HoldingsHeatmap({
           <div className="panel-title">
             {isSectorMode ? "Holdings by Sector" : "Holdings"} · {merged.length}
           </div>
-          <div className="panel-meta">SIZE = MARKET VALUE (CAD) · COLOR = TOTAL P&L %</div>
+          <div className="panel-meta">Size = market value (CAD) · color = total P&L %</div>
         </div>
         <div className="panel-body flush">
           <ResponsiveContainer width="100%" height={480}>

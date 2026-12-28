@@ -117,7 +117,7 @@ export function OfflineSnapshotViewer() {
       </div>
 
       {snapshots.dashboard ? (
-        <Panel title="Dashboard" meta={`SAVED ${formatRelativeTime(snapshots.dashboard.savedAt)}`}>
+        <Panel title="Dashboard" meta={`Saved ${formatRelativeTime(snapshots.dashboard.savedAt)}`}>
           <div style={metrics}>
             <OfflineMetric
               label="Net worth"
@@ -144,7 +144,7 @@ export function OfflineSnapshotViewer() {
       ) : null}
 
       {snapshots.holdings ? (
-        <Panel title="Holdings" meta={`SAVED ${formatRelativeTime(snapshots.holdings.savedAt)}`}>
+        <Panel title="Holdings" meta={`Saved ${formatRelativeTime(snapshots.holdings.savedAt)}`}>
           <div style={metrics}>
             <OfflineMetric
               label="Portfolio"
@@ -170,7 +170,7 @@ export function OfflineSnapshotViewer() {
       ) : null}
 
       {snapshots.calendar ? (
-        <Panel title="Calendar" meta={`SAVED ${formatRelativeTime(snapshots.calendar.savedAt)}`}>
+        <Panel title="Calendar" meta={`Saved ${formatRelativeTime(snapshots.calendar.savedAt)}`}>
           <OfflineList
             title="Upcoming"
             rows={snapshots.calendar.data.upcomingEvents.slice(0, 10).map((event) => ({

@@ -29,7 +29,7 @@ export function CurvePanel({ curve }: { curve: YieldCurveData }) {
       <div className="panel-head">
         <div className="panel-title">US Treasury curve</div>
         <div className="panel-meta">
-          FRED · AS OF {curve.asOf ? formatUtcDate(curve.asOf).toUpperCase() : "—"}
+          FRED · as of {curve.asOf ? formatUtcDate(curve.asOf) : "—"}
         </div>
       </div>
       <div className="panel-body" style={{ paddingBottom: 6 }}>
@@ -56,7 +56,7 @@ export function CurvePanel({ curve }: { curve: YieldCurveData }) {
                 <div className={"mkt-curve-spread " + (spread >= 0 ? "pos" : "neg")}>
                   2s10s {spread >= 0 ? "+" : "−"}
                   {Math.abs(spread).toFixed(0)} bps
-                  <span className="st">{spread >= 0 ? "NORMAL" : "INVERTED"}</span>
+                  <span className="st">{spread >= 0 ? "Normal" : "Inverted"}</span>
                 </div>
               )}
             </div>

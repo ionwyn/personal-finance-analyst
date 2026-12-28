@@ -111,8 +111,7 @@ export function HoldingsView({ data }: { data: InvestmentDashboardData }) {
             <PortfolioTabs active="holdings" />
           </div>
           <div className="page-sub">
-            {summary.positionCount} POSITIONS · LAST SYNC{" "}
-            {formatRelativeTime(summary.lastSync).toUpperCase()}
+            {summary.positionCount} positions · last sync {formatRelativeTime(summary.lastSync)}
           </div>
         </div>
         <div className="page-actions">
@@ -136,8 +135,8 @@ export function HoldingsView({ data }: { data: InvestmentDashboardData }) {
           value={displayMode}
           onChange={(v) => setDisplayMode(v as DisplayMode)}
           options={[
-            { value: "list", label: "LIST" },
-            { value: "heatmap", label: "HEATMAP" },
+            { value: "list", label: "List" },
+            { value: "heatmap", label: "Heatmap" },
           ]}
         />
         {displayMode === "list" ? (
@@ -147,8 +146,8 @@ export function HoldingsView({ data }: { data: InvestmentDashboardData }) {
               value={viewMode}
               onChange={(v) => setViewMode(v as ViewMode)}
               options={[
-                { value: "unified", label: "UNIFIED" },
-                { value: "by-account", label: "BY ACCOUNT" },
+                { value: "unified", label: "Unified" },
+                { value: "by-account", label: "By account" },
               ]}
             />
             <SegmentedControl
@@ -156,7 +155,7 @@ export function HoldingsView({ data }: { data: InvestmentDashboardData }) {
               value={showCAD ? "cad" : "native"}
               onChange={(v) => setShowCAD(v === "cad")}
               options={[
-                { value: "native", label: "NATIVE" },
+                { value: "native", label: "Native" },
                 { value: "cad", label: "CAD" },
               ]}
             />
@@ -168,7 +167,7 @@ export function HoldingsView({ data }: { data: InvestmentDashboardData }) {
             onChange={(v) => setGroupBy(v as HeatmapGroupBy)}
             options={[
               { value: "mv", label: "MV" },
-              { value: "sector", label: "SECTOR" },
+              { value: "sector", label: "Sector" },
             ]}
           />
         )}

@@ -18,10 +18,20 @@
 .kpi:last-child {
   border-right: none;
 }
+a.kpi {
+  display: block;
+  transition: background 80ms ease;
+
+  &:hover {
+    background: var(--surface-2);
+  }
+  // The grid cuts off what sticks out.
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
 .kpi-label {
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   color: var(--text-3);
   font-weight: 500;
   margin-bottom: 8px;
@@ -37,7 +47,7 @@
 }
 .kpi-value {
   font-family: var(--font-mono);
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 500;
   letter-spacing: -0.03em;
   line-height: 1.1;

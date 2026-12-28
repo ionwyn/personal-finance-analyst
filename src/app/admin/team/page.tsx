@@ -28,7 +28,7 @@ export default async function TeamPage() {
     <>
       <PageHeader
         title="Team"
-        subtitle={`${members.length} ${members.length === 1 ? "PERSON" : "PEOPLE"}`}
+        subtitle={`${members.length} ${members.length === 1 ? "person" : "people"}`}
       />
       <TeamView
         members={members}

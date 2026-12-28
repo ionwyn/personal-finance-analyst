@@ -56,7 +56,7 @@ export function SettlementPatternsSection({
   }
 
   return (
-    <Panel title="Payments that aren't spending" meta={`${patterns.length} TOTAL`}>
+    <Panel title="Payments that aren't spending" meta={`${patterns.length} total`}>
       <div style={{ fontSize: 12, color: "var(--text-3)", marginBottom: 10, lineHeight: 1.5 }}>
         Paying off a card isn&rsquo;t spending, because the purchases already counted. Most card
         payments are recognised on their own. For one that isn&rsquo;t, add words from how it shows

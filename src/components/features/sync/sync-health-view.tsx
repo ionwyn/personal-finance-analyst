@@ -145,7 +145,7 @@ export function SyncHealthView({ health, isDemo }: { health: SyncHealth; isDemo:
         <div>
           <h1 className="page-title">Sync Health</h1>
           <div className="page-sub">
-            {connections.length} CONNECTIONS · LAST 14 DAYS · UPDATED{" "}
+            {connections.length} connections · last 14 days · updated{" "}
             {formatDateTime(health.generatedAt)}
           </div>
         </div>
@@ -185,7 +185,7 @@ export function SyncHealthView({ health, isDemo }: { health: SyncHealth; isDemo:
       </div>
 
       <div className={styles.stack}>
-        <Panel title="Connections" meta="14-DAY RUN HISTORY" flush>
+        <Panel title="Connections" meta="14-day run history" flush>
           {connections.length === 0 ? (
             <div className={styles.empty}>
               No connections yet. Link a bank or brokerage from{" "}
@@ -216,7 +216,7 @@ export function SyncHealthView({ health, isDemo }: { health: SyncHealth; isDemo:
                         <td>
                           <div className={styles.connName}>{c.name}</div>
                           <div className={styles.connSub}>
-                            {c.provider === "plaid" ? "BANK · PLAID" : "BROKERAGE · SNAPTRADE"} ·{" "}
+                            {c.provider === "plaid" ? "Bank · Plaid" : "Brokerage · SnapTrade"} ·{" "}
                             {c.accountCount} acct{c.accountCount === 1 ? "" : "s"}
                           </div>
                         </td>
@@ -274,10 +274,7 @@ export function SyncHealthView({ health, isDemo }: { health: SyncHealth; isDemo:
         </Panel>
 
         <div className={styles.quotaGrid}>
-          <Panel
-            title="Vala-Fi quota"
-            meta={`${formatUtcDate(valafi.date).toUpperCase()} · UTC DAY`}
-          >
+          <Panel title="Vala-Fi quota" meta={`${formatUtcDate(valafi.date)} · UTC day`}>
             {valafi.source === "disabled" ? (
               <div className={styles.muted}>
                 Not configured — set VALAFI_API_KEY to enable supply-chain data.
@@ -315,7 +312,7 @@ export function SyncHealthView({ health, isDemo }: { health: SyncHealth; isDemo:
 
           <Panel
             title="Plaid Recurring"
-            meta={quotas.plaidRecurringEnabled ? "ENABLED · DAILY GATE" : "DISABLED"}
+            meta={quotas.plaidRecurringEnabled ? "Enabled · daily gate" : "Disabled"}
           >
             {!quotas.plaidRecurringEnabled ? (
               <div className={styles.muted}>
@@ -344,7 +341,7 @@ export function SyncHealthView({ health, isDemo }: { health: SyncHealth; isDemo:
           </Panel>
         </div>
 
-        <Panel title="Recent runs" meta={`LATEST ${runs.length}`} flush>
+        <Panel title="Recent runs" meta={`Latest ${runs.length}`} flush>
           {runs.length === 0 ? (
             <div className={styles.empty}>No sync runs recorded yet.</div>
           ) : (
@@ -400,7 +397,7 @@ export function SyncHealthView({ health, isDemo }: { health: SyncHealth; isDemo:
                         )}
                         title={r.errorMessage ?? undefined}
                       >
-                        {r.errorCode ?? (r.errorMessage ? "ERROR" : "—")}
+                        {r.errorCode ?? (r.errorMessage ? "Error" : "—")}
                       </td>
                     </tr>
                   ))}

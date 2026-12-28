@@ -74,8 +74,8 @@ function computeRanges(period: Period, today: Date) {
     rangeEnd: endExclusive(today),
     prevRangeStart: startOfUtcYear(samePointLastYear),
     prevRangeEnd: endExclusive(samePointLastYear),
-    periodLabel: `${today.getUTCFullYear()} YTD`,
-    prevPeriodLabel: `${samePointLastYear.getUTCFullYear()} YTD (to ${formatUtcDay(samePointLastYear, { month: "short", day: "numeric" })})`,
+    periodLabel: String(today.getUTCFullYear()),
+    prevPeriodLabel: String(samePointLastYear.getUTCFullYear()),
   };
 }
 

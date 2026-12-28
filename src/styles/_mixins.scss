@@ -6,11 +6,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-// Small uppercase label / eyebrow text.
+// Small label above something bigger.
 @mixin eyebrow {
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
 }
 
 // Standard raised surface (panels, cards).

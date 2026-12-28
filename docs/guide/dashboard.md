@@ -24,9 +24,12 @@ It ends with what's [safe to save](pay-cycles) today. **Hide this** closes the s
 
 - **Net worth:** cash in your bank accounts, minus what you owe on cards and loans, plus your investments.
 - **Income, spend and net cashflow:** this calendar month so far, compared with the same days of last month. On the 9th, that's the first nine days of each.
+
+  Press one of these figures to see the transactions behind it. Net worth opens your accounts.
+
 - **For you:** short notes worth acting on.
 - **New to you:** sometimes, one part of the app you haven't opened yet.
-- **Charts:** income against spending and net worth over six months, and spending by category for the last week, 30 days or month so far.
+- **Charts:** income against spending and net worth over six months, and spending by category for the last week, 30 days or month so far. Press a category to see its transactions.
 - **Recent transactions, investments** and a few quick figures, such as average daily spend and how much of this month's income you've kept so far.
 
 Each part appears as soon as its own numbers are ready, so a slow brokerage doesn't hold up the rest.

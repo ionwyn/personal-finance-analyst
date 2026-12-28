@@ -20,7 +20,7 @@
   min-width: 0;
 }
 .page-title {
-  font-size: 18px;
+  font-size: 22px;
   font-weight: 600;
   letter-spacing: -0.02em;
   margin-bottom: 2px;
@@ -28,7 +28,7 @@
 .page-sub {
   font-size: 12px;
   color: var(--text-3);
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 .page-actions {
   display: flex;

@@ -10,6 +10,7 @@ const databaseUrl = vi.hoisted(() => {
 });
 
 import {
+  getSpentPerDay,
   getTransactionFilterOptions,
   getTransactionsForTenant,
   TRANSACTIONS_PAGE_SIZE,
@@ -184,6 +185,19 @@ describe.skipIf(!databaseUrl)("totals against a real database", () => {
 
     const beyond = await getTransactionsForTenant({ tenantSlug: slug, page: 99 });
     expect(beyond.page).toBe(2);
+  });
+
+  it("adds up each day to the same spending as the total for all days", async () => {
+    const [perDay, { spend }] = await Promise.all([
+      getSpentPerDay({ tenantSlug: slug }),
+      getTransactionsForTenant({ tenantSlug: slug }),
+    ]);
+    expect([...perDay.keys()].sort()).toEqual(["2026-02-01", "2026-03-01", "2026-12-01"]);
+    expect([...perDay.values()].reduce((sum, day) => sum + day, 0)).toBeCloseTo(spend);
+    expect(perDay.get("2026-03-01")).toBe(TRANSACTIONS_PAGE_SIZE + 50);
+
+    const december = await getSpentPerDay({ tenantSlug: slug, from: "2026-12-01" });
+    expect([...december]).toEqual([["2026-12-01", perDay.get("2026-12-01")]]);
   });
 
   it("returns nothing for an unknown bucket instead of everything", async () => {

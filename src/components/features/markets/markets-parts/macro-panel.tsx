@@ -4,11 +4,11 @@ import type { MacroGroup, MacroIndicator } from "@/lib/market-data";
 // ─── Macro dashboard — FRED indicator cells with sparklines ────────────────
 
 const GROUP_LABEL: Record<MacroGroup, string> = {
-  policy: "POLICY",
-  yields: "RATES",
-  inflation: "INFLATION",
-  labor: "LABOR",
-  growth: "GROWTH",
+  policy: "Policy",
+  yields: "Rates",
+  inflation: "Inflation",
+  labor: "Labor",
+  growth: "Growth",
   fx: "FX",
 };
 
@@ -50,7 +50,7 @@ const US_ORDER = ["FEDFUNDS_U", "CPI_YOY", "UNRATE", "T10Y2Y", "UST10Y", "CA10Y"
 export function MacroPanel({
   macro,
   title = "Macro dashboard",
-  meta = "FRED · ST. LOUIS FED · REFRESHED EVERY 12 HOURS",
+  meta = "FRED · St. Louis Fed · refreshed every 12 hours",
   order = US_ORDER,
 }: {
   macro: MacroIndicator[];
