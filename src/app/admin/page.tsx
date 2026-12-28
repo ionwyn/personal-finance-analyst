@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import styles from "@/components/features/admin/admin.module.scss";
 import { PageHeader, Panel } from "@/components/ui";
 import { requirePagePermission } from "@/lib/access/page";
 import { can, ROLE_INFO } from "@/lib/access/permissions";
+
+export const metadata: Metadata = { title: "Admin" };
 
 export default async function AdminPage() {
   const { actor } = await requirePagePermission("admin:open");

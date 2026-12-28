@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { PageProblem } from "@/components/shared/page-problem";
 
-export const metadata: Metadata = { title: "Page not found · WYN Financial" };
+export const metadata: Metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (

@@ -13,7 +13,7 @@ These are estimates from your own numbers, not financial advice.
 
 ## Financial health
 
-A score out of 100 made of four simple checks: months of spending held in cash, share of income you keep, how much of your card limits you use, and whether chequing stays covered for 60 days. A check with no data is left out.
+A score out of 100 made of four simple checks: months of spending held in cash, share of income you keep, how much of your card limits you use, and whether chequing stays covered for 60 days. The share you keep is measured over your last full months, up to six, and the check says how many. A check with no data is left out.
 
 ## Cash forecast
 

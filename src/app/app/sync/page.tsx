@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
+
 import { SyncHealthView } from "@/components/features/sync/sync-health-view";
 import { getSessionTenant } from "@/lib/session";
 import { getSyncHealth } from "@/lib/sync/health";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Sync Health" };
 
 export default async function SyncHealthPage() {
   const { tenantId, isDemo } = await getSessionTenant();

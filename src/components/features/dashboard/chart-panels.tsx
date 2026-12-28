@@ -1,11 +1,12 @@
 import { BalanceChart, CashflowChart } from "@/components/shared/lazy-charts";
+import { OnScroll } from "@/components/shared/on-scroll";
 import { EmptyPanelMessage } from "@/components/ui";
 import { formatMoney } from "@/lib/format";
 
 import chartStyles from "@/components/shared/charts.module.scss";
-import type { DashboardData } from "./types";
+import type { DashboardNetWorth, DashboardSpending } from "./types";
 
-export function CashflowPanel({ data }: { data: DashboardData }) {
+export function CashflowPanel({ months }: { months: DashboardSpending["monthlyCashflow"] }) {
   return (
     <div className="panel" data-widget="dashboard.cashflow">
       <div className="panel-head">
@@ -22,16 +23,18 @@ export function CashflowPanel({ data }: { data: DashboardData }) {
             </span>
           </div>
         </div>
-        <div className="panel-meta">{monthRangeLabel(data.monthlyCashflow)}</div>
+        <div className="panel-meta">{monthRangeLabel(months)}</div>
       </div>
       <div className="panel-body" style={{ height: 240 }}>
-        <CashflowChart data={data.monthlyCashflow} />
+        <OnScroll>
+          <CashflowChart data={months} />
+        </OnScroll>
       </div>
     </div>
   );
 }
 
-export function NetWorthPanel({ data }: { data: DashboardData }) {
+export function NetWorthPanel({ data }: { data: DashboardNetWorth }) {
   return (
     <div className="panel" data-widget="dashboard.net-worth">
       <div className="panel-head">
@@ -51,7 +54,9 @@ export function NetWorthPanel({ data }: { data: DashboardData }) {
       </div>
       <div className="panel-body" style={{ height: 200 }}>
         {data.balanceHistory.length ? (
-          <BalanceChart data={data.balanceHistory} />
+          <OnScroll>
+            <BalanceChart data={data.balanceHistory} />
+          </OnScroll>
         ) : (
           <EmptyPanelMessage text="No balance snapshots yet" />
         )}

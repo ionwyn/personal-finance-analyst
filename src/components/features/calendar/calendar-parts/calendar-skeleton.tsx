@@ -7,7 +7,7 @@ export function CalendarSkeleton() {
     <div className="cal-root" aria-busy="true">
       <div className="page-header">
         <div>
-          <div className="page-title">Calendar</div>
+          <h1 className="page-title">Calendar</h1>
           <div className="page-sub">Loading events…</div>
         </div>
       </div>

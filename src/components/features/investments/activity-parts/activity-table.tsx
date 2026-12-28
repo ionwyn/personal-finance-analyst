@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 
 import { SymLogo } from "@/components/shared/sym-logo";
+import { formatMoney } from "@/lib/format";
 import type { ActivityRow } from "@/lib/investments/activities-loader";
 
 import { AcctBadge } from "./acct-badge";
@@ -115,7 +116,7 @@ export function ActivityTable({
                 </td>
                 <td className="num">
                   {r.fee > 0 ? (
-                    <span className="fee-cell">−${r.fee.toFixed(2)}</span>
+                    <span className="fee-cell">{formatMoney(-r.fee)}</span>
                   ) : (
                     <span style={{ color: "var(--text-4)" }}>—</span>
                   )}

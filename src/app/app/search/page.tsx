@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Input, Panel } from "@/components/ui";
@@ -9,6 +10,7 @@ import { getSessionTenant } from "@/lib/session";
 import styles from "@/components/features/search/search.module.scss";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Search" };
 
 const TRANSACTION_LIMIT = 100;
 const MERCHANT_LIMIT = 20;
@@ -37,7 +39,7 @@ export default async function SearchPage({
     <>
       <div className="page-header">
         <div>
-          <div className="page-title">Search</div>
+          <h1 className="page-title">Search</h1>
           <div className="page-sub">{sub}</div>
         </div>
       </div>

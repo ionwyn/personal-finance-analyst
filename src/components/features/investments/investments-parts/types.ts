@@ -2,6 +2,29 @@ import type { InvestmentConnection } from "@/lib/investments/types";
 
 export type SortKey = "symbol" | "units" | "avgCost" | "price" | "mvCAD" | "plCAD" | "plPct";
 export type SortDir = "asc" | "desc";
+
+const SORT_NAMES: Record<SortKey, string> = {
+  symbol: "SYMBOL",
+  units: "UNITS",
+  avgCost: "AVG COST",
+  price: "PRICE",
+  mvCAD: "MARKET VALUE",
+  plCAD: "P&L $",
+  plPct: "P&L %",
+};
+
+/** "SORTED BY MARKET VALUE, HIGHEST FIRST" */
+export function sortedByLabel(key: SortKey, dir: SortDir): string {
+  const order =
+    key === "symbol"
+      ? dir === "asc"
+        ? "A TO Z"
+        : "Z TO A"
+      : dir === "asc"
+        ? "LOWEST FIRST"
+        : "HIGHEST FIRST";
+  return `SORTED BY ${SORT_NAMES[key]}, ${order}`;
+}
 export type ViewMode = "unified" | "by-account";
 
 export type ConnectionPill = { cls: string; label: string };

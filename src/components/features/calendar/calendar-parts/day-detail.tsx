@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 
 import { IconButton } from "@/components/ui";
 import type { CalendarEvent } from "@/lib/calendar/types";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, formatUtcDate } from "@/lib/format";
 
 import { categoryColorVar, CONFIDENCE_LABEL, dayLabel, sortDayEvents } from "./shared";
 
@@ -51,7 +51,9 @@ export function DayEvents({ events }: { events: CalendarEvent[] }) {
               </div>
               {e.subtitle ? <div className="cal-detail-sub">{e.subtitle}</div> : null}
               <div className="cal-detail-meta">
-                {e.endDate && e.endDate !== e.date ? `Through ${e.endDate} · ` : null}
+                {e.endDate && e.endDate !== e.date
+                  ? `Through ${formatUtcDate(e.endDate)} · `
+                  : null}
                 {e.source}
               </div>
             </div>

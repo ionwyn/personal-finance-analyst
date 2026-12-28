@@ -3,6 +3,7 @@
 import { Download } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { useMessages } from "@/components/actions/messages";
 import { describeRecipients, useTelemetry } from "@/components/telemetry/telemetry-provider";
 import { Panel, Switch } from "@/components/ui";
 import { requestApi } from "@/lib/client-api";
@@ -32,6 +33,7 @@ function formatVital(metric: WebVitalName, value: number) {
 }
 
 export function UsageAnalyticsPanel() {
+  const { ask } = useMessages();
   const { enabled, recipients, decide } = useTelemetry();
   const [summary, setSummary] = useState<UsageSummary | null>(null);
   const [erasures, setErasures] = useState(0);
@@ -73,15 +75,21 @@ export function UsageAnalyticsPanel() {
       `Couldn't save that. Tracking is still ${next ? "off" : "on"}. Try again.`
     );
 
-  function erase() {
-    const question = [
-      "Delete everything recorded about how you use the app? This can't be undone.",
+  async function erase() {
+    const text = [
+      "This can't be undone.",
       summary?.olderWorkspaceEvents
         ? "It includes older records that belong to everyone in this workspace."
         : null,
       enabled ? "Tracking stays on. To stop it, turn it off as well." : null,
     ];
-    if (!window.confirm(question.filter(Boolean).join("\n\n"))) return;
+    const sure = await ask({
+      title: "Delete everything recorded about how you use the app?",
+      text: text.filter((line) => line !== null),
+      yes: "Delete",
+      danger: true,
+    });
+    if (!sure) return;
     void run(async () => {
       dropQueue();
       await requestApi("/api/telemetry", { method: "DELETE" });

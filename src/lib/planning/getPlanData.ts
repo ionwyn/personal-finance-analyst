@@ -301,6 +301,7 @@ export async function getPlanData(tenantId: string, now: Date = new Date()): Pro
       cash: sum(deposits),
       monthlySpending: monthly.spending,
       monthlyIncome: monthly.income,
+      monthsMeasured: monthly.monthsMeasured,
       cardOwed,
       cardLimit: cards.reduce((total, a) => total + num(a.limit), 0),
       lowestForecast: lowestSoon,

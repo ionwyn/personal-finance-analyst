@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { CategoryPicker } from "@/components/features/transactions/category-picker";
 import {
   ExportCsvButton,
@@ -20,6 +22,7 @@ import { listCategories } from "@/lib/spending/recategorize";
 import { visitorToday } from "@/lib/visitor-zone";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Transactions" };
 
 type Props = {
   searchParams: Promise<{
@@ -89,7 +92,7 @@ export default async function TransactionsPage({ searchParams }: Props) {
     <>
       <div className="page-header">
         <div>
-          <div className="page-title">Transactions</div>
+          <h1 className="page-title">Transactions</h1>
           <div className="page-sub">{subLine}</div>
         </div>
         <div className="page-actions">
@@ -104,17 +107,16 @@ export default async function TransactionsPage({ searchParams }: Props) {
         </div>
         <div className="cell">
           <div className="lbl">Income</div>
-          <div className="val pos">+{formatMoney(income)}</div>
+          <div className="val pos">{formatMoney(income, { sign: true })}</div>
         </div>
         <div className="cell">
           <div className="lbl">Spending</div>
-          <div className="val neg">−{formatMoney(spend)}</div>
+          <div className="val neg">{formatMoney(-spend, { sign: true })}</div>
         </div>
         <div className="cell">
           <div className="lbl">Net</div>
           <div className="val" style={{ color: net >= 0 ? "var(--pos)" : "var(--neg)" }}>
-            {net >= 0 ? "+" : "−"}
-            {formatMoney(Math.abs(net))}
+            {formatMoney(net, { sign: true })}
           </div>
         </div>
       </div>

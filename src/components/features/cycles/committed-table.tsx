@@ -2,11 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import clsx from "clsx";
 import { AlertTriangle, CheckCircle2, Clock, Hourglass, X } from "lucide-react";
 
 import { formatMoney, formatUtcDate } from "@/lib/format";
 import type { CommittedStatus } from "@/lib/cycles/getCurrentCycle";
 import { RECURRING_DEBUG } from "@/lib/cycles/recurring-debug";
+
+import styles from "./cycles.module.scss";
 
 /** Plain, serializable shape for the client boundary (no Prisma.Decimal / Date). */
 export type CommittedRow = {
@@ -75,7 +78,7 @@ function StatusBadge({ row }: { row: CommittedRow }) {
   );
 }
 
-export function CommittedTable({ rows }: { rows: CommittedRow[] }) {
+export function CommittedTable({ rows, canEdit }: { rows: CommittedRow[]; canEdit: boolean }) {
   const router = useRouter();
   const [openId, setOpenId] = useState<string | null>(null);
   const [candidates, setCandidates] = useState<Candidate[]>([]);
@@ -222,7 +225,7 @@ export function CommittedTable({ rows }: { rows: CommittedRow[] }) {
   }
 
   return (
-    <table className="table" style={{ width: "100%" }}>
+    <table className={clsx("table fits", styles.bills)}>
       <thead>
         <tr>
           <th>Name</th>
@@ -235,7 +238,7 @@ export function CommittedTable({ rows }: { rows: CommittedRow[] }) {
           >
             Set aside
           </th>
-          <th className="num" />
+          {canEdit ? <th className="num" /> : null}
         </tr>
       </thead>
       <tbody>
@@ -246,6 +249,7 @@ export function CommittedTable({ rows }: { rows: CommittedRow[] }) {
             <FragmentRow
               key={row.id}
               row={row}
+              canEdit={canEdit}
               open={open}
               loading={loading}
               busy={busy}
@@ -269,6 +273,7 @@ export function CommittedTable({ rows }: { rows: CommittedRow[] }) {
 
 function FragmentRow({
   row,
+  canEdit,
   open,
   loading,
   busy,
@@ -284,6 +289,7 @@ function FragmentRow({
   onApplySuggestion,
 }: {
   row: CommittedRow;
+  canEdit: boolean;
   open: boolean;
   loading: boolean;
   busy: boolean;
@@ -301,9 +307,9 @@ function FragmentRow({
   return (
     <>
       <tr>
-        <td>
+        <td className={styles.billName}>
           {row.name}
-          {row.plaidSuggestion ? (
+          {canEdit && row.plaidSuggestion ? (
             <PlaidSuggestionNudge
               suggestion={row.plaidSuggestion}
               busy={busy}
@@ -311,13 +317,13 @@ function FragmentRow({
             />
           ) : null}
         </td>
-        <td style={{ color: "var(--text-3)", fontSize: 12 }}>{row.frequency}</td>
-        <td>
+        <td className={styles.billFrequency}>{row.frequency}</td>
+        <td className={styles.billStatus}>
           <StatusBadge row={row} />
         </td>
-        <td className="num mono">{formatMoney(row.amount)}</td>
-        <td className="num mono">{formatMoney(row.setAside)}</td>
-        <td className="num">
+        <td className={clsx("num mono", styles.billAmount)}>{formatMoney(row.amount)}</td>
+        <td className={clsx("num mono", styles.billSetAside)}>{formatMoney(row.setAside)}</td>
+        <td className={clsx("num", styles.billAction)} hidden={!canEdit}>
           {row.status === "paid" ? (
             <button
               type="button"
@@ -342,7 +348,7 @@ function FragmentRow({
         </td>
       </tr>
       {open ? (
-        <tr>
+        <tr className={styles.billDetail}>
           <td colSpan={6} style={{ background: "var(--bg-2, rgba(0,0,0,0.02))", padding: 12 }}>
             {nudge ? (
               <RuleNudge

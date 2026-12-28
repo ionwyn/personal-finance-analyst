@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
+
 import { CalculatorView } from "@/components/features/calculator/calculator-view";
 import { getCalculatorData } from "@/lib/calculator/getCalculatorData";
 import { getSessionTenant } from "@/lib/session";
 import { inVisitorZone } from "@/lib/visitor-zone";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Calculator" };
 
 export default async function CalculatorPage() {
   const { tenantId } = await getSessionTenant();

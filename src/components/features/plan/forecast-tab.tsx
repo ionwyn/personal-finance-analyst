@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import { OnScroll } from "@/components/shared/on-scroll";
 import { BigNumber } from "@/components/shared/big-number";
 import { Panel, SegmentedControl } from "@/components/ui";
 import { addUtcDays, fromISODate, toISODate } from "@/lib/calendar/dates";
@@ -126,7 +127,9 @@ export function ForecastTab({
         }
       >
         <div className={styles.chart}>
-          <ForecastChart points={shown.points} cushion={cushion} />
+          <OnScroll>
+            <ForecastChart points={shown.points} cushion={cushion} />
+          </OnScroll>
         </div>
         <p className={styles.note}>
           The line is the most likely path. The shaded area shows how far it could drift if your

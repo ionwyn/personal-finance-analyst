@@ -1,5 +1,6 @@
 import type { SectorSlice } from "@/lib/investments/analytics-loader";
 
+import { OnScroll } from "@/components/shared/on-scroll";
 import { SectorChartDynamic } from "./sector-panel-dynamic";
 
 // ─── Sector exposure — holdings MV weighted, donut chart ──────────────────
@@ -42,7 +43,9 @@ export function SectorPanel({ sectors }: { sectors: SectorSlice[] }) {
       </div>
       <div className="panel-body">
         <div className="sector-donut-layout">
-          <SectorChartDynamic data={data} />
+          <OnScroll width={160} height={160}>
+            <SectorChartDynamic data={data} />
+          </OnScroll>
           <div className="sector-legend">
             {data.map((s) => {
               const pl = pnlLabel(s.pnlCad, s.mvCad);

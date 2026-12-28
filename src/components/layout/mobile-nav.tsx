@@ -7,6 +7,7 @@ import { useTheme } from "next-themes";
 import clsx from "clsx";
 import { LogIn, LogOut, Menu, Moon, Search, Sun, X } from "lucide-react";
 
+import { useMessages } from "@/components/actions/messages";
 import { signOut } from "@/lib/auth/client";
 import { useMounted } from "@/lib/use-mounted";
 import { isOpenPage, pageLabelsFor, phoneNavFor, type NavAudience } from "./nav-items";
@@ -57,6 +58,7 @@ export function MobileTopbar({ mode }: { mode: "private" | "demo" }) {
 
 /** The bar at the bottom of a phone. Pages that don't fit are one tap away, behind "More". */
 export function MobileNav({ mode, isStaff, user }: NavAudience & { user?: SidebarUser }) {
+  const { say } = useMessages();
   const pathname = usePathname() ?? "/";
   const menu = useRef<HTMLDialogElement>(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -137,7 +139,13 @@ export function MobileNav({ mode, isStaff, user }: NavAudience & { user?: Sideba
               <button
                 type="button"
                 className={styles.mMenuLeave}
-                onClick={() => signOut().catch((error: Error) => window.alert(error.message))}
+                onClick={() =>
+                  signOut().catch((error: Error) => {
+                    // The open menu would cover the message.
+                    close();
+                    say(error.message);
+                  })
+                }
               >
                 <LogOut size={14} aria-hidden /> Sign out
               </button>

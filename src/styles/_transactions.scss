@@ -24,6 +24,15 @@
 .search:focus-within {
   border-color: var(--border-strong);
 }
+// The ring goes around the whole box, which is what looks like the field.
+.search:has(input:focus-visible) {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+
+  input {
+    outline: none;
+  }
+}
 .search input {
   flex: 1;
   font-size: 12px;
@@ -39,4 +48,9 @@
   border: 1px solid var(--border);
   padding: 1px 5px;
   border-radius: 3px;
+
+  // No keyboard to press it on.
+  @media (hover: none) {
+    display: none;
+  }
 }

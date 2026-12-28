@@ -36,3 +36,5 @@ Type the word it asks for and [confirm it's you](signing-in#confirming-its-you).
 ## Set these first
 
 **Payday**, **recurring bills** and **income sources**. Pay Cycles, the forecast and the recap depend on them.
+
+If you delete a bill by mistake, press **Undo** in the message that appears. It stays for eight seconds.

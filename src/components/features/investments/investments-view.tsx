@@ -26,7 +26,7 @@ export function InvestmentsView({
       <div className="page-header">
         <div>
           <div className="invest-header-row">
-            <div className="page-title">Portfolio</div>
+            <h1 className="page-title">Portfolio</h1>
             <PortfolioTabs active="overview" />
           </div>
           <div className="page-sub">

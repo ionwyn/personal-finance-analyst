@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
@@ -6,7 +7,8 @@ import { DashboardView } from "@/components/features/dashboard/dashboard-view";
 import { ToolTip } from "@/components/features/dashboard/tool-tip";
 import { ForYou, ForYouFallback } from "@/components/features/insights/for-you";
 import { SetupGuide } from "@/components/features/setup/setup-guide";
-import { getDashboardData } from "@/lib/analytics";
+import { getDashboardData, getDashboardParts } from "@/lib/analytics";
+import { getValafiApiKey } from "@/lib/env";
 import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { getSessionTenant } from "@/lib/session";
@@ -16,6 +18,7 @@ import { getTip } from "@/lib/telemetry/tips";
 import { inVisitorZone } from "@/lib/visitor-zone";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Dashboard" };
 
 /** Loaded with the dashboard rather than after it, so that nothing jumps when it appears. */
 async function findTip(userId: string) {
@@ -45,8 +48,12 @@ export default async function AppPage({
     if (target) redirect(target);
   }
 
-  const [data, tip, setup] = await Promise.all([
-    inVisitorZone(() => getDashboardData(tenantSlug)),
+  // The same load twice: in pieces for the panels, and whole for the offline copy.
+  const all = inVisitorZone(() => getDashboardData(tenantSlug));
+  // If it fails, the panels say so. This only keeps the failure from counting as unnoticed.
+  all.catch(() => undefined);
+  const [parts, tip, setup] = await Promise.all([
+    inVisitorZone(() => getDashboardParts(tenantSlug)),
     !isDemo && session?.user?.id ? findTip(session.user.id) : null,
     !isDemo && tenantId ? inVisitorZone(() => getSetup(tenantId)) : null,
   ]);
@@ -55,8 +62,10 @@ export default async function AppPage({
     <>
       <ExperimentSeen id="same-twice" />
       <DashboardView
-        data={data}
+        parts={parts}
+        all={all}
         mode={isDemo ? "demo" : "private"}
+        hasSupplyChain={!isDemo && getValafiApiKey() !== null}
         setup={setup ? <SetupGuide setup={setup} /> : null}
         feed={
           tenantId ? (

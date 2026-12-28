@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ChevronDown, ChevronUp, Download, Filter, Search } from "lucide-react";
 
 import { useDownload } from "@/components/actions/confirm-identity";
+import { isEditableTarget } from "@/components/layout/nav-items";
 import { Button, DateRangePicker, FilterSelect } from "@/components/ui";
 import { formatCategoryName } from "@/lib/spending/category";
 
@@ -58,6 +59,18 @@ export function TransactionsToolbar({
     Boolean(initialBucket || initialPending || initialAmountMin || initialAmountMax)
   );
 
+  const searchBox = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.defaultPrevented || isEditableTarget(event.target)) return;
+      event.preventDefault();
+      searchBox.current?.focus();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const amountDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -103,11 +116,14 @@ export function TransactionsToolbar({
       <div className="search">
         <Search size={13} style={{ color: "var(--text-3)" }} />
         <input
+          ref={searchBox}
+          aria-label="Search transactions"
+          aria-keyshortcuts="/"
           placeholder="Search merchant, category, account…"
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
         />
-        <span className="kbd">⌘F</span>
+        <kbd className="kbd">/</kbd>
       </div>
 
       <DateRangePicker

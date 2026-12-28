@@ -22,6 +22,8 @@ export default defineConfig([
       "array-callback-return": "error",
       "default-case-last": "error",
       eqeqeq: ["error", "always", { null: "ignore" }],
+      // Ask and tell people things inside the app: `useMessages()`.
+      "no-alert": "error",
       "no-duplicate-imports": "error",
       "no-eval": "error",
       "no-implicit-coercion": "error",

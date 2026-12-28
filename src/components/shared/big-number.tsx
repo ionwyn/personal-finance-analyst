@@ -1,3 +1,5 @@
+import { formatMoney } from "@/lib/format";
+
 export function BigNumber({
   value,
   signed = false,
@@ -7,16 +9,15 @@ export function BigNumber({
   signed?: boolean;
   currency?: string;
 }) {
-  const sign = value < 0 ? "−" : signed && value > 0 ? "+" : "";
-  const abs = Math.abs(value);
-  const intPart = Math.floor(abs).toLocaleString("en-US");
-  const fracPart = (abs % 1).toFixed(2).slice(1);
+  const text = formatMoney(value, { sign: signed, ccy: false });
+  const sign = /^[+−]/.test(text) ? text[0] : "";
+  const [whole, cents] = text.slice(sign.length).split(".");
   return (
     <span className="kpi-value">
-      <span className="ccy">{currency}</span>
       {sign}
-      {intPart}
-      <span className="frac">{fracPart}</span>
+      <span className="ccy">{currency}</span>
+      {whole}
+      <span className="frac">.{cents}</span>
     </span>
   );
 }

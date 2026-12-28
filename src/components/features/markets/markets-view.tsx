@@ -31,7 +31,7 @@ export function MarketsView() {
       <div className="page-header">
         <div>
           <div className="invest-header-row">
-            <div className="page-title">Markets</div>
+            <h1 className="page-title">Markets</h1>
             <MarketsTabs active="overview" />
           </div>
           <div className="page-sub">

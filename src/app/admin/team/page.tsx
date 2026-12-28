@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import styles from "@/components/features/admin/admin.module.scss";
 import { TeamView } from "@/components/features/admin/team-view";
 import { PageHeader, Panel } from "@/components/ui";
@@ -15,6 +17,8 @@ function describe({ action, targetEmail, fromRole, toRole }: Team["audit"][numbe
   if (action === "DATA_DELETED") return `deleted what ${targetEmail} left behind`;
   return `changed ${targetEmail} from ${label(fromRole)} to ${label(toRole)}`;
 }
+
+export const metadata: Metadata = { title: "Team" };
 
 export default async function TeamPage() {
   const { actor } = await requirePagePermission("team:manage");

@@ -292,7 +292,7 @@
 .pos-rail {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   position: sticky;
   top: calc(var(--topbar-h) + 56px);
   max-height: calc(100vh - var(--topbar-h) - 72px);
@@ -462,7 +462,7 @@
 .pos-perf-grid {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 .pos-perf-cells {
   display: grid;
@@ -785,12 +785,12 @@
 .pos-exp-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 14px;
+  gap: 16px;
 }
 .pos-exp-bars {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 .pos-exp-bar {
   display: flex;
@@ -914,7 +914,7 @@
 .pos-tech-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
+  gap: 16px;
 }
 .pos-tech-cell {
   background: var(--surface-2);
@@ -2012,7 +2012,12 @@
 .pos-stack {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
+
+  // The gap does the spacing, so the panels' own margin would double it.
+  > .panel {
+    margin-bottom: 0;
+  }
 }
 
 /* ── Street intelligence (earnings, recs, insiders, peers, filings, financials) ── */

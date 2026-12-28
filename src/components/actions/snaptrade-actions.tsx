@@ -8,6 +8,7 @@ import { useBrokerageAllowed } from "@/components/layout/workspace-context";
 import { Button } from "@/components/ui";
 import { requestApi } from "@/lib/client-api";
 
+import { useMessages } from "@/components/actions/messages";
 import { useConfirmIdentity } from "./confirm-identity";
 
 /** Set while someone is at SnapTrade's own site, so coming back can be recognised. */
@@ -155,6 +156,7 @@ export function SnapTradeConnectionActions({
   const router = useRouter();
   const confirmThen = useConfirmIdentity();
   const [busyAction, setBusyAction] = useState<"sync" | "reconnect" | "unlink" | null>(null);
+  const { ask } = useMessages();
   const [error, setError] = useState<string | null>(null);
   const signedOut = status === "DISABLED";
 
@@ -172,11 +174,16 @@ export function SnapTradeConnectionActions({
   async function run(action: "sync" | "unlink") {
     if (
       action === "unlink" &&
-      !window.confirm(
-        (signedOut ? "To carry on with this brokerage, choose Reconnect instead.\n\n" : "") +
-          "Unlink this brokerage? This permanently deletes its accounts, holdings, activity and " +
-          "performance history, including any history you imported. This cannot be undone."
-      )
+      !(await ask({
+        title: "Unlink this brokerage?",
+        text: [
+          "This deletes its accounts, holdings, activity and performance history, including any " +
+            "history you imported. It can't be undone.",
+          ...(signedOut ? ["To carry on with this brokerage, choose Reconnect instead."] : []),
+        ],
+        yes: "Unlink and delete",
+        danger: true,
+      }))
     ) {
       return;
     }

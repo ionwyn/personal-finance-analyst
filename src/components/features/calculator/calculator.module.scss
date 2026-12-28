@@ -1,7 +1,7 @@
 .layout {
   display: grid;
   grid-template-columns: minmax(224px, 0.82fr) minmax(380px, 1.55fr) minmax(220px, 0.82fr);
-  gap: 14px;
+  gap: 16px;
   align-items: start;
 }
 
@@ -115,8 +115,13 @@
 
 .workspace {
   display: grid;
-  gap: 12px;
+  gap: 16px;
   min-width: 0;
+
+  // The gap does the spacing, so the panels' own margin would double it.
+  > :global(.panel) {
+    margin-bottom: 0;
+  }
 }
 
 .dropZone {
@@ -206,6 +211,13 @@
   padding: 6px 8px;
   width: 100%;
 }
+.keypad,
+.saveRow {
+  input,
+  :global(.btn) {
+    height: 32px;
+  }
+}
 .numberEntry input:focus,
 .saveRow input:focus {
   border-color: var(--accent);
@@ -223,8 +235,8 @@
   cursor: pointer;
   font-family: var(--font-mono);
   font-size: 15px;
-  height: 31px;
-  width: 31px;
+  height: 32px;
+  width: 32px;
 }
 .operatorButtons button:hover {
   background: var(--accent-bg);

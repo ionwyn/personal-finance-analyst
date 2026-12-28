@@ -4,6 +4,7 @@ import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { useMessages } from "@/components/actions/messages";
 import { Button, IconButton, Panel } from "@/components/ui";
 import type { SettingsData } from "@/lib/cycles/getSettings";
 import { formatCategoryName, MAX_CATEGORY_NAME } from "@/lib/spending/category";
@@ -21,6 +22,7 @@ export function CategoriesSection({
   rules: SettingsData["categoryRules"];
 }) {
   const router = useRouter();
+  const { ask } = useMessages();
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,9 +49,14 @@ export function CategoriesSection({
     }
   }
 
-  function remove(category: SettingsData["categories"][number]) {
-    const question = `Delete “${category.name}”? Its transactions go back to the bank's category, and its monthly limit is removed.`;
-    if (!window.confirm(question)) return;
+  async function remove(category: SettingsData["categories"][number]) {
+    const sure = await ask({
+      title: `Delete “${category.name}”?`,
+      text: "Its transactions go back to the bank's category, and its monthly limit is removed.",
+      yes: "Delete",
+      danger: true,
+    });
+    if (!sure) return;
     void send(`/api/settings/categories/${category.id}`, "DELETE", null);
   }
 

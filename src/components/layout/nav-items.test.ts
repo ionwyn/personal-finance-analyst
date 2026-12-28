@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { isOpenPage, navEntriesFor, phoneNavFor, type NavAudience } from "./nav-items";
+import {
+  isOpenPage,
+  navEntriesFor,
+  pageLabelsFor,
+  phoneNavFor,
+  type NavAudience,
+} from "./nav-items";
 
 const AUDIENCES: NavAudience[] = [
   { mode: "demo" },
@@ -38,5 +44,13 @@ describe("isOpenPage", () => {
     expect(isOpenPage("/app/portfolios", "/app/portfolio")).toBe(false);
     expect(isOpenPage("/app", "/app?home=1")).toBe(true);
     expect(isOpenPage("/app/calendar", "/app?home=1")).toBe(false);
+  });
+});
+
+describe("the path at the top of a page", () => {
+  it("names the menu section the page is in", () => {
+    expect(pageLabelsFor("/app/budgets")).toEqual(["Banking", "Budgets & Goals"]);
+    expect(pageLabelsFor("/app/portfolio/AAPL")).toEqual(["Investing", "Portfolio"]);
+    expect(pageLabelsFor("/app")).toEqual(["Workspace", "Dashboard"]);
   });
 });

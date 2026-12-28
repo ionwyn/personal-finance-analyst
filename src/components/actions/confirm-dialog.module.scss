@@ -30,4 +30,10 @@
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+
+  // Coloured before you point at it, because this is the moment to notice.
+  :global(.btn-danger) {
+    color: var(--neg);
+    border-color: var(--neg-dim);
+  }
 }

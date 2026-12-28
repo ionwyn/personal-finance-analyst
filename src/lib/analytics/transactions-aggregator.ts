@@ -1,11 +1,12 @@
 import type { Prisma } from "@prisma/client";
 
 import { utcMonthKey } from "@/lib/app-day";
-import { colorForCategory, monthLabel, numberValue } from "@/lib/analytics/dashboard-helpers";
+import { monthLabel, numberValue } from "@/lib/analytics/dashboard-helpers";
 import { isLikelySubscription } from "@/lib/analytics/subscriptions";
 import type { MonthlyCashflow, TransactionSummary } from "@/lib/analytics/types";
 import { originalMoney } from "@/lib/fx/cad";
 import { categorizeForSpending } from "@/lib/spending/classify";
+import { categoryColor } from "@/lib/spending/color";
 
 // Only what the dashboard reads. In particular `raw` (the full Plaid response) is
 // by far the widest column on the table and nothing here needs it.
@@ -163,10 +164,10 @@ export function buildCategorySpend(
     .map(([category, amount]) => ({ category, amount }))
     .sort((a, b) => b.amount - a.amount)
     .slice(0, 8)
-    .map((c, i) => ({
+    .map((c) => ({
       ...c,
       pct: total ? (c.amount / total) * 100 : 0,
-      color: colorForCategory(c.category, i),
+      color: categoryColor(c.category),
     }));
 }
 

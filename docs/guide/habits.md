@@ -17,6 +17,8 @@ Write down what you decided, why, and how sure you are. Choose when to look back
 
 A ticker is optional, so "wait" or "keep some cash" count as decisions too. You can keep 500.
 
+If you delete one by mistake, press **Undo** in the message that appears. It stays for eight seconds.
+
 ## When you check your portfolio
 
 Compares how often you open your portfolio on days it rose and days it fell. Coming back within 10 minutes counts as the same look. Deposits and withdrawals don't count as a rise or fall, and neither do days it didn't move, such as weekends.

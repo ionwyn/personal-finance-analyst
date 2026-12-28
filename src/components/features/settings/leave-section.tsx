@@ -4,6 +4,7 @@ import clsx from "clsx";
 import { useState } from "react";
 
 import { useConfirmIdentity } from "@/components/actions/confirm-identity";
+import { useMessages } from "@/components/actions/messages";
 import { requestApi } from "@/lib/client-api";
 import { turnOffOfflineCopies } from "@/lib/pwa/offline-snapshots";
 import { dropQueue } from "@/lib/telemetry/client";
@@ -33,6 +34,7 @@ const DELETE_ACCOUNT = {
 export function LeaveSection({ mayClose, isDemo }: { mayClose: boolean; isDemo: boolean }) {
   const way = mayClose ? CLOSE : DELETE_ACCOUNT;
   const confirmThen = useConfirmIdentity();
+  const { ask } = useMessages();
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -53,10 +55,12 @@ export function LeaveSection({ mayClose, isDemo }: { mayClose: boolean; isDemo: 
         dropQueue();
         await turnOffOfflineCopies().catch(() => undefined);
         if (notRevoked.length > 0) {
-          window.alert(
-            `Your data is deleted, but these didn't confirm that they were disconnected: ${notRevoked.join(", ")}. ` +
-              "To be sure, remove this app's access in their own settings."
-          );
+          await ask({
+            title: "Your data is deleted",
+            text: `These didn't confirm that they were disconnected: ${notRevoked.join(", ")}. To be sure, remove this app's access in their own settings.`,
+            yes: "Got it",
+            onlyYes: true,
+          });
         }
         window.location.replace(way.then);
         return;

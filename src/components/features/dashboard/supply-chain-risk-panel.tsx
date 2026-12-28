@@ -13,7 +13,7 @@ import { RiskBadge } from "@/components/features/supply-chain/sc-primitives";
 import scStyles from "@/components/features/supply-chain/splc.module.scss";
 import type { ValafiPortfolioExposure } from "@/lib/valafi/types";
 
-type State = "loading" | "unregistered" | "disabled" | "ready" | "error";
+type State = "loading" | "unregistered" | "ready" | "error";
 
 // Compact dashboard teaser. Reads the (cached) portfolio endpoints; the real
 // workspace lives at /app/supply-chain.
@@ -28,7 +28,6 @@ export function SupplyChainRiskPanel() {
       try {
         const status = await fetchPortfolioStatus();
         if (!alive) return;
-        if (status.usage.source === "disabled") return setState("disabled");
         if (!status.registered) return setState("unregistered");
         const [exp, al] = await Promise.all([fetchExposure(), fetchAlerts()]);
         if (!alive) return;
@@ -77,11 +76,9 @@ export function SupplyChainRiskPanel() {
           <div style={{ padding: 8, fontSize: 12, color: "var(--text-4)" }}>Loading…</div>
         ) : null}
 
-        {state === "disabled" || state === "error" ? (
+        {state === "error" ? (
           <div style={{ fontSize: 12, color: "var(--text-3)" }}>
-            {state === "disabled"
-              ? "Set VALAFI_API_KEY to surface supply-chain risk."
-              : "Supply-chain data unavailable right now."}
+            Supply-chain data unavailable right now.
           </div>
         ) : null}
 

@@ -1,13 +1,19 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
 
 import { SnapTradeLinkButton, SnapTradeSyncButton } from "@/components/actions/snaptrade-actions";
+import { SkeletonChartPanel } from "@/components/shared/skeleton";
 import { formatMoney } from "@/lib/format";
 import type { ContributionData, ContributionYear } from "@/lib/investments/types";
 
-import { ContributionChart } from "./contribution-chart";
 import { PortfolioTabs } from "./portfolio-tabs";
+
+const ContributionChart = dynamic(
+  () => import("./contribution-chart").then((m) => m.ContributionChart),
+  { ssr: false, loading: () => <SkeletonChartPanel variant="bar" height={308} /> }
+);
 
 function YearRow({
   yr,
@@ -85,7 +91,7 @@ export function ContributionView({ contributions }: { contributions: Contributio
       <div className="page-header">
         <div>
           <div className="invest-header-row">
-            <div className="page-title">Contribution</div>
+            <h1 className="page-title">Contribution</h1>
             <PortfolioTabs active="contribution" />
           </div>
           <div className="page-sub">CASH FLOWS · NET DEPOSITS INTO BROKERAGE ACCOUNTS</div>
@@ -113,7 +119,10 @@ export function ContributionView({ contributions }: { contributions: Contributio
         </div>
       </div>
 
-      {contributions.years.length > 0 && <ContributionChart contributions={contributions} />}
+      {/* One month alone makes no line, and then the chart draws nothing. */}
+      {contributions.years.flatMap((year) => year.months).length > 1 ? (
+        <ContributionChart contributions={contributions} />
+      ) : null}
 
       {contributions.years.length === 0 ? (
         <div className="panel">

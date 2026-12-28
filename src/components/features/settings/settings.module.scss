@@ -83,6 +83,14 @@
   flex-direction: column;
   gap: 16px;
 }
+
+// The gap does the spacing, so the panels' own margin would double it.
+.pane,
+.stack {
+  > :global(.panel) {
+    margin-bottom: 0;
+  }
+}
 .sectionHead {
   display: flex;
   align-items: flex-end;
@@ -227,6 +235,13 @@
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px dashed var(--border-strong);
+
+  // One height for everything in the row, so fields and buttons line up.
+  input,
+  select,
+  :global(.btn) {
+    height: 32px;
+  }
 }
 // Column variants — one per section.
 .addRowIncome {
@@ -244,6 +259,12 @@
 }
 .addRowRecurring {
   grid-template-columns: 1.4fr 1.4fr 0.8fr 1.2fr 140px auto;
+}
+
+// Eight columns only fit beside the menu if their headings can take two lines.
+.bills:global(.table) th {
+  white-space: normal;
+  vertical-align: bottom;
 }
 
 // ─── Connection / runs tables ───

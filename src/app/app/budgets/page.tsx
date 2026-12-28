@@ -1,12 +1,15 @@
+import type { Metadata } from "next";
+
 import { BudgetsView } from "@/components/features/budgets/budgets-view";
 import { getBudgetGoalData } from "@/lib/budgets/getBudgetGoalData";
 import { getSessionTenant } from "@/lib/session";
 import { inVisitorZone } from "@/lib/visitor-zone";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Budgets & Goals" };
 
 export default async function BudgetsPage() {
-  const { tenantId } = await getSessionTenant();
+  const { tenantId, isDemo } = await getSessionTenant();
 
   if (!tenantId) {
     return (
@@ -18,5 +21,5 @@ export default async function BudgetsPage() {
 
   const data = await inVisitorZone(() => getBudgetGoalData(tenantId));
 
-  return <BudgetsView data={data} />;
+  return <BudgetsView data={data} canEdit={!isDemo} />;
 }

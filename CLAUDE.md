@@ -43,7 +43,7 @@ src/
     signin/, setup/, recover/  # Signing in, creating a passkey, using a recovery code
   components/
     providers.tsx           # Client providers mounted from app/layout.tsx
-    actions/                # Client-side action controls and menus
+    actions/                # Client-side action controls and menus; messages.tsx: dialogs and Undo
       account-row-menu.tsx
       item-actions.tsx
       plaid-link-button.tsx # Plaid Link provider/button
@@ -195,6 +195,9 @@ Positive = expense/debit. Negative = income/credit deposit. This is the Plaid co
 
 ### Dashboard Analytics (getDashboardData)
 
+- `getDashboardParts()` gives the page the same numbers in pieces, so each panel waits only for its own (`<When ready>` inside
+  `<Suspense>`). `getDashboardData()` waits for all of them
+- Changes are against the same days of last month (`samePartOfLastMonth()`), never the whole month
 - 6-month transaction window
 - Current balance = sum of `currentBalance` across all accounts
 - Monthly income/spend from current calendar month
@@ -428,6 +431,14 @@ never invents: the server is the source of truth.
   ways, `isPrivatePage()` keeps the tracker off the page, and `habits-stay-private.test.ts` checks both. So no `data-track` labels here
 - `lib/habits/habits.ts` is pure and says "too early" until there's enough to go by. `store.ts` and `notes.ts` do the
   reading and writing. `HabitPeriod` keeps when it was on, so time it was off isn't taken for doing nothing
+
+## Messages, Loading and Charts
+
+- Never `window.confirm` or `alert` (ESLint stops them). `useMessages()` has `ask()` for what can't be undone, `say()` for a short
+  message, and `removeWithUndo()`, which deletes a few seconds later: hide the item yourself and put it back in `restore`
+- Every page under `/app` needs its own `loading.tsx` with the page's title, and `metadata.title`. `pages.test.ts` checks both
+- Charts further down go in `<OnScroll>` and load through `next/dynamic`, so the charting code isn't in the page itself
+- The demo can't save, so don't show what would: pass `canEdit={!isDemo}`
 
 ## User Guides
 

@@ -141,7 +141,7 @@ export function InsiderTapeView({ data }: { data: InsiderTape }) {
       <div className="page-header">
         <div>
           <div className="invest-header-row">
-            <div className="page-title">Insiders</div>
+            <h1 className="page-title">Insiders</h1>
             <MarketsTabs active="insiders" />
           </div>
           <div className="page-sub">

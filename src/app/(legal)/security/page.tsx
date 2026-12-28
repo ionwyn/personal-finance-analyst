@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import styles from "../legal.module.css";
 
 export const metadata: Metadata = {
-  title: "Security — WYN Financial",
+  title: "Security",
   description:
     "How WYN Financial protects your financial data: encryption, access control, and read-only design.",
 };

@@ -13,6 +13,7 @@ import {
   YAxis,
 } from "recharts";
 
+import { formatMoney } from "@/lib/format";
 import type { PositionMarketData, ReturnPeriod } from "@/lib/market-data";
 import type { PositionDetail } from "@/lib/investments/types";
 
@@ -65,7 +66,7 @@ function ChartTooltip({
           <i className="tt-sw" style={{ background: "var(--invest)" }} />
           Close
         </span>
-        <span className="v">${payload[0].value.toFixed(2)}</span>
+        <span className="v">{formatMoney(payload[0].value)}</span>
       </div>
     </div>
   );
@@ -185,7 +186,7 @@ export function PriceChart({
               axisLine={false}
               width={48}
               tick={{ fontSize: 12, fill: "var(--text-3)" }}
-              tickFormatter={(v: number) => "$" + v.toFixed(0)}
+              tickFormatter={(v: number) => formatMoney(v, { digits: 0 })}
             />
             <Tooltip content={<ChartTooltip />} />
             <Area type="monotone" dataKey="close" stroke="none" fill="url(#pxFill)" />
@@ -202,7 +203,7 @@ export function PriceChart({
                 stroke="var(--accent)"
                 strokeDasharray="4 3"
                 label={{
-                  value: `MY COST $${avgNative.toFixed(2)}`,
+                  value: `MY COST ${formatMoney(avgNative)}`,
                   position: "insideTopRight",
                   fill: "var(--accent)",
                   fontSize: 12,
@@ -243,7 +244,7 @@ export function PriceChart({
             <span className="lbl">52W RANGE</span>{" "}
             <span className="v">
               {low52w != null && high52w != null
-                ? `$${low52w.toFixed(2)} – $${high52w.toFixed(2)}`
+                ? `${formatMoney(low52w)} – ${formatMoney(high52w)}`
                 : "—"}
             </span>
           </span>
@@ -307,9 +308,7 @@ export function ReturnPeriods({
                 <i style={{ width: Math.min(Math.abs(pd.returnPct ?? 0) * 1.6, 100) + "%" }} />
               </div>
               <div className={"pd-nom " + (pos ? "pos" : "neg")}>
-                {nominalCad == null
-                  ? "—"
-                  : (nominalCad >= 0 ? "+" : "−") + "$" + Math.abs(nominalCad).toFixed(0)}
+                {nominalCad == null ? "—" : formatMoney(nominalCad, { sign: true, digits: 0 })}
               </div>
             </div>
           );
@@ -471,7 +470,7 @@ export function TechnicalsPanel({ md }: { md: PositionMarketData | null }) {
               <div className="pos-tech-cell">
                 <div className="lbl">52-week range</div>
                 <div className="val">
-                  ${q.low52w.toFixed(0)} – ${q.high52w.toFixed(0)}
+                  {formatMoney(q.low52w, { digits: 0 })} – {formatMoney(q.high52w, { digits: 0 })}
                 </div>
                 <div className="range-bar">
                   <i className="pin" style={{ left: Math.max(0, Math.min(100, rangePos)) + "%" }} />

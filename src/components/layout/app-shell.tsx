@@ -23,11 +23,16 @@ export function AppShell({
 }) {
   return (
     <div className={styles.app}>
+      <a className={styles.skipLink} href="#content">
+        Skip to content
+      </a>
       <Sidebar mode={mode} isStaff={isStaff} user={user} />
       <main className={styles.main}>
         <Topbar mode={mode} />
         <MobileTopbar mode={mode} />
-        <div className={styles.content}>{children}</div>
+        <div id="content" tabIndex={-1} className={styles.content}>
+          {children}
+        </div>
         <MobileNav mode={mode} isStaff={isStaff} user={user} />
       </main>
       <CommandPalette mode={mode} isStaff={isStaff} syncTargets={syncTargets} />

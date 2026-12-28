@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { PositionView } from "@/components/features/positions/position-view";
@@ -8,7 +9,13 @@ import { getSessionTenant } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
-export default async function PositionPage({ params }: { params: Promise<{ symbol: string }> }) {
+type Props = { params: Promise<{ symbol: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  return { title: decodeURIComponent((await params).symbol).toUpperCase() };
+}
+
+export default async function PositionPage({ params }: Props) {
   const { symbol } = await params;
   const { tenantId, isDemo } = await getSessionTenant();
   const data = await getPositionDetail(tenantId, symbol);

@@ -13,6 +13,7 @@ import type {
   SavedCalculation,
 } from "@/lib/calculator/types";
 
+import { useMounted } from "@/lib/use-mounted";
 import styles from "./calculator.module.scss";
 
 const STORAGE_KEY = "wyn-saved-calculations-v1";
@@ -39,7 +40,11 @@ function isSavedCalculation(value: unknown): value is SavedCalculation {
   );
 }
 
+const formatTime = (at: string | Date) =>
+  new Date(at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+
 export function CalculatorView({ data }: { data: CalculatorData }) {
+  const mounted = useMounted();
   const [tokens, setTokens] = useState<CalculationToken[]>([]);
   const [name, setName] = useState("My calculation");
   const [numberInput, setNumberInput] = useState("");
@@ -373,8 +378,9 @@ export function CalculatorView({ data }: { data: CalculatorData }) {
 
       <div className="foot-note">
         <span>
-          Values generated {new Date(data.generatedAt).toLocaleString()}. Projected bills are based
-          on confirmed recurring expenses.
+          {/* The server doesn't know how the visitor writes the time, so it leaves that out. */}
+          {mounted ? `Values from ${formatTime(data.generatedAt)}. ` : null}
+          Projected bills are based on confirmed recurring expenses.
         </span>
       </div>
     </>

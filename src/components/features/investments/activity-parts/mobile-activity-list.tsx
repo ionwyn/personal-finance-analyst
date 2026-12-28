@@ -1,4 +1,5 @@
 import { SymLogo } from "@/components/shared/sym-logo";
+import { formatMoney } from "@/lib/format";
 import type { ActivityRow } from "@/lib/investments/activities-loader";
 
 import { AcctBadge } from "./acct-badge";
@@ -48,7 +49,7 @@ export function MobileActivityList({
             <div className="row-2">
               <TypeChip type={r.type} />
               <AcctBadge row={r} />
-              {r.fee > 0 ? <span className="fee">FEE −${r.fee.toFixed(2)}</span> : null}
+              {r.fee > 0 ? <span className="fee">FEE {formatMoney(-r.fee)}</span> : null}
               <span className="desc-trunc">{r.description ?? ""}</span>
             </div>
             {isOpen ? <RowDetail row={r} /> : null}

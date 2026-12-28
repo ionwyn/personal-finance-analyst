@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import clsx from "clsx";
 import { ChevronLeft, ChevronRight, LogOut } from "lucide-react";
 
+import { useMessages } from "@/components/actions/messages";
 import { signOut } from "@/lib/auth/client";
 import { useMounted } from "@/lib/use-mounted";
 
@@ -55,6 +56,7 @@ type NavSection = {
 
 export function Sidebar({ mode, isStaff, user }: NavAudience & { user?: SidebarUser }) {
   const pathname = usePathname() ?? "/";
+  const { say } = useMessages();
   const mounted = useMounted();
   // Lazily read the stored preference so a returning user's choice is known on
   // the client without an extra render. It is only *applied* once mounted (via
@@ -112,6 +114,7 @@ export function Sidebar({ mode, isStaff, user }: NavAudience & { user?: SidebarU
       className={clsx(styles.navItem, isOpenPage(pathname, item.href) && styles.active)}
       href={item.href as never}
       title={item.label}
+      aria-current={isOpenPage(pathname, item.href) ? "page" : undefined}
     >
       <span className={styles.navIcon}>{item.icon}</span>
       <span className={styles.navLabel}>{item.label}</span>
@@ -159,7 +162,7 @@ export function Sidebar({ mode, isStaff, user }: NavAudience & { user?: SidebarU
           </div>
           <button
             className={styles.signout}
-            onClick={() => signOut().catch((error: Error) => window.alert(error.message))}
+            onClick={() => signOut().catch((error: Error) => say(error.message))}
             type="button"
             aria-label="Sign out"
             title="Sign out"

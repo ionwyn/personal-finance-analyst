@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
+
 import { SpendingInsightView } from "@/components/features/spending-insight/spending-insight-view";
 import { getSpendingInsight } from "@/lib/spending/getSpendingInsight";
 import { getSessionTenant } from "@/lib/session";
 import { inVisitorZone } from "@/lib/visitor-zone";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Spending Insight" };
 
 export default async function SpendingInsightPage() {
   const { tenantId } = await getSessionTenant();

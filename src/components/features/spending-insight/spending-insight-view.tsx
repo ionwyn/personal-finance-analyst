@@ -21,8 +21,7 @@ function deltaCell(cur: number, prev: number): DeltaCell {
   if (prev === 0 && cur === 0) return { cls: "flat", text: "—" };
   const diff = cur - prev;
   if (Math.abs(diff) < 0.01) return { cls: "flat", text: "—" };
-  if (diff > 0) return { cls: "neg", text: `+$${diff.toFixed(2)}` };
-  return { cls: "pos", text: `−$${Math.abs(diff).toFixed(2)}` };
+  return { cls: diff > 0 ? "neg" : "pos", text: formatMoney(diff, { sign: true }) };
 }
 
 function cleanSubName(parent: string, sub: string): string {
@@ -127,7 +126,7 @@ export function SpendingInsightView({
     <>
       <div className="page-header">
         <div>
-          <div className="page-title">Spending Insight</div>
+          <h1 className="page-title">Spending Insight</h1>
           <div className="si-sub">
             {subtitle.main}
             <span className="vs">VS {data.prevPeriodLabel.toUpperCase()}</span>

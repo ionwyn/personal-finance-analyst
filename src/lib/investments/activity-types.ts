@@ -86,3 +86,27 @@ export function groupOf(type: string): ActivityGroupKey {
 export function shortLabel(type: string): string {
   return ACTIVITY_TYPES[type]?.short ?? type;
 }
+
+const LEDGER_EVENTS: Record<string, string> = {
+  "Trade/BUY": "Buy",
+  "Trade/SELL": "Sell",
+  Trade: "Trade",
+  Dividend: "Dividend",
+  Interest: "Interest",
+  StockDividend: "Stock dividend",
+  MoneyMovement: "Cash transfer",
+  InternalSecurityTransfer: "Shares transferred",
+  "Fee/TAX": "Tax",
+  Fee: "Fee",
+  AdministrativePayment: "Fee refund",
+  "LegacyCorporateAction/SPLIT": "Share split",
+  LegacyCorporateAction: "Company change",
+};
+
+/** What to call an entry in the brokerage ledger, which stores types like `MoneyMovement`. */
+export function ledgerEventName(activityType: string, activitySubType: string | null): string {
+  const known = LEDGER_EVENTS[`${activityType}/${activitySubType}`] ?? LEDGER_EVENTS[activityType];
+  if (known) return known;
+  const words = activityType.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}

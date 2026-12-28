@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useMemo } from "react";
 
+import { OnScroll } from "@/components/shared/on-scroll";
 import { BigNumber } from "@/components/shared/big-number";
 import { Panel } from "@/components/ui";
 import { formatCurrency } from "@/lib/format";
@@ -176,7 +177,9 @@ export function FutureTab({
 
       <Panel title="How it could grow" meta={`NEXT ${shownYears} YEARS · TODAY'S DOLLARS`}>
         <div className={styles.chart}>
-          <FutureChart result={result} age={currentAge} />
+          <OnScroll>
+            <FutureChart result={result} age={currentAge} />
+          </OnScroll>
         </div>
         <p className={styles.note}>
           The line is the middle outcome. Eight in ten simulated futures land in the shaded area,
