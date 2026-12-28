@@ -54,11 +54,15 @@ src/
       sidebar.tsx
       topbar.tsx
       mobile-nav.tsx        # Phones: the bar at the bottom and the menu behind "More" (nav-items.ts)
+      theme-color.tsx       # A phone's own bars, in the colour of the theme
     shared/                 # Reusable visual primitives/helpers
       big-number.tsx
-      charts.tsx            # Recharts: cashflow, category donut, balance line
+      charts.tsx            # Recharts: cashflow, balance line
+      category-icon.tsx     # A category's picture on a tile of its colour
+      logo.tsx              # The five bars
       sparkline.tsx
       sym-logo.tsx
+      tint.ts               # A colour as a quiet tile with readable words on it
     features/               # Route/domain-specific component groups
       dashboard/
         dashboard-view.tsx
@@ -131,6 +135,7 @@ scripts/
   seed-demo.ts              # Plaid Sandbox demo data seeder
   print-secret.ts           # Secret key generator
   auth-setup-link.ts        # One-time link for creating a passkey
+  make-icons.ts             # Draws every icon from the logo
 ```
 
 ## Database Models
@@ -353,15 +358,29 @@ never invents: the server is the source of truth.
   (`lib/assistant/planning.ts`). `lib/assistant/grounding.ts` checks every figure in an answer
   against the data the model was given; `stream-protocol.ts` defines the stream both sides read.
 
+## The Look
+
+- Everything comes from `src/styles/_tokens.scss`, and `src/styles/look.test.ts` stops anything else: no colours of your own
+  in a style file or component, seven text sizes (12, 13, 14, 16, 26, 28, 40), corners of 8, 12 or full (4 for boxes
+  under 24px), and one typeface, Figtree. Figures line up because of `tabular-nums`, so there's no second typeface for them
+- Amber means today, the main button, or what's picked, and nothing else. A chart's line is
+  neutral, and today is the amber bar at its end, like the last bar of the logo
+- One figure per page may be 40px: the one the page is about. Other key figures are 26px
+- Categories: `categoryColor()` (`lib/spending/color.ts`) and `<CategoryIcon>`. A new code of Plaid's needs a picture there
+- The logo is `<Logo>` (`components/shared/logo.tsx`): five bars, the last one amber. After changing it, run
+  `npx tsx scripts/make-icons.ts`, which draws every icon, and raise `CACHE_NAME` in `public/sw.js`
+- The theme follows the device until someone picks one. `[data-theme]` works on any element, which is how Settings draws its
+  previews. `styles/page-color.ts` holds the page's colour for what can't read the tokens, such as the phone's own bars
+
 ## Readable Text
 
 - Text is at least 12px, and at least 4.5:1 against what's behind it in both themes. `src/styles/readable-text.test.ts`
-  checks the sizes and colour tokens. Never fade text with `opacity`; use `--text-4`, the quietest that's still readable
+  checks the sizes and colour tokens. Never fade text with `opacity`; use `--text-3`, the quietest that's still readable
 - The amber accent as the colour of words is `--accent-text`; `--accent` is for lines, fills and dots. Category colours
-  are for shapes. As words, mix them: `color-mix(in srgb, var(--cat-7) 45%, var(--text))`
+  are for shapes. As a tile with words or a picture on it, use `tint()` (`components/shared/tint.ts`)
 - Red (`--neg`) means something is wrong or got worse. Money spent is neutral: `--text` for amounts, `--spend` in charts.
   Money in is green
-- Titles and labels are in sentence case. Capitals are only for menu groups and small tags (`src/styles/sentence-case.test.ts`)
+- Titles and labels are in sentence case. Capitals are only for small tags (`src/styles/sentence-case.test.ts`)
 
 ## Notifications
 
