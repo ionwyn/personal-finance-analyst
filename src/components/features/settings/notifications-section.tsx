@@ -140,7 +140,7 @@ export function NotificationsSection({
 
   return (
     <div className={styles.stack}>
-      <Panel title="On this device" meta={here ? (isOn ? "ON" : "OFF") : undefined}>
+      <Panel title="On this device" meta={here ? (isOn ? "ON" : "Off") : undefined}>
         <Row title="Notifications" desc={explain(here, isOn)}>
           {isOn ? (
             <>

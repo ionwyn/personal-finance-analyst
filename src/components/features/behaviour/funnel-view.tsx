@@ -28,7 +28,7 @@ export function FunnelView({ codes, data }: { codes: string[]; data: QueryResult
     <>
       <Panel
         title="Funnel"
-        meta={`${formatShare(shareOf(steps[steps.length - 1], steps[0]))} GET TO THE END`}
+        meta={`${formatShare(shareOf(steps[steps.length - 1], steps[0]))} get to the end`}
         flush
       >
         <ol className={styles.steps}>

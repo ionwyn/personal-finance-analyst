@@ -156,10 +156,12 @@ export function aggregateTransactions(
   return agg;
 }
 
+export const sumOf = (map: Map<string, number>) => [...map.values()].reduce((s, v) => s + v, 0);
+
 export function buildCategorySpend(
   map: Map<string, number>
 ): { category: string; amount: number; pct: number; color: string }[] {
-  const total = [...map.values()].reduce((s, v) => s + v, 0);
+  const total = sumOf(map);
   return [...map.entries()]
     .map(([category, amount]) => ({ category, amount }))
     .sort((a, b) => b.amount - a.amount)

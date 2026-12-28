@@ -5,14 +5,13 @@ import Link from "next/link";
 import { BigNumber } from "@/components/shared/big-number";
 import { PageHeader, Panel } from "@/components/ui";
 import { formatUtcDay } from "@/lib/app-day";
-import { fromISODate } from "@/lib/calendar/dates";
+import { fromISODate, WEEKDAYS } from "@/lib/calendar/dates";
 import { formatCurrency, formatUtcDate } from "@/lib/format";
 import type { RecapData } from "@/lib/recap/getRecapData";
 import type { Recap, RecapDay } from "@/lib/recap/recap";
 
 import styles from "./recap.module.scss";
 
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const wholeMoney = (value: number) => formatCurrency(Math.round(value)).replace(/\.00$/, "");
 const monthName = (month: string) =>
   formatUtcDay(fromISODate(`${month}-01`), { month: "long", year: "numeric" });
@@ -149,7 +148,7 @@ export function RecapView({ data }: { data: RecapData }) {
       </div>
 
       {recap.movers.length > 0 ? (
-        <Panel title="What changed" meta="AGAINST YOUR RECENT AVERAGE" flush>
+        <Panel title="What changed" meta="Against your recent average" flush>
           <Movers movers={recap.movers} />
         </Panel>
       ) : null}

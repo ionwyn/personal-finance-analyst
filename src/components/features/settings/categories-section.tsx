@@ -62,7 +62,7 @@ export function CategoriesSection({
 
   return (
     <>
-      <Panel title="Your categories" meta={`${categories.length} TOTAL`}>
+      <Panel title="Your categories" meta={`${categories.length} total`}>
         <p style={{ ...HINT_STYLE, margin: "0 0 10px", color: "var(--text-3)" }}>
           For what the bank&rsquo;s list doesn&rsquo;t have. Put transactions in one from the
           Transactions page, by pressing their category.
@@ -136,7 +136,7 @@ export function CategoriesSection({
       </Panel>
 
       {rules.length > 0 ? (
-        <Panel title="Merchants you've sorted" meta={`${rules.length} TOTAL`}>
+        <Panel title="Merchants you've sorted" meta={`${rules.length} total`}>
           <p style={{ ...HINT_STYLE, margin: "0 0 10px", color: "var(--text-3)" }}>
             Everything from these goes in the category you picked, except transactions you changed
             one by one. Removing a merchant puts the rest back in the bank&rsquo;s category.

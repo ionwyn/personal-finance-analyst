@@ -52,7 +52,7 @@ export function RowDetail({ row }: { row: ActivityRow }) {
       <code className="ext-ref">{row.externalReferenceId ?? "—"}</code>
       {row.externalReferenceId ? (
         <button type="button" className="copy-btn" onClick={copy}>
-          {copied ? "COPIED" : "COPY"}
+          {copied ? "Copied" : "Copy"}
         </button>
       ) : null}
     </span>,

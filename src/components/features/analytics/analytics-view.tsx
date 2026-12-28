@@ -23,7 +23,7 @@ export function AnalyticsView({ tenantId }: { tenantId: string | null | undefine
             <PortfolioTabs active="performance" />
           </div>
           <div className="page-sub">
-            PORTFOLIO STATISTICS · TIME-WEIGHTED RETURN · DESCRIPTIVE, NOT PREDICTIVE
+            Portfolio statistics · time-weighted return · descriptive, not predictive
           </div>
         </div>
       </div>

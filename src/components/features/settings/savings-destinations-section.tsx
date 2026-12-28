@@ -57,7 +57,7 @@ export function SavingsDestinationsSection({
   }
 
   return (
-    <Panel title="Where you save" meta={`${destinations.length} TOTAL`}>
+    <Panel title="Where you save" meta={`${destinations.length} total`}>
       <div style={{ fontSize: 12, color: "var(--text-3)", marginBottom: 10, lineHeight: 1.5 }}>
         Money sent to these places counts as saved, not spent. Add words from how the transfer shows
         on your statement. <span className="mono">WEALTHSIMPLE</span>, for example, matches

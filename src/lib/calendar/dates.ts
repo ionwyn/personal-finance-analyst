@@ -44,6 +44,9 @@ export function lastDayOfMonth(year: number, month: number): number {
   return new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
 }
 
+/** Weeks start on Sunday everywhere, as on most Canadian calendars. */
+export const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
 export function isWeekend(date: Date): boolean {
   const dow = date.getUTCDay();
   return dow === 0 || dow === 6;
@@ -63,12 +66,7 @@ export function businessDayRoll(date: Date): Date {
 
 /** The nth (1-based) occurrence of a weekday in a month, e.g. first Friday for
  *  the Canadian Labour Force Survey. weekday: 0=Sun … 6=Sat. */
-export function nthWeekdayOfMonth(
-  year: number,
-  month: number,
-  weekday: number,
-  n: number
-): Date {
+export function nthWeekdayOfMonth(year: number, month: number, weekday: number, n: number): Date {
   const first = utcDate(year, month, 1);
   const offset = (weekday - first.getUTCDay() + 7) % 7;
   return utcDate(year, month, 1 + offset + (n - 1) * 7);

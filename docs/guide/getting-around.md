@@ -15,7 +15,7 @@ On a phone, the bar at the bottom opens the pages used most: **Home** (the Dashb
 
 ## Keyboard shortcuts
 
-Press **G**, then a letter, to jump to a page. The letter is shown beside each menu item: **G** then **D** for the Dashboard, **G** then **T** for Transactions, **G** then **U** for these docs.
+Press **G**, then a letter, to jump to a page. After **G**, the menu shows every page's letter for a moment. You can also point at a menu item to see its letter: **G** then **D** for the Dashboard, **G** then **T** for Transactions, **G** then **U** for these docs.
 
 On Transactions, press **/** to go to the search box.
 

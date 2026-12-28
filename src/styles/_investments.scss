@@ -38,8 +38,6 @@
 .invest-total .l {
   font-size: 12px;
   color: var(--text-4);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   margin-top: 4px;
   font-family: var(--font-sans);
 }
@@ -71,8 +69,6 @@
 .invest-pl .l {
   font-size: 12px;
   color: var(--text-4);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   margin-top: 4px;
   font-family: var(--font-sans);
 }
@@ -354,8 +350,6 @@
   color: var(--text-4);
   font-family: var(--font-mono);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 .brok-foot .meta {
   font-family: var(--font-mono);
@@ -471,7 +465,6 @@
 .conn-link {
   font-family: var(--font-mono);
   font-size: 12px;
-  letter-spacing: 0.06em;
   color: var(--text-4);
   text-decoration: none;
   white-space: nowrap;

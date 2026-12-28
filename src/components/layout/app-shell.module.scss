@@ -136,6 +136,14 @@
   border: 1px solid var(--border);
   padding: 1px 5px;
   border-radius: 3px;
+  // Always there for screen readers, and in sight when it's of use.
+  visibility: hidden;
+
+  .navItem:hover &,
+  .navItem:focus-visible &,
+  .showsKeys & {
+    visibility: visible;
+  }
 }
 
 .navSpacer {

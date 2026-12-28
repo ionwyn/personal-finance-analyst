@@ -78,7 +78,7 @@ export function FeaturesView({ data }: { data: QueryResults["features"] }) {
       </Panel>
 
       {unused.length > 0 && data.people !== 0 ? (
-        <Panel title="Nobody used these" meta={`${unused.length} FEATURES`} flush>
+        <Panel title="Nobody used these" meta={`${unused.length} features`} flush>
           <Lead>{unused.map(featureLabel).join(" · ")}</Lead>
         </Panel>
       ) : null}

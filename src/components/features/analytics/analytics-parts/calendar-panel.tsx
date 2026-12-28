@@ -30,7 +30,7 @@ export function CalendarPanel({ calendar }: { calendar: CalendarEntry[] }) {
     <div className="panel">
       <div className="panel-head">
         <div className="panel-title">Upcoming · my holdings</div>
-        <div className="panel-meta">NEXT 60 DAYS · TOP POSITIONS</div>
+        <div className="panel-meta">Next 60 days · top positions</div>
       </div>
       <div className="panel-body flush">
         {calendar.length === 0 ? (

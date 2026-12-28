@@ -1,3 +1,5 @@
+import type { Route } from "next";
+import Link from "next/link";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { Suspense, type ReactNode } from "react";
 
@@ -6,6 +8,7 @@ import { KpiSkeleton } from "@/components/shared/skeleton";
 import { Sparkline } from "@/components/shared/sparkline";
 import { When } from "@/components/shared/when";
 import { formatCompactMoney } from "@/lib/format";
+import { transactionsHref } from "@/lib/transactions-href";
 
 import type { DashboardParts } from "./types";
 
@@ -14,6 +17,7 @@ export function DashboardKpiStrip({
 }: {
   parts: DashboardParts;
 }) {
+  const thisMonth = { from: labels.since.mtd, to: labels.today };
   return (
     <div className="kpi-grid" data-widget="dashboard.kpis">
       <Suspense fallback={<KpiSkeleton />}>
@@ -21,6 +25,7 @@ export function DashboardKpiStrip({
           {(money) => (
             <KpiCell
               label="Net worth"
+              href="/app/accounts"
               dot="var(--accent)"
               value={<BigNumber value={money.currentBalance} />}
               delta={money.delta}
@@ -45,6 +50,7 @@ export function DashboardKpiStrip({
             <>
               <KpiCell
                 label={`Income · ${labels.currentMonthLabel}`}
+                href={transactionsHref({ ...thisMonth, bucket: "income" })}
                 dot="var(--pos)"
                 value={<BigNumber value={month.monthlyIncome} />}
                 delta={month.deltas.income}
@@ -54,16 +60,18 @@ export function DashboardKpiStrip({
               />
               <KpiCell
                 label={`Spend · ${labels.currentMonthLabel}`}
-                dot="var(--neg)"
+                href={transactionsHref({ ...thisMonth, bucket: "spending" })}
+                dot="var(--spend)"
                 value={<BigNumber value={month.monthlySpend} />}
                 delta={month.deltas.spend}
                 spark={month.sparks.spend}
-                sparkColor="var(--neg)"
+                sparkColor="var(--spend)"
                 subline={`vs ${labels.comparedWithLabel}`}
                 deltaInvert
               />
               <KpiCell
                 label="Net cashflow"
+                href={transactionsHref(thisMonth)}
                 dot="var(--info)"
                 value={<BigNumber value={month.netCashflow} signed />}
                 delta={month.deltas.cashflow}
@@ -81,6 +89,7 @@ export function DashboardKpiStrip({
 
 function KpiCell({
   label,
+  href,
   dot,
   value,
   delta,
@@ -90,6 +99,8 @@ function KpiCell({
   subline,
 }: {
   label: string;
+  /** What the figure is made of. */
+  href: Route;
   dot: string;
   value: ReactNode;
   delta: number | null;
@@ -101,7 +112,7 @@ function KpiCell({
   const deltaIsPositive = delta == null ? null : delta >= 0;
   const isGood = deltaIsPositive == null ? null : deltaInvert ? !deltaIsPositive : deltaIsPositive;
   return (
-    <div className="kpi">
+    <Link className="kpi" href={href}>
       <div className="kpi-label">
         <i className="dot" style={{ background: dot }} />
         {label}
@@ -125,6 +136,6 @@ function KpiCell({
           <Sparkline data={spark} color={sparkColor} fill />
         </div>
       ) : null}
-    </div>
+    </Link>
   );
 }

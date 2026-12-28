@@ -9,8 +9,6 @@
   text-align: left;
   font-weight: 500;
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   color: var(--text-4);
   padding: 8px 14px;
   border-bottom: 1px solid var(--border);
@@ -55,6 +53,48 @@
   color: var(--text-3);
   font-family: var(--font-mono);
   font-size: 12px;
+}
+
+// Money coming in. Going out is the everyday case and stays neutral: red is for problems.
+.table td.t-in {
+  color: var(--pos);
+}
+// Moving money between your own accounts, which no total counts.
+.table .t-quiet td {
+  color: var(--text-4);
+}
+.t-tag {
+  margin-left: 8px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-4);
+}
+.table .t-day {
+  &:hover {
+    background: none;
+  }
+  th,
+  td {
+    // Only the column headings stay in view.
+    position: static;
+    padding: 14px 14px 6px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  th {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  td.num {
+    font-size: 12px;
+    color: var(--text-3);
+  }
+}
+.table .t-none {
+  padding: 40px;
+  text-align: center;
+  color: var(--text-4);
 }
 
 /* What the bank said, under an amount converted to Canadian dollars */

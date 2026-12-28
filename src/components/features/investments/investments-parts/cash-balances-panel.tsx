@@ -10,7 +10,7 @@ export function CashBalancesPanel({
     <div className="panel" style={{ marginTop: 16 }}>
       <div className="panel-head">
         <div className="panel-title">Cash balances</div>
-        <div className="panel-meta">{cashByCcy.length} CURRENCIES</div>
+        <div className="panel-meta">{cashByCcy.length} currencies</div>
       </div>
       <div className="panel-body flush">
         <table className="table">

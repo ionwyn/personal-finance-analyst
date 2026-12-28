@@ -49,15 +49,15 @@ const VERDICTS: Record<Verdict, { title: string; meaning: string }> = {
   },
 };
 
-const STATUS = { OFF: "OFF", RUNNING: "RUNNING", ON: "NEW VERSION FOR EVERYONE" } as const;
+const STATUS = { OFF: "Off", RUNNING: "Running", ON: "New version for everyone" } as const;
 
 function describeState(state: ExperimentState | null) {
-  if (!state) return "MADE-UP PEOPLE";
-  if (!state.startedAt) return "NEVER STARTED";
-  const started = `${STATUS[state.status]} · RUN ${state.run} · STARTED ${formatRelativeTime(state.startedAt).toUpperCase()}`;
+  if (!state) return "Made-up people";
+  if (!state.startedAt) return "Never started";
+  const started = `${STATUS[state.status]} · run ${state.run} · started ${formatRelativeTime(state.startedAt)}`;
   return state.endedAt
-    ? `${started} · ENDED ${formatRelativeTime(state.endedAt).toUpperCase()}`
-    : `${started} · ${state.share}% TAKE PART`;
+    ? `${started} · ended ${formatRelativeTime(state.endedAt)}`
+    : `${started} · ${state.share}% take part`;
 }
 
 function Comparison({

@@ -36,7 +36,7 @@ export default async function CycleHistoryPage() {
         <div>
           <h1 className="page-title">Cycle history</h1>
           <div className="page-sub">
-            {rows.length} {rows.length === 1 ? "CYCLE" : "CYCLES"} · MOST RECENT FIRST
+            {rows.length} {rows.length === 1 ? "cycle" : "cycles"} · most recent first
           </div>
         </div>
         <div className="page-actions">

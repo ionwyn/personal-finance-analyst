@@ -3,8 +3,7 @@
 // Ported from the Claude Design handoff (project/mobile.css). Activates at the
 // `sm` breakpoint (≤760px). The desktop/tablet layout above that is unchanged.
 // Class names are mapped to this codebase's actual markup, which diverges from
-// the prototype on some screens (spending uses `spend-summary-*`, settings is a
-// CSS module, etc.). Loaded LAST in globals so it wins the cascade over the
+// the prototype on some screens (settings is a CSS module, etc.). Loaded LAST in globals so it wins the cascade over the
 // per-feature partials.
 @use "breakpoints" as *;
 
@@ -67,9 +66,6 @@
     padding: 12px 14px 10px;
     flex-wrap: wrap;
     gap: 8px;
-  }
-  .panel-title {
-    font-size: 12px;
   }
   .panel-meta {
     font-size: 12px;
@@ -176,12 +172,12 @@
       display: none;
     }
     // Category chip sits under the amount, right-aligned.
-    td:nth-child(4) {
+    td.t-cat {
       grid-area: delta;
       justify-self: end;
       margin-top: 2px;
     }
-    td:nth-child(4) .chip {
+    td.t-cat .chip {
       padding: 1px 7px;
       font-size: 12px;
       background: var(--surface-3);
@@ -189,7 +185,7 @@
       border-radius: 3px;
       letter-spacing: 0.04em;
     }
-    td:nth-child(4) .chip .sw {
+    td.t-cat .chip .sw {
       width: 6px;
       height: 6px;
     }
@@ -203,6 +199,34 @@
       font-weight: 500;
       letter-spacing: -0.01em;
       white-space: nowrap;
+    }
+  }
+
+  // The day is in the heading above, so the account takes its place under the merchant.
+  table.tx-days:has(td.t-merchant) {
+    tbody .t-day {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 16px 14px 8px;
+      cursor: auto;
+
+      th,
+      td.num {
+        padding: 0;
+        border: none;
+      }
+      td.num {
+        font-size: 12px;
+        font-weight: 400;
+      }
+      &:active {
+        background: none;
+      }
+    }
+    td.t-acct {
+      display: block;
+      grid-area: sub;
     }
   }
 
@@ -292,77 +316,11 @@
   // ═══════════════════════════════════════════════════════════════════════
   // SPENDING INSIGHT — category tree rows collapse to 2-line layout so the
   // name/bar and amount/delta never collide on narrow screens.
-  // (spend-summary-head is already stacked at sm in _spending.scss.)
   // ═══════════════════════════════════════════════════════════════════════
-  .spend-summary-strip {
-    padding: 14px;
-  }
-  .spend-summary-total {
-    font-size: 28px;
-  }
-  .spend-summary-stat-row {
-    gap: 18px;
-    justify-content: space-between;
-  }
-  // Legend → clean row list like the investments "Allocation" card: a colour
-  // dot, the category name, its percent, and the amount right-aligned, each on
-  // its own dividered row with readable text (the desktop inline-wrap is too
-  // cramped on a phone).
-  .spend-summary-legend {
-    flex-direction: column;
-    gap: 0;
-    margin-top: 12px;
-  }
-  // Named areas pin all four cells to one row — the markup order is
-  // dot/name/amount/percent, so column-only placement would push the percent
-  // onto a second row.
-  .spend-summary-leg {
-    display: grid;
-    grid-template-columns: 12px minmax(0, 1fr) auto auto;
-    grid-template-areas: "dot name pct amt";
-    align-items: center;
-    column-gap: 12px;
-    padding: 11px 0;
-    border-bottom: 1px solid var(--border-subtle);
-  }
-  .spend-summary-leg:last-child {
-    border-bottom: none;
-  }
-  .spend-summary-leg .dot {
-    grid-area: dot;
-    width: 10px;
-    height: 10px;
-    transform: none;
-  }
-  .spend-summary-leg .nm {
-    grid-area: name;
-    font-size: 14px;
-    color: var(--text);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .spend-summary-leg .pct {
-    grid-area: pct;
-    text-align: right;
-    font-size: 12.5px;
-    color: var(--text-4);
-  }
-  .spend-summary-leg .amt {
-    grid-area: amt;
-    text-align: right;
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--text);
-  }
-
   .cat-toolbar {
     padding: 10px 14px;
     gap: 8px;
     flex-wrap: wrap;
-  }
-  .cat-toolbar .meta {
-    font-size: 12px;
   }
 
   // Category row → name + bar on the left, amount + delta on the right.

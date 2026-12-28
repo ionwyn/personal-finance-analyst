@@ -102,7 +102,7 @@ export function RecurringExpensesSection({
   }
 
   return (
-    <Panel title="Bills" meta={`${expenses.length} TOTAL`}>
+    <Panel title="Bills" meta={`${expenses.length} total`}>
       {expenses.length === 0 ? (
         <div style={{ fontSize: 12, color: "var(--text-3)" }}>
           None yet. Add rent, subscriptions and other regular bills, and the app sets money aside

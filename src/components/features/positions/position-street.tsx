@@ -53,15 +53,15 @@ export function AnalystPanel({ md }: { md: PositionMarketData | null }) {
       <div className="panel-head">
         <div className="panel-title">Street consensus</div>
         <div className="panel-meta">
-          {a.analystCount != null ? `${a.analystCount} ANALYSTS · ` : ""}THIRD-PARTY DATA — NOT
-          ADVICE
+          {a.analystCount != null ? `${a.analystCount} analysts · ` : ""}third-party data — not
+          advice
         </div>
       </div>
       <div className="panel-body">
         <div className="pos-street-grid">
           <div className="pos-street-targets">
             <div className="pos-street-row-head">
-              <span className="lbl">12-MO PRICE TARGETS</span>
+              <span className="lbl">12-mo price targets</span>
               {a.recKey && (
                 <span className="rec">
                   {REC_LABEL[a.recKey] ?? a.recKey.toUpperCase()}
@@ -89,10 +89,10 @@ export function AnalystPanel({ md }: { md: PositionMarketData | null }) {
                 </div>
                 <div className="pos-target-scale">
                   <span>
-                    LOW <b>{formatMoney(lo, { digits: 0 })}</b>
+                    Low <b>{formatMoney(lo, { digits: 0 })}</b>
                   </span>
                   <span className="mid">
-                    MEAN{" "}
+                    Mean{" "}
                     <b className="mean">{mean != null ? formatMoney(mean, { digits: 0 }) : "—"}</b>
                     {upside != null && (
                       <em className={upside >= 0 ? "pos" : "neg"}>
@@ -101,7 +101,7 @@ export function AnalystPanel({ md }: { md: PositionMarketData | null }) {
                     )}
                   </span>
                   <span className="hi">
-                    HIGH <b>{formatMoney(hi, { digits: 0 })}</b>
+                    High <b>{formatMoney(hi, { digits: 0 })}</b>
                   </span>
                 </div>
               </>
@@ -113,8 +113,8 @@ export function AnalystPanel({ md }: { md: PositionMarketData | null }) {
           {totalRecs > 0 && (
             <div className="pos-street-recs">
               <div className="pos-street-row-head">
-                <span className="lbl">RECOMMENDATION MIX</span>
-                <span className="n">{totalRecs} RATINGS</span>
+                <span className="lbl">Recommendation mix</span>
+                <span className="n">{totalRecs} ratings</span>
               </div>
               <div className="pos-rec-bar">
                 {dist
@@ -191,27 +191,27 @@ export function DividendsPanel({
     <div className="panel pos-divs">
       <div className="panel-head">
         <div className="panel-title">Dividend history</div>
-        <div className="panel-meta">PER SHARE · EX-DATE · {currency}</div>
+        <div className="panel-meta">Per share · ex-date · {currency}</div>
       </div>
       <div className="panel-body">
         <div className="pos-divs-stats">
           <div>
-            <span className="lbl">TTM / SHARE</span>
+            <span className="lbl">TTM / share</span>
             <span className="val">{formatMoney(ttm)}</span>
           </div>
           <div>
-            <span className="lbl">YOY GROWTH</span>
+            <span className="lbl">Year-over-year growth</span>
             <span className={"val " + (growth == null ? "" : growth >= 0 ? "pos" : "neg")}>
               {growth == null ? "—" : (growth >= 0 ? "+" : "−") + Math.abs(growth).toFixed(1) + "%"}
             </span>
           </div>
           <div>
-            <span className="lbl">PAYMENTS · 5Y</span>
+            <span className="lbl">Payments · 5Y</span>
             <span className="val">{dividends.length}</span>
           </div>
           {annualIncome != null && (
             <div className="mine">
-              <span className="lbl">MY EST. ANNUAL INCOME</span>
+              <span className="lbl">My est. annual income</span>
               <span className="val">
                 {formatMoney(annualIncome, { digits: 0 })} <em>{currency} · units × TTM</em>
               </span>

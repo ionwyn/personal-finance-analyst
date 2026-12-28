@@ -49,6 +49,10 @@
 .bills .billFrequency {
   color: var(--text-3);
   font-size: 12px;
+
+  &::first-letter {
+    text-transform: capitalize;
+  }
 }
 
 // Bills on a phone: two short lines each, so the button is on the screen and not behind a scroll.

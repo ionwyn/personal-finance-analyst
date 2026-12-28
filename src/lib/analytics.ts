@@ -33,6 +33,7 @@ import {
   buildCategorySpend,
   buildMerchantSpend,
   DASHBOARD_TX_SELECT,
+  sumOf,
 } from "@/lib/analytics/transactions-aggregator";
 import type {
   AccountSummary,
@@ -125,6 +126,13 @@ function monthLabels(today: Date) {
   return {
     currentMonthLabel: label(today),
     comparedWithLabel: samePartOfLastMonth(today).label,
+    today: toISODate(today),
+    /** Where each period begins, for links to its transactions. */
+    since: {
+      "7d": toISODate(addUtcDays(today, -7)),
+      "30d": toISODate(addUtcDays(today, -30)),
+      mtd: toISODate(startOfUtcMonth(today)),
+    },
   };
 }
 
@@ -315,6 +323,12 @@ async function loadSpending(tenantId: string, today: Date, windows: DateWindows)
     categorySpend30d: buildCategorySpend(agg.categoryMap30),
     categorySpendMTD: buildCategorySpend(agg.categoryMapMTD),
     categorySpend7d: buildCategorySpend(agg.categoryMap7),
+    /** All of it, including the categories too small to be listed. */
+    spentIn: {
+      "7d": sumOf(agg.categoryMap7),
+      "30d": sumOf(agg.categoryMap30),
+      mtd: sumOf(agg.categoryMapMTD),
+    },
     merchantSpend: buildMerchantSpend(agg.merchantMap),
   };
 }
@@ -567,6 +581,24 @@ export async function getTransactionFilterOptions(input: TransactionQuery) {
       input.account
     ),
   };
+}
+
+/** What was spent on each day (YYYY-MM-DD) by the transactions that match. */
+export async function getSpentPerDay(input: TransactionQuery) {
+  const perDay = new Map<string, number>();
+  const tenant = await prisma.tenant.findUnique({ where: { slug: input.tenantSlug } });
+  if (!tenant) return perDay;
+
+  const rows = await prisma.plaidTransaction.groupBy({
+    by: ["date"],
+    where: { AND: [transactionWhere(tenant.id, input), bucketWhere("spending")] },
+    _sum: { amount: true },
+  });
+  for (const row of rows) {
+    const day = toISODate(row.date);
+    perDay.set(day, (perDay.get(day) ?? 0) + numberValue(row._sum.amount));
+  }
+  return perDay;
 }
 
 const EMPTY_TRANSACTION_TOTALS = { sumAmount: 0, income: 0, spend: 0, excludedCount: 0 };

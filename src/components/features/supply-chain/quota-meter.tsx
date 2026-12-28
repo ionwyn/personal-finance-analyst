@@ -91,13 +91,13 @@ export function QuotaMeter({ initial }: { initial?: ValafiUsageSnapshot }) {
   return (
     <div className={styles.meter}>
       <Gauge
-        label="REQ TODAY"
+        label="Requests today"
         used={usage.requests}
         cap={usage.requestCap}
         warnAt={usage.requestCap - 4}
       />
       <Gauge
-        label="COMPANIES"
+        label="Companies"
         used={usage.uniqueTickers}
         cap={usage.tickerCap}
         warnAt={usage.confirmThreshold}

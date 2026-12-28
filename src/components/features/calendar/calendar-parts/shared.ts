@@ -6,17 +6,14 @@ import {
   type CalendarEvent,
 } from "@/lib/calendar/types";
 
-/** Monday-first weekday headers. The week start is fixed (no setting). */
-export const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
 export type GridCell = { iso: string; day: number; inMonth: boolean };
 
-/** Build the weeks (5–6 rows) for a YYYY-MM month, Monday-first. */
+/** The weeks of a YYYY-MM month (4 to 6 rows), each from Sunday. */
 export function buildWeeks(monthISO: string): GridCell[][] {
   const [y, m] = monthISO.split("-").map(Number);
   const monthIdx = (m ?? 1) - 1;
   const firstOfMonth = utcDate(y!, monthIdx, 1);
-  const lead = (firstOfMonth.getUTCDay() + 6) % 7; // days since Monday
+  const lead = firstOfMonth.getUTCDay();
   const daysInMonth = new Date(Date.UTC(y!, monthIdx + 1, 0)).getUTCDate();
   const totalCells = Math.ceil((lead + daysInMonth) / 7) * 7;
   const gridStart = addUtcDays(firstOfMonth, -lead);

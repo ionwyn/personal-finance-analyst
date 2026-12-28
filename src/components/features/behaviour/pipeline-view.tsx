@@ -65,7 +65,7 @@ export function PipelineView({
     <>
       <Panel
         title="Where events are"
-        meta={`LAST ONE ARRIVED ${formatRelativeTime(data.lastReceivedAt ? new Date(data.lastReceivedAt) : null).toUpperCase()}`}
+        meta={`Last one arrived ${formatRelativeTime(data.lastReceivedAt ? new Date(data.lastReceivedAt) : null)}`}
         flush
       >
         <Table
@@ -93,7 +93,7 @@ export function PipelineView({
       </Panel>
 
       <div className={styles.columns}>
-        <Panel title="Arrivals by hour" meta="LAST 2 DAYS, UTC" flush>
+        <Panel title="Arrivals by hour" meta="Last 2 days, UTC" flush>
           <Lead>
             The delay is from something happening to it arriving here. A long one means events
             waited somewhere, which is normal after the platform was off.
@@ -123,7 +123,7 @@ export function PipelineView({
           )}
         </Panel>
 
-        <Panel title="Arrivals by kind" meta="LAST 2 DAYS" flush>
+        <Panel title="Arrivals by kind" meta="Last 2 days" flush>
           {data.names.length === 0 ? (
             <NothingYet>Nothing arrived in the last two days.</NothingYet>
           ) : (

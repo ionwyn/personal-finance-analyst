@@ -78,8 +78,7 @@ export function CycleView({
         title="Current cycle"
         subtitle={
           <>
-            {cycleLabel.toUpperCase()} · {daysRemaining} {daysRemaining === 1 ? "DAY" : "DAYS"}{" "}
-            REMAINING
+            {cycleLabel} · {daysRemaining} {daysRemaining === 1 ? "day" : "days"} remaining
           </>
         }
         actions={
@@ -165,7 +164,7 @@ export function CycleView({
 
         <div className="kpi">
           <div className="kpi-label">
-            <span className="dot" style={{ background: "var(--neg)" }} />
+            <span className="dot" style={{ background: "var(--spend)" }} />
             Spent so far
           </div>
           <BigNumber value={spent} />
@@ -183,7 +182,7 @@ export function CycleView({
             <div className="panel-head">
               <div className="panel-title">Bills this cycle</div>
               <div className="panel-meta">
-                {committed.length} {committed.length === 1 ? "BILL" : "BILLS"}
+                {committed.length} {committed.length === 1 ? "bill" : "bills"}
               </div>
             </div>
             <div className="panel-body flush">
@@ -226,8 +225,6 @@ export function CycleView({
                 <span
                   style={{
                     fontSize: 12,
-                    textTransform: "uppercase",
-                    letterSpacing: "0.08em",
                     color: "var(--text-3)",
                   }}
                 >
@@ -245,7 +242,7 @@ export function CycleView({
           <div className="panel">
             <div className="panel-head">
               <div className="panel-title">Cycle summary</div>
-              <div className="panel-meta">{cycleLabel.toUpperCase()}</div>
+              <div className="panel-meta">{cycleLabel}</div>
             </div>
             <div className="panel-body">
               <Row label="Income received" value={formatMoney(incomeReceived)} />
@@ -307,13 +304,13 @@ export function CycleView({
           <div className="panel-title">Everyday spending against last cycle</div>
           <div className={styles.discretionaryMeta}>
             <span>
-              THIS{" "}
+              This{" "}
               <span className="mono" style={{ color: "var(--text)" }}>
                 {formatMoney(breakdown.total)}
               </span>
             </span>
             <span>
-              LAST{" "}
+              Last{" "}
               <span className="mono" style={{ color: "var(--text-3)" }}>
                 {formatMoney(breakdown.previousTotal)}
               </span>
@@ -407,7 +404,7 @@ function BreakdownRow({ label, value, sign }: { label: string; value: number; si
         className="mono"
         style={{
           fontVariantNumeric: "tabular-nums",
-          color: value === 0 ? "var(--text-3)" : sign === "+" ? "var(--pos)" : "var(--neg)",
+          color: value === 0 ? "var(--text-3)" : sign === "+" ? "var(--pos)" : "var(--text)",
         }}
       >
         {formatMoney(sign === "+" ? value : -value, { sign: true })}

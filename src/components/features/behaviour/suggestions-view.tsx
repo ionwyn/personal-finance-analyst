@@ -26,7 +26,7 @@ const WEEKS = `${PREDICT_DAYS / 7} weeks`;
 function FixNext({ suggestions, filters }: { suggestions: Suggestion[]; filters: Filters }) {
   const shared = { data: filters.dataset, days: String(filters.days) };
   return (
-    <Panel title="Fix this next" meta="MOST PEOPLE FIRST" flush>
+    <Panel title="Fix this next" meta="Most people first" flush>
       <Lead>
         Everything the other dashboards say is worth acting on. The number is about how many people
         ran into it, or would gain from it, in this period.
@@ -82,7 +82,7 @@ function Leaving({ data }: { data: QueryResults["leaving"] }) {
 
   const better = test.model > test.guess;
   return (
-    <Panel title="Who may stop coming" meta={`NEXT ${WEEKS.toUpperCase()}`} flush>
+    <Panel title="Who may stop coming" meta={`Next ${WEEKS}`} flush>
       <Lead>
         <strong className={styles.verdict}>
           {formatCount(now.likely)} of the {formatPeople(now.people)} who came in the last {WEEKS}{" "}
@@ -174,7 +174,7 @@ function NextTool({
       ? `${METHODS[method.method]}, last updated ${formatRelativeTime(method.updatedAt)}.`
       : "Until there is enough to go by, tips in the app follow a fixed order.";
   return (
-    <Panel title="What to suggest to people" meta={`NEXT ${WEEKS.toUpperCase()}`} flush>
+    <Panel title="What to suggest to people" meta={`Next ${WEEKS}`} flush>
       <Lead>
         For everyone who hasn&rsquo;t opened a tool yet, a model works out which one they are most
         likely to start using, from the pages they do use.{" "}

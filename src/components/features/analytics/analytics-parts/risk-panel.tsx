@@ -55,7 +55,7 @@ export function RiskPanel({ risk }: { risk: RiskStats }) {
     <div className="panel">
       <div className="panel-head">
         <div className="panel-title">Risk &amp; concentration</div>
-        <div className="panel-meta">{risk.windowDays} TRADING DAYS · DESCRIPTIVE STATS</div>
+        <div className="panel-meta">{risk.windowDays} trading days · descriptive stats</div>
       </div>
       <div className="panel-body" style={{ padding: 0 }}>
         <div className="ana-risk-grid">

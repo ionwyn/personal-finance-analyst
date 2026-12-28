@@ -10,16 +10,16 @@ export function AccountsPanel({ accounts }: { accounts: InvestmentDashboardData[
       <div className="panel-head">
         <div className="panel-title">Accounts</div>
         <div className="panel-meta">
-          {accounts.length} {accounts.length === 1 ? "ACCOUNT" : "ACCOUNTS"}
+          {accounts.length} {accounts.length === 1 ? "account" : "accounts"}
         </div>
       </div>
       <div className="panel-body flush">
         <div className="brok-list">
           {accounts.map((a) => {
             const badge = !a.initialSyncComplete
-              ? { cls: "warn", label: "INITIAL SYNC" }
+              ? { cls: "warn", label: "Initial sync" }
               : a.isStale
-                ? { cls: "warn", label: "STALE" }
+                ? { cls: "warn", label: "Stale" }
                 : null;
             // For a credit card we show the carried balance as the debt owed
             // (negative); other accounts show their net value.

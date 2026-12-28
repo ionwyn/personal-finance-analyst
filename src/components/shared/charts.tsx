@@ -46,7 +46,7 @@ function CashflowTooltip({ active, payload, label }: RechartsTooltipProps) {
       </div>
       <div className={styles.ttRow}>
         <span className={styles.ttKey}>
-          <i className={styles.ttSw} style={{ background: "var(--neg)" }} />
+          <i className={styles.ttSw} style={{ background: "var(--spend)" }} />
           Spending
         </span>
         <span className={styles.ttVal}>{formatMoney(sp)}</span>
@@ -91,7 +91,7 @@ export function CashflowChart({ data }: { data: CashflowDatum[] }) {
         />
         <Tooltip content={<CashflowTooltip />} cursor={{ fill: "rgba(255,255,255,0.03)" }} />
         <Bar dataKey="income" fill="var(--pos)" radius={[2, 2, 0, 0]} />
-        <Bar dataKey="spending" fill="var(--neg)" radius={[2, 2, 0, 0]} />
+        <Bar dataKey="spending" fill="var(--spend)" radius={[2, 2, 0, 0]} />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -181,8 +181,6 @@ export function CategoryDonut({ data, total }: { data: CategoryDatum[]; total: n
             style={{
               fontSize: 12,
               color: "var(--text-4)",
-              textTransform: "uppercase",
-              letterSpacing: "0.08em",
               marginTop: 1,
             }}
           >

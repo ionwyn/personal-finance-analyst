@@ -49,7 +49,7 @@ export function MobileActivityList({
             <div className="row-2">
               <TypeChip type={r.type} />
               <AcctBadge row={r} />
-              {r.fee > 0 ? <span className="fee">FEE {formatMoney(-r.fee)}</span> : null}
+              {r.fee > 0 ? <span className="fee">Fee {formatMoney(-r.fee)}</span> : null}
               <span className="desc-trunc">{r.description ?? ""}</span>
             </div>
             {isOpen ? <RowDetail row={r} /> : null}

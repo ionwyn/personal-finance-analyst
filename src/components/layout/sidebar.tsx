@@ -79,7 +79,7 @@ export function Sidebar({ mode, isStaff, user }: NavAudience & { user?: SidebarU
     return () => window.removeEventListener(TOGGLE_SIDEBAR_EVENT, toggle);
   }, []);
 
-  useGoShortcuts({ mode, isStaff });
+  const showsKeys = useGoShortcuts({ mode, isStaff });
 
   const toItem = (entry: NavEntry): NavItem => {
     const Icon = entry.icon;
@@ -123,7 +123,13 @@ export function Sidebar({ mode, isStaff, user }: NavAudience & { user?: SidebarU
   );
 
   return (
-    <aside className={clsx(styles.sidebar, collapsedView && styles.collapsed)}>
+    <aside
+      className={clsx(
+        styles.sidebar,
+        collapsedView && styles.collapsed,
+        showsKeys && styles.showsKeys
+      )}
+    >
       <div className={styles.brand}>
         <div className={styles.brandMark}>WYN</div>
         <div className={styles.brandName}>WYN Financial</div>

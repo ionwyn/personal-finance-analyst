@@ -99,8 +99,6 @@ export function SweepPrompt({
             style={{
               fontSize: 12,
               color: "var(--text-3)",
-              textTransform: "uppercase",
-              letterSpacing: "0.06em",
             }}
           >
             Amount

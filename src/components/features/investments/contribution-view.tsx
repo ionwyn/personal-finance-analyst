@@ -94,7 +94,7 @@ export function ContributionView({ contributions }: { contributions: Contributio
             <h1 className="page-title">Contribution</h1>
             <PortfolioTabs active="contribution" />
           </div>
-          <div className="page-sub">CASH FLOWS · NET DEPOSITS INTO BROKERAGE ACCOUNTS</div>
+          <div className="page-sub">Cash flows · net deposits into brokerage accounts</div>
         </div>
         <div className="page-actions">
           <SnapTradeSyncButton />
@@ -136,7 +136,7 @@ export function ContributionView({ contributions }: { contributions: Contributio
         <div className="panel">
           <div className="panel-head">
             <div className="panel-title">By year</div>
-            <div className="panel-meta">CLICK A YEAR TO EXPAND MONTHS</div>
+            <div className="panel-meta">Click a year to expand months</div>
           </div>
           <div className="panel-body flush">
             <table className="table contrib-table">

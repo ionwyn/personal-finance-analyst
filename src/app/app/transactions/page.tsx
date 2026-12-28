@@ -1,22 +1,23 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
-import { CategoryPicker } from "@/components/features/transactions/category-picker";
 import {
   ExportCsvButton,
   TransactionsToolbar,
 } from "@/components/features/transactions/transactions-toolbar";
-import { OriginalAmount } from "@/components/shared/original-amount";
-import Link from "next/link";
+import { TransactionsTable } from "@/components/features/transactions/transactions-table";
+import { LinkBankFirst } from "@/components/shared/link-first";
 
 import {
+  getSpentPerDay,
   getTransactionFilterOptions,
   getTransactionsForTenant,
   TRANSACTIONS_PAGE_SIZE,
 } from "@/lib/analytics";
 import { addUtcDays, toISODate } from "@/lib/calendar/dates";
-import { formatMoney, formatPlaidDate } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
+import { hasBankAccount } from "@/lib/linked";
 import { getSessionTenant } from "@/lib/session";
-import { formatCategoryName } from "@/lib/spending/category";
 import { categoryColor } from "@/lib/spending/color";
 import { listCategories } from "@/lib/spending/recategorize";
 import { visitorToday } from "@/lib/visitor-zone";
@@ -43,6 +44,15 @@ export default async function TransactionsPage({ searchParams }: Props) {
   const { tenantSlug: slug, tenantId, isDemo } = await getSessionTenant();
   const params = await searchParams;
 
+  if (!(await hasBankAccount(tenantId))) {
+    return (
+      <LinkBankFirst page="Transactions" heading="Link a bank or card" canLink={!isDemo}>
+        Then everything you buy and earn is listed here, day by day, ready to search and sort into
+        categories.
+      </LinkBankFirst>
+    );
+  }
+
   const today = await visitorToday();
   const defaultTo = toISODate(today);
   const defaultFrom = toISODate(addUtcDays(today, -29));
@@ -64,10 +74,12 @@ export default async function TransactionsPage({ searchParams }: Props) {
   };
   const [
     { rows: transactions, total: totalCount, page, pageCount, income, spend, excludedCount },
+    spentPerDay,
     options,
     ownCategories,
   ] = await Promise.all([
     getTransactionsForTenant({ ...filters, page: Number(params.page) || 1 }),
+    getSpentPerDay(filters),
     getTransactionFilterOptions(filters),
     !isDemo && tenantId ? listCategories(tenantId) : [],
   ]);
@@ -81,8 +93,8 @@ export default async function TransactionsPage({ searchParams }: Props) {
   );
 
   const subLine = [
-    `${totalCount} ROWS`,
-    excludedCount > 0 ? `${excludedCount} EXCLUDED` : null,
+    `${totalCount} rows`,
+    excludedCount > 0 ? `${excludedCount} not counted` : null,
     rangeLabel(from, to),
   ]
     .filter(Boolean)
@@ -111,7 +123,7 @@ export default async function TransactionsPage({ searchParams }: Props) {
         </div>
         <div className="cell">
           <div className="lbl">Spending</div>
-          <div className="val neg">{formatMoney(-spend, { sign: true })}</div>
+          <div className="val">{formatMoney(-spend, { sign: true })}</div>
         </div>
         <div className="cell">
           <div className="lbl">Net</div>
@@ -141,96 +153,13 @@ export default async function TransactionsPage({ searchParams }: Props) {
           className="panel-body flush"
           style={{ maxHeight: "calc(100vh - 360px)", overflow: "auto" }}
         >
-          <table className="table">
-            <thead>
-              <tr>
-                <th style={{ width: 110 }}>Date</th>
-                <th>Merchant</th>
-                <th>Account</th>
-                <th>Category</th>
-                <th className="num" style={{ width: 130 }}>
-                  Amount
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {transactions.map((t) => {
-                const excluded =
-                  t.bucket === "transfer" || t.bucket === "settlement" || t.bucket === "savings";
-                return (
-                  <tr key={t.id} style={excluded ? { opacity: 0.8 } : undefined}>
-                    <td className="t-date">{formatPlaidDate(t.authorizedDate ?? t.date)}</td>
-                    <td className="t-merchant">
-                      {t.name}
-                      {t.pending ? (
-                        <span
-                          style={{
-                            marginLeft: 8,
-                            fontSize: 12,
-                            fontFamily: "var(--font-mono)",
-                            color: "var(--text-4)",
-                            textTransform: "uppercase",
-                            letterSpacing: "0.06em",
-                          }}
-                        >
-                          Pending
-                        </span>
-                      ) : null}
-                      {excluded ? (
-                        <span
-                          style={{
-                            marginLeft: 8,
-                            fontSize: 12,
-                            fontFamily: "var(--font-mono)",
-                            color: "var(--text-4)",
-                            textTransform: "uppercase",
-                            letterSpacing: "0.06em",
-                          }}
-                          title="Not counted as spending or income"
-                        >
-                          {t.bucket === "settlement" ? "card payment" : t.bucket}
-                        </span>
-                      ) : null}
-                    </td>
-                    <td className="t-acct">{t.account}</td>
-                    <td>
-                      {!isDemo && t.canRecategorize ? (
-                        <CategoryPicker row={t} own={ownNames} />
-                      ) : (
-                        <span className="chip">
-                          <i className="sw" style={{ background: t.categoryColor }} />
-                          {formatCategoryName(t.category)}
-                        </span>
-                      )}
-                    </td>
-                    <td
-                      className="num"
-                      style={{ color: t.amount < 0 ? "var(--pos)" : "var(--neg)" }}
-                    >
-                      {formatMoney(-t.amount, { sign: true })}
-                      <OriginalAmount money={t.original} />
-                    </td>
-                  </tr>
-                );
-              })}
-              {transactions.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={5}
-                    style={{
-                      textAlign: "center",
-                      padding: "40px",
-                      color: "var(--text-4)",
-                      fontFamily: "var(--font-mono)",
-                      fontSize: 12,
-                    }}
-                  >
-                    No transactions match these filters.
-                  </td>
-                </tr>
-              ) : null}
-            </tbody>
-          </table>
+          <TransactionsTable
+            rows={transactions}
+            spentPerDay={spentPerDay}
+            today={today}
+            ownCategories={ownNames}
+            canEdit={!isDemo}
+          />
         </div>
       </div>
 
@@ -291,7 +220,7 @@ function rangeLabel(from?: string, to?: string) {
   const fmt = (s?: string) => {
     if (!s) return "—";
     const d = new Date(`${s}T00:00:00`);
-    return d.toLocaleDateString("en-US", { month: "short", day: "numeric" }).toUpperCase();
+    return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
   };
   return `${fmt(from)} — ${fmt(to)}`;
 }

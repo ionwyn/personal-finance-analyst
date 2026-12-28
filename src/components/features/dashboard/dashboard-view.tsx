@@ -58,10 +58,10 @@ export function DashboardView({
     .pop();
 
   const subLine = [
-    isDemo ? "SAMPLE DATA" : null,
-    parts?.plaidItems.length ? plural(parts.plaidItems.length, "BANK") : null,
-    parts?.accountCount ? plural(parts.accountCount, "ACCOUNT") : null,
-    lastSyncAt ? `UPDATED ${formatRelativeTime(lastSyncAt).toUpperCase()}` : null,
+    isDemo ? "Sample data" : null,
+    parts?.plaidItems.length ? plural(parts.plaidItems.length, "bank") : null,
+    parts?.accountCount ? plural(parts.accountCount, "account") : null,
+    lastSyncAt ? `updated ${formatRelativeTime(lastSyncAt)}` : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -124,12 +124,7 @@ export function DashboardView({
           </Suspense>
           <Suspense fallback={<RecentTransactionsSkeleton />}>
             <When ready={parts.spending}>
-              {(spending) => (
-                <RecentTransactionsPanel
-                  transactions={spending.recentTransactions}
-                  isDemo={isDemo}
-                />
-              )}
+              {(spending) => <RecentTransactionsPanel transactions={spending.recentTransactions} />}
             </When>
           </Suspense>
         </div>
@@ -161,9 +156,14 @@ export function DashboardView({
               {(spending) => (
                 <>
                   <CategorySpendPanel
-                    spend7d={spending.categorySpend7d}
-                    spend30d={spending.categorySpend30d}
-                    spendMTD={spending.categorySpendMTD}
+                    categories={{
+                      "7d": spending.categorySpend7d,
+                      "30d": spending.categorySpend30d,
+                      mtd: spending.categorySpendMTD,
+                    }}
+                    spentIn={spending.spentIn}
+                    since={parts.labels.since}
+                    today={parts.labels.today}
                   />
                   <InsightsPanel
                     insights={spending.insights}

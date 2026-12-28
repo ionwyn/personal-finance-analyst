@@ -21,8 +21,6 @@
   gap: 6px;
   font-family: var(--font-cond);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
   color: var(--text-4);
   text-decoration: none;
   font-weight: 600;
@@ -153,8 +151,6 @@
 .pos-day-meta {
   font-family: var(--font-cond);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   color: var(--text-4);
   font-weight: 600;
 }
@@ -188,8 +184,6 @@
 .pos-stat-lbl {
   font-family: var(--font-cond);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
   color: var(--text-4);
   font-weight: 600;
   margin-bottom: 6px;
@@ -256,8 +250,6 @@
 .pos-nav-btn {
   font-family: var(--font-cond);
   font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   font-weight: 600;
   padding: 5px 10px;
   border-radius: 3px;
@@ -320,8 +312,6 @@
 .pos-eyebrow {
   font-family: var(--font-cond);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
   color: var(--text-4);
   font-weight: 600;
   margin-bottom: 3px;
@@ -382,7 +372,6 @@
   padding: 3px 9px;
   font-family: var(--font-mono);
   font-size: 12px;
-  letter-spacing: 0.04em;
   color: var(--text-3);
   border-right: 1px solid var(--border);
 }
@@ -445,8 +434,6 @@
 .pos-chart-stats .lbl {
   font-family: var(--font-cond);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   color: var(--text-4);
   margin-right: 6px;
   font-weight: 600;
@@ -484,8 +471,6 @@
 .pos-perf-cell .lbl {
   font-family: var(--font-cond);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
   color: var(--text-4);
   font-weight: 600;
   margin-bottom: 12px;
@@ -542,8 +527,6 @@
   gap: 12px;
   font-family: var(--font-cond);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
   color: var(--text-2);
   font-weight: 600;
 }
@@ -580,8 +563,6 @@
   font-family: var(--font-cond);
   font-size: 12px;
   color: var(--text-4);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   font-weight: 600;
 }
 .pos-perf-pd .pd-bar {
@@ -739,7 +720,6 @@
   padding: 3px 9px;
   font-family: var(--font-mono);
   font-size: 12px;
-  letter-spacing: 0.04em;
   color: var(--text-3);
   border-right: 1px solid var(--border);
 }
@@ -757,7 +737,6 @@
 .act-type {
   font-family: var(--font-cond);
   font-size: 12px;
-  letter-spacing: 0.08em;
   font-weight: 700;
   padding: 1px 6px;
   border-radius: 3px;
@@ -805,8 +784,6 @@
 .pos-exp-bar-head .lbl {
   font-family: var(--font-cond);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   color: var(--text-3);
   font-weight: 600;
 }
@@ -847,8 +824,6 @@
 .pos-cls-row .lbl {
   font-family: var(--font-cond);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   color: var(--text-4);
   font-weight: 600;
 }
@@ -881,8 +856,6 @@
 .pos-fund-cell .lbl {
   font-family: var(--font-cond);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   color: var(--text-4);
   font-weight: 600;
   margin-bottom: 6px;
@@ -929,8 +902,6 @@
 .pos-tech-cell .lbl {
   font-family: var(--font-cond);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   color: var(--text-4);
   font-weight: 600;
 }
@@ -1041,8 +1012,6 @@
 .pos-news-date .s {
   font-family: var(--font-cond);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   color: var(--text-4);
   font-weight: 600;
 }
@@ -1061,7 +1030,6 @@
   gap: 12px;
   font-family: var(--font-mono);
   font-size: 12px;
-  letter-spacing: 0.04em;
 }
 .pos-news-tag {
   font-family: var(--font-cond);
@@ -1106,8 +1074,6 @@
 .pos-event-lbl {
   font-family: var(--font-cond);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   color: var(--text-4);
   font-weight: 600;
 }
@@ -1142,7 +1108,6 @@
   justify-content: center;
   font-family: var(--font-cond);
   font-size: 12px;
-  letter-spacing: 0.1em;
   font-weight: 700;
   color: #0a0a0b;
   text-shadow: 0 0 4px rgba(0, 0, 0, 0.1);
@@ -1189,8 +1154,6 @@
 .pos-case-lbl {
   font-family: var(--font-cond);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
   font-weight: 700;
   color: var(--case-color);
 }
@@ -1235,8 +1198,6 @@
   justify-content: space-between;
   font-family: var(--font-cond);
   font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--text-4);
   font-weight: 600;
 }
@@ -1313,8 +1274,6 @@
 .pos-thesis-cells .lbl {
   font-family: var(--font-cond);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   color: var(--text-4);
   font-weight: 600;
   margin-bottom: 4px;
@@ -1336,8 +1295,6 @@
 .pos-thesis-block .lbl {
   font-family: var(--font-cond);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
   color: var(--text-4);
   font-weight: 600;
   margin-bottom: 6px;
@@ -1440,8 +1397,6 @@
   margin-top: 5px;
   font-family: var(--font-cond);
   font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--ins-color);
   font-weight: 600;
   text-decoration: none;
@@ -1491,7 +1446,6 @@
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--text-4);
-  letter-spacing: 0.04em;
 }
 .pos-conc-text {
   margin-top: 8px;
@@ -1548,8 +1502,6 @@
 .pos-fresh-row .lbl {
   font-family: var(--font-cond);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   color: var(--text-3);
   font-weight: 600;
 }
@@ -1627,8 +1579,6 @@
 .deferred-label {
   font-family: var(--font-cond);
   font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   font-weight: 600;
   color: var(--text);
 }
@@ -1794,7 +1744,6 @@
   color: var(--text-2);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.09em;
   padding: 2px 7px;
   cursor: pointer;
   transition:
@@ -1839,7 +1788,6 @@
   .lbl {
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.1em;
     color: var(--text-4);
   }
   .rec {
@@ -1856,7 +1804,6 @@
   }
   .n {
     font-size: 12px;
-    letter-spacing: 0.08em;
     color: var(--text-4);
   }
 }
@@ -1889,7 +1836,6 @@
   align-items: baseline;
   margin-top: 8px;
   font-size: 12px;
-  letter-spacing: 0.06em;
   color: var(--text-4);
 
   b {
@@ -1971,7 +1917,6 @@
   .lbl {
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.1em;
     color: var(--text-4);
   }
   .val {
@@ -2039,7 +1984,6 @@
   .lbl {
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.1em;
     color: var(--text-4);
   }
   .val {
@@ -2122,7 +2066,6 @@
   .q {
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.08em;
     color: var(--text-4);
   }
   .eps {
@@ -2143,7 +2086,6 @@
 .pos-earn-foot {
   margin-top: 10px;
   font-size: 12px;
-  letter-spacing: 0.08em;
   color: var(--text-4);
 }
 
@@ -2162,7 +2104,6 @@
   .mo {
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.08em;
     color: var(--text-4);
   }
   .bar {
@@ -2195,7 +2136,6 @@
 .pos-recmo-delta {
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.08em;
   color: var(--text-4);
 
   b {
@@ -2337,7 +2277,6 @@
     font-family: var(--font-sans);
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.1em;
     color: var(--text-4);
     background: var(--surface-2);
   }
@@ -2360,7 +2299,6 @@
       font-family: var(--font-sans);
       font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.08em;
       color: var(--accent-text);
       border: 1px solid var(--accent-dim);
       border-radius: 2px;
@@ -2498,7 +2436,6 @@
     margin-top: 4px;
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.08em;
     color: var(--text-4);
   }
   .rev {
@@ -2536,7 +2473,6 @@
   justify-content: space-between;
   margin-top: 10px;
   font-size: 12px;
-  letter-spacing: 0.08em;
   color: var(--text-4);
 }
 

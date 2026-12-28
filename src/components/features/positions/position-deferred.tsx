@@ -23,7 +23,7 @@ export function DecisionDeferred({ p }: { p: PositionDetail }) {
               className="pos-cases-prob-seg"
               style={{ width: "33.3%", background: c.color }}
             >
-              <span>{c.lbl.toUpperCase()}</span>
+              <span>{c.lbl}</span>
             </div>
           ))}
         </div>
@@ -43,7 +43,7 @@ export function DecisionDeferred({ p }: { p: PositionDetail }) {
                 <li>Generated commentary is pending compliance review.</li>
               </ul>
               <div className="pos-case-foot">
-                <span>SUPPORTED BY</span>
+                <span>Supported by</span>
                 <span className="ev">—</span>
               </div>
             </div>
@@ -58,7 +58,7 @@ export function AiInsightsDeferred({ symbol }: { symbol: string }) {
   return (
     <div className="rail-card">
       <div className="rail-head">
-        <div className="rail-title">AI INSIGHTS</div>
+        <div className="rail-title">AI insights</div>
         <span className="rail-meta">{symbol}</span>
       </div>
       <DeferredOverlay label="AI insights pending" hint="Deferred for compliance review">

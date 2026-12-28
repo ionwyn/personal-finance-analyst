@@ -22,19 +22,25 @@ export function Activity({ p }: { p: PositionDetail }) {
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <div className="panel-title">Trades, dividends &amp; income</div>
           <div className="panel-meta">
-            {rows.length} OF {p.activity.length} ROWS
+            {rows.length} of {p.activity.length} rows
           </div>
         </div>
         <div className="pos-filter-row">
           <div className="pos-seg">
-            {(["ALL", "TRADES", "DIV"] as const).map((f) => (
+            {(
+              [
+                ["ALL", "All"],
+                ["TRADES", "Trades"],
+                ["DIV", "Dividends"],
+              ] as const
+            ).map(([f, label]) => (
               <button
                 key={f}
                 type="button"
                 className={filter === f ? "on" : ""}
                 onClick={() => setFilter(f)}
               >
-                {f}
+                {label}
               </button>
             ))}
           </div>
@@ -45,7 +51,7 @@ export function Activity({ p }: { p: PositionDetail }) {
                 className={acct === "ALL" ? "on" : ""}
                 onClick={() => setAcct("ALL")}
               >
-                ALL
+                All
               </button>
               {accts.map((a) => (
                 <button

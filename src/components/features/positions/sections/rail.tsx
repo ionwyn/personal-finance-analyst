@@ -36,7 +36,7 @@ export function Rail({ p }: { p: PositionDetail }) {
       <AiInsightsDeferred symbol={p.symbol} />
       <div className="rail-card">
         <div className="rail-head">
-          <div className="rail-title">DATA FRESHNESS</div>
+          <div className="rail-title">Data freshness</div>
         </div>
         <div className="pos-fresh">
           <FreshRow
@@ -63,7 +63,7 @@ export function Rail({ p }: { p: PositionDetail }) {
           <FreshRow lbl="FX (USD/CAD)" v={isUsd ? "From sync" : "n/a"} />
         </div>
         <div className="pos-fresh-foot">
-          <span>SOURCES · SnapTrade, Yahoo Finance</span>
+          <span>Sources · SnapTrade, Yahoo Finance</span>
         </div>
       </div>
     </aside>
