@@ -141,6 +141,38 @@ describe.skipIf(!databaseUrl)("telling people what's new", () => {
     expect(await told(daysLater(13))).toEqual(["A bank needs you to sign in again"]);
   });
 
+  it("warns once before a bank stops, and again only if it does", async () => {
+    const { userId, tenantId, bank, told, breakBank } = await person();
+    const stops = (disconnectsAt: Date | null) =>
+      prisma.plaidItem.update({ where: { id: bank.id }, data: { disconnectsAt } });
+    await stops(daysLater(7));
+    expect(await told()).toEqual(["A bank will stop updating soon"]);
+    for (const day of [1, 2]) expect(await told(daysLater(day))).toEqual([]);
+    await breakBank();
+    expect(await told(daysLater(7))).toEqual(["A bank needs you to sign in again"]);
+
+    // Months later. They've seen it on the dashboard and dismissed it there.
+    const [next, later] = [daysLater(90), daysLater(97)];
+    await prisma.plaidItem.update({
+      where: { id: bank.id },
+      data: { status: "IDLE", errorCode: null, lastSyncAt: next, disconnectsAt: later },
+    });
+    const key = `sync_ending:${bank.id}:${later.toISOString().slice(0, 10)}`;
+    await prisma.insightDismissal.create({ data: { tenantId, key } });
+    expect(await told(next)).toEqual([]);
+    await prisma.insightDismissal.deleteMany({ where: { tenantId } });
+    await saveChoices(userId, { bank: false });
+    expect(await told(next)).toEqual([]);
+    // The only one left on, and with the name and the day.
+    const only = { bank: true, lowBalance: false, doubleCharge: false, showDetails: true };
+    await saveChoices(userId, only);
+    expect(await told(next)).toEqual(["Maple Bank will stop updating around Apr 3"]);
+
+    await prisma.sentNotification.deleteMany({ where: { userId } });
+    await stops(null);
+    expect(await told(next)).toEqual([]);
+  });
+
   it("tells about a double charge once both are final, and about running out", async () => {
     const { told, charge, account } = await person();
     await charge();
@@ -247,11 +279,11 @@ describe.skipIf(!databaseUrl)("telling people what's new", () => {
     expect(await addDevice(ann.userId, new SoftwareBrowser().address, from)).toBe(false);
   });
 
-  it("tells people right after Plaid says that a bank needs signing in again", async () => {
+  it("tells people right after Plaid says that a bank needs them", async () => {
     // Checked when Plaid's message comes in, so it has to be daytime for them now.
     vi.useFakeTimers({ now: noon, toFake: ["Date"] });
     const { bank, browser } = await person();
-    const plaidSays = async (error_code: string) => {
+    const plaidSays = async (webhook_code: string, more: object) => {
       push.mockClear();
       const { status } = await webhook(
         new Request("https://finance.example.test/api/webhooks/plaid", {
@@ -259,9 +291,9 @@ describe.skipIf(!databaseUrl)("telling people what's new", () => {
           headers: { "x-forwarded-for": `test-${randomBytes(4).toString("hex")}` },
           body: JSON.stringify({
             webhook_type: "ITEM",
-            webhook_code: "ERROR",
+            webhook_code,
             item_id: bank.plaidItemId,
-            error: { error_code },
+            ...more,
           }),
         })
       );
@@ -269,9 +301,17 @@ describe.skipIf(!databaseUrl)("telling people what's new", () => {
       for (const work of afterwards.splice(0)) await work();
       return push.mock.calls.map(([, request]) => browser.read(request.body).title);
     };
+    const warning = { disconnect_time: daysLater(7).toISOString() };
+    expect(await plaidSays("PENDING_DISCONNECT", warning)).toEqual([
+      "A bank will stop updating soon",
+    ]);
+    // Plaid can send the same message twice.
+    expect(await plaidSays("PENDING_DISCONNECT", warning)).toEqual([]);
+
+    const error = (error_code: string) => plaidSays("ERROR", { error: { error_code } });
     // Often over by the next sync, so it can wait.
-    expect(await plaidSays("INTERNAL_SERVER_ERROR")).toEqual([]);
-    expect(await plaidSays("ITEM_LOGIN_REQUIRED")).toEqual(["A bank needs you to sign in again"]);
-    expect(await plaidSays("ITEM_LOGIN_REQUIRED")).toEqual([]);
+    expect(await error("INTERNAL_SERVER_ERROR")).toEqual([]);
+    expect(await error("ITEM_LOGIN_REQUIRED")).toEqual(["A bank needs you to sign in again"]);
+    expect(await error("ITEM_LOGIN_REQUIRED")).toEqual([]);
   });
 });

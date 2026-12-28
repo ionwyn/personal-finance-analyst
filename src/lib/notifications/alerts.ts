@@ -63,6 +63,20 @@ export function insightAlert(insight: Insight): Alert | null {
       detailed: { title: insight.title, body: insight.detail, ...where },
     };
   }
+  // Told while there's still time: signing in before that day keeps the bank going.
+  if (insight.kind === "sync_ending") {
+    const where = { path: "/app/accounts", tag: insight.key };
+    return {
+      kind: "bank",
+      key: insight.key,
+      plain: {
+        title: "A bank will stop updating soon",
+        body: "Sign in again before then and nothing is missed.",
+        ...where,
+      },
+      detailed: { title: insight.title, body: insight.detail, ...where },
+    };
+  }
   if (insight.kind === "double_charge") {
     const where = { path: "/app/transactions", tag: insight.key };
     return {
@@ -89,7 +103,7 @@ export async function findAlerts(
     choices.bank
       ? prisma.plaidItem.findMany({ where: { tenantId, status: PlaidItemStatus.ERROR } })
       : [],
-    choices.lowBalance || choices.doubleCharge ? getInsights(tenantId, now) : [],
+    choices.bank || choices.lowBalance || choices.doubleCharge ? getInsights(tenantId, now) : [],
   ]);
   return [...banks.map((bank) => bankAlert(bank, now)), ...insights.map(insightAlert)].filter(
     (alert): alert is Alert => alert !== null && choices[alert.kind]
