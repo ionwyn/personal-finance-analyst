@@ -4,15 +4,17 @@
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 5px 10px;
+  min-height: 32px;
+  padding: 4px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text-2);
-  font-size: 12px;
-  font-weight: 500;
-  transition: all 80ms ease;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 120ms ease;
   white-space: nowrap;
 }
 .btn:hover:not(:disabled) {
@@ -25,15 +27,15 @@
   height: 12px;
 }
 .btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #0a0a0b;
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--on-brand);
   font-weight: 600;
 }
 .btn-primary:hover:not(:disabled) {
-  background: #ffb732;
-  border-color: #ffb732;
-  color: #0a0a0b;
+  background: var(--brand-hover);
+  border-color: var(--brand-hover);
+  color: var(--on-brand);
 }
 .btn-ghost {
   background: transparent;
@@ -45,9 +47,10 @@
 }
 .btn-danger:hover:not(:disabled) {
   color: var(--neg);
-  border-color: var(--neg-dim);
+  border-color: var(--neg);
 }
 .btn-sm {
-  padding: 3px 7px;
-  font-size: 12px;
+  min-height: 26px;
+  padding: 2px 8px;
+  font-size: 13px;
 }

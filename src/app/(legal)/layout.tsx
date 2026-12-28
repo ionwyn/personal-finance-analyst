@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { Logo } from "@/components/shared/logo";
+
 import styles from "./legal.module.css";
 
 export default function LegalLayout({ children }: { children: React.ReactNode }) {
@@ -7,13 +9,9 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
     <div className={styles.frame}>
       {/* ─── Top nav ─── */}
       <nav className={styles.topnav}>
-        <Link href="/" className={styles.monoLockup}>
-          <span className={styles.navGlyph} aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
-          <span>WYN FINANCIAL</span>
+        <Link href="/" className={styles.brand}>
+          <Logo size={26} />
+          <span>WYN Financial</span>
         </Link>
         <span className={styles.spacer} />
         <Link href="/" className={styles.navBack}>

@@ -1,5 +1,6 @@
 import clsx from "clsx";
 
+import { CategoryIcon } from "@/components/shared/category-icon";
 import { OriginalAmount } from "@/components/shared/original-amount";
 import type { getTransactionsForTenant } from "@/lib/analytics";
 import { formatUtcDay } from "@/lib/app-day";
@@ -101,6 +102,7 @@ function TransactionRow({
   return (
     <tr className={clsx(notCounted && "t-quiet")}>
       <td className="t-merchant">
+        <CategoryIcon category={row.category} size={24} />
         {row.name}
         {row.pending ? <span className="t-tag">Pending</span> : null}
         {notCounted ? (
@@ -119,10 +121,7 @@ function TransactionRow({
         {canEdit && row.canRecategorize ? (
           <CategoryPicker row={row} own={ownCategories} />
         ) : (
-          <span className="chip">
-            <i className="sw" style={{ background: row.categoryColor }} />
-            {formatCategoryName(row.category)}
-          </span>
+          <span className="chip">{formatCategoryName(row.category)}</span>
         )}
       </td>
       <td className={clsx("num", isMoneyIn && !notCounted && "t-in")}>

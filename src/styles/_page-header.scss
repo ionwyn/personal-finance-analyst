@@ -6,9 +6,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  padding-bottom: 16px;
-  margin-bottom: 16px;
-  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 20px;
   gap: 24px;
   // When the title + sub-nav + actions can't fit on one row (tablet band), let
   // the action group drop to its own line instead of overflowing the page.
@@ -20,15 +18,14 @@
   min-width: 0;
 }
 .page-title {
-  font-size: 22px;
+  font-size: 28px;
   font-weight: 600;
   letter-spacing: -0.02em;
-  margin-bottom: 2px;
+  line-height: 1.25;
 }
 .page-sub {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-3);
-  font-variant-numeric: tabular-nums;
 }
 .page-actions {
   display: flex;

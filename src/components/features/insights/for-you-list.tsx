@@ -5,6 +5,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import { useState } from "react";
 
+import { CategoryIcon } from "@/components/shared/category-icon";
 import { Button, IconButton } from "@/components/ui";
 import { requestApi } from "@/lib/client-api";
 import type { Insight, InsightTone } from "@/lib/insights/rules";
@@ -20,6 +21,18 @@ const TONE: Record<InsightTone, { icon: typeof Info; label: string }> = {
   good: { icon: CircleCheck, label: "Good news" },
   info: { icon: Info, label: "Heads-up" },
 };
+
+/** What was spent, up to the budget in grey and past it in red. The words beside it say the same. */
+function BudgetBar({ spent, cap }: { spent: number; cap: number }) {
+  const over = Math.max(0, spent - cap);
+  const whole = Math.max(spent, cap);
+  return (
+    <span className={styles.budget} aria-hidden="true">
+      <i style={{ width: `${(Math.min(spent, cap) / whole) * 100}%` }} />
+      {over ? <i data-over style={{ width: `${(over / whole) * 100}%` }} /> : null}
+    </span>
+  );
+}
 
 function sendDismissal(method: "POST" | "DELETE", key: string) {
   return requestApi("/api/insights/dismiss", {
@@ -97,13 +110,18 @@ export function ForYouList({ insights, canDismiss }: { insights: Insight[]; canD
           const { icon: Icon, label } = TONE[insight.tone];
           return (
             <li key={insight.key} className={styles.item} data-tone={insight.tone}>
-              <span className={styles.icon} title={label}>
-                <Icon size={15} aria-label={label} />
-              </span>
+              {insight.category ? (
+                <CategoryIcon category={insight.category} size={32} />
+              ) : (
+                <span className={styles.icon} title={label}>
+                  <Icon size={18} aria-label={label} />
+                </span>
+              )}
               <div className={styles.text}>
                 <strong>{insight.title}</strong>
                 <span>{insight.detail}</span>
               </div>
+              {insight.budget ? <BudgetBar {...insight.budget} /> : null}
               <Link
                 href={insight.href as Route}
                 className={styles.action}

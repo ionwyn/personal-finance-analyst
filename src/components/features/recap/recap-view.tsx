@@ -213,6 +213,7 @@ function SpendCalendar({ days }: { days: RecapDay[] }) {
             href={`/app/transactions?from=${day.date}&to=${day.date}` as Route}
             className={styles.day}
             data-level={day.level}
+            data-today={day.isToday || undefined}
             title={`${formatUtcDate(day.date)}: ${spent}${bills}`}
             aria-label={`${formatUtcDate(day.date)}: ${spent}${bills}`}
           >

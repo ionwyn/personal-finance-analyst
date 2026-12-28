@@ -1,6 +1,4 @@
-import { formatCategoryName } from "./category";
-
-export const FALLBACK_COLORS = [
+const COLORS = [
   "var(--cat-1)",
   "var(--cat-2)",
   "var(--cat-3)",
@@ -8,20 +6,22 @@ export const FALLBACK_COLORS = [
   "var(--cat-5)",
   "var(--cat-6)",
   "var(--cat-7)",
-  "var(--cat-8)",
 ];
+const NEUTRAL = "var(--cat-8)";
 
+/** A colour of its own for a thing with a name, like a savings goal. The same name keeps it. */
 export function hashColor(str: string): string {
   let h = 0;
   for (let i = 0; i < str.length; i++) h = str.charCodeAt(i) + ((h << 5) - h);
-  return FALLBACK_COLORS[Math.abs(h) % FALLBACK_COLORS.length];
+  return COLORS[Math.abs(h) % COLORS.length];
 }
 
 /**
- * There are eight colours, so the eight categories people spend most in each have their own.
- * The rest share, and so do categories people made themselves.
+ * The seven categories people spend most in have a colour each, in the order that keeps
+ * neighbours apart for colour-blind people. Everything else is grey: more colours than this
+ * can't be told apart. Every category also has a picture (`components/shared/category-icon.tsx`).
  */
-const BANK_COLORS = [
+const WITH_COLOR = [
   "FOOD_AND_DRINK",
   "RENT_AND_UTILITIES",
   "GENERAL_MERCHANDISE",
@@ -29,18 +29,10 @@ const BANK_COLORS = [
   "ENTERTAINMENT",
   "TRAVEL",
   "GENERAL_SERVICES",
-  "MEDICAL",
-  "PERSONAL_CARE",
-  "HOME_IMPROVEMENT",
-  "BANK_FEES",
-  "GOVERNMENT_AND_NON_PROFIT",
 ];
 
 /** The colour of a category, the same on every page. */
 export function categoryColor(raw: string | null): string {
   if (raw === "INCOME") return "var(--pos)";
-  const index = raw ? BANK_COLORS.indexOf(raw) : -1;
-  return index < 0
-    ? hashColor(formatCategoryName(raw))
-    : FALLBACK_COLORS[index % FALLBACK_COLORS.length];
+  return COLORS[raw ? WITH_COLOR.indexOf(raw) : -1] ?? NEUTRAL;
 }

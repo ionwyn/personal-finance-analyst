@@ -75,7 +75,7 @@ export function CurveChart({
           <Line
             type="monotone"
             dataKey="1Y ago"
-            stroke="var(--text-4)"
+            stroke="var(--text-3)"
             strokeWidth={1.2}
             strokeDasharray="2 3"
             dot={false}

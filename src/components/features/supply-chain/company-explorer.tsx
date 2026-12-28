@@ -87,10 +87,7 @@ export function CompanyExplorer({
 
   return (
     <div className={styles.explorer}>
-      <Panel
-        title="Company Explorer"
-        meta={ticker ? <span className="mono">{ticker}</span> : "pick a company"}
-      >
+      <Panel title="Company Explorer" meta={ticker ? <span>{ticker}</span> : "pick a company"}>
         <form
           className={styles.picker}
           onSubmit={(e) => {
@@ -163,7 +160,7 @@ export function CompanyExplorer({
           <Panel
             title={bundle.profile?.name ?? bundle.ticker}
             meta={
-              <span className="mono">
+              <span>
                 {[bundle.profile?.sector, bundle.profile?.industry, bundle.profile?.exchange]
                   .filter(Boolean)
                   .join(" · ") || bundle.ticker}

@@ -49,7 +49,7 @@ export function CurvePanel({ curve }: { curve: YieldCurveData }) {
                   <i style={{ background: "var(--info)" }} /> 1M ago
                 </span>
                 <span>
-                  <i style={{ background: "var(--text-4)" }} /> 1Y ago
+                  <i style={{ background: "var(--text-3)" }} /> 1Y ago
                 </span>
               </div>
               {spread != null && (

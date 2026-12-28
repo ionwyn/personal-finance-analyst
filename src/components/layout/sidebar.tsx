@@ -7,6 +7,7 @@ import clsx from "clsx";
 import { ChevronLeft, ChevronRight, LogOut } from "lucide-react";
 
 import { useMessages } from "@/components/actions/messages";
+import { Logo } from "@/components/shared/logo";
 import { signOut } from "@/lib/auth/client";
 import { useMounted } from "@/lib/use-mounted";
 
@@ -131,7 +132,7 @@ export function Sidebar({ mode, isStaff, user }: NavAudience & { user?: SidebarU
       )}
     >
       <div className={styles.brand}>
-        <div className={styles.brandMark}>WYN</div>
+        <Logo size={26} className={styles.brandMark} />
         <div className={styles.brandName}>WYN Financial</div>
         <button
           className={styles.collapseBtn}

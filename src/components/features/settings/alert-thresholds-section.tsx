@@ -54,7 +54,7 @@ export function AlertThresholdsSection({ settings }: { settings: SettingsData["s
             onBlur={saveWarn}
             style={{ ...NUMBER_INPUT_STYLE, width: 92 }}
           />
-          <span style={{ fontSize: 12, color: "var(--text-3)" }}>%</span>
+          <span style={{ fontSize: 13, color: "var(--text-3)" }}>%</span>
         </div>
       </div>
 
@@ -76,7 +76,7 @@ export function AlertThresholdsSection({ settings }: { settings: SettingsData["s
             onBlur={saveAlarm}
             style={{ ...NUMBER_INPUT_STYLE, width: 92 }}
           />
-          <span style={{ fontSize: 12, color: "var(--text-3)" }}>%</span>
+          <span style={{ fontSize: 13, color: "var(--text-3)" }}>%</span>
         </div>
       </div>
 

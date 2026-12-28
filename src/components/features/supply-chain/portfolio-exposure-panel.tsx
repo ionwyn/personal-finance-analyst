@@ -211,7 +211,6 @@ export function PortfolioExposurePanel({ registered: initialRegistered }: { regi
                 {sim.total_holdings_affected ?? 0} of your holdings
                 {sim.portfolio_weighted_impact != null ? (
                   <span
-                    className="mono"
                     style={{ color: impactColor(sim.portfolio_weighted_impact), marginLeft: 8 }}
                   >
                     book impact {Math.round(sim.portfolio_weighted_impact * 100)}
@@ -227,7 +226,7 @@ export function PortfolioExposurePanel({ registered: initialRegistered }: { regi
                     style={{ borderColor: impactColor(h.impact_score ?? null) }}
                   >
                     {h.ticker}
-                    <span className="mono" style={{ color: impactColor(h.impact_score ?? null) }}>
+                    <span style={{ color: impactColor(h.impact_score ?? null) }}>
                       {Math.round((h.impact_score ?? 0) * 100)}
                     </span>
                   </Link>

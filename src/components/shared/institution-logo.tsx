@@ -1,4 +1,6 @@
-import { hashColor, logoText, textOn } from "@/lib/investments/shared/logo";
+import { logoText } from "@/lib/investments/shared/logo";
+import { hashColor } from "@/lib/spending/color";
+import { tint } from "./tint";
 
 type Props = {
   name: string;
@@ -50,7 +52,6 @@ export function InstitutionLogo({
     );
   }
 
-  const background = bg ?? hashColor(name);
   const text = logoText(name);
 
   return (
@@ -58,14 +59,11 @@ export function InstitutionLogo({
       className={className}
       style={{
         ...sharedStyle,
-        background,
+        ...tint(bg ?? hashColor(name)),
         display: "grid",
         placeItems: "center",
-        fontFamily: "var(--font-mono)",
         fontWeight: 700,
         fontSize: Math.max(12, Math.round(size * 0.36)),
-        color: textOn(background),
-        letterSpacing: "-0.04em",
       }}
     >
       {text || "—"}

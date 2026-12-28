@@ -137,7 +137,7 @@ export function PipelineView({
             >
               {data.names.map((row) => (
                 <tr key={row.name} title={USAGE_EVENT_INFO[row.name]}>
-                  <td className={styles.mono}>{row.name}</td>
+                  <td>{row.name}</td>
                   <td className="num">{formatCount(row.events)}</td>
                 </tr>
               ))}

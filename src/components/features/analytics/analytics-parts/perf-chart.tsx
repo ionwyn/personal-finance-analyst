@@ -130,7 +130,7 @@ export function PerfChart({
               <b className={tone(last["S&P 500"])}>{stat(last["S&P 500"])}</b>
             </span>
             <span>
-              <i style={{ background: "var(--text-4)" }} /> TSX{" "}
+              <i style={{ background: "var(--text-3)" }} /> TSX{" "}
               <b className={tone(last.TSX)}>{stat(last.TSX)}</b>
             </span>
             <span>
@@ -166,7 +166,7 @@ export function PerfChart({
               <Line
                 type="monotone"
                 dataKey="TSX"
-                stroke="var(--text-4)"
+                stroke="var(--text-3)"
                 strokeWidth={1.1}
                 strokeDasharray="2 3"
                 dot={false}

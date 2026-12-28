@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { LocalTime } from "@/components/shared/local-time";
 import { MarketsTabs } from "@/components/features/markets/markets-tabs";
 import { WatchlistPanel } from "@/components/features/markets/markets-parts/watchlist-panel";
 import type { WatchlistRow } from "@/lib/investments/markets-loader";
@@ -21,15 +22,6 @@ const compact = (n: number): string => {
 
 const signed = (n: number, digits = 1): string =>
   (n >= 0 ? "+" : "−") + Math.abs(n).toFixed(digits);
-
-function asOfLabel(iso: string): string {
-  return new Date(iso).toLocaleString("en-US", {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
-}
 
 function earningsCell(r: MonitorRow): { text: string; soon: boolean } | null {
   if (r.daysToEarnings == null) return null;
@@ -117,8 +109,8 @@ export function MonitorView({
             <MarketsTabs active="intel" />
           </div>
           <div className="page-sub">
-            Position intelligence · as of {asOfLabel(data.asOf)} · Finnhub + Yahoo · third-party
-            data — not advice
+            Position intelligence · as of <LocalTime at={data.asOf} /> · Finnhub + Yahoo ·
+            third-party data — not advice
           </div>
         </div>
       </div>
@@ -142,14 +134,14 @@ export function MonitorView({
         </div>
         <div className="mon-callout">
           <span className="lbl">Insider flow · book · 90D</span>
-          <span className={"val mono " + (data.bookInsiderNetUsd >= 0 ? "pos" : "neg")}>
+          <span className={"val " + (data.bookInsiderNetUsd >= 0 ? "pos" : "neg")}>
             {(data.bookInsiderNetUsd >= 0 ? "+$" : "−$") +
               compact(Math.abs(data.bookInsiderNetUsd))}
           </span>
         </div>
         <div className="mon-callout">
           <span className="lbl">Biggest rec shift · 3M</span>
-          <span className="val mono">
+          <span className="val">
             {data.topRecShift ? (
               <>
                 {data.topRecShift.symbol}{" "}
@@ -164,7 +156,7 @@ export function MonitorView({
         </div>
         <div className="mon-callout">
           <span className="lbl">Intel coverage</span>
-          <span className="val mono">
+          <span className="val">
             {covered}/{held.length} <em className="none">held names</em>
           </span>
         </div>

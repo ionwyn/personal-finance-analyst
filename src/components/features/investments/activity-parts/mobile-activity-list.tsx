@@ -35,7 +35,7 @@ export function MobileActivityList({
               </span>
               {r.symbol ? (
                 <span className="sym">
-                  <SymLogo symbol={r.symbol} bg={r.symbolLogoBg ?? "#1f3a93"} />
+                  <SymLogo symbol={r.symbol} bg={r.symbolLogoBg ?? undefined} />
                   <span className="ticker">{r.symbol}</span>
                 </span>
               ) : (

@@ -1,13 +1,12 @@
 // Raise this whenever the offline page must change on devices that already have it. It
 // reads what src/lib/pwa/offline-snapshots.ts stores, so the two have to match.
-const CACHE_NAME = "wyn-pwa-v5";
+const CACHE_NAME = "wyn-pwa-v6";
 const OFFLINE_URL = "/offline";
 const ICONS = [
   "/icons/wyn-icon-192.png",
   "/icons/wyn-icon-512.png",
   "/icons/wyn-maskable-192.png",
   "/icons/wyn-maskable-512.png",
-  "/icons/wyn-apple-touch-icon.png",
   "/icons/wyn-notification-badge.png",
 ];
 

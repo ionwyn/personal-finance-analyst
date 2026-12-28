@@ -36,7 +36,6 @@ export function RelationshipList({
         label="Relationship type"
         value={tab}
         onChange={setTab}
-        variant="accent"
         options={[
           { value: "suppliers", label: `Suppliers ${suppliers.length}` },
           { value: "customers", label: `Customers ${customers.length}` },

@@ -10,10 +10,8 @@ import { subscribeUsage } from "./usage-bus";
 import styles from "./splc.module.scss";
 
 function gaugeColor(used: number, cap: number, warnAt: number): string {
-  const ratio = cap > 0 ? used / cap : 0;
   if (used >= cap) return "var(--neg)";
   if (used >= warnAt) return "var(--warn)";
-  if (ratio >= 0.6) return "var(--accent)";
   return "var(--pos)";
 }
 
@@ -34,7 +32,7 @@ function Gauge({
     <div className={styles.gauge}>
       <div className={styles.gaugeTop}>
         <span className={styles.gaugeLabel}>{label}</span>
-        <span className={`${styles.gaugeValue} mono`} style={{ color }}>
+        <span className={styles.gaugeValue} style={{ color }}>
           {used}
           <span className={styles.gaugeCap}>/{cap}</span>
         </span>

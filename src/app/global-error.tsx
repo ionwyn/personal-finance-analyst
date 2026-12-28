@@ -21,7 +21,7 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
         }}
       >
         <title>WYN Financial didn’t load</title>
-        <h1 style={{ margin: 0, fontSize: 22 }}>WYN Financial didn’t load</h1>
+        <h1 style={{ margin: 0, fontSize: 26 }}>WYN Financial didn’t load</h1>
         <p>Something went wrong on our side. Your data is safe.</p>
         <button
           type="button"
@@ -30,7 +30,7 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
             font: "inherit",
             padding: "8px 16px",
             border: "1px solid GrayText",
-            borderRadius: 6,
+            borderRadius: 8,
           }}
         >
           Try again

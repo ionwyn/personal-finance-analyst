@@ -144,10 +144,7 @@ export function ImpactSimulator({
                       }}
                     />
                   </div>
-                  <span
-                    className={`${styles.cascadeScore} mono`}
-                    style={{ color: impactColor(score) }}
-                  >
+                  <span className={styles.cascadeScore} style={{ color: impactColor(score) }}>
                     {Math.round(score * 100)}
                   </span>
                   {c.hops_from_source != null ? (

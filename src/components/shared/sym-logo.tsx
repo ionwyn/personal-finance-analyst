@@ -1,4 +1,4 @@
-import { textOn } from "@/lib/investments/shared/logo";
+import { tint } from "./tint";
 
 export function SymLogo({
   symbol,
@@ -20,13 +20,12 @@ export function SymLogo({
       className="sym-logo"
       aria-label={hasLogo ? `${symbol} logo` : undefined}
       style={{
-        background: bg ?? "var(--invest)",
+        ...tint(bg ?? "var(--invest)"),
         backgroundImage: hasLogo ? `url(/api/snaptrade/logos/${logoId})` : undefined,
         backgroundSize: "cover",
         backgroundPosition: "center",
         width: size,
         height: size,
-        color: bg ? textOn(bg) : undefined,
       }}
     >
       {hasLogo ? null : txt}

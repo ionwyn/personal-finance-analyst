@@ -1,5 +1,4 @@
-// Supply Chain feature styles — Bloomberg-terminal density on Linear-clean
-// surfaces. Everything uses the global design tokens so light mode comes free.
+// Supply Chain.
 
 // ── Shell / layout ──────────────────────────────────────────────────────────
 .shell {
@@ -18,15 +17,16 @@
 }
 
 .h1 {
-  font-size: 18px;
+  font-size: 28px;
   font-weight: 600;
   letter-spacing: -0.02em;
+  line-height: 1.25;
   color: var(--text);
 }
 
 .sub {
   margin-top: 3px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
 }
 
@@ -39,7 +39,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 8px 14px;
+  padding: 8px 16px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -58,37 +58,36 @@
 }
 
 .gaugeLabel {
-  font-size: 12px;
-  color: var(--text-4);
+  font-size: 13px;
+  color: var(--text-3);
 }
 
 .gaugeValue {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 
 .gaugeCap {
-  font-size: 12px;
-  color: var(--text-4);
+  font-size: 13px;
+  color: var(--text-3);
 }
 
 .gaugeTrack {
   height: 4px;
   background: var(--surface-3);
-  border-radius: 2px;
+  border-radius: var(--radius-full);
   overflow: hidden;
 }
 
 .gaugeFill {
   height: 100%;
-  border-radius: 2px;
+  border-radius: var(--radius-full);
   transition: width 0.4s ease;
 }
 
 .meterHint {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
-  font-family: var(--font-mono);
 }
 
 .meterRefresh {
@@ -111,9 +110,8 @@
 
 .meterDisabled {
   padding: 8px 12px;
-  font-size: 12px;
-  color: var(--text-4);
-  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
 }
@@ -131,7 +129,7 @@
 
 .subnavLink {
   padding: 6px 12px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-3);
   border: 1px solid transparent;
   border-radius: var(--radius);
@@ -168,7 +166,6 @@
   gap: 3px;
   padding: 4px 8px;
   font-size: 12px;
-  font-family: var(--font-mono);
   color: var(--text-2);
   background: var(--surface);
   border: 1px solid var(--border);
@@ -194,14 +191,14 @@
 
 // ── Shared little labels / notes ─────────────────────────────────────────────
 .quickLabel {
-  font-size: 12px;
-  color: var(--text-4);
+  font-size: 13px;
+  color: var(--text-3);
 }
 
 .note {
   margin: 8px 0;
   padding: 14px 16px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--text-3);
   background: var(--surface);
@@ -220,15 +217,15 @@
 .loading {
   padding: 24px;
   text-align: center;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-3);
 }
 
 .listEmpty {
-  padding: 14px;
+  padding: 16px;
   text-align: center;
-  font-size: 12px;
-  color: var(--text-4);
+  font-size: 13px;
+  color: var(--text-3);
 }
 
 // ── Spend-confirm gate ────────────────────────────────────────────────────────
@@ -238,10 +235,10 @@
   gap: 10px;
   flex-wrap: wrap;
   margin: 8px 0;
-  padding: 12px 14px;
-  font-size: 12px;
+  padding: 12px 16px;
+  font-size: 14px;
   color: var(--text-2);
-  background: rgba(251, 191, 36, 0.08);
+  background: var(--warn-bg);
   border: 1px solid var(--warn);
   border-radius: var(--radius-lg);
 }
@@ -254,9 +251,9 @@
 .spendBtn {
   margin-left: auto;
   padding: 6px 12px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
-  color: #16130a;
+  color: var(--bg);
   background: var(--warn);
   border: none;
   border-radius: var(--radius);
@@ -283,7 +280,7 @@
 }
 
 .pickerIcon {
-  color: var(--text-4);
+  color: var(--text-3);
   flex-shrink: 0;
 }
 
@@ -291,14 +288,14 @@
   flex: 1;
   min-width: 160px;
   padding: 8px 10px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text);
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius);
 
   &::placeholder {
-    color: var(--text-4);
+    color: var(--text-3);
   }
   &:focus {
     outline: none;
@@ -311,7 +308,7 @@
   align-items: center;
   gap: 5px;
   padding: 8px 12px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--accent-text);
   background: var(--accent-bg);
@@ -336,7 +333,6 @@
 .quickChip {
   padding: 4px 8px;
   font-size: 12px;
-  font-family: var(--font-mono);
   color: var(--text-2);
   background: var(--surface-2);
   border: 1px solid var(--border);
@@ -355,9 +351,9 @@
 }
 
 .truncNote {
-  padding: 8px 14px;
-  font-size: 12px;
-  color: var(--text-4);
+  padding: 8px 16px;
+  font-size: 13px;
+  color: var(--text-3);
   border-top: 1px solid var(--border-subtle);
 }
 
@@ -384,20 +380,18 @@
 
 .svgTicker {
   fill: var(--text);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  font-family: var(--font-mono);
 }
 
 .svgName {
   fill: var(--text-3);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .svgColHead {
   font-size: 12px;
   font-weight: 600;
-  font-family: var(--font-mono);
 }
 
 .edge {
@@ -417,12 +411,11 @@
   font-size: 16px;
   font-weight: 700;
   text-anchor: middle;
-  font-family: var(--font-mono);
 }
 
 .svgCenterSub {
   fill: var(--text-3);
-  font-size: 12px;
+  font-size: 13px;
   text-anchor: middle;
 }
 
@@ -437,9 +430,8 @@
 }
 
 .compLabel {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  font-family: var(--font-mono);
 }
 
 .compChips {
@@ -476,13 +468,12 @@
 .nodeChipTicker {
   font-size: 12px;
   font-weight: 600;
-  font-family: var(--font-mono);
   color: var(--text);
 }
 
 .nodeChipName {
   font-size: 12px;
-  color: var(--text-4);
+  color: var(--text-3);
 }
 
 // ── Pro chip / risk badge / evidence ──────────────────────────────────────────
@@ -492,11 +483,9 @@
   gap: 3px;
   padding: 1px 5px;
   font-size: 12px;
-  letter-spacing: 0.06em;
-  font-family: var(--font-mono);
-  color: var(--text-4);
+  color: var(--text-3);
   background: var(--surface-3);
-  border-radius: 3px;
+  border-radius: var(--radius-full);
 }
 
 .riskBadge {
@@ -504,16 +493,14 @@
   padding: 1px 6px;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  font-family: var(--font-mono);
   border: 1px solid;
-  border-radius: 3px;
+  border-radius: var(--radius-full);
 }
 
 .evidence {
   margin: 6px 0 0;
   padding: 6px 10px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   font-style: italic;
   color: var(--text-3);
@@ -563,20 +550,19 @@
 .listDot {
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   flex-shrink: 0;
 }
 
 .listTicker {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
-  font-family: var(--font-mono);
   color: var(--text);
 }
 
 .listName {
   flex: 1;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -584,7 +570,7 @@
 }
 
 .listArrow {
-  color: var(--text-4);
+  color: var(--text-3);
   flex-shrink: 0;
 }
 
@@ -597,17 +583,16 @@
 
 .listFoot {
   padding-top: 10px;
-  font-size: 12px;
-  color: var(--text-4);
+  font-size: 13px;
+  color: var(--text-3);
 }
 
 .hop {
   padding: 1px 5px;
   font-size: 12px;
-  font-family: var(--font-mono);
-  color: var(--text-4);
+  color: var(--text-3);
   background: var(--surface-3);
-  border-radius: 3px;
+  border-radius: var(--radius-full);
 }
 
 // ── Impact simulator ──────────────────────────────────────────────────────────
@@ -627,7 +612,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
 
   strong {
@@ -646,7 +631,7 @@
   align-items: center;
   gap: 5px;
   padding: 6px 12px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--accent-text);
   background: var(--accent-bg);
@@ -664,7 +649,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-2);
 }
 
@@ -686,9 +671,8 @@
 .cascadeTicker {
   flex-shrink: 0;
   min-width: 48px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
-  font-family: var(--font-mono);
   color: var(--text);
   text-align: left;
   background: none;
@@ -702,7 +686,7 @@
 
 .cascadeName {
   flex: 1;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -714,20 +698,20 @@
   width: 80px;
   height: 5px;
   background: var(--surface-3);
-  border-radius: 3px;
+  border-radius: var(--radius-full);
   overflow: hidden;
 }
 
 .cascadeBarFill {
   height: 100%;
-  border-radius: 3px;
+  border-radius: var(--radius-full);
   transition: width 0.3s ease;
 }
 
 .cascadeScore {
   flex-shrink: 0;
   width: 26px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   text-align: right;
 }
@@ -753,15 +737,15 @@
 }
 
 .exposureScoreVal {
-  font-size: 28px;
+  font-size: 26px;
   font-weight: 700;
   line-height: 1;
 }
 
 .exposureScoreLbl {
   margin-top: 5px;
-  font-size: 12px;
-  color: var(--text-4);
+  font-size: 13px;
+  color: var(--text-3);
 }
 
 .exposureMain {
@@ -801,9 +785,8 @@
 }
 
 .riskSupplier {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
-  font-family: var(--font-mono);
   color: var(--text);
   background: none;
   border: none;
@@ -816,7 +799,7 @@
 
 .riskMeta {
   flex: 1;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
 }
 
@@ -835,17 +818,17 @@
 
 .enableCopy {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--text-2);
 }
 
 .enableBtn {
   padding: 8px 16px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  color: #16130a;
-  background: var(--accent);
+  color: var(--on-brand);
+  background: var(--brand);
   border: none;
   border-radius: var(--radius);
   cursor: pointer;
@@ -861,8 +844,8 @@
   align-items: center;
   gap: 6px;
   margin: 16px 0 8px;
-  font-size: 12px;
-  color: var(--text-4);
+  font-size: 13px;
+  color: var(--text-3);
 }
 
 .sharedList {
@@ -891,17 +874,15 @@
 .sharedSupplier {
   display: flex;
   flex-direction: column;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
-  font-family: var(--font-mono);
   color: var(--text);
 }
 
 .sharedName {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
-  font-family: var(--font-sans);
-  color: var(--text-4);
+  color: var(--text-3);
 }
 
 .sharedBy {
@@ -913,10 +894,9 @@
 .sharedByChip {
   padding: 2px 6px;
   font-size: 12px;
-  font-family: var(--font-mono);
   color: var(--text-2);
   background: var(--surface-3);
-  border-radius: 3px;
+  border-radius: var(--radius-full);
 
   &:hover {
     color: var(--text);
@@ -932,7 +912,7 @@
 .simInput {
   flex: 1;
   padding: 6px 10px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text);
   background: var(--surface-2);
   border: 1px solid var(--border);
@@ -946,7 +926,7 @@
 
 .simBtn {
   padding: 6px 12px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text);
   background: var(--surface-3);
   border: 1px solid var(--border-strong);
@@ -968,7 +948,7 @@
 
 .simHead {
   margin-bottom: 8px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-2);
 }
 
@@ -984,7 +964,6 @@
   gap: 5px;
   padding: 3px 8px;
   font-size: 12px;
-  font-family: var(--font-mono);
   color: var(--text-2);
   background: var(--surface);
   border: 1px solid var(--border);
@@ -1020,15 +999,14 @@
 
 .alertHolding {
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
-  font-family: var(--font-mono);
   color: var(--text);
 }
 
 .alertDesc {
   flex: 1;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1058,14 +1036,13 @@
 
 .changeLine {
   flex: 1;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-2);
 }
 
 .changeDate {
-  font-size: 12px;
-  font-family: var(--font-mono);
-  color: var(--text-4);
+  font-size: 13px;
+  color: var(--text-3);
 }
 
 // ── Pathfinder ────────────────────────────────────────────────────────────────
@@ -1075,7 +1052,7 @@
 }
 
 .pathArrow {
-  color: var(--text-4);
+  color: var(--text-3);
   flex-shrink: 0;
 }
 
@@ -1113,28 +1090,26 @@
 }
 
 .pathTicker {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  font-family: var(--font-mono);
 }
 
 .pathName {
-  font-size: 12px;
-  color: var(--text-4);
+  font-size: 13px;
+  color: var(--text-3);
 }
 
 .pathConnector {
   display: flex;
   flex-direction: column;
   align-items: center;
-  color: var(--text-4);
+  color: var(--text-3);
 }
 
 .pathRel {
   font-size: 12px;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  font-family: var(--font-mono);
 }
 
 @keyframes splc-spin {

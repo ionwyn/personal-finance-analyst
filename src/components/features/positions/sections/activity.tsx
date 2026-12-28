@@ -135,7 +135,7 @@ export function Activity({ p }: { p: PositionDetail }) {
                     <td className={"num " + (amtPos ? "pl-pos" : "pl-neg")}>
                       {r.amountCad == null ? "—" : signMoney(r.amountCad)}
                     </td>
-                    <td className="num" style={{ color: "var(--text-4)" }}>
+                    <td className="num" style={{ color: "var(--text-3)" }}>
                       {r.fxRate == null ? "—" : r.fxRate.toFixed(4)}
                     </td>
                   </tr>

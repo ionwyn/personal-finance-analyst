@@ -19,7 +19,6 @@ export type SegmentedControlProps<T extends string> = {
   value: T;
   options: ReadonlyArray<SegmentOption<T>>;
   onChange: (value: T) => void;
-  variant?: "default" | "accent";
   size?: "sm" | "md";
   /** Stretch to full width with equal-width segments on mobile (≤760px). */
   block?: boolean;
@@ -34,7 +33,6 @@ export function SegmentedControl<T extends string>({
   value,
   options,
   onChange,
-  variant = "default",
   size = "sm",
   block = false,
 }: SegmentedControlProps<T>) {
@@ -48,12 +46,7 @@ export function SegmentedControl<T extends string>({
         const next = [...keys][0];
         if (next != null) onChange(next as T);
       }}
-      className={clsx(
-        styles.group,
-        size === "md" && styles.md,
-        variant === "accent" && styles.accent,
-        block && styles.block
-      )}
+      className={clsx(styles.group, size === "md" && styles.md, block && styles.block)}
     >
       {options.map((option) => (
         <ToggleButton

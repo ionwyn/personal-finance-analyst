@@ -52,7 +52,7 @@ export function ActivityTable({
           <th
             className={"num sortable " + (sortKey === "amount" ? "active" : "")}
             onClick={() => onSort("amount")}
-            style={{ width: 124 }}
+            style={{ width: 150 }}
           >
             Amount <span className="sort-i">{sortI("amount")}</span>
           </th>
@@ -86,7 +86,7 @@ export function ActivityTable({
                 <td>
                   {r.symbol ? (
                     <div className="sym-cell">
-                      <SymLogo symbol={r.symbol} bg={r.symbolLogoBg ?? "#1f3a93"} />
+                      <SymLogo symbol={r.symbol} bg={r.symbolLogoBg ?? undefined} />
                       <span className="ticker">{r.symbol}</span>
                     </div>
                   ) : (
@@ -98,14 +98,14 @@ export function ActivityTable({
                 </td>
                 <td className="num">
                   {cashOnly ? (
-                    <span style={{ color: "var(--text-4)" }}>—</span>
+                    <span style={{ color: "var(--text-3)" }}>—</span>
                   ) : (
                     (r.units ?? 0).toLocaleString("en-US", { maximumFractionDigits: 4 })
                   )}
                 </td>
                 <td className="num" style={{ color: "var(--text-3)" }}>
                   {r.price == null ? (
-                    <span style={{ color: "var(--text-4)" }}>—</span>
+                    <span style={{ color: "var(--text-3)" }}>—</span>
                   ) : (
                     r.price.toFixed(2)
                   )}
@@ -118,7 +118,7 @@ export function ActivityTable({
                   {r.fee > 0 ? (
                     <span className="fee-cell">{formatMoney(-r.fee)}</span>
                   ) : (
-                    <span style={{ color: "var(--text-4)" }}>—</span>
+                    <span style={{ color: "var(--text-3)" }}>—</span>
                   )}
                 </td>
                 <td>

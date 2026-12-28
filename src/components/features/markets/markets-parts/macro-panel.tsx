@@ -13,7 +13,7 @@ const GROUP_LABEL: Record<MacroGroup, string> = {
 };
 
 const GROUP_COLOR: Record<MacroGroup, string> = {
-  policy: "var(--accent)",
+  policy: "var(--cat-2)",
   yields: "var(--invest)",
   inflation: "var(--cat-5)",
   labor: "var(--info)",

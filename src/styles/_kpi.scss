@@ -1,19 +1,16 @@
-// KPI cards — shared between dashboard and spending insight.
-// .dash-grid lives in dashboard-view.module.scss.
+// A strip of key figures.
 
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface);
   overflow: hidden;
 }
 .kpi {
-  padding: 14px 16px 16px;
-  border-right: 1px solid var(--border-subtle);
-  position: relative;
+  padding: 16px;
+  border-right: 1px solid var(--border);
 }
 .kpi:last-child {
   border-right: none;
@@ -31,73 +28,109 @@ a.kpi {
   }
 }
 .kpi-label {
-  font-size: 12px;
-  color: var(--text-3);
+  margin-bottom: 6px;
+  font-size: 14px;
   font-weight: 500;
-  margin-bottom: 8px;
+  color: var(--text-2);
   display: flex;
   align-items: center;
   gap: 6px;
 }
-.kpi-label .dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--accent);
-}
 .kpi-value {
-  font-family: var(--font-mono);
-  font-size: 28px;
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
   display: inline-flex;
   align-items: baseline;
-}
-.kpi-value .ccy {
-  color: var(--text-4);
-  font-weight: 400;
-  margin-right: 4px;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 .kpi-value .frac {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
   color: var(--text-3);
-  font-size: 18px;
 }
 .kpi-meta {
-  margin-top: 8px;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  margin-top: 6px;
+  font-size: 13px;
   color: var(--text-3);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-}
-// Keep the text clear of the sparkline in the corner; long text wraps instead.
-.kpi:has(.kpi-spark) .kpi-meta {
-  padding-right: 68px;
+  gap: 2px 8px;
 }
 .kpi-meta .delta {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 1px 5px;
-  border-radius: 3px;
-  font-size: 12px;
+  gap: 2px;
+  font-weight: 600;
 }
 .kpi-meta .delta.pos {
   color: var(--pos);
-  background: var(--pos-bg);
 }
 .kpi-meta .delta.neg {
   color: var(--neg);
-  background: var(--neg-bg);
 }
-.kpi-spark {
-  position: absolute;
-  bottom: 10px;
-  right: 12px;
-  width: 64px;
-  height: 22px;
-  opacity: 0.85;
+
+// The dashboard's strip: the first figure leads. It's the only one on a page in this size.
+.kpi-grid--led {
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+
+  .kpi {
+    padding: 18px 20px;
+  }
+  .kpi:first-child {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    column-gap: 28px;
+    align-content: center;
+  }
+  .kpi:first-child .kpi-value {
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1.05;
+  }
+  .kpi:not(:first-child) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+  }
+}
+.kpi-line {
+  grid-area: 1 / 2 / -1 / 3;
+  justify-self: end;
+  align-self: center;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  width: 100%;
+  max-width: 180px;
+  height: 64px;
+
+  svg {
+    flex: 1;
+    min-width: 0;
+  }
+  // Today: the last bar of the logo.
+  i {
+    flex: none;
+    width: 6px;
+    border-radius: var(--radius-full);
+    background: var(--accent);
+  }
+}
+
+// The smallest phones: the figure needs the room.
+@media (max-width: 359px) {
+  .kpi-line {
+    display: none;
+  }
+  .kpi-grid--led .kpi:first-child {
+    display: block;
+  }
+  .kpi-value .frac {
+    font-size: 12px;
+  }
 }

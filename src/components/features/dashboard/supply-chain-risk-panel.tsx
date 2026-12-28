@@ -55,7 +55,7 @@ export function SupplyChainRiskPanel() {
             style={{
               width: 6,
               height: 6,
-              borderRadius: "50%",
+              borderRadius: "var(--radius-full)",
               background: "var(--info)",
               display: "inline-block",
             }}
@@ -73,11 +73,11 @@ export function SupplyChainRiskPanel() {
       </div>
       <div className="panel-body">
         {state === "loading" ? (
-          <div style={{ padding: 8, fontSize: 12, color: "var(--text-4)" }}>Loading…</div>
+          <div style={{ padding: 8, fontSize: 13, color: "var(--text-3)" }}>Loading…</div>
         ) : null}
 
         {state === "error" ? (
-          <div style={{ fontSize: 12, color: "var(--text-3)" }}>
+          <div style={{ fontSize: 13, color: "var(--text-3)" }}>
             Supply-chain data unavailable right now.
           </div>
         ) : null}
@@ -94,7 +94,7 @@ export function SupplyChainRiskPanel() {
             }}
           >
             <Network size={18} style={{ color: "var(--accent-text)", flexShrink: 0 }} />
-            <span style={{ fontSize: 12, color: "var(--text-3)", lineHeight: 1.5 }}>
+            <span style={{ fontSize: 13, color: "var(--text-3)", lineHeight: 1.5 }}>
               Map shared suppliers &amp; concentration risk across your holdings →
             </span>
           </Link>
@@ -110,7 +110,7 @@ export function SupplyChainRiskPanel() {
                 gap: 8,
               }}
             >
-              <span style={{ fontSize: 12, color: "var(--text-3)" }}>
+              <span style={{ fontSize: 13, color: "var(--text-3)" }}>
                 {shared.length} shared supplier{shared.length === 1 ? "" : "s"}
               </span>
               <div className={scStyles.compChips}>
@@ -131,20 +131,18 @@ export function SupplyChainRiskPanel() {
                   gap: 8,
                 }}
               >
-                <span
-                  style={{ fontSize: 12, color: "var(--text-2)", fontFamily: "var(--font-mono)" }}
-                >
+                <span style={{ fontSize: 13, color: "var(--text-2)" }}>
                   {topRisk.supplier.ticker} · {topRisk.affected_holdings.length} exposed
                 </span>
                 <RiskBadge level={topRisk.severity} />
               </div>
             ) : (
-              <span style={{ fontSize: 12, color: "var(--text-4)" }}>
+              <span style={{ fontSize: 13, color: "var(--text-3)" }}>
                 No single-source risks flagged
               </span>
             )}
 
-            <div style={{ fontSize: 12, color: alertCount ? "var(--warn)" : "var(--text-4)" }}>
+            <div style={{ fontSize: 13, color: alertCount ? "var(--warn)" : "var(--text-3)" }}>
               {alertCount} active alert{alertCount === 1 ? "" : "s"}
             </div>
           </div>

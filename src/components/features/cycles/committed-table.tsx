@@ -66,9 +66,8 @@ function StatusBadge({ row }: { row: CommittedRow }) {
         display: "inline-flex",
         alignItems: "center",
         gap: 4,
-        fontSize: 12,
+        fontSize: 13,
         color,
-        fontFamily: "var(--font-mono)",
       }}
     >
       <Icon size={11} />
@@ -89,7 +88,7 @@ export function CommittedTable({ rows, canEdit }: { rows: CommittedRow[]; canEdi
 
   if (rows.length === 0) {
     return (
-      <div style={{ padding: 14, color: "var(--text-3)", fontSize: 12 }}>
+      <div style={{ padding: 14, color: "var(--text-3)", fontSize: 13 }}>
         No active recurring expenses. Add them in Settings → Recurring expenses.
       </div>
     );
@@ -321,8 +320,8 @@ function FragmentRow({
         <td className={styles.billStatus}>
           <StatusBadge row={row} />
         </td>
-        <td className={clsx("num mono", styles.billAmount)}>{formatMoney(row.amount)}</td>
-        <td className={clsx("num mono", styles.billSetAside)}>{formatMoney(row.setAside)}</td>
+        <td className={clsx("num", styles.billAmount)}>{formatMoney(row.amount)}</td>
+        <td className={clsx("num", styles.billSetAside)}>{formatMoney(row.setAside)}</td>
         <td className={clsx("num", styles.billAction)} hidden={!canEdit}>
           {row.status === "paid" ? (
             <button
@@ -330,7 +329,7 @@ function FragmentRow({
               className="btn btn-sm"
               onClick={onUndo}
               disabled={busy}
-              style={{ fontSize: 12 }}
+              style={{ fontSize: 13 }}
             >
               Undo
             </button>
@@ -340,7 +339,7 @@ function FragmentRow({
               className="btn btn-sm"
               onClick={onToggle}
               disabled={busy}
-              style={{ fontSize: 12 }}
+              style={{ fontSize: 13 }}
             >
               {open ? "Close" : "Settle"}
             </button>
@@ -349,7 +348,7 @@ function FragmentRow({
       </tr>
       {open ? (
         <tr className={styles.billDetail}>
-          <td colSpan={6} style={{ background: "var(--bg-2, rgba(0,0,0,0.02))", padding: 12 }}>
+          <td colSpan={6} style={{ background: "var(--surface-2)", padding: 12 }}>
             {nudge ? (
               <RuleNudge
                 expenseName={row.name}
@@ -392,11 +391,11 @@ function SettlePicker({
   onMarkPaid: (method: string) => void;
 }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12, fontSize: 12 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 12, fontSize: 13 }}>
       <div>
         <div
           style={{
-            fontSize: 12,
+            fontSize: 13,
             color: "var(--text-3)",
             marginBottom: 6,
           }}
@@ -423,21 +422,19 @@ function SettlePicker({
                   padding: "6px 8px",
                   background: "var(--bg, transparent)",
                   border: "1px solid var(--border)",
-                  borderRadius: 6,
+                  borderRadius: "var(--radius)",
                   cursor: busy ? "default" : "pointer",
                   textAlign: "left",
                 }}
               >
                 <span style={{ display: "flex", flexDirection: "column" }}>
                   <span style={{ color: "var(--text)" }}>{c.name}</span>
-                  <span style={{ color: "var(--text-3)", fontSize: 12 }}>
+                  <span style={{ color: "var(--text-3)", fontSize: 13 }}>
                     {formatUtcDate(new Date(c.date))}
                     {c.pending ? " · pending" : ""}
                   </span>
                 </span>
-                <span className="mono" style={{ fontVariantNumeric: "tabular-nums" }}>
-                  {formatMoney(Number(c.amount))}
-                </span>
+                <span>{formatMoney(Number(c.amount))}</span>
               </button>
             ))}
           </div>
@@ -447,7 +444,7 @@ function SettlePicker({
       <div style={{ borderTop: "1px solid var(--border)", paddingTop: 10 }}>
         <div
           style={{
-            fontSize: 12,
+            fontSize: 13,
             color: "var(--text-3)",
             marginBottom: 6,
           }}
@@ -463,7 +460,7 @@ function SettlePicker({
               data-track="cycle.mark-paid"
               onClick={() => onMarkPaid(m)}
               disabled={busy}
-              style={{ fontSize: 12, textTransform: "capitalize" }}
+              style={{ fontSize: 13, textTransform: "capitalize" }}
             >
               {m}
             </button>
@@ -497,7 +494,7 @@ function RuleNudge({
 }) {
   const [pattern, setPattern] = useState(initialPattern);
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 10, fontSize: 12 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 10, fontSize: 13 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 6, color: "var(--pos)" }}>
         <CheckCircle2 size={13} /> Marked {expenseName} as paid this cycle.
       </div>
@@ -512,14 +509,14 @@ function RuleNudge({
           onChange={(e) => setPattern(e.target.value)}
           placeholder="e.g. LANDLORD NAME"
           disabled={busy}
-          style={{ flex: "1 1 220px", fontFamily: "var(--font-mono)", fontSize: 12 }}
+          style={{ flex: "1 1 220px", fontSize: 13 }}
         />
         <button
           type="button"
           className="btn btn-sm btn-primary"
           onClick={() => onSave(pattern.trim())}
           disabled={busy || pattern.trim().length === 0}
-          style={{ fontSize: 12 }}
+          style={{ fontSize: 13 }}
         >
           Save rule
         </button>
@@ -528,7 +525,7 @@ function RuleNudge({
           className="btn btn-sm"
           onClick={onDismiss}
           disabled={busy}
-          style={{ fontSize: 12 }}
+          style={{ fontSize: 13 }}
         >
           Not now
         </button>
@@ -564,7 +561,7 @@ function PlaidSuggestionNudge({
             display: "flex",
             alignItems: "center",
             gap: 6,
-            fontSize: 12,
+            fontSize: 13,
             color: "var(--info)",
           }}
         >
@@ -589,7 +586,7 @@ function PlaidSuggestionNudge({
             display: "flex",
             alignItems: "center",
             gap: 6,
-            fontSize: 12,
+            fontSize: 13,
             color: "var(--info)",
           }}
         >
@@ -608,7 +605,7 @@ function PlaidSuggestionNudge({
       ) : null}
       {/* DEBUG:recurring remove after rollout */}
       {RECURRING_DEBUG ? (
-        <div style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--text-4)" }}>
+        <div style={{ fontSize: 13, color: "var(--text-3)" }}>
           [DEBUG:recurring] suggest nextDueDate={suggestion.nextDueDate ?? "—"} amount=
           {suggestion.amount ?? "—"}
         </div>

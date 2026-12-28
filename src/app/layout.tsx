@@ -1,36 +1,37 @@
 import type { Metadata, Viewport } from "next";
-import { Figtree, Manrope, IBM_Plex_Sans_Condensed } from "next/font/google";
+import { Figtree } from "next/font/google";
 import { headers } from "next/headers";
 
 import { Providers } from "@/components/providers";
+import { getBaseUrl } from "@/lib/env";
+import { PAGE_COLOR } from "@/styles/page-color";
 import "@/app/globals.scss";
 
-const geistSans = Figtree({
-  subsets: ["latin"],
-  variable: "--font-geist-sans",
-});
+const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree" });
 
-const geistMono = Manrope({
-  subsets: ["latin"],
-  variable: "--font-geist-mono",
-});
-
-const fontCond = IBM_Plex_Sans_Condensed({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-cond-family",
-});
+const TITLE = "WYN Financial — Banking and investing in one place";
+const DESCRIPTION = "See every bank, card, and brokerage account in one read-only dashboard.";
+const address = getBaseUrl();
 
 export const metadata: Metadata = {
-  title: {
-    default: "WYN Financial — Read-only finance terminal",
-    template: "%s · WYN Financial",
-  },
-  description: "See every bank, card, and brokerage account in one read-only dashboard.",
+  // Whoever shows a link's picture needs its full address.
+  metadataBase: URL.canParse(address) ? new URL(address) : undefined,
+  title: { default: TITLE, template: "%s · WYN Financial" },
+  description: DESCRIPTION,
+  // The title, words and picture of a shared link come from the page itself.
+  openGraph: { siteName: "WYN Financial", type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
-/** Uses the whole screen of a phone. The bars keep clear of its rounded edges themselves. */
-export const viewport: Viewport = { viewportFit: "cover" };
+export const viewport: Viewport = {
+  /** Uses the whole screen of a phone. The bars keep clear of its rounded edges themselves. */
+  viewportFit: "cover",
+  /** The browser's own bars. `ThemeColor` keeps them right when someone picks a theme. */
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: PAGE_COLOR.dark },
+    { media: "(prefers-color-scheme: light)", color: PAGE_COLOR.light },
+  ],
+};
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Read the per-request nonce set by proxy. This also opts every route
@@ -39,11 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${fontCond.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="en" className={figtree.variable} suppressHydrationWarning>
       <body>
         <Providers nonce={nonce}>{children}</Providers>
       </body>

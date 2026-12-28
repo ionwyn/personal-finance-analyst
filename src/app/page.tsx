@@ -1,10 +1,30 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { Logo } from "@/components/shared/logo";
 import { getSession } from "@/lib/session";
 import styles from "./landing.module.css";
 
 export const dynamic = "force-dynamic";
+
+const FACTS = [
+  {
+    title: "It can only read",
+    text: "The app never moves money, places trades or changes your accounts.",
+  },
+  {
+    title: "Banks and brokerages",
+    text: "Banks connect through Plaid, and brokerages through SnapTrade.",
+  },
+  {
+    title: "How fresh it is",
+    text: "Figures can be a little behind. That depends on how often your bank or brokerage updates.",
+  },
+  {
+    title: "Try it first",
+    text: "The public demo runs on made-up accounts. There’s nothing to sign up for or connect.",
+  },
+];
 
 export default async function HomePage() {
   const session = await getSession();
@@ -12,127 +32,46 @@ export default async function HomePage() {
 
   return (
     <div className={styles.frame}>
-      {/* ─── Top nav ─── */}
-      <nav className={styles.topnav}>
-        <div className={styles.monoLockup}>
-          <span className={styles.navGlyph} aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
-          <span>WYN FINANCIAL</span>
-        </div>
-      </nav>
+      <header className={styles.topnav}>
+        <Logo size={28} />
+        WYN Financial
+      </header>
 
-      {/* ─── Hero ─── */}
-      <section className={styles.hero}>
-        <div className={styles.watermark} aria-hidden="true">
-          W
-        </div>
-
-        {/* Big mark + wordmark */}
-        <div className={styles.bigMark}>
-          <div className={styles.glyphXl} aria-hidden="true">
-            <i className={styles.b1}>
-              <span className={styles.tip} />
-            </i>
-            <i className={styles.b2}>
-              <span className={styles.tip} />
-            </i>
-            <i className={styles.b3}>
-              <span className={styles.tip} />
-            </i>
-          </div>
-          <div className={styles.word}>
-            <div className={styles.wordName}>WYN Financial</div>
-            <div className={styles.tagstrip}>
-              <span>Personal</span>
-              <span>·</span>
-              <span>Brokerage</span>
-              <span>·</span>
-              <span className={styles.accentTag}>Read-only</span>
-            </div>
-          </div>
+      <main className={styles.main}>
+        <Logo size={120} className={styles.mark} />
+        <h1 className={styles.headline}>
+          Banking and investing <em>in one place</em>
+        </h1>
+        <p className={styles.lede}>
+          Connect once. Watch your net worth, spending, and holdings update on a single screen,
+          without ever giving anyone the keys to move your money.
+        </p>
+        <div className={styles.actions}>
+          <Link href="/signin" className={`${styles.landingBtn} ${styles.primary}`}>
+            Sign in
+          </Link>
+          <Link href="https://finance-demo.ionwyn.com/app" className={styles.landingBtn}>
+            View public demo
+          </Link>
+          <Link href="/privacy" className={`${styles.landingBtn} ${styles.ghost}`}>
+            How we handle your data
+          </Link>
         </div>
 
-        {/* Headline */}
-        <div>
-          <h1 className={styles.headline}>
-            Banking and investing <em>in one place</em>
-          </h1>
-          <p className={styles.lede}>
-            Connect once. Watch your net worth, spending, and holdings update on a single screen —
-            without ever giving anyone the keys to move your money.
-          </p>
+        <ul className={styles.facts}>
+          {FACTS.map((fact) => (
+            <li key={fact.title}>
+              <h2>{fact.title}</h2>
+              <p>{fact.text}</p>
+            </li>
+          ))}
+        </ul>
+      </main>
 
-          <div className={styles.actions}>
-            <Link href="/signin" className={`${styles.landingBtn} ${styles.primary}`}>
-              Login
-              <span className={styles.kbd}>⏎</span>
-            </Link>
-            <Link href="https://finance-demo.ionwyn.com/app" className={styles.landingBtn}>
-              View public demo
-              <span className={styles.arrow}>→</span>
-            </Link>
-            <Link href="/privacy" className={`${styles.landingBtn} ${styles.ghost}`}>
-              How we handle your data
-              <span className={styles.arrow}>↗</span>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── Footnotes ─── */}
-      <section className={styles.footnotes}>
-        <div className={styles.fn}>
-          <div className={`${styles.num} ${styles.green}`}>
-            <span className={styles.dot} />
-            01 · Read-only
-          </div>
-          <div className={styles.lbl}>Account access scope</div>
-          <div className={styles.body}>
-            We do not move money, place trades, or change your accounts.
-          </div>
-        </div>
-        <div className={styles.fn}>
-          <div className={`${styles.num} ${styles.info}`}>
-            <span className={styles.dot} />
-            02 · Providers
-          </div>
-          <div className={styles.lbl}>Connections handled by</div>
-          <div className={styles.body}>
-            <strong>Personal Banking via Plaid.</strong> <strong>Brokerage via SnapTrade.</strong>
-          </div>
-        </div>
-        <div className={styles.fn}>
-          <div className={`${styles.num} ${styles.teal}`}>
-            <span className={styles.dot} />
-            03 · Freshness
-          </div>
-          <div className={styles.lbl}>Data may be delayed</div>
-          <div className={styles.body}>
-            Data may be delayed depending on provider and institution sync schedules.
-          </div>
-        </div>
-        <div className={styles.fn}>
-          <div className={`${styles.num} ${styles.amber}`}>
-            <span className={styles.dot} />
-            04 · Public demo
-          </div>
-          <div className={styles.lbl}>No signup, no risk</div>
-          <div className={styles.body}>
-            Demo uses sample data. <strong>No account connection required.</strong>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── Footer ─── */}
       <footer className={styles.foot}>
         <span>© 2026 WYN Financial</span>
-        <Link href="/privacy" className={styles.dataBtn}>
-          ↗ How we handle your data
-        </Link>
         <span className={styles.spacer} />
+        <Link href="/docs">Guides</Link>
         <Link href="/privacy">Privacy</Link>
         <Link href="/terms">Terms</Link>
         <Link href="/security">Security</Link>

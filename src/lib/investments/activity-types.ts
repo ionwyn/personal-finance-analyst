@@ -11,7 +11,7 @@ export const ACTIVITY_GROUPS: Record<ActivityGroupKey, ActivityGroup> = {
   trade: {
     key: "trade",
     name: "Trades",
-    color: "var(--cat-2)",
+    color: "var(--cat-1)",
     types: ["BUY", "SELL"],
   },
   income: {
@@ -35,7 +35,7 @@ export const ACTIVITY_GROUPS: Record<ActivityGroupKey, ActivityGroup> = {
   fee: {
     key: "fee",
     name: "Fees & tax",
-    color: "var(--cat-7)",
+    color: "var(--cat-2)",
     types: ["FEE", "TAX"],
   },
   corp: {

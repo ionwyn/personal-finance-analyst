@@ -21,6 +21,7 @@ import {
 } from "@/components/features/positions/position-intel";
 import { AnalystPanel, DividendsPanel } from "@/components/features/positions/position-street";
 import { Section } from "@/components/features/positions/sections/section";
+import { SymLogo } from "@/components/shared/sym-logo";
 import { requestApi } from "@/lib/client-api";
 import type { SymbolDetail } from "@/lib/investments/symbol-loader";
 
@@ -117,12 +118,7 @@ export function SymbolView({ data, canEdit }: { data: SymbolDetail; canEdit: boo
               Back to Watch &amp; Intel
             </Link>
             <div className="pos-id-row">
-              <div
-                className="pos-logo"
-                style={{ background: "var(--surface-3)", color: "var(--text)" }}
-              >
-                {data.symbol.replace(/\..*$/, "").slice(0, 4)}
-              </div>
+              <SymLogo symbol={data.symbol} size={44} />
               <h1 className="pos-symbol">{data.symbol}</h1>
               <div className="pos-name">{data.name ?? ""}</div>
               <div className="pos-chips">

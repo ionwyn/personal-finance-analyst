@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import { LocalTime } from "@/components/shared/local-time";
 import { MarketsTabs } from "@/components/features/markets/markets-tabs";
 import type { InsiderTape, InsiderTapeRow } from "@/lib/investments/insider-tape-loader";
 
@@ -21,15 +22,6 @@ const compact = (n: number): string => {
 };
 
 const signedPct = (n: number): string => (n >= 0 ? "+" : "−") + Math.abs(n).toFixed(0) + "%";
-
-function asOfLabel(iso: string): string {
-  return new Date(iso).toLocaleString("en-US", {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
-}
 
 const WINDOWS = [30, 90, 180] as const;
 type WindowDays = (typeof WINDOWS)[number];
@@ -145,8 +137,8 @@ export function InsiderTapeView({ data }: { data: InsiderTape }) {
             <MarketsTabs active="insiders" />
           </div>
           <div className="page-sub">
-            Open-market form 4 · held + watch · as of {asOfLabel(data.asOf)} · Finnhub · third-party
-            data — not advice
+            Open-market form 4 · held + watch · as of <LocalTime at={data.asOf} /> · Finnhub ·
+            third-party data — not advice
           </div>
         </div>
       </div>
@@ -154,25 +146,25 @@ export function InsiderTapeView({ data }: { data: InsiderTape }) {
       <div className="mon-callouts">
         <div className="mon-callout">
           <span className="lbl">Bought · {windowDays}D</span>
-          <span className={"val mono" + (summary.boughtUsd > 0 ? " pos" : "")}>
+          <span className={"val" + (summary.boughtUsd > 0 ? " pos" : "")}>
             {summary.boughtUsd > 0 ? "$" + compact(summary.boughtUsd) : "—"}
           </span>
         </div>
         <div className="mon-callout">
           <span className="lbl">Sold · {windowDays}D</span>
-          <span className={"val mono" + (summary.soldUsd > 0 ? " neg" : "")}>
+          <span className={"val" + (summary.soldUsd > 0 ? " neg" : "")}>
             {summary.soldUsd > 0 ? "$" + compact(summary.soldUsd) : "—"}
           </span>
         </div>
         <div className="mon-callout">
           <span className="lbl">Net · held · {windowDays}D</span>
-          <span className={"val mono " + (summary.bookNetUsd >= 0 ? "pos" : "neg")}>
+          <span className={"val " + (summary.bookNetUsd >= 0 ? "pos" : "neg")}>
             {(summary.bookNetUsd >= 0 ? "+$" : "−$") + compact(Math.abs(summary.bookNetUsd))}
           </span>
         </div>
         <div className="mon-callout">
           <span className="lbl">Coverage</span>
-          <span className="val mono">
+          <span className="val">
             {data.coveredCount}/{data.heldCount} <em className="none">held + watch scanned</em>
           </span>
         </div>

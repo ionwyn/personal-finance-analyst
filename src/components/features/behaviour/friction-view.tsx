@@ -52,7 +52,7 @@ export function FrictionView({ data }: { data: QueryResults["friction"] }) {
               const problems = problemsOn(page, data.pages);
               return (
                 <tr key={page.path}>
-                  <td className={styles.mono}>{page.path}</td>
+                  <td>{page.path}</td>
                   <td className="num">{formatCount(page.views)}</td>
                   {(["rageClicks", "deadClicks", "errors"] as const).map((trouble) => (
                     <td key={trouble} className="num">

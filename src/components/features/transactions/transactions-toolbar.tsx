@@ -175,10 +175,9 @@ export function TransactionsToolbar({
             style={{
               marginLeft: 4,
               fontSize: 12,
-              fontFamily: "var(--font-mono)",
-              background: "var(--accent)",
-              color: "#fff",
-              borderRadius: 9,
+              background: "var(--brand)",
+              color: "var(--on-brand)",
+              borderRadius: "var(--radius-full)",
               padding: "1px 5px",
               lineHeight: 1.4,
             }}
@@ -229,11 +228,10 @@ export function TransactionsToolbar({
               alignItems: "center",
               gap: 4,
               border: "1px dashed var(--border)",
-              borderRadius: 6,
+              borderRadius: "var(--radius)",
               padding: "4px 10px",
-              fontSize: 12,
-              fontFamily: "var(--font-mono)",
-              color: amountMin || amountMax ? "var(--text-1)" : "var(--text-3)",
+              fontSize: 14,
+              color: amountMin || amountMax ? "var(--text)" : "var(--text-3)",
             }}
           >
             <span style={{ marginRight: 2 }}>$</span>

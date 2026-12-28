@@ -4,16 +4,17 @@
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 4px 8px;
+  min-height: 32px;
+  padding: 4px 10px;
   color: var(--text);
-  font-size: 12px;
+  font-size: 14px;
   transition: border-color 80ms ease;
 }
 .input:focus {
   border-color: var(--border-strong);
 }
 .input::placeholder {
-  color: var(--text-4);
+  color: var(--text-3);
 }
 .input:disabled {
   opacity: 0.6;

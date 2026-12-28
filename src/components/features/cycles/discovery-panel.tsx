@@ -35,17 +35,16 @@ export function DiscoveryPanel({ candidates }: { candidates: DiscoveryCandidate[
       {open ? (
         <div className="panel-body flush">
           {error ? (
-            <div style={{ padding: "8px 14px", color: "var(--neg)", fontSize: 12 }}>{error}</div>
+            <div style={{ padding: "8px 16px", color: "var(--neg)", fontSize: 13 }}>{error}</div>
           ) : null}
           {/* DEBUG:recurring remove after rollout */}
           {RECURRING_DEBUG ? (
             <div
               style={{
-                padding: "6px 14px",
-                fontFamily: "var(--font-mono)",
-                fontSize: 12,
-                color: "var(--text-4)",
-                background: "var(--bg-2, rgba(0,0,0,0.03))",
+                padding: "6px 16px",
+                fontSize: 13,
+                color: "var(--text-3)",
+                background: "var(--surface-2)",
                 borderBottom: "1px dashed var(--border)",
               }}
             >
@@ -77,11 +76,11 @@ export function DiscoveryPanel({ candidates }: { candidates: DiscoveryCandidate[
                           alignItems: "center",
                           gap: 6,
                           marginTop: 2,
-                          fontSize: 12,
+                          fontSize: 13,
                         }}
                       >
                         {(c.localOccurrences ?? 0) > 0 ? (
-                          <span style={{ color: "var(--text-4)" }}>
+                          <span style={{ color: "var(--text-3)" }}>
                             Seen {c.localOccurrences} times
                           </span>
                         ) : null}
@@ -90,9 +89,8 @@ export function DiscoveryPanel({ candidates }: { candidates: DiscoveryCandidate[
                       {RECURRING_DEBUG && c.source === "plaid" ? (
                         <div
                           style={{
-                            fontFamily: "var(--font-mono)",
-                            fontSize: 12,
-                            color: "var(--text-4)",
+                            fontSize: 13,
+                            color: "var(--text-3)",
                             marginTop: 2,
                           }}
                         >
@@ -103,13 +101,13 @@ export function DiscoveryPanel({ candidates }: { candidates: DiscoveryCandidate[
                         </div>
                       ) : null}
                     </td>
-                    <td style={{ color: "var(--text-3)", fontSize: 12 }}>
+                    <td style={{ color: "var(--text-3)", fontSize: 13 }}>
                       {c.frequency}{" "}
-                      <span style={{ color: "var(--text-4)" }}>· ~{c.medianIntervalDays}d</span>
+                      <span style={{ color: "var(--text-3)" }}>· ~{c.medianIntervalDays}d</span>
                     </td>
-                    <td className="num mono">{formatMoney(c.medianAmount)}</td>
-                    <td className="num mono">{formatMoney(c.accrualPerCycle)}</td>
-                    <td className="num" style={{ color: "var(--text-3)", fontSize: 12 }}>
+                    <td className="num">{formatMoney(c.medianAmount)}</td>
+                    <td className="num">{formatMoney(c.accrualPerCycle)}</td>
+                    <td className="num" style={{ color: "var(--text-3)", fontSize: 13 }}>
                       {c.occurrences}×
                     </td>
                     <td className="num">

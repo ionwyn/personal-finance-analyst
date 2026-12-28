@@ -41,9 +41,9 @@ export function AnalystPanel({ md }: { md: PositionMarketData | null }) {
 
   const dist = [
     { k: "strongBuy", lbl: "Strong buy", v: a.strongBuy ?? 0, color: "var(--pos)" },
-    { k: "buy", lbl: "Buy", v: a.buy ?? 0, color: "var(--pos-dim)" },
-    { k: "hold", lbl: "Hold", v: a.hold ?? 0, color: "var(--text-4)" },
-    { k: "sell", lbl: "Sell", v: a.sell ?? 0, color: "var(--neg-dim)" },
+    { k: "buy", lbl: "Buy", v: a.buy ?? 0, color: "var(--pos)" },
+    { k: "hold", lbl: "Hold", v: a.hold ?? 0, color: "var(--text-3)" },
+    { k: "sell", lbl: "Sell", v: a.sell ?? 0, color: "var(--neg)" },
     { k: "strongSell", lbl: "Strong sell", v: a.strongSell ?? 0, color: "var(--neg)" },
   ];
   const totalRecs = dist.reduce((s, d) => s + d.v, 0);
