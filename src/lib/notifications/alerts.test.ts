@@ -27,6 +27,12 @@ const insight = (change: Partial<Insight>): Insight => ({
   action: "Check the charges",
   ...change,
 });
+const ending = insight({
+  key: "sync_ending:td:2027-01-04",
+  kind: "sync_ending",
+  title: "TD will stop updating around Jan 4",
+  detail: "The bank wants you to sign in again.",
+});
 
 describe("what is worth interrupting someone for", () => {
   it("says at once when only they can fix a bank", () => {
@@ -51,13 +57,16 @@ describe("what is worth interrupting someone for", () => {
     expect(bankAlert({ ...bank, lastSyncAt: now }, now)!.key).not.toBe(first);
   });
 
-  it("takes only running out of money and double charges from the dashboard", () => {
+  it("takes only a few of the dashboard's notes", () => {
     expect(insightAlert(insight({}))?.kind).toBe("doubleCharge");
+    expect(insightAlert(ending)?.kind).toBe("bank");
     const low = { kind: "low_balance", key: "low_balance:zero:2026-12" } as const;
     expect(insightAlert(insight({ ...low, tone: "alert" }))?.kind).toBe("lowBalance");
     // Below their cushion, but not below zero.
     expect(insightAlert(insight({ ...low, tone: "watch" }))).toBeNull();
     expect(insightAlert(insight({ kind: "price_change" }))).toBeNull();
+    // Banks that have stopped come from bankAlert, which knows why.
+    expect(insightAlert(insight({ kind: "sync_problem" }))).toBeNull();
   });
 
   it("names nobody and no amount unless they asked for it", () => {
@@ -66,7 +75,8 @@ describe("what is worth interrupting someone for", () => {
       title: "Chequing could run out around Jan 10",
       detail: "The low point is about -$120 on Jan 11.",
     });
-    for (const alert of [bankAlert(bank, now), insightAlert(insight({})), insightAlert(low)]) {
+    const notes = [insight({}), low, ending].map(insightAlert);
+    for (const alert of [bankAlert(bank, now), ...notes]) {
       const { title, body, path } = alert!.plain;
       expect(`${title} ${body} ${path}`).not.toMatch(/TD|Bistro|\$|\d/);
     }

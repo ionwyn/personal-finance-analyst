@@ -9,7 +9,8 @@ export const NOTIFICATION_KINDS = [
   {
     id: "bank",
     title: "A bank needs you",
-    detail: "When you have to sign in to a bank again, or it hasn't updated for three days.",
+    detail:
+      "When you have to sign in to a bank again, now or soon, or it hasn't updated for three days.",
   },
   {
     id: "lowBalance",

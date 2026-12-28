@@ -24,11 +24,13 @@ Each has its own switch. These choices are yours alone, even if you share a work
 | Switch               | When                                                                                                                          |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | Sign-in and passkeys | Your recovery code is used, a passkey is added or removed, or you sign in with a browser the app hasn't seen you use          |
-| A bank needs you     | You have to sign in to a bank again, or a bank hasn't updated for three days                                                  |
+| A bank needs you     | You have to sign in to a bank again, a bank says it will stop updating unless you do, or it hasn't updated for three days     |
 | Low balance          | Your [forecast](planning) says your chequing could fall below zero in the next 30 days                                        |
 | Double charges       | A shop may have charged you twice: the same amount on the same account, on the same day or the day after, once both are final |
 
-You're told once about each. You hear about a bank again if it works for a while and then stops, and about a low balance if the forecast was fine for a week and then isn't. A note you dismissed on the [dashboard](dashboard#for-you) isn't sent.
+You're told once about each. You hear about a bank again if it works for a while and then stops, and about a low balance if the forecast was fine for a week and then isn't. A note you dismissed on the [dashboard](dashboard#for-you) isn't sent, unless it's about a bank that has already stopped.
+
+**Banks sometimes announce that they'll stop**, about a week ahead. You're told then, so you can sign in again before anything is missed. If you don't, you're told once more when it stops.
 
 **A double charge is a guess.** The app can't tell a mistake from two coffees at the same price. It leaves out amounts under $5 and shops where the same amount came up twice in a row more than once in six months. Check your receipts before you ask for your money back.
 
