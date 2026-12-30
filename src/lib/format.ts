@@ -66,6 +66,15 @@ export function formatPercent(value: number, opts: { sign?: boolean; digits?: nu
   return `${prefix}${Math.abs(value).toFixed(digits)}%`;
 }
 
+/** For the side of a chart: "$250", "$2.5k", "−$10k", "$1.2M". */
+export function formatAxisMoney(value: number) {
+  const size = Math.abs(value);
+  const [unit, letter] = size >= 999_500 ? [1_000_000, "M"] : size >= 1000 ? [1000, "k"] : [1, ""];
+  const decimals = letter ? 1 : size < 10 ? 2 : 0;
+  const shown = (size / unit).toLocaleString("en-US", { maximumFractionDigits: decimals });
+  return `${value < 0 && Number(shown) !== 0 ? "−" : ""}$${shown}${letter}`;
+}
+
 export function formatCompactMoney(value: number) {
   const abs = Math.abs(value);
   const sign = value < 0 ? "−" : "";

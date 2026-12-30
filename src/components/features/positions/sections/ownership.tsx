@@ -9,29 +9,17 @@ export function Ownership({ p }: { p: PositionDetail }) {
   return (
     <div className="panel">
       <div className="panel-body flush">
-        <table className="table own-table">
+        <table className="table own-table stacks">
           <thead>
             <tr>
-              <th style={{ width: 230 }}>Account</th>
-              <th className="num" style={{ width: 80 }}>
-                Units
-              </th>
-              <th className="num" style={{ width: 92 }}>
-                Avg cost
-              </th>
-              <th className="num" style={{ width: 96 }}>
-                Cost CAD
-              </th>
-              <th className="num" style={{ width: 104 }}>
-                Market CAD
-              </th>
-              <th className="num" style={{ width: 124 }}>
-                Unreal. P&amp;L
-              </th>
-              <th className="num" style={{ width: 96 }}>
-                % of position
-              </th>
-              <th style={{ width: 96 }}>Held since</th>
+              <th>Account</th>
+              <th className="num">Units</th>
+              <th className="num">Avg cost</th>
+              <th className="num">Cost CAD</th>
+              <th className="num">Market CAD</th>
+              <th className="num">Unreal. P&amp;L</th>
+              <th className="num">% of position</th>
+              <th>Held since</th>
             </tr>
           </thead>
           <tbody>
@@ -55,20 +43,21 @@ export function Ownership({ p }: { p: PositionDetail }) {
                         </div>
                         <div className="own-acct-sub">{l.currency} · Self-directed</div>
                       </div>
-                      <span className="acct-reg-chip">{l.accountLabel}</span>
                     </div>
                   </td>
-                  <td className="num">
+                  <td className="num" data-label="Units">
                     {l.units.toLocaleString("en-US", { maximumFractionDigits: 3 })}
                   </td>
-                  <td className="num" style={{ color: "var(--text-3)" }}>
+                  <td className="num" data-label="Avg cost" style={{ color: "var(--text-3)" }}>
                     {l.avg == null ? "—" : money(l.avg)}
                   </td>
-                  <td className="num" style={{ color: "var(--text-3)" }}>
+                  <td className="num" data-label="Cost CAD" style={{ color: "var(--text-3)" }}>
                     {l.costCad == null ? "—" : money(l.costCad)}
                   </td>
-                  <td className="num">{money(l.mvCad)}</td>
-                  <td className={"num " + (pos ? "pl-pos" : "pl-neg")}>
+                  <td className="num" data-label="Market CAD">
+                    {money(l.mvCad)}
+                  </td>
+                  <td className={"num " + (pos ? "pl-pos" : "pl-neg")} data-label="Unreal. P&L">
                     {l.uplCad == null ? "—" : signMoney(l.uplCad)}
                     {l.uplPct == null ? null : (
                       <span
@@ -79,7 +68,7 @@ export function Ownership({ p }: { p: PositionDetail }) {
                       </span>
                     )}
                   </td>
-                  <td className="num">
+                  <td className="num" data-label="% of position">
                     <div className="own-pct">
                       <span>{l.weight.toFixed(1)}%</span>
                       <i className="own-pct-bar">
@@ -87,7 +76,9 @@ export function Ownership({ p }: { p: PositionDetail }) {
                       </i>
                     </div>
                   </td>
-                  <td className="t-acct">{dash(l.since)}</td>
+                  <td className="t-acct" data-label="Held since">
+                    {dash(l.since)}
+                  </td>
                 </tr>
               );
             })}
@@ -95,13 +86,19 @@ export function Ownership({ p }: { p: PositionDetail }) {
               <td>
                 <strong style={{ color: "var(--text)" }}>Total · all accounts</strong>
               </td>
-              <td className="num">
+              <td className="num" data-label="Units">
                 {p.totalUnits.toLocaleString("en-US", { maximumFractionDigits: 3 })}
               </td>
-              <td className="num">{p.avgNative == null ? "—" : money(p.avgNative)}</td>
-              <td className="num">{p.costCad == null ? "—" : money(p.costCad)}</td>
-              <td className="num">{money(p.mvCad)}</td>
-              <td className={"num " + (upPos ? "pl-pos" : "pl-neg")}>
+              <td className="num" data-label="Avg cost">
+                {p.avgNative == null ? "—" : money(p.avgNative)}
+              </td>
+              <td className="num" data-label="Cost CAD">
+                {p.costCad == null ? "—" : money(p.costCad)}
+              </td>
+              <td className="num" data-label="Market CAD">
+                {money(p.mvCad)}
+              </td>
+              <td className={"num " + (upPos ? "pl-pos" : "pl-neg")} data-label="Unreal. P&L">
                 {p.uplCad == null ? "—" : signMoney(p.uplCad)}
                 {p.uplPct == null ? null : (
                   <span className={"pl-chip " + (upPos ? "pos" : "neg")} style={{ marginLeft: 6 }}>
@@ -109,8 +106,12 @@ export function Ownership({ p }: { p: PositionDetail }) {
                   </span>
                 )}
               </td>
-              <td className="num">100.0%</td>
-              <td className="t-acct">{yrs}</td>
+              <td className="num" data-label="% of position">
+                100.0%
+              </td>
+              <td className="t-acct" data-label="Held for">
+                {yrs}
+              </td>
             </tr>
           </tbody>
         </table>

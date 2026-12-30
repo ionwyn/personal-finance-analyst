@@ -14,25 +14,13 @@ import {
 } from "recharts";
 
 import chartStyles from "@/components/shared/charts.module.scss";
-import { formatCurrency, formatMonthDay } from "@/lib/format";
+import { formatAxisMoney, formatCurrency, formatMonthDay } from "@/lib/format";
 import type { PayoffResult, PayoffStrategy } from "@/lib/planning/debt";
 import { eventName, type ForecastPoint } from "@/lib/planning/forecast";
 import type { LongTermResult } from "@/lib/planning/longterm";
 
 const AXIS_TICK = { fontSize: 12, fill: "var(--text-3)" } as const;
 const CURSOR = { stroke: "var(--border-strong)" } as const;
-
-/** Labels come from "YYYY-MM-DD"; noon keeps them on the same day in any timezone. */
-const dayLabel = (iso: string) => formatMonthDay(iso);
-
-export function moneyTick(value: number) {
-  const abs = Math.abs(value);
-  const sign = value < 0 ? "−" : "";
-  if (abs >= 1_000_000) return `${sign}$${(abs / 1_000_000).toFixed(1)}M`;
-  if (abs >= 10_000) return `${sign}$${Math.round(abs / 1000)}k`;
-  if (abs >= 1000) return `${sign}$${(abs / 1000).toFixed(1).replace(".0", "")}k`;
-  return `${sign}$${Math.round(abs)}`;
-}
 
 function Row({ name, value, color }: { name: string; value: string; color?: string }) {
   return (
@@ -53,9 +41,12 @@ function ForecastTooltip({ active, payload }: TooltipProps<ForecastPoint>) {
   if (!active || !point) return null;
   return (
     <div className={chartStyles.tt}>
-      <div className={chartStyles.ttLabel}>{dayLabel(point.date)}</div>
+      <div className={chartStyles.ttLabel}>{formatMonthDay(point.date)}</div>
       <Row name="Balance" value={formatCurrency(point.balance)} color="var(--text-2)" />
-      <Row name="Likely range" value={`${moneyTick(point.low)} to ${moneyTick(point.high)}`} />
+      <Row
+        name="Likely range"
+        value={`${formatAxisMoney(point.low)} to ${formatAxisMoney(point.high)}`}
+      />
       {point.events.map((event, index) => (
         <Row
           key={`${event.label}-${index}`}
@@ -78,14 +69,14 @@ export function ForecastChart({ points, cushion }: { points: ForecastPoint[]; cu
           tickLine={false}
           axisLine={false}
           tick={AXIS_TICK}
-          tickFormatter={dayLabel}
+          tickFormatter={formatMonthDay}
           minTickGap={48}
         />
         <YAxis
           tickLine={false}
           axisLine={false}
           tick={AXIS_TICK}
-          tickFormatter={moneyTick}
+          tickFormatter={formatAxisMoney}
           width={52}
         />
         <Tooltip content={<ForecastTooltip />} cursor={CURSOR} />
@@ -187,7 +178,7 @@ export function DebtChart({ results, series }: { results: PayoffResult[]; series
           tickLine={false}
           axisLine={false}
           tick={AXIS_TICK}
-          tickFormatter={moneyTick}
+          tickFormatter={formatAxisMoney}
           width={52}
         />
         <Tooltip content={<DebtTooltip series={series} />} cursor={CURSOR} />
@@ -215,9 +206,9 @@ function FutureTooltip({ active, payload }: TooltipProps<FutureRow>) {
   return (
     <div className={chartStyles.tt}>
       <div className={chartStyles.ttLabel}>{row.label}</div>
-      <Row name="Good markets" value={moneyTick(row.high)} />
-      <Row name="Middle" value={moneyTick(row.middle)} color="var(--invest)" />
-      <Row name="Poor markets" value={moneyTick(row.low)} />
+      <Row name="Good markets" value={formatAxisMoney(row.high)} />
+      <Row name="Middle" value={formatAxisMoney(row.middle)} color="var(--invest)" />
+      <Row name="Poor markets" value={formatAxisMoney(row.low)} />
     </div>
   );
 }
@@ -234,7 +225,7 @@ export function FutureChart({ result, age }: { result: LongTermResult; age: numb
           tickLine={false}
           axisLine={false}
           tick={AXIS_TICK}
-          tickFormatter={moneyTick}
+          tickFormatter={formatAxisMoney}
           width={52}
         />
         <Tooltip content={<FutureTooltip />} cursor={CURSOR} />

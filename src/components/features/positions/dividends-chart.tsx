@@ -33,7 +33,7 @@ export function DividendsChart({
 }) {
   return (
     <ResponsiveContainer initialDimension={{ width: 1, height: 1 }}>
-      <BarChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: -18 }}>
+      <BarChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
         <XAxis
           dataKey="label"
           tickLine={false}
@@ -44,7 +44,7 @@ export function DividendsChart({
         <YAxis
           tickLine={false}
           axisLine={false}
-          width={44}
+          width="auto"
           tick={{ fontSize: 12, fill: "var(--text-3)" }}
           tickFormatter={(v: number) => "$" + v.toFixed(2)}
         />

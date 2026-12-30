@@ -162,7 +162,7 @@ export function PriceChart({
       </div>
       <div style={{ width: "100%", height: 280 }}>
         <ResponsiveContainer initialDimension={{ width: 1, height: 1 }}>
-          <ComposedChart data={data} margin={{ top: 14, right: 8, bottom: 0, left: -8 }}>
+          <ComposedChart data={data} margin={{ top: 14, right: 8, bottom: 0, left: 0 }}>
             <defs>
               <linearGradient id="pxFill" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="var(--invest)" stopOpacity={0.22} />
@@ -181,7 +181,7 @@ export function PriceChart({
               domain={[minPx - pad, maxPx + pad]}
               tickLine={false}
               axisLine={false}
-              width={48}
+              width="auto"
               tick={{ fontSize: 12, fill: "var(--text-3)" }}
               tickFormatter={(v: number) => formatMoney(v, { digits: 0 })}
             />

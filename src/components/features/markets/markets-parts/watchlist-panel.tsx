@@ -154,7 +154,9 @@ export function WatchlistPanel({ rows, canEdit }: { rows: WatchlistRow[]; canEdi
         ) : (
           <div className="mkt-watch-list">
             {rows.map((r) => {
-              const dir = r.changePct == null ? "flat" : r.changePct >= 0 ? "pos" : "neg";
+              const change = Number((r.changePct ?? 0).toFixed(2));
+              const dir = change === 0 ? "flat" : change > 0 ? "pos" : "neg";
+              const isDown = r.spark.length > 1 && r.spark[r.spark.length - 1] < r.spark[0];
               return (
                 <div key={r.symbol} className="mkt-watch-row">
                   <Link
@@ -172,7 +174,7 @@ export function WatchlistPanel({ rows, canEdit }: { rows: WatchlistRow[]; canEdi
                       {r.spark.length > 1 && (
                         <Sparkline
                           data={r.spark}
-                          color={dir === "neg" ? "var(--neg)" : "var(--pos)"}
+                          color={isDown ? "var(--neg)" : "var(--pos)"}
                           width={72}
                           height={20}
                         />
@@ -191,7 +193,9 @@ export function WatchlistPanel({ rows, canEdit }: { rows: WatchlistRow[]; canEdi
                       <span className={"chg " + dir}>
                         {r.changePct == null
                           ? ""
-                          : (r.changePct >= 0 ? "+" : "−") + Math.abs(r.changePct).toFixed(2) + "%"}
+                          : (change === 0 ? "" : change > 0 ? "+" : "−") +
+                            Math.abs(change).toFixed(2) +
+                            "%"}
                       </span>
                     </div>
                   </Link>

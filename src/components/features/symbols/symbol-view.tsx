@@ -211,7 +211,7 @@ export function SymbolView({ data, canEdit }: { data: SymbolDetail; canEdit: boo
         <div className="pos-main">
           <Section
             id="overview"
-            eyebrow="01 · Price"
+            eyebrow="Price"
             title="Market price"
             meta={`${md.series.length} trading days of history`}
           >
@@ -224,7 +224,7 @@ export function SymbolView({ data, canEdit }: { data: SymbolDetail; canEdit: boo
 
           <Section
             id="fundamentals"
-            eyebrow="02 · Fundamentals"
+            eyebrow="Fundamentals"
             title={data.isFund ? "Fund profile & costs" : "Business & valuation"}
           >
             <div className="pos-stack">
@@ -238,7 +238,7 @@ export function SymbolView({ data, canEdit }: { data: SymbolDetail; canEdit: boo
           {data.intel && hasIntel(data.intel) && (
             <Section
               id="intel"
-              eyebrow="03 · Street intelligence"
+              eyebrow="Street intelligence"
               title="Earnings, analysts, insiders & filings"
               meta="third-party data — not advice"
             >
@@ -254,19 +254,19 @@ export function SymbolView({ data, canEdit }: { data: SymbolDetail; canEdit: boo
 
           <Section
             id="technicals"
-            eyebrow="04 · Technicals"
+            eyebrow="Technicals"
             title="Optional context"
             meta="secondary for long-hold investors"
           >
             <TechnicalsPanelDynamic md={md} />
           </Section>
 
-          <Section id="news" eyebrow="05 · News & events" title="Curated, relevance-weighted">
+          <Section id="news" eyebrow="News & events" title="Curated, relevance-weighted">
             <NewsList md={md} symbol={data.symbol} name={data.name} />
           </Section>
 
           {profile?.description ? (
-            <Section id="about" eyebrow="06 · About" title={data.name ?? data.symbol}>
+            <Section id="about" eyebrow="About" title={data.name ?? data.symbol}>
               <div className="panel">
                 <div className="panel-body">
                   <p className="sym-desc">{profile.description}</p>

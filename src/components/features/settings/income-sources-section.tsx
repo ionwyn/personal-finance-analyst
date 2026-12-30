@@ -72,7 +72,7 @@ export function IncomeSourcesSection({ sources }: { sources: SettingsData["incom
           </thead>
           <tbody>
             {sources.map((s) => (
-              <tr key={s.id} style={s.active ? undefined : { opacity: 0.5 }}>
+              <tr key={s.id} className={s.active ? undefined : "t-quiet"}>
                 <td>{s.label}</td>
                 <td>{s.matchPattern}</td>
                 <td>

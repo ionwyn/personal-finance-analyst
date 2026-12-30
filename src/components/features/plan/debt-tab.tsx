@@ -319,7 +319,7 @@ export function DebtTab({
 
       {ready.length === 0 ? (
         rows.length > 0 ? (
-          <p className={styles.note}>
+          <p className={styles.note} style={{ marginBottom: 16 }}>
             Enter an interest rate and minimum payment to compare ways to pay it off. Both are on
             your statement.
           </p>

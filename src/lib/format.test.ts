@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  formatAxisMoney,
   formatCompactMoney,
   formatCurrency,
   formatDate,
@@ -30,6 +31,18 @@ describe("date formatting", () => {
 });
 
 describe("money formatting", () => {
+  it("tells the steps of a chart apart", () => {
+    expect([0, 0.25, 250, 2500, 10_000, -7500, 1_250_000].map(formatAxisMoney)).toEqual([
+      "$0",
+      "$0.25",
+      "$250",
+      "$2.5k",
+      "$10k",
+      "−$7.5k",
+      "$1.3M",
+    ]);
+  });
+
   it("puts the sign before the dollar sign", () => {
     expect(formatMoney(-39.38)).toBe("−$39.38");
     expect(formatMoney(28.75, { sign: true })).toBe("+$28.75");

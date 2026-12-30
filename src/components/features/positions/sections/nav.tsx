@@ -1,3 +1,5 @@
+import { useShowPicked } from "@/components/shared/use-show-picked";
+
 import { SECTIONS } from "../format";
 
 export function Nav({
@@ -10,8 +12,9 @@ export function Nav({
   /** Section ids without content on this page (e.g. "intel" for funds). */
   exclude?: string[];
 }) {
+  const row = useShowPicked<HTMLDivElement>(active);
   return (
-    <div className="pos-nav">
+    <div ref={row} className="pos-nav">
       {SECTIONS.filter(([k]) => !exclude?.includes(k)).map(([k, l]) => (
         <button
           key={k}
