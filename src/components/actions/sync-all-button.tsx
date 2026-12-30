@@ -24,14 +24,20 @@ export function SyncAllButton({
     setBusy(true);
     setError(null);
     try {
-      const fetches = items.map((item) =>
+      const syncs = items.map((item) =>
         fetch(`/api/plaid/items/${item.id}/sync`, { method: "POST" })
       );
-      if (hasSnaptrade) fetches.push(fetch("/api/snaptrade/sync", { method: "POST" }));
-      await Promise.allSettled(fetches);
+      if (hasSnaptrade) syncs.push(fetch("/api/snaptrade/sync", { method: "POST" }));
+      const results = await Promise.allSettled(syncs);
+      const failed = results.filter((r) => r.status === "rejected" || !r.value.ok).length;
+      if (failed > 0) {
+        setError(
+          results.length === 1
+            ? "That sync didn’t work. Try again."
+            : `${failed} of ${results.length} connections didn’t sync. Try again.`
+        );
+      }
       router.refresh();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Sync failed");
     } finally {
       setBusy(false);
     }

@@ -5,6 +5,9 @@ import { useState } from "react";
 import { ArrowLeftRight, Eye, EyeOff, MoreHorizontal } from "lucide-react";
 
 import { DropdownMenu, type MenuItemDef } from "@/components/ui";
+import { requestApi } from "@/lib/client-api";
+
+import { useMessages } from "./messages";
 
 export function AccountRowMenu({
   accountName,
@@ -13,23 +16,27 @@ export function AccountRowMenu({
   source = "plaid",
 }: {
   accountName: string;
+  /** Left out for someone who can't change it, like a demo visitor. */
   accountId?: string;
   tracked?: boolean;
   source?: "plaid" | "snaptrade";
 }) {
   const router = useRouter();
+  const { say } = useMessages();
   const [busy, setBusy] = useState(false);
 
   async function setTracked(next: boolean) {
     if (!accountId || busy) return;
     setBusy(true);
     try {
-      const res = await fetch(`/api/${source}/accounts/${accountId}/track`, {
+      await requestApi(`/api/${source}/accounts/${accountId}/track`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ tracked: next }),
       });
-      if (res.ok) router.refresh();
+      router.refresh();
+    } catch (error) {
+      say(error instanceof Error ? error.message : "Something went wrong. Try again.");
     } finally {
       setBusy(false);
     }

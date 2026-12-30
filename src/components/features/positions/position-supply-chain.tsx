@@ -133,6 +133,9 @@ export function PositionSupplyChain({ symbol, name }: { symbol: string; name?: s
           {status === "empty" ? (
             <Note tone="warn">No supply-chain data found for {symbol}.</Note>
           ) : null}
+          {status === "error" && !busy ? (
+            <Note tone="warn">That didn&apos;t load. Please try again.</Note>
+          ) : null}
           {status === "disabled" ? <Note>Set VALAFI_API_KEY to enable.</Note> : null}
           {status === "blocked" && !needsConfirm ? (
             <Note tone="warn">Daily company limit reached — try the hub tomorrow.</Note>

@@ -24,5 +24,9 @@ export default async function PositionPage({ params }: Props) {
   const symbolData = data ? null : await getSymbolDetail(tenantId, symbol);
   if (!data && !symbolData) notFound();
 
-  return data ? <PositionView data={data} /> : <SymbolView data={symbolData!} canEdit={!isDemo} />;
+  return data ? (
+    <PositionView data={data} canLookUp={!isDemo} />
+  ) : (
+    <SymbolView data={symbolData!} canEdit={!isDemo} />
+  );
 }
