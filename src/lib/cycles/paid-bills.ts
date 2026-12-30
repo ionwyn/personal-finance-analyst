@@ -7,6 +7,7 @@ import {
   countPayments,
   isAboutTheBill,
   matchPayments,
+  occurrencesInRange,
   type Payment,
   type ReservationExpense,
 } from "@/lib/cycles/reservation";
@@ -130,5 +131,20 @@ export async function getBillPayments(tenantId: string, today: Date) {
   const rule = await getPayRule(tenantId);
   const cycle = cycleContaining(rule, today);
   const payments = await loadBillPayments(tenantId, cycle.startDate, cycle.endDate);
-  return (bill: Bill) => payments(bill, cycle, rule);
+  return (bill: Bill) => {
+    const found = payments(bill, cycle, rule);
+    return {
+      ...found,
+      /**
+       * The due dates up to `to` that money still has to leave the balance for. The ones already
+       * past in this cycle count too, for as long as Payday shows them as late. Once the money is
+       * gone they don't, or it would be taken off twice.
+       */
+      stillToLeave: (to: Date) =>
+        occurrencesInRange(bill, cycle.startDate, to).flatMap((due) => {
+          const payment = found.paymentFor(due);
+          return payment && !payment.pending ? [] : [{ due, pending: payment !== null }];
+        }),
+    };
+  };
 }

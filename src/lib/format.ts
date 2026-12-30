@@ -73,13 +73,18 @@ export function formatCompactMoney(value: number) {
   return `${sign}$${abs.toFixed(0)}`;
 }
 
+// Days are stored as midnight UTC, which is still the day before in Canada. So both of these
+// read them in UTC, wherever they run.
 export function formatMonthDay(value: Date | string) {
-  return new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return new Date(value).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
 }
 
 export function formatYearMonth(value: Date | string) {
-  const date = new Date(value);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+  return new Date(value).toISOString().slice(0, 7);
 }
 
 export function formatUtcDate(value?: Date | string | null) {

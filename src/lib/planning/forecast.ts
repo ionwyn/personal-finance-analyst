@@ -19,10 +19,14 @@ export type ForecastEvent = {
   kind: ForecastEventKind;
   /** Already paid, but the bank hasn't taken it from the balance yet. */
   pending?: boolean;
+  /** Why it's on this day, if that isn't the day it's due. */
+  note?: string;
 };
 
-export const eventName = (event: ForecastEvent) =>
-  event.pending ? `${event.label} (payment pending)` : event.label;
+export const eventName = ({ label, pending, note }: ForecastEvent) => {
+  const why = pending ? "payment pending" : note;
+  return why ? `${label} (${why})` : label;
+};
 
 export type EverydaySpending = {
   /** Average per day over the sample. */

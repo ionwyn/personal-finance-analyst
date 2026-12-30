@@ -5,7 +5,9 @@ import {
   formatCurrency,
   formatDate,
   formatMoney,
+  formatMonthDay,
   formatPlaidDate,
+  formatYearMonth,
 } from "@/lib/format";
 
 describe("date formatting", () => {
@@ -18,6 +20,9 @@ describe("date formatting", () => {
 
       expect(formatDate(value)).toBe("May 7, 2026");
       expect(formatPlaidDate(value)).toBe("May 8, 2026");
+      expect(formatMonthDay(value)).toBe("May 8");
+      expect(formatMonthDay("2026-05-08")).toBe("May 8");
+      expect(formatYearMonth("2026-05-01")).toBe("2026-05");
     } finally {
       process.env.TZ = previousTimezone;
     }

@@ -9,6 +9,7 @@ const databaseUrl = vi.hoisted(() => {
   return url;
 });
 
+import { getCalculatorData } from "@/lib/calculator/getCalculatorData";
 import { getCurrentCycleData } from "@/lib/cycles/getCurrentCycle";
 import { getInsights } from "@/lib/insights/getInsights";
 import { eventName } from "@/lib/planning/forecast";
@@ -233,6 +234,24 @@ describe.skipIf(!databaseUrl)("planning against a real database", () => {
       await addBill("Rent", "2026-12-30");
       expect(await onPayday("Rent")).toBe("upcoming");
       expect(await billsAhead()).toEqual(["2026-12-30 Rent", "2027-01-30 Rent"]);
+    });
+
+    it("still counts a bill that's due today or late, as money that leaves tomorrow", async () => {
+      await addBill("Phone", "2026-12-20");
+      await addBill("Rent", "2026-12-18");
+      expect((await billsAhead()).slice(0, 2)).toEqual([
+        "2026-12-21 Phone (due today)",
+        "2026-12-21 Rent (was due Dec 18)",
+      ]);
+      const inCalculator = async () =>
+        (await getCalculatorData(otherId, now)).variables.find((v) => v.id === "bills:next-30")
+          ?.value;
+      // Both now, and rent again on January 18.
+      expect(await inCalculator()).toBe(3 * 1300);
+      await pay("Rent", "2026-12-19");
+      expect(await inCalculator()).toBe(2 * 1300);
+      expect((await billsAhead())[0]).toBe("2026-12-21 Phone (due today)");
+      expect((await billsAhead())[1]).toBe("2027-01-18 Rent");
     });
 
     it("leaves out rent paid before it was due, but not next month's", async () => {

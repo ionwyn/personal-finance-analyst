@@ -23,7 +23,7 @@ const AXIS_TICK = { fontSize: 12, fill: "var(--text-3)" } as const;
 const CURSOR = { stroke: "var(--border-strong)" } as const;
 
 /** Labels come from "YYYY-MM-DD"; noon keeps them on the same day in any timezone. */
-const dayLabel = (iso: string) => formatMonthDay(`${iso}T12:00:00`);
+const dayLabel = (iso: string) => formatMonthDay(iso);
 
 export function moneyTick(value: number) {
   const abs = Math.abs(value);
