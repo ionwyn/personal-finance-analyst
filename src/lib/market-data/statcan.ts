@@ -1,15 +1,12 @@
-import { logger, safeError } from "@/lib/logger";
-import { prisma } from "@/lib/prisma";
-
 import type { MacroGroup, MacroIndicator } from "./macro";
+import { loadPoints, type Obs } from "./macro-points";
 
 // ─── Statistics Canada macro series, cached in MacroPoint ──────────────────
 // The WDS REST API is keyless: one POST fetches every vector in one round
 // trip. Monthly index-level series (CPI, GDP) are stored as derived YoY %
 // under CA_* ids so the UI reads ready-to-plot points, exactly like the
-// FRED pc1 series. 12-hour TTL matches macro.ts.
+// FRED pc1 series.
 
-const STATCAN_TTL_MS = 12 * 60 * 60 * 1000;
 const WDS_URL = "https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorsAndLatestNPeriods";
 
 type StatcanSeriesDef = {
@@ -61,8 +58,6 @@ export const STATCAN_SERIES: StatcanSeriesDef[] = [
     group: "policy",
   },
 ];
-
-type Obs = { date: string; value: number };
 
 type WdsResponse = {
   status: string;
@@ -116,52 +111,6 @@ function toYoY(obs: Obs[]): Obs[] {
   return out;
 }
 
-/** Cached points per series (date asc), refreshing all stale series in one POST. */
-async function ensureStatcanSeries(): Promise<Map<string, Obs[]>> {
-  const rows = await prisma.macroPoint.findMany({
-    where: { seriesId: { in: STATCAN_SERIES.map((d) => d.id) } },
-    orderBy: { date: "asc" },
-  });
-  const cached = new Map<string, { obs: Obs[]; newestFetch: number }>();
-  for (const def of STATCAN_SERIES) cached.set(def.id, { obs: [], newestFetch: 0 });
-  for (const r of rows) {
-    const c = cached.get(r.seriesId)!;
-    c.obs.push({ date: r.date, value: r.value.toNumber() });
-    c.newestFetch = Math.max(c.newestFetch, r.fetchedAt.getTime());
-  }
-
-  const stale = STATCAN_SERIES.filter((def) => {
-    const c = cached.get(def.id)!;
-    return c.obs.length === 0 || Date.now() - c.newestFetch > STATCAN_TTL_MS;
-  });
-
-  const out = new Map<string, Obs[]>();
-  for (const def of STATCAN_SERIES) out.set(def.id, cached.get(def.id)!.obs);
-  if (stale.length === 0) return out;
-
-  try {
-    const fresh = await fetchStatcanVectors(stale);
-    for (const def of stale) {
-      const obs = fresh.get(def.id) ?? [];
-      if (obs.length === 0) continue;
-      // Replace the window wholesale — StatCan revises recent observations.
-      await prisma.$transaction([
-        prisma.macroPoint.deleteMany({
-          where: { seriesId: def.id, date: { gte: obs[0].date } },
-        }),
-        prisma.macroPoint.createMany({
-          data: obs.map((o) => ({ seriesId: def.id, date: o.date, value: o.value })),
-          skipDuplicates: true,
-        }),
-      ]);
-      out.set(def.id, obs);
-    }
-  } catch (error) {
-    logger.warn({ error: safeError(error) }, "statcan refresh failed");
-  }
-  return out;
-}
-
 function valueOnOrBefore(obs: Obs[], date: string): number | null {
   for (let i = obs.length - 1; i >= 0; i--) {
     if (obs[i].date <= date) return obs[i].value;
@@ -171,11 +120,11 @@ function valueOnOrBefore(obs: Obs[], date: string): number | null {
 
 /** Canada macro indicators in the same shape the FRED overview produces. */
 export async function getCanadaMacro(): Promise<MacroIndicator[]> {
-  const series = await ensureStatcanSeries();
+  const series = await loadPoints(STATCAN_SERIES, fetchStatcanVectors);
   const yearAgo = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
-  return STATCAN_SERIES.map((def) => {
-    const obs = series.get(def.id) ?? [];
+  return STATCAN_SERIES.map((def, i) => {
+    const obs = series[i];
     const latest = obs.at(-1) ?? null;
     const prev = obs.at(-2) ?? null;
     const yoyBase = latest ? valueOnOrBefore(obs, yearAgo) : null;
