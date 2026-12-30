@@ -13,7 +13,7 @@ export default async function AdminPage() {
 
   return (
     <>
-      <PageHeader title="Admin" subtitle={`SIGNED IN AS ${ROLE_INFO[actor.role].label}`} />
+      <PageHeader title="Admin" subtitle={`Signed in as ${ROLE_INFO[actor.role].label}`} />
       <Panel title="What you can open">
         {can(actor.role, "analytics:read") ? (
           <Link className={styles.link} href="/admin/behaviour">

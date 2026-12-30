@@ -45,7 +45,7 @@ export function CalendarSettingsSection({ data }: { data: CalendarSettingsData }
         <Panel
           key={cat.category}
           title={cat.label}
-          meta={cat.disabled ? "HIDDEN" : `${cat.items.length} ITEMS`}
+          meta={cat.disabled ? "Hidden" : `${cat.items.length} items`}
           actions={
             <Switch isSelected={!cat.disabled} onChange={(on) => toggleCategory(cat.category, on)}>
               {cat.disabled ? "Off" : "On"}
@@ -53,12 +53,12 @@ export function CalendarSettingsSection({ data }: { data: CalendarSettingsData }
           }
         >
           {cat.disabled ? (
-            <div style={{ fontSize: 12, color: "var(--text-3)" }}>
+            <div style={{ fontSize: 13, color: "var(--text-3)" }}>
               This category is hidden from the calendar and its filter. Turn it on to manage
               individual items.
             </div>
           ) : cat.items.length === 0 ? (
-            <div style={{ fontSize: 12, color: "var(--text-3)" }}>
+            <div style={{ fontSize: 13, color: "var(--text-3)" }}>
               No items in the current window.
             </div>
           ) : (
@@ -72,7 +72,7 @@ export function CalendarSettingsSection({ data }: { data: CalendarSettingsData }
               <tbody>
                 {cat.items.map((item) => (
                   <tr key={item.key}>
-                    <td style={item.hidden ? { color: "var(--text-4)" } : undefined}>
+                    <td style={item.hidden ? { color: "var(--text-3)" } : undefined}>
                       {item.label}
                     </td>
                     <td>
@@ -92,7 +92,7 @@ export function CalendarSettingsSection({ data }: { data: CalendarSettingsData }
         </Panel>
       ))}
 
-      <p style={{ fontSize: 12, color: "var(--text-4)", marginTop: 4 }} aria-hidden={busy}>
+      <p style={{ fontSize: 13, color: "var(--text-3)", marginTop: 4 }} aria-hidden={busy}>
         Removing a category hides it entirely; hiding an item removes just that item from the
         calendar. The calendar window is fixed at 3 months back and 6 months forward.
       </p>

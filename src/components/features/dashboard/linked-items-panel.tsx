@@ -30,18 +30,17 @@ export function LinkedItemsPanel({ items }: { items: DashboardParts["plaidItems"
               alignItems: "center",
               justifyContent: "space-between",
               gap: 12,
-              padding: "10px 14px",
+              padding: "10px 16px",
               borderBottom: "1px solid var(--border-subtle)",
-              fontSize: 12,
+              fontSize: 13,
             }}
           >
             <div style={{ minWidth: 0 }}>
               <div style={{ color: "var(--text)", fontWeight: 500 }}>{item.institutionName}</div>
               <div
                 style={{
-                  fontFamily: "var(--font-mono)",
-                  fontSize: 12,
-                  color: "var(--text-4)",
+                  fontSize: 13,
+                  color: "var(--text-3)",
                   marginTop: 2,
                 }}
               >

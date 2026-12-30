@@ -144,7 +144,7 @@ export function PriceChart({
               className={"pos-toggle " + (showCost ? "on" : "")}
               onClick={() => setShowCost((v) => !v)}
             >
-              <i className="dot" style={{ background: "var(--accent)" }} />
+              <i className="dot" style={{ background: "var(--text-2)" }} />
               My avg cost
             </button>
           )}
@@ -200,12 +200,12 @@ export function PriceChart({
             {showCost && avgNative != null && (
               <ReferenceLine
                 y={avgNative}
-                stroke="var(--accent)"
+                stroke="var(--text-2)"
                 strokeDasharray="4 3"
                 label={{
-                  value: `MY COST ${formatMoney(avgNative)}`,
+                  value: `My cost ${formatMoney(avgNative)}`,
                   position: "insideTopRight",
-                  fill: "var(--accent)",
+                  fill: "var(--text-2)",
                   fontSize: 12,
                   offset: 8,
                 }}
@@ -241,7 +241,7 @@ export function PriceChart({
       <div className="pos-chart-foot">
         <div className="pos-chart-stats">
           <span>
-            <span className="lbl">52W RANGE</span>{" "}
+            <span className="lbl">52-week range</span>{" "}
             <span className="v">
               {low52w != null && high52w != null
                 ? `${formatMoney(low52w)} – ${formatMoney(high52w)}`
@@ -249,13 +249,13 @@ export function PriceChart({
             </span>
           </span>
           <span>
-            <span className="lbl">FROM HIGH</span>{" "}
+            <span className="lbl">From high</span>{" "}
             <span className={"v " + (fromHigh != null && fromHigh < 0 ? "neg" : "")}>
               {fromHigh != null ? pct(fromHigh, 1) : "—"}
             </span>
           </span>
           <span>
-            <span className="lbl">VS MY COST</span>{" "}
+            <span className="lbl">Vs my cost</span>{" "}
             <span className={"v " + (vsCost != null ? (vsCost >= 0 ? "pos" : "neg") : "")}>
               {vsCost != null ? pct(vsCost, 1) : "—"}
             </span>
@@ -376,7 +376,7 @@ export function FundamentalsLive({
         ],
       ];
 
-  const metaLabel = isFund ? "FUND DATA" : "VIA YAHOO FINANCE";
+  const metaLabel = isFund ? "Fund data" : "Via Yahoo Finance";
 
   return (
     <div className="panel">
@@ -422,7 +422,7 @@ export function TechnicalsPanel({ md }: { md: PositionMarketData | null }) {
       <div className="panel-head" onClick={() => setOpen((o) => !o)} style={{ cursor: "pointer" }}>
         <div className="panel-title">Technicals</div>
         <div className="panel-meta">
-          {open ? "HIDE" : "SHOW"} · SECONDARY FOR LONG-HOLD INVESTORS
+          {open ? "Hide" : "Show"} · secondary for long-hold investors
         </div>
       </div>
       {open && (
@@ -488,26 +488,30 @@ export function TechnicalsPanel({ md }: { md: PositionMarketData | null }) {
 // ─── News & events ─────────────────────────────────────────────────────────
 
 const TAG_COLOR: Record<string, string> = {
-  DIVIDEND: "var(--accent)",
+  DIVIDEND: "var(--pos)",
   ANALYST: "var(--cat-4)",
   EARNINGS: "var(--invest)",
   REGULATORY: "var(--neg)",
-  "M&A": "var(--cat-2)",
+  "M&A": "var(--cat-1)",
   PRODUCT: "var(--cat-3)",
   SECTOR: "var(--info)",
   NEWS: "var(--text-3)",
 };
 
 const RELEVANCE_LABEL: Record<string, string> = {
-  high: "● HIGH RELEVANCE",
-  med: "● MEDIUM",
-  low: "○ LOW",
+  high: "● High relevance",
+  med: "● Medium",
+  low: "○ Low",
 };
 
 function eventLabel(iso: string): { label: string; soon: boolean } {
   const d = new Date(iso);
   const days = Math.round((d.getTime() - Date.now()) / (24 * 60 * 60 * 1000));
-  const label = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const label = d.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
   return { label, soon: days >= 0 && days <= 21 };
 }
 
@@ -557,7 +561,7 @@ export function NewsList({
     <div className="panel">
       <div className="panel-head">
         <div className="panel-title">News &amp; events</div>
-        <div className="panel-meta">VIA YAHOO FINANCE · RELEVANCE-RANKED</div>
+        <div className="panel-meta">Via Yahoo Finance · relevance-ranked</div>
       </div>
       {events ? (
         <div className="panel-body" style={{ paddingBottom: 0 }}>
@@ -566,7 +570,7 @@ export function NewsList({
       ) : null}
       <div className="panel-body flush">
         {news.length === 0 ? (
-          <div style={{ padding: "20px 16px", color: "var(--text-3)", fontSize: 12 }}>
+          <div style={{ padding: "20px 16px", color: "var(--text-3)", fontSize: 13 }}>
             No relevant headlines found for this holding.
           </div>
         ) : (
@@ -576,6 +580,7 @@ export function NewsList({
                 ? new Date(n.publishedAt).toLocaleDateString("en-US", {
                     month: "short",
                     day: "2-digit",
+                    timeZone: "UTC",
                   })
                 : "—";
               return (
@@ -589,7 +594,7 @@ export function NewsList({
                 >
                   <div className="pos-news-date">
                     <span className="d">{dateStr}</span>
-                    <span className="s">{n.source ?? "NEWS"}</span>
+                    <span className="s">{n.source ?? "News"}</span>
                   </div>
                   <div className="pos-news-body">
                     <div className="pos-news-title">{n.title}</div>
@@ -605,7 +610,7 @@ export function NewsList({
                       </span>
                     </div>
                   </div>
-                  <span style={{ width: 12, height: 12, color: "var(--text-4)" }}>›</span>
+                  <span style={{ width: 12, height: 12, color: "var(--text-3)" }}>›</span>
                 </a>
               );
             })}

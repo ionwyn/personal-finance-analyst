@@ -1,4 +1,4 @@
-import { WEEKDAYS } from "./shared";
+import { WEEKDAYS } from "@/lib/calendar/dates";
 
 /** Loading placeholder shown while the server aggregates the window (cold cache
  *  can hit Yahoo/FRED/EDGAR before warming). Mirrors the grid shape. */

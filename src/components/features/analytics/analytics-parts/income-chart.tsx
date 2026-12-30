@@ -24,7 +24,7 @@ function IncomeTip({
       <div className="tt-label">{label}</div>
       <div className="tt-row">
         <span className="k">
-          <i className="tt-sw" style={{ background: "var(--accent)" }} />
+          <i className="tt-sw" style={{ background: "var(--pos)" }} />
           Income
         </span>
         <span className="v">{formatMoney(payload[0].value, { digits: 0 })}</span>
@@ -42,17 +42,17 @@ export function IncomeChart({ data }: { data: IncomeChartPoint[] }) {
             dataKey="label"
             tickLine={false}
             axisLine={false}
-            tick={{ fontSize: 12, fill: "var(--text-4)" }}
+            tick={{ fontSize: 12, fill: "var(--text-3)" }}
           />
           <YAxis
             tickLine={false}
             axisLine={false}
             width={48}
-            tick={{ fontSize: 12, fill: "var(--text-4)" }}
+            tick={{ fontSize: 12, fill: "var(--text-3)" }}
             tickFormatter={(v: number) => formatMoney(v, { digits: 0 })}
           />
           <Tooltip content={<IncomeTip />} cursor={{ fill: "var(--hover)" }} />
-          <Bar dataKey="amount" fill="var(--accent)" radius={[2, 2, 0, 0]} maxBarSize={20} />
+          <Bar dataKey="amount" fill="var(--pos)" radius={[4, 4, 0, 0]} maxBarSize={20} />
         </BarChart>
       </ResponsiveContainer>
     </div>

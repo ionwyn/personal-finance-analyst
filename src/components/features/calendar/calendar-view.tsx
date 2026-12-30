@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 
 import { OfflineSnapshotWriter } from "@/components/pwa/offline-snapshot-writer";
 import { Button, IconButton, PageHeader } from "@/components/ui";
+import { WEEKDAYS } from "@/lib/calendar/dates";
 import type { CalendarData } from "@/lib/calendar/get-calendar-events";
 import { CALENDAR_CATEGORIES, CATEGORY_META, type CalendarCategory } from "@/lib/calendar/types";
 import { formatUtcDate } from "@/lib/format";
@@ -14,13 +15,7 @@ import { formatUtcDate } from "@/lib/format";
 import { CategoryFilter } from "./calendar-parts/category-filter";
 import { DayDetail } from "./calendar-parts/day-detail";
 import { MonthList } from "./calendar-parts/month-list";
-import {
-  buildWeeks,
-  categoryColorVar,
-  monthLabel,
-  shiftMonth,
-  WEEKDAYS,
-} from "./calendar-parts/shared";
+import { buildWeeks, categoryColorVar, monthLabel, shiftMonth } from "./calendar-parts/shared";
 
 const MAX_CHIPS = 3;
 

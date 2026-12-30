@@ -21,6 +21,7 @@ import {
 } from "@/components/features/positions/position-intel";
 import { AnalystPanel, DividendsPanel } from "@/components/features/positions/position-street";
 import { Section } from "@/components/features/positions/sections/section";
+import { SymLogo } from "@/components/shared/sym-logo";
 import { requestApi } from "@/lib/client-api";
 import type { SymbolDetail } from "@/lib/investments/symbol-loader";
 
@@ -84,7 +85,7 @@ function WatchToggle({
         disabled={busy}
       >
         {onWatchlist ? <EyeOff size={11} /> : <Eye size={11} />}
-        {onWatchlist ? "UNWATCH" : "WATCH"}
+        {onWatchlist ? "Unwatch" : "Watch"}
       </button>
       {error && (
         <span className="inline-error" role="alert">
@@ -117,12 +118,7 @@ export function SymbolView({ data, canEdit }: { data: SymbolDetail; canEdit: boo
               Back to Watch &amp; Intel
             </Link>
             <div className="pos-id-row">
-              <div
-                className="pos-logo"
-                style={{ background: "var(--surface-3)", color: "var(--text)" }}
-              >
-                {data.symbol.replace(/\..*$/, "").slice(0, 4)}
-              </div>
+              <SymLogo symbol={data.symbol} size={44} />
               <h1 className="pos-symbol">{data.symbol}</h1>
               <div className="pos-name">{data.name ?? ""}</div>
               <div className="pos-chips">
@@ -215,7 +211,7 @@ export function SymbolView({ data, canEdit }: { data: SymbolDetail; canEdit: boo
         <div className="pos-main">
           <Section
             id="overview"
-            eyebrow="01 · PRICE"
+            eyebrow="01 · Price"
             title="Market price"
             meta={`${md.series.length} trading days of history`}
           >
@@ -228,7 +224,7 @@ export function SymbolView({ data, canEdit }: { data: SymbolDetail; canEdit: boo
 
           <Section
             id="fundamentals"
-            eyebrow="02 · FUNDAMENTALS"
+            eyebrow="02 · Fundamentals"
             title={data.isFund ? "Fund profile & costs" : "Business & valuation"}
           >
             <div className="pos-stack">
@@ -242,7 +238,7 @@ export function SymbolView({ data, canEdit }: { data: SymbolDetail; canEdit: boo
           {data.intel && hasIntel(data.intel) && (
             <Section
               id="intel"
-              eyebrow="03 · STREET INTELLIGENCE"
+              eyebrow="03 · Street intelligence"
               title="Earnings, analysts, insiders & filings"
               meta="third-party data — not advice"
             >
@@ -258,19 +254,19 @@ export function SymbolView({ data, canEdit }: { data: SymbolDetail; canEdit: boo
 
           <Section
             id="technicals"
-            eyebrow="04 · TECHNICALS"
+            eyebrow="04 · Technicals"
             title="Optional context"
             meta="secondary for long-hold investors"
           >
             <TechnicalsPanelDynamic md={md} />
           </Section>
 
-          <Section id="news" eyebrow="05 · NEWS & EVENTS" title="Curated, relevance-weighted">
+          <Section id="news" eyebrow="05 · News & events" title="Curated, relevance-weighted">
             <NewsList md={md} symbol={data.symbol} name={data.name} />
           </Section>
 
           {profile?.description ? (
-            <Section id="about" eyebrow="06 · ABOUT" title={data.name ?? data.symbol}>
+            <Section id="about" eyebrow="06 · About" title={data.name ?? data.symbol}>
               <div className="panel">
                 <div className="panel-body">
                   <p className="sym-desc">{profile.description}</p>

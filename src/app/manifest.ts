@@ -1,15 +1,17 @@
 import type { MetadataRoute } from "next";
 
+import { PAGE_COLOR } from "@/styles/page-color";
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "WYN Financial",
     short_name: "WYN",
-    description: "Read-only finance terminal for accounts, cash flow, markets, and holdings.",
+    description: "Banking and investing in one place.",
     start_url: "/app",
     scope: "/",
     display: "standalone",
-    background_color: "#0a0a0b",
-    theme_color: "#0a0a0b",
+    background_color: PAGE_COLOR.dark,
+    theme_color: PAGE_COLOR.dark,
     icons: [
       {
         src: "/icons/wyn-icon-192.png",

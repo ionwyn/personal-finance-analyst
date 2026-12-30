@@ -15,6 +15,7 @@ export const FEATURES = {
   "brokerage.reconnect": "Reconnect a brokerage",
   "brokerage.sync": "Sync a brokerage",
   "budget.add": "Add a category cap",
+  "budget.edit": "Change a category cap",
   "budget.remove": "Remove a category cap",
   "calculator.save": "Save a calculation",
   "calendar.day": "Open a day in the calendar",

@@ -57,14 +57,14 @@ export function SavingsDestinationsSection({
   }
 
   return (
-    <Panel title="Where you save" meta={`${destinations.length} TOTAL`}>
-      <div style={{ fontSize: 12, color: "var(--text-3)", marginBottom: 10, lineHeight: 1.5 }}>
+    <Panel title="Where you save" meta={`${destinations.length} total`}>
+      <div style={{ fontSize: 13, color: "var(--text-3)", marginBottom: 10, lineHeight: 1.5 }}>
         Money sent to these places counts as saved, not spent. Add words from how the transfer shows
-        on your statement. <span className="mono">WEALTHSIMPLE</span>, for example, matches
-        &quot;EFT TO WEALTHSIMPLE 1234&quot;.
+        on your statement. <span>WEALTHSIMPLE</span>, for example, matches &quot;EFT TO WEALTHSIMPLE
+        1234&quot;.
       </div>
       {destinations.length === 0 ? (
-        <div style={{ fontSize: 12, color: "var(--text-3)" }}>None added.</div>
+        <div style={{ fontSize: 13, color: "var(--text-3)" }}>None added.</div>
       ) : (
         <table className="table" style={{ width: "100%" }}>
           <thead>
@@ -79,7 +79,7 @@ export function SavingsDestinationsSection({
             {destinations.map((d) => (
               <tr key={d.id}>
                 <td>{d.accountName}</td>
-                <td className="mono">{d.matchPattern}</td>
+                <td>{d.matchPattern}</td>
                 <td>{d.label ?? "—"}</td>
                 <td>
                   <IconButton label="Delete" onClick={() => remove(d.id)}>

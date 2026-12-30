@@ -9,6 +9,7 @@ import {
   toISODate,
   utcDate,
 } from "@/lib/calendar/dates";
+import { getBillPayments } from "@/lib/cycles/paid-bills";
 import { hasPayday, payRuleFrom } from "@/lib/cycles/pay-rule";
 import { occurrencesInRange } from "@/lib/cycles/reservation";
 import { getPortfolioHoldingsData } from "@/lib/investments/analytics";
@@ -137,45 +138,56 @@ export async function getPlanData(tenantId: string, now: Date = new Date()): Pro
   const historyWhere = { tenantId, date: { gte: historyStart, lt: addUtcDays(today, 1) } };
   const txSelect = { date: true, amount: true, name: true, merchantName: true } as const;
 
-  const [accounts, userSettings, plan, debtRows, recurring, spendingTx, incomeTx, portfolio] =
-    await Promise.all([
-      prisma.plaidAccount.findMany({
-        where: { tenantId, tracked: true },
-        orderBy: { name: "asc" },
-        select: {
-          id: true,
-          name: true,
-          type: true,
-          subtype: true,
-          currentBalance: true,
-          availableBalance: true,
-          limit: true,
-        },
-      }),
-      prisma.userSettings.findUnique({ where: { tenantId } }),
-      prisma.financialPlan.findUnique({ where: { tenantId } }),
-      prisma.debt.findMany({ where: { tenantId }, orderBy: { createdAt: "asc" } }),
-      prisma.recurringExpense.findMany({
-        where: { tenantId, active: true, dismissedAt: null },
-        select: {
-          name: true,
-          amount: true,
-          frequency: true,
-          nextDueDate: true,
-          merchantPattern: true,
-          confirmed: true,
-        },
-      }),
-      prisma.plaidTransaction.findMany({
-        where: { ...historyWhere, ...bucketWhere("spending") },
-        select: txSelect,
-      }),
-      prisma.plaidTransaction.findMany({
-        where: { ...historyWhere, ...bucketWhere("income") },
-        select: txSelect,
-      }),
-      getPortfolioHoldingsData(tenantId),
-    ]);
+  const [
+    accounts,
+    userSettings,
+    plan,
+    debtRows,
+    recurring,
+    spendingTx,
+    incomeTx,
+    portfolio,
+    paymentsFor,
+  ] = await Promise.all([
+    prisma.plaidAccount.findMany({
+      where: { tenantId, tracked: true },
+      orderBy: { name: "asc" },
+      select: {
+        id: true,
+        name: true,
+        type: true,
+        subtype: true,
+        currentBalance: true,
+        availableBalance: true,
+        limit: true,
+      },
+    }),
+    prisma.userSettings.findUnique({ where: { tenantId } }),
+    prisma.financialPlan.findUnique({ where: { tenantId } }),
+    prisma.debt.findMany({ where: { tenantId }, orderBy: { createdAt: "asc" } }),
+    prisma.recurringExpense.findMany({
+      where: { tenantId, active: true, dismissedAt: null },
+      select: {
+        id: true,
+        name: true,
+        amount: true,
+        frequency: true,
+        nextDueDate: true,
+        merchantPattern: true,
+        confirmed: true,
+      },
+    }),
+    prisma.plaidTransaction.findMany({
+      where: { ...historyWhere, ...bucketWhere("spending") },
+      select: txSelect,
+    }),
+    prisma.plaidTransaction.findMany({
+      where: { ...historyWhere, ...bucketWhere("income") },
+      select: txSelect,
+    }),
+    getPortfolioHoldingsData(tenantId),
+    getBillPayments(tenantId, today),
+  ]);
 
   // ─── Balances ───
   const deposits = accounts.filter((a) => a.type === "depository");
@@ -214,12 +226,17 @@ export async function getPlanData(tenantId: string, now: Date = new Date()): Pro
     }
   }
   for (const bill of confirmed) {
-    for (const date of occurrencesInRange(bill, addUtcDays(today, 1), horizon)) {
+    const { paymentFor } = paymentsFor(bill);
+    for (const due of occurrencesInRange(bill, addUtcDays(today, 1), horizon)) {
+      const payment = paymentFor(due);
+      // Already gone from the balance, so taking it off here would count it twice.
+      if (payment && !payment.pending) continue;
       events.push({
-        date: toISODate(date),
+        date: toISODate(due),
         label: bill.name,
         amount: -num(bill.amount),
         kind: "bill",
+        ...(payment ? { pending: true } : {}),
       });
     }
   }

@@ -101,7 +101,7 @@ export function UsageAnalyticsPanel() {
   const stored = (summary?.totalEvents ?? 0) + older;
 
   return (
-    <Panel title="Usage tracking" meta={enabled ? "ON" : "OFF"}>
+    <Panel title="Usage tracking" meta={enabled ? "ON" : "Off"}>
       <div className={styles.row}>
         <div className={styles.rowLabel}>
           <div className={styles.rowTitle}>Record how I use the app</div>

@@ -30,11 +30,11 @@ export function CalendarPanel({ calendar }: { calendar: CalendarEntry[] }) {
     <div className="panel">
       <div className="panel-head">
         <div className="panel-title">Upcoming · my holdings</div>
-        <div className="panel-meta">NEXT 60 DAYS · TOP POSITIONS</div>
+        <div className="panel-meta">Next 60 days · top positions</div>
       </div>
       <div className="panel-body flush">
         {calendar.length === 0 ? (
-          <div className="mkt-empty" style={{ padding: "18px 14px" }}>
+          <div className="mkt-empty" style={{ padding: "18px 16px" }}>
             No earnings or dividend dates published for your top holdings in the next 60 days.
           </div>
         ) : (

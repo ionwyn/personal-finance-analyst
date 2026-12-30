@@ -7,12 +7,11 @@
   border-radius: var(--radius);
   background: var(--surface);
   overflow: hidden;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .segment {
-  padding: 4px 9px;
+  padding: 5px 10px;
   color: var(--text-3);
   background: transparent;
   border: none;
@@ -29,6 +28,7 @@
 .segment[data-selected] {
   background: var(--surface-3);
   color: var(--text);
+  font-weight: 600;
 }
 .segment[data-focus-visible] {
   outline: 1px solid var(--accent);
@@ -38,14 +38,6 @@
 /* md size — roomier segments */
 .md .segment {
   padding: 5px 12px;
-  letter-spacing: 0.04em;
-}
-
-/* accent variant — amber active state */
-.accent .segment[data-selected] {
-  background: var(--accent);
-  color: #0a0a0b;
-  font-weight: 600;
 }
 
 /* block — on mobile, stretch full width as a pill with equal-width segments */
@@ -53,7 +45,7 @@
   .block {
     display: flex;
     width: 100%;
-    border-radius: 999px;
+    border-radius: var(--radius-full);
   }
   .block .segment {
     flex: 1 1 0;

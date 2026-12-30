@@ -95,7 +95,7 @@ export const CATEGORY_META: Record<
   "personal-finance": {
     label: "Personal Finance",
     short: "Finance",
-    colorVar: "--accent",
+    colorVar: "--cat-4", // amber is kept for today
     defaultVisible: true,
   },
   investments: { label: "Investments", short: "Invest", colorVar: "--pos", defaultVisible: false },

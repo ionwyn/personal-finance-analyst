@@ -2,7 +2,7 @@
   cursor: pointer;
 
   svg {
-    color: var(--text-4);
+    color: var(--text-3);
   }
   &[data-hovered] {
     border-color: var(--border-strong);
@@ -19,7 +19,7 @@
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
   background: var(--surface);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--shadow);
 }
 .dialog {
   outline: none;
@@ -27,8 +27,8 @@
 .form {
   display: grid;
   gap: 12px;
-  padding: 14px;
-  font-size: 13px;
+  padding: 16px;
+  font-size: 14px;
 }
 .name {
   overflow: hidden;
@@ -40,7 +40,7 @@
 .field {
   display: grid;
   gap: 4px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
 
   select,
@@ -48,10 +48,10 @@
     width: 100%;
     padding: 7px 8px;
     border: 1px solid var(--border);
-    border-radius: 4px;
+    border-radius: var(--radius);
     background: var(--surface);
     color: var(--text);
-    font-size: 13px;
+    font-size: 14px;
   }
 }
 .check {
@@ -68,7 +68,7 @@
   small {
     display: block;
     margin-top: 2px;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-3);
   }
 }
@@ -82,7 +82,7 @@
   border: 0;
   background: none;
   color: var(--text-2);
-  font-size: 12px;
+  font-size: 13px;
   text-align: left;
   text-decoration: underline;
   text-underline-offset: 3px;

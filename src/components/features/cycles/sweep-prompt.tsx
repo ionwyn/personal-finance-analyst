@@ -25,7 +25,7 @@ export function SweepPrompt({
   if (alreadySwept > 0) {
     return (
       <section className="panel" style={{ marginBottom: 16, borderColor: "var(--pos)" }}>
-        <div className="panel-body" style={{ fontSize: 12 }}>
+        <div className="panel-body">
           <strong style={{ color: "var(--pos)" }}>Noted.</strong> {formatMoney(alreadySwept)} moved
           to savings this cycle. When the transfer arrives from your bank, it replaces this note.
         </div>
@@ -85,22 +85,20 @@ export function SweepPrompt({
           Move money to savings
         </div>
       </div>
-      <div className="panel-body" style={{ fontSize: 13 }}>
+      <div className="panel-body">
         <p style={{ marginTop: 0, color: "var(--text-2)" }}>
           Your next payday is close, and <strong>{formatMoney(suggestedAmount)}</strong> is safe to
           save. Move it in your bank&rsquo;s app, then note the amount here. This app can&rsquo;t
           move money.
         </p>
         {error ? (
-          <div style={{ color: "var(--neg)", fontSize: 12, marginBottom: 8 }}>{error}</div>
+          <div style={{ color: "var(--neg)", fontSize: 13, marginBottom: 8 }}>{error}</div>
         ) : null}
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
           <label
             style={{
-              fontSize: 12,
+              fontSize: 13,
               color: "var(--text-3)",
-              textTransform: "uppercase",
-              letterSpacing: "0.06em",
             }}
           >
             Amount
@@ -112,8 +110,7 @@ export function SweepPrompt({
             value={amount}
             onChange={(e) => setAmount(Number(e.target.value))}
             disabled={busy}
-            className="mono"
-            style={{ width: 140, fontVariantNumeric: "tabular-nums" }}
+            style={{ width: 140 }}
           />
         </div>
         <div style={{ display: "flex", gap: 8 }}>

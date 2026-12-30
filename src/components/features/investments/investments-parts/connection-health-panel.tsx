@@ -13,7 +13,7 @@ export function ConnectionHealthPanel({ connections }: { connections: Investment
       <div className="panel-head">
         <div className="panel-title">Connection health</div>
         <div className="panel-meta">
-          {connections.length} {connections.length === 1 ? "CONNECTION" : "CONNECTIONS"}
+          {connections.length} {connections.length === 1 ? "connection" : "connections"}
         </div>
       </div>
       <div className="panel-body flush">
@@ -56,7 +56,7 @@ export function ConnectionHealthPanel({ connections }: { connections: Investment
                   {c.lastSyncAt ? `Synced ${formatRelativeTime(c.lastSyncAt)}` : "Never synced"}
                 </span>
                 <Link href="/app/settings?s=connections" className="conn-link">
-                  VIEW DETAIL →
+                  View detail →
                 </Link>
               </div>
             );

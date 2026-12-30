@@ -85,10 +85,17 @@ describe("insight rules", () => {
   });
 
   it("projects budgets only once the month is under way", () => {
-    const budgets = [{ id: "b", label: "Dining", cap: 300, spent: 250 }];
+    const budgets = [
+      { id: "b", category: "FOOD_AND_DRINK", label: "Dining", cap: 300, spent: 250 },
+    ];
     expect(kinds({ budgets })).toEqual(["budget_pace"]);
     expect(kinds({ budgets, today: "2026-12-05" })).toEqual([]);
-    expect(kinds({ budgets: [{ ...budgets[0], spent: 320 }] })).toEqual(["budget_over"]);
+    const [over] = findInsights(input({ budgets: [{ ...budgets[0], spent: 320 }] }));
+    expect(over).toMatchObject({
+      kind: "budget_over",
+      category: budgets[0].category,
+      budget: { spent: 320, cap: budgets[0].cap },
+    });
     expect(kinds({ budgets: [{ ...budgets[0], spent: 180 }] })).toEqual([]);
   });
 
@@ -163,7 +170,9 @@ describe("insight rules", () => {
   });
 
   it("keeps the same key from day to day so a dismissal sticks", () => {
-    const budgets = [{ id: "b", label: "Dining", cap: 300, spent: 250 }];
+    const budgets = [
+      { id: "b", category: "FOOD_AND_DRINK", label: "Dining", cap: 300, spent: 250 },
+    ];
     const key = (day: string, spent: number) =>
       findInsights(input({ today: day, budgets: [{ ...budgets[0], spent }] }))[0].key;
     expect(key("2026-12-20", 250)).toBe(key("2026-12-22", 270));

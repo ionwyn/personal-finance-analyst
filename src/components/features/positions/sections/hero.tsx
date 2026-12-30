@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 
+import { SymLogo } from "@/components/shared/sym-logo";
 import type { PositionDetail } from "@/lib/investments/types";
 
 import { money, pct, signMoney } from "../format";
@@ -49,17 +50,7 @@ export function Hero({ p }: { p: PositionDetail }) {
             Back to Portfolio
           </Link>
           <div className="pos-id-row">
-            <div
-              className="pos-logo"
-              style={{
-                background: p.logoBg,
-                backgroundImage: p.logoId ? `url(/api/snaptrade/logos/${p.logoId})` : undefined,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-              }}
-            >
-              {p.logoId ? null : p.symbol.replace(/\..*$/, "").slice(0, 4)}
-            </div>
+            <SymLogo symbol={p.symbol} bg={p.logoBg} size={44} logoId={p.logoId} />
             <h1 className="pos-symbol">{p.symbol}</h1>
             <div className="pos-name">{p.name}</div>
             <div className="pos-chips">
@@ -83,10 +74,10 @@ export function Hero({ p }: { p: PositionDetail }) {
                   {(quote.changePct >= 0 ? "+" : "−") + Math.abs(quote.changePct).toFixed(2)}%)
                   today
                 </span>
-                <span className="pos-day-meta"> · DELAYED QUOTE</span>
+                <span className="pos-day-meta"> · delayed quote</span>
               </>
             ) : (
-              <span className="pos-day-meta">LAST SYNCED PRICE</span>
+              <span className="pos-day-meta">Last synced price</span>
             )}
           </div>
         </div>

@@ -61,12 +61,12 @@ export function AllocationPanels({
     <div className="alloc-grid">
       <AllocPanel
         title="Allocation · Asset type"
-        meta={`${allocByType.length} TYPES`}
+        meta={`${allocByType.length} types`}
         rows={allocByType}
       />
       <AllocPanel
         title="Allocation · Currency"
-        meta="FX EXPOSURE"
+        meta="FX exposure"
         rows={allocByCcy}
         footer={
           <div className="fx-note">

@@ -36,6 +36,7 @@ describe("monthly recap", () => {
     expect(recap.spent).toBe(2525);
     expect(recap.days[0]).toMatchObject({ spent: 0, bills: 2500, level: 0 });
     expect(recap.days[20].isFuture).toBe(true);
+    expect(recap.days.filter((day) => day.isToday).map((day) => day.date)).toEqual(["2026-12-10"]);
   });
 
   it("a purchase today ends the current streak", () => {

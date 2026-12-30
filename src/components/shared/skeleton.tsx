@@ -5,8 +5,7 @@
 // `src/styles/_skeleton.scss` (global classes, mirroring the `.panel` system so
 // skeletons line up pixel-for-pixel with the real components they stand in for).
 //
-// Aesthetic: neutral grays only (no amber), a quiet surface-2 → surface-3 shimmer
-// shimmer, sharp radius — Bloomberg-meets-Linear. Honors `prefers-reduced-motion`.
+// Greys only, never amber. Still under `prefers-reduced-motion`.
 
 import type { CSSProperties, ReactNode } from "react";
 

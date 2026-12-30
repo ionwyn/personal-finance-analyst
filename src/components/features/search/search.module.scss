@@ -8,7 +8,7 @@
   width: 100%;
   max-width: 560px;
   height: 36px;
-  font-size: 13px;
+  font-size: 14px;
 
   @include respond-to("sm") {
     max-width: none;
@@ -18,7 +18,7 @@
 }
 
 .hint {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
 }
 
@@ -41,18 +41,14 @@
 .tag {
   margin-left: 8px;
   font-size: 12px;
-  font-family: var(--font-mono);
-  color: var(--text-4);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  color: var(--text-3);
 }
 
 .emptyRow {
   text-align: center;
   padding: 40px;
-  color: var(--text-4);
-  font-family: var(--font-mono);
-  font-size: 12px;
+  color: var(--text-3);
+  font-size: 13px;
 }
 
 .hideSm {
@@ -76,9 +72,9 @@
   table:global(.table).merchantTable tbody tr td.countCell {
     grid-area: sub;
     justify-self: start;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 400;
-    color: var(--text-4);
+    color: var(--text-3);
   }
   table:global(.table).merchantTable tbody tr td.lastSeenCell {
     display: none;

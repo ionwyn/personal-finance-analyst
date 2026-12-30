@@ -10,7 +10,7 @@ import type { PositionDetail } from "@/lib/investments/types";
 export function DecisionDeferred({ p }: { p: PositionDetail }) {
   const cases = [
     { k: "bull", lbl: "Bull case", color: "var(--pos)", bg: "var(--pos-bg)" },
-    { k: "base", lbl: "Base case", color: "var(--info)", bg: "rgba(96,165,250,0.08)" },
+    { k: "base", lbl: "Base case", color: "var(--info)", bg: "var(--info-bg)" },
     { k: "bear", lbl: "Bear case", color: "var(--neg)", bg: "var(--neg-bg)" },
   ];
   return (
@@ -23,7 +23,7 @@ export function DecisionDeferred({ p }: { p: PositionDetail }) {
               className="pos-cases-prob-seg"
               style={{ width: "33.3%", background: c.color }}
             >
-              <span>{c.lbl.toUpperCase()}</span>
+              <span>{c.lbl}</span>
             </div>
           ))}
         </div>
@@ -43,7 +43,7 @@ export function DecisionDeferred({ p }: { p: PositionDetail }) {
                 <li>Generated commentary is pending compliance review.</li>
               </ul>
               <div className="pos-case-foot">
-                <span>SUPPORTED BY</span>
+                <span>Supported by</span>
                 <span className="ev">—</span>
               </div>
             </div>
@@ -58,7 +58,7 @@ export function AiInsightsDeferred({ symbol }: { symbol: string }) {
   return (
     <div className="rail-card">
       <div className="rail-head">
-        <div className="rail-title">AI INSIGHTS</div>
+        <div className="rail-title">AI insights</div>
         <span className="rail-meta">{symbol}</span>
       </div>
       <DeferredOverlay label="AI insights pending" hint="Deferred for compliance review">
@@ -70,7 +70,7 @@ export function AiInsightsDeferred({ symbol }: { symbol: string }) {
               style={
                 {
                   "--ins-color": "var(--info)",
-                  "--ins-bg": "rgba(96,165,250,0.08)",
+                  "--ins-bg": "var(--info-bg)",
                 } as React.CSSProperties
               }
             >

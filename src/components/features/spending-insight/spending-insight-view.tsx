@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { ChevronRight } from "lucide-react";
 
+import { CategoryIcon } from "@/components/shared/category-icon";
 import { BigNumber } from "@/components/shared/big-number";
 import { formatMoney } from "@/lib/format";
 import { SegmentedControl, Switch } from "@/components/ui";
@@ -102,16 +103,9 @@ export function SpendingInsightView({
     () => sortedCategories.filter((c) => c.amount > 0),
     [sortedCategories]
   );
-  const topThree = useMemo(
-    () => [...visibleSegs].sort((a, b) => b.amount - a.amount).slice(0, 3),
-    [visibleSegs]
-  );
-  const largest = topThree[0];
 
   const totalDelta = data.totalSpending - data.prevTotalSpending;
   const pctOfIncome = data.totalIncome > 0 ? (data.totalSpending / data.totalIncome) * 100 : 0;
-
-  const subtitle = period === "MTD" ? buildMtdSubtitle(data) : buildYtdSubtitle(data);
 
   const toggle = (key: string) => {
     setExpanded((prev) => {
@@ -127,9 +121,8 @@ export function SpendingInsightView({
       <div className="page-header">
         <div>
           <h1 className="page-title">Spending Insight</h1>
-          <div className="si-sub">
-            {subtitle.main}
-            <span className="vs">VS {data.prevPeriodLabel.toUpperCase()}</span>
+          <div className="page-sub">
+            {data.periodLabel} so far, compared with the same days of {data.prevPeriodLabel}
           </div>
         </div>
         <div className="page-actions">
@@ -139,10 +132,7 @@ export function SpendingInsightView({
 
       <div className="kpi-grid">
         <div className="kpi">
-          <div className="kpi-label">
-            <span className="dot" style={{ background: "var(--neg)" }} />
-            Total spent
-          </div>
+          <div className="kpi-label">Total spent</div>
           <BigNumber value={data.totalSpending} />
           <div className="kpi-meta">
             <span>{data.periodLabel}</span>
@@ -151,142 +141,70 @@ export function SpendingInsightView({
 
         <div className="kpi">
           <div className="kpi-label">
-            <span
-              className="dot"
-              style={{ background: totalDelta > 0 ? "var(--neg)" : "var(--pos)" }}
-            />
-            vs {period === "MTD" ? "last month" : "last year"}
+            {totalDelta > 0 ? "More" : "Less"} than last {period === "MTD" ? "month" : "year"}
           </div>
           <BigNumber value={Math.abs(totalDelta)} />
           <div className="kpi-meta">
-            <span>prev {formatMoney(data.prevTotalSpending)}</span>
-            <span style={{ color: "var(--text-4)" }}>·</span>
-            <span style={{ color: totalDelta > 0 ? "var(--neg)" : "var(--pos)" }}>
-              {totalDelta > 0 ? "+" : totalDelta < 0 ? "−" : ""}
-              {formatMoney(Math.abs(totalDelta))}
-            </span>
+            <span>{formatMoney(data.prevTotalSpending)} by the same day</span>
           </div>
         </div>
 
         <div className="kpi">
-          <div className="kpi-label">
-            <span className="dot" style={{ background: "var(--accent)" }} />% of income
-          </div>
+          <div className="kpi-label">Share of income</div>
           <span className="kpi-value">
             {pctOfIncome.toFixed(1)}
             <span className="frac">%</span>
           </span>
           <div className="kpi-meta">
-            <span>spent / income</span>
+            <span>went to spending</span>
           </div>
         </div>
 
         <div className="kpi">
-          <div className="kpi-label">
-            <span className="dot" style={{ background: "var(--pos)" }} />
-            Income received
-          </div>
+          <div className="kpi-label">Income received</div>
           <BigNumber value={data.totalIncome} />
           <div className="kpi-meta">
-            <span>prev {formatMoney(data.prevTotalIncome)}</span>
+            <span>{formatMoney(data.prevTotalIncome)} by the same day</span>
           </div>
         </div>
-      </div>
-
-      <div className="spend-summary-strip">
-        <div className="spend-summary-head">
-          <div>
-            <div className="spend-summary-eyebrow">Spent this period</div>
-            <div className="spend-summary-total">{formatMoney(data.totalSpending)}</div>
-            <div className="spend-summary-sub">
-              Across <span className="v">{visibleSegs.length}</span>{" "}
-              {visibleSegs.length === 1 ? "category" : "categories"}
-              {largest ? (
-                <>
-                  {" · "}
-                  Largest <span className="v">{largest.primary}</span> at{" "}
-                  <span className="v">
-                    {data.totalSpending > 0
-                      ? ((largest.amount / data.totalSpending) * 100).toFixed(0)
-                      : "0"}
-                    %
-                  </span>
-                </>
-              ) : null}
-            </div>
-          </div>
-          {topThree.length > 0 ? (
-            <div className="spend-summary-stat-row">
-              {topThree.map((c) => {
-                const pct = data.totalSpending > 0 ? (c.amount / data.totalSpending) * 100 : 0;
-                return (
-                  <div className="spend-summary-stat" key={c.primaryRaw || c.primary}>
-                    <div className="spend-summary-stat-pct">
-                      <span className="dot" style={{ background: c.color }} />
-                      {pct.toFixed(0)}
-                      <span className="unit">%</span>
-                    </div>
-                    <div className="spend-summary-stat-lbl">{c.primary}</div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : null}
-        </div>
-
-        {data.totalSpending > 0 ? (
-          <div className="spend-summary-bar">
-            {visibleSegs.map((c) => {
-              const pct = (c.amount / data.totalSpending) * 100;
-              return (
-                <div
-                  key={c.primaryRaw || c.primary}
-                  className="spend-summary-seg"
-                  style={{ width: `${pct}%`, background: c.color }}
-                  title={`${c.primary} · ${pct.toFixed(1)}% · ${formatMoney(c.amount)}`}
-                />
-              );
-            })}
-          </div>
-        ) : null}
-
-        {visibleSegs.length > 0 ? (
-          <div className="spend-summary-legend">
-            {visibleSegs.map((c) => {
-              const pct = data.totalSpending > 0 ? (c.amount / data.totalSpending) * 100 : 0;
-              return (
-                <div className="spend-summary-leg" key={c.primaryRaw || c.primary}>
-                  <span className="dot" style={{ background: c.color }} />
-                  <span className="nm">{c.primary}</span>
-                  <span className="amt">{formatMoney(c.amount)}</span>
-                  <span className="pct">{pct.toFixed(1)}%</span>
-                </div>
-              );
-            })}
-          </div>
-        ) : null}
       </div>
 
       <div className="panel" style={{ marginTop: 16 }}>
         <div className="cat-toolbar">
-          <span className="meta">Categories · {data.categories.length}</span>
+          <span className="panel-title">Categories</span>
+          <span className="panel-meta">{data.categories.length}</span>
           <span className="spacer" />
           <Switch isSelected={showShadow} onChange={setShowShadow}>
-            Delta
+            Compare
           </Switch>
           <SegmentedControl
             label="Sort categories"
             value={sortKey}
             onChange={setSortKey}
             options={[
-              { value: "amount", label: "$", ariaLabel: "Sort by amount" },
-              { value: "delta", label: "Δ", ariaLabel: "Sort by delta" },
+              { value: "amount", label: "Largest", ariaLabel: "Largest first" },
+              { value: "delta", label: "Changed", ariaLabel: "Most changed first" },
             ]}
           />
         </div>
 
+        {data.totalSpending > 0 ? (
+          <div className="spend-mix" aria-hidden="true">
+            {visibleSegs.map((c) => (
+              <i
+                key={c.primaryRaw || c.primary}
+                style={{
+                  width: `${(c.amount / data.totalSpending) * 100}%`,
+                  background: c.color,
+                }}
+                title={c.primary}
+              />
+            ))}
+          </div>
+        ) : null}
+
         {sortedCategories.length === 0 ? (
-          <div style={{ padding: 18, color: "var(--text-3)", fontSize: 12 }}>
+          <div style={{ padding: 18, color: "var(--text-3)", fontSize: 13 }}>
             No spending recorded yet for this period.
           </div>
         ) : (
@@ -296,7 +214,7 @@ export function SpendingInsightView({
               <CategoryRowItem
                 key={key}
                 cat={cat}
-                income={data.totalIncome}
+                total={data.totalSpending}
                 scale={barScale}
                 showShadow={showShadow}
                 expanded={expanded.has(key)}
@@ -308,8 +226,8 @@ export function SpendingInsightView({
       </div>
 
       <div className="si-caveat">
-        Internal transfers, credit-card payments, and savings/investment moves are excluded from
-        spending totals.
+        Percentages are shares of what you spent. Moving money between your accounts, paying off a
+        card and saving don&rsquo;t count as spending.
       </div>
     </>
   );
@@ -317,20 +235,21 @@ export function SpendingInsightView({
 
 function CategoryRowItem({
   cat,
-  income,
+  total,
   scale,
   showShadow,
   expanded,
   onToggle,
 }: {
   cat: CategoryRow;
-  income: number;
+  /** Everything spent in the period. */
+  total: number;
   scale: number;
   showShadow: boolean;
   expanded: boolean;
   onToggle: () => void;
 }) {
-  const pctIncome = income > 0 ? (cat.amount / income) * 100 : 0;
+  const share = total > 0 ? (cat.amount / total) * 100 : 0;
   const delta = deltaCell(cat.amount, cat.prevAmount);
   const hasSubs = cat.detailed.length > 0;
 
@@ -352,6 +271,7 @@ function CategoryRowItem({
         }}
         role={hasSubs ? "button" : undefined}
         tabIndex={hasSubs ? 0 : undefined}
+        aria-expanded={hasSubs ? expanded : undefined}
         onKeyDown={(e) => {
           if (hasSubs && (e.key === "Enter" || e.key === " ")) {
             e.preventDefault();
@@ -362,9 +282,9 @@ function CategoryRowItem({
         <span className="chev">
           <ChevronRight size={11} />
         </span>
-        <i className="dot" style={{ background: cat.color }} />
+        <CategoryIcon category={cat.primaryRaw} />
         <span className="nm">{cat.primary}</span>
-        <span className="pct">{pctIncome.toFixed(1)}% of income</span>
+        <span className="pct">{share.toFixed(1)}%</span>
         <span className="amt">{formatMoney(cat.amount)}</span>
         <span className={`delta ${delta.cls}`}>{delta.text}</span>
         <BarStack
@@ -383,7 +303,7 @@ function CategoryRowItem({
               parent={cat.primary}
               color={cat.color}
               detail={d}
-              income={income}
+              total={total}
               scale={subScale}
               showShadow={showShadow}
             />
@@ -398,25 +318,25 @@ function SubcatRow({
   parent,
   color,
   detail,
-  income,
+  total,
   scale,
   showShadow,
 }: {
   parent: string;
   color: string;
   detail: DetailedRow;
-  income: number;
+  total: number;
   scale: number;
   showShadow: boolean;
 }) {
   const subDelta = deltaCell(detail.amount, detail.prevAmount);
-  const subPct = income > 0 ? (detail.amount / income) * 100 : 0;
+  const share = total > 0 ? (detail.amount / total) * 100 : 0;
   return (
     <div className="subcat-row no-txs">
       <span className="stub-chev" />
       <i className="dot" style={{ background: color }} />
       <span className="nm">{cleanSubName(parent, detail.name)}</span>
-      <span className="pct">{subPct.toFixed(1)}%</span>
+      <span className="pct">{share.toFixed(1)}%</span>
       <span className="amt">{formatMoney(detail.amount)}</span>
       <span className={`delta ${subDelta.cls}`}>{subDelta.text}</span>
       <BarStack
@@ -435,32 +355,14 @@ function PeriodToggle({ period, onChange }: { period: Period; onChange: (p: Peri
   return (
     <SegmentedControl
       label="Period"
-      variant="accent"
       size="md"
       block
       value={period}
       onChange={onChange}
       options={[
-        { value: "MTD", label: "MTD" },
-        { value: "YTD", label: "YTD" },
+        { value: "MTD", label: "This month" },
+        { value: "YTD", label: "This year" },
       ]}
     />
   );
-}
-
-function buildMtdSubtitle(data: SpendingInsightData): { main: string } {
-  const end = toDate(data.rangeEnd);
-  const day = end.getDate();
-  const daysInMonth = new Date(end.getFullYear(), end.getMonth() + 1, 0).getDate();
-  return {
-    main: `${data.periodLabel.toUpperCase()} · MTD · DAY ${day} OF ${daysInMonth} · `,
-  };
-}
-
-function buildYtdSubtitle(data: SpendingInsightData): { main: string } {
-  return { main: `${data.periodLabel.toUpperCase()} · ` };
-}
-
-function toDate(v: Date | string): Date {
-  return v instanceof Date ? v : new Date(v);
 }

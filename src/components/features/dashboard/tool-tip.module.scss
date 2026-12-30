@@ -16,18 +16,18 @@
   display: grid;
   gap: 2px;
   min-width: 0;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.45;
   color: var(--text-3);
 
   strong {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 500;
     color: var(--text);
   }
 }
 .action {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-2);
   text-decoration: underline;
   text-decoration-color: var(--border-strong);

@@ -15,21 +15,7 @@ export function InvestmentsCard({ data }: { data: InvestmentDashboardData }) {
   return (
     <div className="panel" data-widget="dashboard.investments">
       <div className="panel-head">
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <i
-            style={{
-              width: 6,
-              height: 6,
-              borderRadius: "50%",
-              background: "var(--invest)",
-              display: "inline-block",
-            }}
-          />
-          <div className="panel-title">
-            Investments · {summary.accountCount}{" "}
-            {summary.accountCount === 1 ? "account" : "accounts"}
-          </div>
-        </div>
+        <div className="panel-title">Investments</div>
         <Link
           href={"/app/portfolio" as never}
           className="panel-meta"
@@ -52,7 +38,9 @@ export function InvestmentsCard({ data }: { data: InvestmentDashboardData }) {
             {intPart}
             <span className="frac">{fracPart}</span>
           </div>
-          <div className="l">Total · CAD</div>
+          <div className="l">
+            {summary.accountCount} {summary.accountCount === 1 ? "account" : "accounts"}, in CAD
+          </div>
         </div>
         <div className="invest-pl">
           <div className="v">
@@ -68,7 +56,7 @@ export function InvestmentsCard({ data }: { data: InvestmentDashboardData }) {
               {Math.abs(summary.plPct).toFixed(2)}%
             </span>
           </div>
-          <div className="l">Open P&amp;L</div>
+          <div className="l">since you bought</div>
         </div>
       </div>
 

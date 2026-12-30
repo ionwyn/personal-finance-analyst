@@ -7,12 +7,17 @@ routes: /app/transactions
 covers: src/lib/analytics.ts, src/app/app/transactions/, src/components/features/transactions/, src/lib/transaction-export.ts, src/lib/spending/recategorize.ts, src/app/api/transactions/
 ---
 
+## What you see
+
+Your transactions day by day, newest first, with what you spent each day. Money that came in is green. A small label marks what's still **pending**, and money you only moved, such as a **transfer** or **card payment**.
+
+The day is when the bank recorded the transaction. If you paid earlier, the row says when.
+
 ## What you can do
 
 - Filter by **dates**, **category**, **account** and, under **More filters**, **amount**. The list starts with the last 30 days. **Category** offers every category that the other filters match, on any page.
 - **Search** by merchant, category or account. Press **/** to go straight to the search box.
 - **Export CSV** of exactly what you've filtered to. `amount` is what your bank said, in its own currency, and `amount_cad` is what the app adds up. In your own workspace, this asks you to [confirm it's you](signing-in#confirming-its-you).
-
 - **Change a category** by pressing it. See below.
 
 The top of the page totals income, spending and the net for the rows shown. Long results are split into pages of 250.
@@ -29,7 +34,7 @@ A category also decides what counts. Move a rent transfer to **Rent and utilitie
 
 Manage your own categories and merchants under [Settings](settings).
 
-## Why some rows are marked as excluded
+## Why some rows aren't counted
 
 Moving money between your own accounts, paying your card bill and sending money to savings aren't spending. Those rows stay visible but are left out of the totals. See [how totals are worked out](how-totals-work).
 

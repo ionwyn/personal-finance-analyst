@@ -64,7 +64,7 @@ export function PerfChart({
       <div className="panel">
         <div className="panel-head">
           <div className="panel-title">My holdings vs market</div>
-          <div className="panel-meta">INSUFFICIENT PRICE HISTORY</div>
+          <div className="panel-meta">Insufficient price history</div>
         </div>
         <div className="panel-body">
           <div className="mkt-empty">Price history is still warming up — check back shortly.</div>
@@ -104,7 +104,7 @@ export function PerfChart({
     <div className="panel">
       <div className="panel-head">
         <div className="panel-title">My holdings vs market</div>
-        <div className="panel-meta">TIME-WEIGHTED RETURN · {fxNote.toUpperCase()}</div>
+        <div className="panel-meta">Time-weighted return · {fxNote}</div>
       </div>
       <div className="panel-body" style={{ paddingBottom: 6 }}>
         <div className="ana-perf-toolbar">
@@ -130,7 +130,7 @@ export function PerfChart({
               <b className={tone(last["S&P 500"])}>{stat(last["S&P 500"])}</b>
             </span>
             <span>
-              <i style={{ background: "var(--text-4)" }} /> TSX{" "}
+              <i style={{ background: "var(--text-3)" }} /> TSX{" "}
               <b className={tone(last.TSX)}>{stat(last.TSX)}</b>
             </span>
             <span>
@@ -166,7 +166,7 @@ export function PerfChart({
               <Line
                 type="monotone"
                 dataKey="TSX"
-                stroke="var(--text-4)"
+                stroke="var(--text-3)"
                 strokeWidth={1.1}
                 strokeDasharray="2 3"
                 dot={false}

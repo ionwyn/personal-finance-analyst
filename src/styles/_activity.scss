@@ -1,5 +1,4 @@
 // Activity view — sibling of Holdings on the Investments page.
-// Ported from the design bundle; `--font-cond` → `--font-sans` per project convention.
 
 @use "breakpoints" as *;
 
@@ -25,13 +24,10 @@
   overflow-x: auto;
 }
 .invest-tab {
-  font-family: var(--font-sans);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 14px;
   font-weight: 600;
   padding: 4px 12px;
-  border-radius: 3px;
+  border-radius: var(--radius);
   color: var(--text-3);
   white-space: nowrap;
   line-height: 1.4;
@@ -51,26 +47,25 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 14px;
+  padding: 10px 16px;
   margin-bottom: 16px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-2);
 }
 .act-banner .pulse,
 .act-banner .dot {
   width: 7px;
   height: 7px;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   flex-shrink: 0;
   display: inline-block;
 }
 .act-banner.syncing {
-  border-color: rgba(96, 165, 250, 0.25);
-  background: rgba(96, 165, 250, 0.05);
+  border-color: color-mix(in srgb, var(--info) 35%, transparent);
+  background: var(--info-bg);
 }
 .act-banner.syncing .pulse {
   background: var(--info);
@@ -78,14 +73,11 @@
 }
 .act-banner.syncing .lbl {
   color: var(--info);
-  font-family: var(--font-sans);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  font-size: 13px;
   font-weight: 600;
 }
 .act-banner.err {
-  border-color: rgba(248, 113, 113, 0.28);
+  border-color: color-mix(in srgb, var(--neg) 35%, transparent);
   background: var(--neg-bg);
 }
 .act-banner.err .dot {
@@ -93,10 +85,7 @@
 }
 .act-banner.err .lbl {
   color: var(--neg);
-  font-family: var(--font-sans);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  font-size: 13px;
   font-weight: 600;
 }
 .act-banner .meta {
@@ -108,13 +97,12 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-family: var(--font-sans);
   font-size: 12px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   font-weight: 600;
   padding: 2px 7px;
-  border-radius: 3px;
+  border-radius: var(--radius-full);
   background: var(--surface-3);
   color: var(--text-2);
   border: 1px solid var(--border);
@@ -123,33 +111,33 @@
 .type-chip .dot {
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   display: inline-block;
 }
 .type-chip.g-trade {
-  color: color-mix(in srgb, var(--cat-2) 65%, var(--text));
-  border-color: rgba(96, 165, 250, 0.25);
-  background: rgba(96, 165, 250, 0.06);
+  color: color-mix(in srgb, var(--cat-1) 60%, var(--text));
+  border-color: color-mix(in srgb, var(--info) 35%, transparent);
+  background: var(--info-bg);
 }
 .type-chip.g-income {
   color: var(--pos);
-  border-color: rgba(74, 222, 128, 0.25);
+  border-color: color-mix(in srgb, var(--pos) 35%, transparent);
   background: var(--pos-bg);
 }
 .type-chip.g-cash {
   color: var(--invest);
-  border-color: rgba(94, 234, 212, 0.22);
+  border-color: color-mix(in srgb, var(--invest) 35%, transparent);
   background: var(--invest-bg);
 }
 .type-chip.g-fee {
-  color: color-mix(in srgb, var(--cat-7) 45%, var(--text));
-  border-color: rgba(251, 146, 60, 0.22);
-  background: rgba(251, 146, 60, 0.06);
+  color: color-mix(in srgb, var(--cat-2) 60%, var(--text));
+  border-color: color-mix(in srgb, var(--cat-2) 40%, transparent);
+  background: color-mix(in srgb, var(--cat-2) 10%, transparent);
 }
 .type-chip.g-corp {
-  color: color-mix(in srgb, var(--cat-4) 65%, var(--text));
-  border-color: rgba(192, 132, 252, 0.25);
-  background: rgba(192, 132, 252, 0.06);
+  color: color-mix(in srgb, var(--cat-4) 60%, var(--text));
+  border-color: color-mix(in srgb, var(--cat-4) 40%, transparent);
+  background: color-mix(in srgb, var(--cat-4) 10%, transparent);
 }
 
 /* ─── Type chip filter row ─── */
@@ -168,10 +156,7 @@
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text-2);
-  font-family: var(--font-sans);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
   transition: all 80ms ease;
@@ -185,23 +170,20 @@
 .tf-chip .dot {
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
 }
 .tf-chip .ct {
-  font-family: var(--font-mono);
   font-size: 12px;
-  color: var(--text-4);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
+  color: var(--text-3);
   padding: 0 4px;
-  border-radius: 3px;
+  border-radius: var(--radius-full);
   background: var(--surface-3);
   text-transform: none;
 }
 .tf-chip.on {
   background: var(--surface-3);
   color: var(--text);
-  border-color: var(--text-4);
+  border-color: var(--text-3);
 }
 .tf-chip.on .ct {
   background: var(--bg);
@@ -219,33 +201,13 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: var(--font-mono);
   font-size: 12px;
   color: var(--text-2);
-}
-.acct-badge .logo {
-  width: 16px;
-  height: 16px;
-  border-radius: 3px;
-  display: grid;
-  place-items: center;
-  font-size: 12px;
-  font-weight: 700;
-  color: #fff;
-  letter-spacing: -0.04em;
 }
 .acct-badge .reg {
-  font-family: var(--font-sans);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   font-weight: 600;
   color: var(--text-2);
-}
-.acct-badge.dense .logo {
-  width: 14px;
-  height: 14px;
-  font-size: 12px;
 }
 
 /* ─── Account multi-select dropdown ─── */
@@ -258,10 +220,7 @@
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text-2);
-  font-family: var(--font-sans);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -272,7 +231,7 @@
 }
 .filter-pill.active {
   color: var(--accent-text);
-  border-color: rgba(245, 165, 36, 0.4);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
   background: var(--accent-bg);
 }
 .filter-pill:disabled {
@@ -289,7 +248,7 @@
   border-radius: var(--radius);
   padding: 4px;
   min-width: 240px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow);
 }
 .dd-item {
   display: flex;
@@ -297,8 +256,8 @@
   gap: 8px;
   width: 100%;
   padding: 6px 8px;
-  border-radius: 3px;
-  font-size: 12px;
+  border-radius: var(--radius);
+  font-size: 13px;
   color: var(--text-2);
   text-align: left;
   cursor: pointer;
@@ -319,7 +278,7 @@
   display: grid;
   place-items: center;
   border: 1px solid var(--border-strong);
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   font-size: 12px;
   color: var(--accent-text);
   flex-shrink: 0;
@@ -329,10 +288,7 @@
   font-weight: 500;
 }
 .dd-item .reg {
-  font-family: var(--font-sans);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   color: var(--text-3);
 }
 .dd-foot {
@@ -344,13 +300,10 @@
 }
 .dd-foot button {
   flex: 1;
-  font-family: var(--font-sans);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 13px;
   color: var(--text-3);
   padding: 5px 6px;
-  border-radius: 3px;
+  border-radius: var(--radius);
   font-weight: 600;
   background: none;
   border: none;
@@ -367,10 +320,9 @@
   place-items: center;
   width: 14px;
   height: 14px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: #0a0a0b;
-  font-family: var(--font-mono);
+  border-radius: var(--radius-full);
+  background: var(--brand);
+  color: var(--on-brand);
   font-size: 12px;
   font-weight: 700;
   margin-left: 2px;
@@ -418,11 +370,12 @@
 .act-table tr.act-row-detail-wrap td {
   padding: 0;
 }
+.act-table td.num {
+  white-space: nowrap;
+}
 .act-table .t-date {
-  font-family: var(--font-mono);
   color: var(--text-2);
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 .act-table .t-date .dt-day {
   display: inline-block;
@@ -433,11 +386,8 @@
 }
 .act-table .t-date .dt-mo {
   margin-left: 4px;
-  color: var(--text-4);
-  font-family: var(--font-sans);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  color: var(--text-3);
+  font-size: 13px;
   font-weight: 600;
 }
 .act-table .sym-cell {
@@ -446,20 +396,17 @@
   gap: 8px;
 }
 .act-table .sym-cell .ticker {
-  font-family: var(--font-mono);
   font-weight: 600;
-  letter-spacing: -0.02em;
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
 }
 .act-table .sym-none {
-  color: var(--text-4);
-  font-family: var(--font-mono);
-  font-size: 12px;
+  color: var(--text-3);
+  font-size: 13px;
 }
 .act-table .desc-cell {
   color: var(--text-3);
-  font-size: 12px;
+  font-size: 13px;
   max-width: 0;
 }
 .act-table .desc-trunc {
@@ -473,34 +420,30 @@
   font-weight: 500;
 }
 .amt-neg {
-  color: var(--neg);
+  color: var(--text);
   font-weight: 500;
 }
 .amt-dim {
   color: var(--text-3);
 }
 .ccy-suffix {
-  color: var(--text-4);
+  color: var(--text-3);
   font-size: 12px;
   margin-left: 2px;
 }
 .act-table td.num .ccy-tag.mini {
   display: inline-block;
   margin-left: 6px;
-  font-family: var(--font-mono);
   font-size: 12px;
-  letter-spacing: 0.04em;
-  color: var(--text-4);
+  color: var(--text-3);
   padding: 0 4px;
   border: 1px solid var(--border);
-  border-radius: 3px;
+  border-radius: var(--radius-full);
   vertical-align: 1px;
 }
 .fee-cell {
-  color: color-mix(in srgb, var(--cat-7) 45%, var(--text));
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 12px;
+  color: color-mix(in srgb, var(--cat-2) 60%, var(--text));
+  font-size: 13px;
 }
 
 /* ─── Expanded row detail ─── */
@@ -536,23 +479,17 @@
   align-items: center;
 }
 .act-detail .dl-k {
-  font-family: var(--font-sans);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--text-4);
+  font-size: 13px;
+  color: var(--text-3);
   font-weight: 600;
 }
 .act-detail .dl-v {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-2);
 }
 .act-detail .desc-full {
-  font-family: var(--font-mono);
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
   white-space: normal;
   word-break: break-word;
 }
@@ -562,24 +499,19 @@
   gap: 8px;
 }
 .act-detail .ext-ref {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
   background: var(--surface-2);
   border: 1px solid var(--border);
   padding: 2px 6px;
-  border-radius: 3px;
-  letter-spacing: -0.01em;
+  border-radius: var(--radius-full);
 }
 .act-detail .copy-btn {
-  font-family: var(--font-sans);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 13px;
   color: var(--text-3);
   padding: 2px 6px;
   border: 1px solid var(--border);
-  border-radius: 3px;
+  border-radius: var(--radius);
   background: var(--surface);
   font-weight: 600;
   cursor: pointer;
@@ -597,11 +529,8 @@
   gap: 12px;
 }
 .act-detail .dl-foot-meta {
-  font-family: var(--font-sans);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-4);
+  font-size: 13px;
+  color: var(--text-3);
   font-weight: 500;
 }
 
@@ -614,13 +543,11 @@
   font-size: 14px;
   color: var(--text);
   font-weight: 600;
-  letter-spacing: -0.01em;
   margin-bottom: 4px;
 }
 .act-empty.inline .sub {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
-  font-family: var(--font-mono);
 }
 .act-empty-panel {
   padding: 56px 24px;
@@ -630,74 +557,22 @@
   border-radius: var(--radius-lg);
 }
 .act-empty-panel .emp-title {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--text);
-  letter-spacing: -0.01em;
   margin-bottom: 4px;
 }
 .act-empty-panel .emp-sub {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
-  font-family: var(--font-mono);
   line-height: 1.55;
   max-width: 380px;
   margin: 0 auto 18px;
 }
 .act-empty-panel .emp-meta {
-  font-family: var(--font-sans);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--text-4);
-  font-weight: 600;
-}
-
-/* ─── No-connection CTA ─── */
-.act-no-conn {
-  display: grid;
-  grid-template-columns: 1fr;
-}
-.act-no-conn .hd {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding: 18px 20px 14px;
-  border-bottom: 1px solid var(--border-subtle);
-}
-.act-no-conn .title {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--text);
-  letter-spacing: -0.01em;
-}
-.act-no-conn .sub {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--text-3);
-  margin-top: 2px;
-  max-width: 520px;
-}
-.act-no-conn .bd {
-  padding: 16px 20px 18px;
-}
-.act-no-conn .bullets {
-  list-style: none;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-3);
-  line-height: 1.7;
-  margin: 0;
-  padding-left: 0;
-}
-.act-no-conn .bullets li {
-  position: relative;
-  padding-left: 16px;
-}
-.act-no-conn .bullets li::before {
-  content: "→";
-  position: absolute;
-  left: 0;
-  color: var(--text-4);
+  font-weight: 600;
 }
 
 /* ─── Mobile / desktop split visibility ─── */
@@ -787,10 +662,8 @@
     margin-bottom: 5px;
   }
   .act-card .row-1 .dt {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
     color: var(--text-3);
-    font-size: 12px;
+    font-size: 13px;
     min-width: 50px;
   }
   .act-card .row-1 .sym {
@@ -801,55 +674,45 @@
     min-width: 0;
   }
   .act-card .row-1 .sym .ticker {
-    font-family: var(--font-mono);
     font-weight: 600;
     color: var(--text);
-    font-size: 13px;
-    letter-spacing: -0.02em;
+    font-size: 14px;
   }
   .act-card .row-1 .sym.none {
-    color: var(--text-4);
-    font-family: var(--font-mono);
+    color: var(--text-3);
     flex: 1;
   }
   .act-card .row-1 .amt {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 500;
     white-space: nowrap;
   }
   .act-card .row-1 .amt .ccy {
     margin-left: 4px;
-    font-family: var(--font-mono);
     font-size: 12px;
-    color: var(--text-4);
+    color: var(--text-3);
     padding: 0 4px;
     border: 1px solid var(--border);
-    border-radius: 3px;
+    border-radius: var(--radius-full);
     vertical-align: 1px;
   }
   .act-card .row-2 {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-3);
     flex-wrap: nowrap;
     overflow: hidden;
   }
   .act-card .row-2 .fee {
-    font-family: var(--font-sans);
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--cat-7);
+    font-size: 13px;
+    color: color-mix(in srgb, var(--cat-2) 60%, var(--text));
     font-weight: 600;
     padding: 1px 5px;
-    border: 1px solid rgba(251, 146, 60, 0.25);
-    border-radius: 3px;
-    background: rgba(251, 146, 60, 0.06);
+    border: 1px solid color-mix(in srgb, var(--cat-2) 40%, transparent);
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--cat-2) 10%, transparent);
     white-space: nowrap;
   }
   .act-card .row-2 .desc-trunc {
@@ -882,7 +745,7 @@
   .act-sheet-scrim {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.55);
+    background: var(--scrim);
     z-index: 100;
     display: flex;
     align-items: flex-end;
@@ -890,8 +753,7 @@
   .act-sheet {
     width: 100%;
     background: var(--surface);
-    border-top-left-radius: 12px;
-    border-top-right-radius: 12px;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     border-top: 1px solid var(--border-strong);
     padding: 16px;
     max-height: 80vh;
@@ -918,7 +780,6 @@
     font-size: 14px;
     font-weight: 600;
     color: var(--text);
-    letter-spacing: -0.01em;
   }
   .act-sheet .sh-section {
     padding: 12px 0;
@@ -928,11 +789,8 @@
     border-top: none;
   }
   .act-sheet .sh-lbl {
-    font-family: var(--font-sans);
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--text-4);
+    font-size: 13px;
+    color: var(--text-3);
     font-weight: 600;
     margin-bottom: 10px;
   }
@@ -951,7 +809,7 @@
     border-radius: var(--radius);
     margin-bottom: 6px;
     text-align: left;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-2);
     background: var(--surface-2);
     cursor: pointer;
@@ -965,7 +823,7 @@
     width: 16px;
     height: 16px;
     border: 1px solid var(--border-strong);
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
     display: grid;
     place-items: center;
     font-size: 12px;
@@ -989,5 +847,5 @@
   background: var(--surface);
 }
 [data-theme="light"] .act-banner.syncing {
-  background: rgba(96, 165, 250, 0.08);
+  background: var(--info-bg);
 }

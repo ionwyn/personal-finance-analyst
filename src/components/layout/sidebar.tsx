@@ -7,6 +7,7 @@ import clsx from "clsx";
 import { ChevronLeft, ChevronRight, LogOut } from "lucide-react";
 
 import { useMessages } from "@/components/actions/messages";
+import { Logo } from "@/components/shared/logo";
 import { signOut } from "@/lib/auth/client";
 import { useMounted } from "@/lib/use-mounted";
 
@@ -79,7 +80,7 @@ export function Sidebar({ mode, isStaff, user }: NavAudience & { user?: SidebarU
     return () => window.removeEventListener(TOGGLE_SIDEBAR_EVENT, toggle);
   }, []);
 
-  useGoShortcuts({ mode, isStaff });
+  const showsKeys = useGoShortcuts({ mode, isStaff });
 
   const toItem = (entry: NavEntry): NavItem => {
     const Icon = entry.icon;
@@ -123,9 +124,15 @@ export function Sidebar({ mode, isStaff, user }: NavAudience & { user?: SidebarU
   );
 
   return (
-    <aside className={clsx(styles.sidebar, collapsedView && styles.collapsed)}>
+    <aside
+      className={clsx(
+        styles.sidebar,
+        collapsedView && styles.collapsed,
+        showsKeys && styles.showsKeys
+      )}
+    >
       <div className={styles.brand}>
-        <div className={styles.brandMark}>WYN</div>
+        <Logo size={26} className={styles.brandMark} />
         <div className={styles.brandName}>WYN Financial</div>
         <button
           className={styles.collapseBtn}

@@ -58,9 +58,9 @@ export default async function AccountsPage() {
   ).length;
 
   const subLine = [
-    plural(institutions.length, "BANK"),
-    plural(accountCount, "ACCOUNT"),
-    lastSyncAt ? `UPDATED ${formatRelativeTime(lastSyncAt).toUpperCase()}` : null,
+    plural(institutions.length, "bank"),
+    plural(accountCount, "account"),
+    lastSyncAt ? `updated ${formatRelativeTime(lastSyncAt)}` : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -90,7 +90,7 @@ export default async function AccountsPage() {
         </div>
         <div className="cell">
           <div className="lbl">Total liabilities</div>
-          <div className="val neg">−{formatMoney(data.totals.totalLiabilities)}</div>
+          <div className="val">−{formatMoney(data.totals.totalLiabilities)}</div>
         </div>
         <div className="cell">
           <div className="lbl">Net worth</div>
@@ -106,18 +106,16 @@ export default async function AccountsPage() {
               style={{
                 width: 8,
                 height: 8,
-                borderRadius: "50%",
+                borderRadius: "var(--radius-full)",
                 background:
                   institutions.length === 0
-                    ? "var(--text-4)"
+                    ? "var(--text-3)"
                     : needAttention > 0
                       ? "var(--neg)"
                       : "var(--pos)",
               }}
             />
-            <span
-              style={{ fontFamily: "var(--font-sans)", fontWeight: 400, color: "var(--text-2)" }}
-            >
+            <span style={{ fontWeight: 400, color: "var(--text-2)" }}>
               {institutions.length === 0
                 ? "None yet"
                 : needAttention > 0
@@ -246,7 +244,7 @@ function BrokerageCard({
             {name}
             <span className="status brokerage">
               <i className="pulse" />
-              BROKERAGE
+              Brokerage
             </span>
             <StatusPill status={connection.status} />
           </div>
@@ -318,23 +316,22 @@ function BrokerageCard({
                       style={{
                         marginLeft: 8,
                         fontSize: 12,
-                        letterSpacing: 0.5,
                         padding: "1px 6px",
-                        borderRadius: 4,
+                        borderRadius: "var(--radius-full)",
                         border: "1px solid var(--border)",
                         color: "var(--text-2)",
                       }}
                     >
-                      NOT COUNTED
+                      Not counted
                     </span>
                   ) : null}
                 </div>
                 <div className={styles.acctType}>
                   {a.registration} · {a.currency}
-                  {a.openedAt ? ` · OPENED ${formatYearMonth(a.openedAt)}` : ""}
+                  {a.openedAt ? ` · opened ${formatYearMonth(a.openedAt)}` : ""}
                 </div>
                 {warnDuplicate ? (
-                  <div style={{ marginTop: 3, fontSize: 12, color: "var(--neg)", maxWidth: 470 }}>
+                  <div style={{ marginTop: 3, fontSize: 13, color: "var(--neg)", maxWidth: 470 }}>
                     ⚠ Possibly also linked via Plaid — counting both double-counts this balance in
                     your net worth and totals. Untrack one from the ⋯ menu.
                   </div>
@@ -423,10 +420,7 @@ function InstitutionCard({ institution, isDemo }: { institution: Institution; is
           <BankNotice institution={inst} />
         </div>
         <div className={styles.instBalance}>
-          <div
-            className={styles.instBalanceV}
-            style={{ color: inst.total < 0 ? "var(--neg)" : "var(--text)" }}
-          >
+          <div className={styles.instBalanceV}>
             {inst.total < 0 ? "−" : ""}
             {formatMoney(Math.abs(inst.total))}
           </div>
@@ -469,22 +463,21 @@ function InstitutionCard({ institution, isDemo }: { institution: Institution; is
                       style={{
                         marginLeft: 8,
                         fontSize: 12,
-                        letterSpacing: 0.5,
                         padding: "1px 6px",
-                        borderRadius: 4,
+                        borderRadius: "var(--radius-full)",
                         border: "1px solid var(--border)",
                         color: "var(--text-2)",
                       }}
                     >
-                      NOT COUNTED
+                      Not counted
                     </span>
                   ) : null}
                 </div>
                 <div className={styles.acctType}>
-                  {[account.type, account.subtype].filter(Boolean).join(" · ").toUpperCase()}
+                  {accountTypeName(account.type, account.subtype)}
                 </div>
                 {warnDuplicate ? (
-                  <div style={{ marginTop: 3, fontSize: 12, color: "var(--neg)", maxWidth: 470 }}>
+                  <div style={{ marginTop: 3, fontSize: 13, color: "var(--neg)", maxWidth: 470 }}>
                     ⚠ Possibly already tracked via SnapTrade — counting both double-counts this
                     balance in your net worth and totals. Untrack one from the ⋯ menu.
                   </div>
@@ -492,7 +485,12 @@ function InstitutionCard({ institution, isDemo }: { institution: Institution; is
               </div>
               <div
                 className={styles.acctBal}
-                style={{ color: account.currentBalance < 0 ? "var(--neg)" : "var(--text)" }}
+                // Owing money on a card is normal. A bank account below zero isn't.
+                style={
+                  kind === "depository" && account.currentBalance < 0
+                    ? { color: "var(--neg)" }
+                    : undefined
+                }
               >
                 {account.currentBalance < 0 ? "−" : ""}
                 {formatMoney(Math.abs(account.currentBalance))}
@@ -509,6 +507,12 @@ function InstitutionCard({ institution, isDemo }: { institution: Institution; is
       </div>
     </div>
   );
+}
+
+/** Plaid says "checking" and "credit card"; this says "Chequing" and "Credit card". */
+function accountTypeName(type: string, subtype: string | null) {
+  const name = subtype === "checking" ? "chequing" : (subtype ?? type);
+  return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
 function accountKind(type: string, subtype: string | null) {

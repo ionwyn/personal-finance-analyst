@@ -9,7 +9,7 @@ import { riskColor } from "./format";
 import styles from "./splc.module.scss";
 
 /** Placeholder where a relationship-strength bar would be — hidden on free tier. */
-export function ProChip({ label = "STRENGTH" }: { label?: string }) {
+export function ProChip({ label = "Strength" }: { label?: string }) {
   return (
     <span className={styles.proChip} title="Relationship strength is a Vala-Fi Pro field">
       <Lock size={9} />

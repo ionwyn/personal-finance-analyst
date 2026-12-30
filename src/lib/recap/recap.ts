@@ -20,6 +20,7 @@ export type RecapDay = {
   bills: number;
   /** 0 = nothing, 4 = among the month's biggest days. */
   level: 0 | 1 | 2 | 3 | 4;
+  isToday: boolean;
   isFuture: boolean;
 };
 
@@ -105,7 +106,14 @@ export function buildRecap(input: {
   const days: RecapDay[] = monthDays(month).map((date) => {
     const isFuture = date > today;
     const spent = isFuture ? 0 : (spendByDay.get(date) ?? 0);
-    return { date, spent, bills: billsByDay.get(date) ?? 0, level: level(spent), isFuture };
+    return {
+      date,
+      spent,
+      bills: billsByDay.get(date) ?? 0,
+      level: level(spent),
+      isToday: date === today,
+      isFuture,
+    };
   });
 
   // Today isn't over, so it only counts once something has been spent.

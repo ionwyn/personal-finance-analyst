@@ -10,8 +10,7 @@ export function formatCurrency(value: number, currency = "USD") {
 
 /** "1 bank", "3 banks". */
 export function plural(count: number, noun: string) {
-  const ending = noun === noun.toUpperCase() ? "S" : "s";
-  return `${count.toLocaleString("en-US")} ${noun}${count === 1 ? "" : ending}`;
+  return `${count.toLocaleString("en-US")} ${noun}${count === 1 ? "" : "s"}`;
 }
 
 export function formatDate(value?: Date | string | null) {

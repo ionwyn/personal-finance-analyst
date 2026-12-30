@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
 import { SpendingInsightView } from "@/components/features/spending-insight/spending-insight-view";
+import { LinkBankFirst } from "@/components/shared/link-first";
+import { hasBankAccount } from "@/lib/linked";
 import { getSpendingInsight } from "@/lib/spending/getSpendingInsight";
 import { getSessionTenant } from "@/lib/session";
 import { inVisitorZone } from "@/lib/visitor-zone";
@@ -9,13 +11,18 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Spending Insight" };
 
 export default async function SpendingInsightPage() {
-  const { tenantId } = await getSessionTenant();
+  const { tenantId, isDemo } = await getSessionTenant();
 
-  if (!tenantId) {
+  if (!tenantId || !(await hasBankAccount(tenantId))) {
     return (
-      <section className="empty-state">
-        <h2>Nothing here yet</h2>
-      </section>
+      <LinkBankFirst
+        page="Spending Insight"
+        heading="Link the accounts you spend from"
+        canLink={!isDemo}
+      >
+        Then this page shows where your money went, category by category, and what changed since
+        last month.
+      </LinkBankFirst>
     );
   }
 

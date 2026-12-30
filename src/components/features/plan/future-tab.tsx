@@ -175,7 +175,7 @@ export function FutureTab({
         </Panel>
       </div>
 
-      <Panel title="How it could grow" meta={`NEXT ${shownYears} YEARS · TODAY'S DOLLARS`}>
+      <Panel title="How it could grow" meta={`Next ${shownYears} years · today's dollars`}>
         <div className={styles.chart}>
           <OnScroll>
             <FutureChart result={result} age={currentAge} />

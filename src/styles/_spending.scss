@@ -1,149 +1,18 @@
-// Spending insight — period toggle, summary strip, category tree, spend bars.
+// Spending insight — category tree and spend bars.
 @use "breakpoints" as *;
 
-.si-sub {
-  font-size: 12px;
-  color: var(--text-3);
-  font-family: var(--font-mono);
-}
-.si-sub .vs {
-  color: var(--text-4);
-  margin-left: 6px;
-}
-
-/* Spend summary strip (stacked composition bar) */
-.spend-summary-strip {
-  padding: 16px 18px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  margin-top: 16px;
-}
-.spend-summary-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: flex-end;
-  gap: 24px;
-  margin-bottom: 14px;
-}
-@include respond-to("sm") {
-  .spend-summary-head {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-.spend-summary-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-4);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  margin-bottom: 4px;
-}
-.spend-summary-total {
-  font-size: 32px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
-  line-height: 1.05;
-}
-.spend-summary-sub {
-  margin-top: 6px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-3);
-}
-.spend-summary-sub .v {
-  color: var(--text);
-  font-weight: 500;
-}
-.spend-summary-stat-row {
+/* How the categories below divide up the total */
+.spend-mix {
   display: flex;
-  gap: 22px;
-  align-items: flex-end;
-}
-.spend-summary-stat {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-  min-width: 64px;
-}
-.spend-summary-stat-pct {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 18px;
-  color: var(--text);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.spend-summary-stat-pct .dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-}
-.spend-summary-stat-pct .unit {
-  font-size: 12px;
-  color: var(--text-4);
-  margin-left: 1px;
-}
-.spend-summary-stat-lbl {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-4);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-}
-.spend-summary-bar {
-  display: flex;
+  gap: 1px;
   height: 10px;
-  width: 100%;
-  border-radius: 3px;
+  margin: 14px 16px 4px;
+  border-radius: var(--radius-full);
   overflow: hidden;
-  background: var(--surface-3);
-}
-.spend-summary-seg {
-  height: 100%;
-  min-width: 2px;
-  transition: filter 120ms ease;
-}
-.spend-summary-seg + .spend-summary-seg {
-  box-shadow: inset 1px 0 0 var(--surface);
-}
-.spend-summary-seg:hover {
-  filter: brightness(1.15);
-}
-.spend-summary-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 18px;
-  margin-top: 14px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-.spend-summary-leg {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-}
-.spend-summary-leg .dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  transform: translateY(-1px);
-}
-.spend-summary-leg .nm {
-  color: var(--text-2);
-}
-.spend-summary-leg .amt {
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-.spend-summary-leg .pct {
-  color: var(--text-4);
-  font-variant-numeric: tabular-nums;
+
+  i {
+    min-width: 2px;
+  }
 }
 
 /* Category toolbar */
@@ -151,16 +20,8 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 14px;
+  padding: 10px 16px;
   border-bottom: 1px solid var(--border-subtle);
-}
-.cat-toolbar .meta {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-3);
-  font-weight: 500;
 }
 .cat-toolbar .spacer {
   flex: 1;
@@ -168,10 +29,10 @@
 /* Category row */
 .cat-row {
   display: grid;
-  grid-template-columns: 16px 10px minmax(0, 1fr) auto 92px 72px;
+  grid-template-columns: 16px 28px minmax(0, 1fr) auto 92px 76px;
   column-gap: 12px;
   row-gap: 6px;
-  padding: 14px 16px;
+  padding: 12px 16px;
   align-items: center;
   border-bottom: 1px solid var(--border-subtle);
   cursor: pointer;
@@ -189,7 +50,7 @@
 .cat-row .chev {
   width: 12px;
   height: 12px;
-  color: var(--text-4);
+  color: var(--text-3);
   transition: transform 120ms ease;
   display: inline-flex;
 }
@@ -203,43 +64,36 @@
 .cat-row.no-sub .chev {
   opacity: 0;
 }
-.cat-row .dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+.cat-row .chev {
+  grid-column: 1;
+}
+.cat-row .cat-icon {
+  grid-area: 1 / 2 / 3 / 3;
 }
 .cat-row .nm {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text);
   font-weight: 500;
-  letter-spacing: -0.005em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   min-width: 0;
 }
 .cat-row .pct {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .cat-row .amt {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
   font-size: 14px;
   font-weight: 500;
   color: var(--text);
-  letter-spacing: -0.01em;
   text-align: right;
 }
 .cat-row .delta {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 12px;
+  font-size: 13px;
   padding: 1px 6px;
-  border-radius: 3px;
+  border-radius: var(--radius-full);
   text-align: right;
   white-space: nowrap;
 }
@@ -250,7 +104,7 @@
   color: var(--neg);
 }
 .cat-row .delta.flat {
-  color: var(--text-4);
+  color: var(--text-3);
 }
 
 /* Spend bar — stacked tracks: current on top, optional shadow underneath */
@@ -264,7 +118,7 @@
   position: relative;
   height: 5px;
   background: var(--surface-3);
-  border-radius: 2px;
+  border-radius: var(--radius-full);
   overflow: hidden;
 }
 .bar-track .fill {
@@ -272,7 +126,7 @@
   left: 0;
   top: 0;
   height: 100%;
-  border-radius: 2px;
+  border-radius: var(--radius-full);
   transition: width 200ms ease;
 }
 .bar-track.shadow {
@@ -283,8 +137,8 @@
   opacity: 0.35;
   background-image: repeating-linear-gradient(
     -45deg,
-    rgba(255, 255, 255, 0.22) 0,
-    rgba(255, 255, 255, 0.22) 1px,
+    color-mix(in srgb, var(--surface) 45%, transparent) 0,
+    color-mix(in srgb, var(--surface) 45%, transparent) 1px,
     transparent 1px,
     transparent 4px
   );
@@ -304,7 +158,7 @@
   padding: 9px 16px;
   align-items: center;
   border-top: 1px solid var(--border-subtle);
-  font-size: 12px;
+  font-size: 13px;
   transition: background 80ms ease;
 }
 .subcat-row:first-child {
@@ -331,11 +185,10 @@
 .subcat-row .dot {
   width: 6px;
   height: 6px;
-  border-radius: 50%;
-  opacity: 0.7;
+  border-radius: var(--radius-full);
 }
 .subcat-row .nm {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--text-2);
   white-space: nowrap;
   overflow: hidden;
@@ -343,26 +196,20 @@
   min-width: 0;
 }
 .subcat-row .pct {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-4);
-  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--text-3);
   white-space: nowrap;
 }
 .subcat-row .amt {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--text-2);
   text-align: right;
 }
 .subcat-row .delta {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 12px;
+  font-size: 13px;
   text-align: right;
   padding: 1px 5px;
-  border-radius: 3px;
+  border-radius: var(--radius-full);
   white-space: nowrap;
 }
 .subcat-row .delta.pos {
@@ -372,7 +219,7 @@
   color: var(--neg);
 }
 .subcat-row .delta.flat {
-  color: var(--text-4);
+  color: var(--text-3);
 }
 
 /* Sub bar — stacked tracks (smaller) */
@@ -386,7 +233,7 @@
   position: relative;
   height: 3px;
   background: var(--surface-3);
-  border-radius: 2px;
+  border-radius: var(--radius-full);
   overflow: hidden;
 }
 .sub-bar-track .fill {
@@ -394,7 +241,7 @@
   left: 0;
   top: 0;
   height: 100%;
-  border-radius: 2px;
+  border-radius: var(--radius-full);
 }
 .sub-bar-track.shadow {
   height: 2px;
@@ -404,8 +251,8 @@
   opacity: 0.4;
   background-image: repeating-linear-gradient(
     -45deg,
-    rgba(255, 255, 255, 0.28) 0,
-    rgba(255, 255, 255, 0.28) 1px,
+    color-mix(in srgb, var(--surface) 45%, transparent) 0,
+    color-mix(in srgb, var(--surface) 45%, transparent) 1px,
     transparent 1px,
     transparent 3px
   );
@@ -414,9 +261,8 @@
 /* Footer caveat */
 .si-caveat {
   margin-top: 16px;
-  font-size: 12px;
-  color: var(--text-4);
-  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-3);
   text-align: center;
   padding: 12px;
   border-top: 1px solid var(--border-subtle);

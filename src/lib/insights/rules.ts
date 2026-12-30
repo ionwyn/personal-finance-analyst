@@ -18,6 +18,10 @@ export type Insight = {
   detail: string;
   href: string;
   action: string;
+  /** The category it's about, for its picture. */
+  category?: string;
+  /** How much of a budget is gone, for a bar. */
+  budget?: { spent: number; cap: number };
 };
 
 export type InsightKind =
@@ -75,7 +79,7 @@ export type InsightInput = {
   } | null;
   billsNextWeek: { label: string; amount: number }[];
   unconfirmedBills: number;
-  budgets: { id: string; label: string; cap: number; spent: number }[];
+  budgets: { id: string; category: string; label: string; cap: number; spent: number }[];
   goals: {
     id: string;
     name: string;
@@ -212,6 +216,8 @@ export function budgetPace({ budgets, today }: InsightInput): Insight[] {
           detail: `${money(budget.spent)} spent of ${money(budget.cap)}, with ${daysInMonth - day} days left this month.`,
           href: "/app/budgets",
           action: "Open budgets",
+          category: budget.category,
+          budget: { spent: budget.spent, cap: budget.cap },
         },
       ];
     }
@@ -228,6 +234,8 @@ export function budgetPace({ budgets, today }: InsightInput): Insight[] {
         detail: `Keeping it to ${money(perDay)} a day would bring you in on budget.`,
         href: "/app/budgets",
         action: "Open budgets",
+        category: budget.category,
+        budget: { spent: budget.spent, cap: budget.cap },
       },
     ];
   });
@@ -382,6 +390,7 @@ export function categoryUp(input: InsightInput): Insight[] {
           : `${money(top.now)} so far, against about ${money(top.before)} by this day in recent months.`,
       href: "/app/spending-insight",
       action: "See what's behind it",
+      category: top.category,
     },
   ];
 }

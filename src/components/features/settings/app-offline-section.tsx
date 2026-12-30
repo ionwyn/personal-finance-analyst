@@ -114,7 +114,7 @@ export function AppOfflineSection({
 
   return (
     <div className={styles.stack}>
-      <Panel title="Install" meta={standalone ? "INSTALLED" : undefined}>
+      <Panel title="Install" meta={standalone ? "Installed" : undefined}>
         <Row
           title="Install the app"
           desc="On an iPhone or iPad, open this page in Safari and choose Share, then Add to Home Screen."
@@ -130,7 +130,7 @@ export function AppOfflineSection({
         </Row>
       </Panel>
 
-      <Panel title="Offline copies" meta={copiesOn ? "LOCKED · ON" : "OFF"}>
+      <Panel title="Offline copies" meta={copiesOn ? "Locked · on" : "Off"}>
         <Row
           title="Keep offline copies"
           desc={

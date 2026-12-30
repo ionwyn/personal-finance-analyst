@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Behaviour" };
 export default function BehaviourLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <PageHeader title="Behaviour" subtitle="HOW THE APP IS USED, BY PEOPLE WHO AGREED TO IT" />
+      <PageHeader title="Behaviour" subtitle="How the app is used, by people who agreed to it" />
       <Suspense>
         <BehaviourNav />
       </Suspense>

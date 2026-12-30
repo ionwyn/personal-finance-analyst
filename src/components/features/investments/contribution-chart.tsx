@@ -90,7 +90,7 @@ function ContribTooltip({ active, payload, label }: TTProps) {
       {withdrawal > 0 && (
         <div className={chartStyles.ttRow}>
           <span className={chartStyles.ttKey}>
-            <i className={chartStyles.ttSw} style={{ background: "var(--neg)" }} />
+            <i className={chartStyles.ttSw} style={{ background: "var(--spend)" }} />
             Withdrawn
           </span>
           <span className={chartStyles.ttVal}>{formatMoney(withdrawal)}</span>
@@ -107,7 +107,7 @@ function ContribTooltip({ active, payload, label }: TTProps) {
       </div>
       <div className={chartStyles.ttRow}>
         <span className={chartStyles.ttKey}>Cumulative</span>
-        <span className={chartStyles.ttVal} style={{ color: "var(--accent-text)" }}>
+        <span className={chartStyles.ttVal} style={{ color: "var(--text)" }}>
           {formatMoney(cumulative)}
         </span>
       </div>
@@ -116,9 +116,8 @@ function ContribTooltip({ active, payload, label }: TTProps) {
 }
 
 const AXIS_TICK = {
-  fontSize: 12,
+  fontSize: 13,
   fill: "var(--text-3)",
-  fontFamily: "var(--font-mono)",
 } as const;
 
 function tickFormatter(month: string): string {
@@ -152,7 +151,7 @@ export function ContributionChart({ contributions }: { contributions: Contributi
                 width: 10,
                 height: 10,
                 background: "var(--pos)",
-                borderRadius: 2,
+                borderRadius: "var(--radius-full)",
                 flexShrink: 0,
               }}
             />
@@ -164,8 +163,8 @@ export function ContributionChart({ contributions }: { contributions: Contributi
                 display: "inline-block",
                 width: 10,
                 height: 10,
-                background: "var(--neg)",
-                borderRadius: 2,
+                background: "var(--spend)",
+                borderRadius: "var(--radius-full)",
                 flexShrink: 0,
               }}
             />
@@ -177,8 +176,8 @@ export function ContributionChart({ contributions }: { contributions: Contributi
                 display: "inline-block",
                 width: 18,
                 height: 2,
-                background: "var(--accent)",
-                borderRadius: 1,
+                background: "var(--text-2)",
+                borderRadius: "var(--radius-full)",
                 flexShrink: 0,
               }}
             />
@@ -218,7 +217,7 @@ export function ContributionChart({ contributions }: { contributions: Contributi
                 tickFormatter={(v: number) => "$" + (v / 1000).toFixed(0) + "k"}
                 width={52}
               />
-              <Tooltip content={<ContribTooltip />} cursor={{ fill: "rgba(255,255,255,0.03)" }} />
+              <Tooltip content={<ContribTooltip />} cursor={{ fill: "var(--surface-2)" }} />
               <ReferenceLine yAxisId="bar" y={0} stroke="var(--border-subtle)" />
               {yearBoundaries.map((m) => (
                 <ReferenceLine
@@ -233,15 +232,15 @@ export function ContributionChart({ contributions }: { contributions: Contributi
                 yAxisId="bar"
                 dataKey="contribution"
                 fill="var(--pos)"
-                radius={[2, 2, 0, 0]}
+                radius={[4, 4, 0, 0]}
                 maxBarSize={14}
                 isAnimationActive={false}
               />
               <Bar
                 yAxisId="bar"
                 dataKey="withdrawal"
-                fill="var(--neg)"
-                radius={[0, 0, 2, 2]}
+                fill="var(--spend)"
+                radius={[0, 0, 4, 4]}
                 maxBarSize={14}
                 isAnimationActive={false}
               />
@@ -249,10 +248,10 @@ export function ContributionChart({ contributions }: { contributions: Contributi
                 yAxisId="line"
                 type="monotone"
                 dataKey="cumulative"
-                stroke="var(--accent)"
+                stroke="var(--text-2)"
                 strokeWidth={1.8}
                 dot={false}
-                activeDot={{ r: 3, fill: "var(--accent)", stroke: "var(--bg)", strokeWidth: 2 }}
+                activeDot={{ r: 3, fill: "var(--text-2)", stroke: "var(--bg)", strokeWidth: 2 }}
                 isAnimationActive={false}
               />
             </ComposedChart>

@@ -76,7 +76,7 @@ export function PositionView({ data: p }: { data: PositionDetail }) {
         <div className="pos-main">
           <Section
             id="overview"
-            eyebrow="01 · OVERVIEW"
+            eyebrow="01 · Overview"
             title="Price, my cost basis & trades"
             meta={
               p.marketData?.series.length
@@ -97,7 +97,7 @@ export function PositionView({ data: p }: { data: PositionDetail }) {
 
           <Section
             id="performance"
-            eyebrow="02 · PERSONAL PERFORMANCE"
+            eyebrow="02 · Personal performance"
             title="How this position has performed for me"
             meta="all amounts CAD"
           >
@@ -106,7 +106,7 @@ export function PositionView({ data: p }: { data: PositionDetail }) {
 
           <Section
             id="ownership"
-            eyebrow="03 · OWNERSHIP"
+            eyebrow="03 · Ownership"
             title="Where I hold this position"
             meta={`${p.lots.length} ${p.lots.length > 1 ? "lots" : "lot"} across ${
               new Set(p.lots.map((l) => l.institution)).size
@@ -117,7 +117,7 @@ export function PositionView({ data: p }: { data: PositionDetail }) {
 
           <Section
             id="activity"
-            eyebrow="04 · ACTIVITY"
+            eyebrow="04 · Activity"
             title="Trades, dividends & income"
             meta="filter by type or account"
           >
@@ -126,7 +126,7 @@ export function PositionView({ data: p }: { data: PositionDetail }) {
 
           <Section
             id="exposure"
-            eyebrow="05 · EXPOSURE"
+            eyebrow="05 · Exposure"
             title="Contribution to portfolio & classification"
           >
             <Exposure p={p} />
@@ -134,7 +134,7 @@ export function PositionView({ data: p }: { data: PositionDetail }) {
 
           <Section
             id="fundamentals"
-            eyebrow="06 · FUNDAMENTALS"
+            eyebrow="06 · Fundamentals"
             title={p.isFund ? "Fund profile & costs" : "Business & valuation"}
           >
             <div className="pos-stack">
@@ -148,7 +148,7 @@ export function PositionView({ data: p }: { data: PositionDetail }) {
           {showIntel && p.intel && (
             <Section
               id="intel"
-              eyebrow="07 · STREET INTELLIGENCE"
+              eyebrow="07 · Street intelligence"
               title="Earnings, analysts, insiders & filings"
               meta="third-party data — not advice"
             >
@@ -164,7 +164,7 @@ export function PositionView({ data: p }: { data: PositionDetail }) {
 
           <Section
             id="technicals"
-            eyebrow="08 · TECHNICALS"
+            eyebrow="08 · Technicals"
             title="Optional context"
             meta="secondary for long-hold investors"
           >
@@ -173,13 +173,13 @@ export function PositionView({ data: p }: { data: PositionDetail }) {
             </OnScroll>
           </Section>
 
-          <Section id="news" eyebrow="09 · NEWS & EVENTS" title="Curated, relevance-weighted">
+          <Section id="news" eyebrow="09 · News & events" title="Curated, relevance-weighted">
             <NewsList md={p.marketData} symbol={p.symbol} name={p.name} />
           </Section>
 
           <Section
             id="decision"
-            eyebrow="10 · DECISION SUPPORT"
+            eyebrow="10 · Decision support"
             title="Cases & scenarios"
             meta="analysis — not financial advice"
           >
@@ -189,7 +189,7 @@ export function PositionView({ data: p }: { data: PositionDetail }) {
           {showSupplyChain && (
             <Section
               id="supply-chain"
-              eyebrow="11 · SUPPLY CHAIN"
+              eyebrow="11 · Supply chain"
               title="Suppliers, customers & competitors"
               meta="Vala-Fi · extracted from SEC filings"
             >

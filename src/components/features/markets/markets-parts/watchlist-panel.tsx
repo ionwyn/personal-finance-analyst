@@ -99,10 +99,10 @@ export function WatchlistPanel({ rows, canEdit }: { rows: WatchlistRow[]; canEdi
               }}
             >
               {adding ? <X size={11} /> : <Plus size={11} />}
-              {adding ? "CLOSE" : "ADD SYMBOL"}
+              {adding ? "Close" : "Add symbol"}
             </button>
           ) : (
-            "SIGN IN TO EDIT"
+            "Sign in to edit"
           )}
         </div>
       </div>
@@ -146,7 +146,7 @@ export function WatchlistPanel({ rows, canEdit }: { rows: WatchlistRow[]; canEdi
 
       <div className="panel-body flush">
         {rows.length === 0 ? (
-          <div className="mkt-empty" style={{ padding: "18px 14px" }}>
+          <div className="mkt-empty" style={{ padding: "18px 16px" }}>
             {canEdit
               ? "Track any ticker — indexes, ETFs, names you're researching — without holding it."
               : "No symbols on the demo watchlist."}

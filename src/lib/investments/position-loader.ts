@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { getMarketDataService } from "@/lib/market-data";
+import { hashColor } from "@/lib/spending/color";
 import { groupOf } from "./activity-types";
 import { loadSymbolIntel } from "./intel-loader";
 import { ledgerSymbol } from "./ledger-symbol";
@@ -81,7 +82,7 @@ export async function getPositionDetail(
       accountLabel: acct?.registration ?? "ACCOUNT",
       institution: acct?.institution ?? "Brokerage",
       institutionLogo: acct?.institutionLogo ?? null,
-      institutionLogoBg: acct?.institutionLogoBg ?? "#1f3a93",
+      institutionLogoBg: acct?.institutionLogoBg ?? hashColor(""),
       institutionLogoText: acct?.institutionLogoText ?? "ST",
       currency: h.currency,
       units: h.units,

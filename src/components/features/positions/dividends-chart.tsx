@@ -17,7 +17,7 @@ function DivTooltip({
       <div className="tt-label">{label}</div>
       <div className="tt-row">
         <span className="k">
-          <i className="tt-sw" style={{ background: "var(--accent)" }} />
+          <i className="tt-sw" style={{ background: "var(--pos)" }} />
           Per share
         </span>
         <span className="v">${payload[0].value.toFixed(4)}</span>
@@ -39,19 +39,22 @@ export function DividendsChart({
           tickLine={false}
           axisLine={false}
           interval={Math.max(0, Math.floor(data.length / 6) - 1)}
-          tick={{ fontSize: 12, fill: "var(--text-4)" }}
+          tick={{ fontSize: 12, fill: "var(--text-3)" }}
         />
         <YAxis
           tickLine={false}
           axisLine={false}
           width={44}
-          tick={{ fontSize: 12, fill: "var(--text-4)" }}
+          tick={{ fontSize: 12, fill: "var(--text-3)" }}
           tickFormatter={(v: number) => "$" + v.toFixed(2)}
         />
         <Tooltip content={<DivTooltip />} cursor={{ fill: "var(--hover)" }} />
-        <Bar dataKey="amount" radius={[2, 2, 0, 0]} maxBarSize={18}>
+        <Bar dataKey="amount" radius={[4, 4, 0, 0]} maxBarSize={18}>
           {data.map((d, i) => (
-            <Cell key={i} fill={d.recent ? "var(--accent)" : "var(--accent-dim)"} />
+            <Cell
+              key={i}
+              fill={d.recent ? "var(--pos)" : "color-mix(in srgb, var(--pos) 45%, var(--surface))"}
+            />
           ))}
         </Bar>
       </BarChart>

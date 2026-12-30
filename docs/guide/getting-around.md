@@ -13,9 +13,19 @@ The menu on the left has four groups: **Workspace**, **Banking**, **Investing** 
 
 On a phone, the bar at the bottom opens the pages used most: **Home** (the Dashboard), **Activity** (Transactions), **Payday** (Pay Cycles) and **Investing** (Portfolio). **More** opens every other page, in the same groups, and signs you out.
 
+## Colours and pictures
+
+- **Green** is money that came in, or a change for the better. **Red** means something is wrong or got worse. Ordinary spending is neither, so it has no colour.
+- **Amber** marks today in charts and calendars, the main button on a page, and what you've picked.
+- **Each category has its own picture and colour**, the same on every page. Your own categories share the picture of a tag.
+
+## Light and dark
+
+The app follows your device: light when it's light, dark when it's dark. To keep one of them, use the sun or moon at the top, or choose under **Settings → Display & Preferences**. Your choice stays in that browser.
+
 ## Keyboard shortcuts
 
-Press **G**, then a letter, to jump to a page. The letter is shown beside each menu item: **G** then **D** for the Dashboard, **G** then **T** for Transactions, **G** then **U** for these docs.
+Press **G**, then a letter, to jump to a page. After **G**, the menu shows every page's letter for a moment. You can also point at a menu item to see its letter: **G** then **D** for the Dashboard, **G** then **T** for Transactions, **G** then **U** for these docs.
 
 On Transactions, press **/** to go to the search box.
 

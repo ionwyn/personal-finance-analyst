@@ -52,13 +52,13 @@ export function IncomeSourcesSection({ sources }: { sources: SettingsData["incom
   }
 
   return (
-    <Panel title="Income sources" meta={`${sources.length} TOTAL`}>
-      <div style={{ fontSize: 12, color: "var(--text-3)", marginBottom: 10, lineHeight: 1.5 }}>
+    <Panel title="Income sources" meta={`${sources.length} total`}>
+      <div style={{ fontSize: 13, color: "var(--text-3)", marginBottom: 10, lineHeight: 1.5 }}>
         Deposits your bank already marks as salary count as income. Add any others here, with words
         from how they show on your statement. Every deposit with those words then counts.
       </div>
       {sources.length === 0 ? (
-        <div style={{ fontSize: 12, color: "var(--text-3)" }}>
+        <div style={{ fontSize: 13, color: "var(--text-3)" }}>
           None added. Only deposits marked as salary count.
         </div>
       ) : (
@@ -74,7 +74,7 @@ export function IncomeSourcesSection({ sources }: { sources: SettingsData["incom
             {sources.map((s) => (
               <tr key={s.id} style={s.active ? undefined : { opacity: 0.5 }}>
                 <td>{s.label}</td>
-                <td className="mono">{s.matchPattern}</td>
+                <td>{s.matchPattern}</td>
                 <td>
                   <IconButton label="Delete" onClick={() => remove(s.id)}>
                     <Trash2 size={11} />

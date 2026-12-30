@@ -37,24 +37,9 @@
   height: var(--topbar-h);
 }
 
-.brandMark {
-  width: 30px;
-  height: 22px;
-  border-radius: 4px;
-  background: var(--accent);
-  color: #0a0a0b;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 12px;
-  letter-spacing: -0.04em;
-}
-
 .brandName {
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 600;
-  letter-spacing: -0.01em;
   white-space: nowrap;
 }
 
@@ -71,21 +56,20 @@
 
 .navSection {
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-4);
-  padding: 14px 10px 6px;
-  font-weight: 500;
+  font-weight: 600;
+  color: var(--text-3);
+  padding: 14px 10px 4px;
 }
 
 .navItem {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 6px 10px;
+  min-height: 32px;
+  padding: 4px 10px;
   border-radius: var(--radius);
   color: var(--text-2);
-  font-size: 13px;
+  font-size: 14px;
   text-decoration: none;
   position: relative;
   transition:
@@ -100,23 +84,27 @@
   }
 
   &.active {
-    background: var(--surface-3);
+    background: var(--hover);
     color: var(--text);
+    font-weight: 600;
+
+    .navIcon {
+      color: var(--accent-text);
+    }
   }
 }
 
 .navIcon {
-  width: 14px;
-  height: 14px;
-  opacity: 0.85;
+  width: 18px;
+  height: 18px;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 
   svg {
-    width: 14px;
-    height: 14px;
+    width: 18px;
+    height: 18px;
   }
 }
 
@@ -128,14 +116,23 @@
 }
 
 .navKbd {
-  margin-left: auto;
-  font-family: var(--font-mono);
+  // Over the row, so a long name keeps the whole width while this is out of sight.
+  position: absolute;
+  right: 10px;
   font-size: 12px;
-  color: var(--text-4);
+  color: var(--text-3);
   background: var(--surface-2);
   border: 1px solid var(--border);
   padding: 1px 5px;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
+  // Always there for screen readers, and in sight when it's of use.
+  visibility: hidden;
+
+  .navItem:hover &,
+  .navItem:focus-visible &,
+  .showsKeys & {
+    visibility: visible;
+  }
 }
 
 .navSpacer {
@@ -152,10 +149,10 @@
   margin-left: auto;
   width: 20px;
   height: 20px;
-  border-radius: 4px;
+  border-radius: var(--radius);
   display: grid;
   place-items: center;
-  color: var(--text-4);
+  color: var(--text-3);
   flex-shrink: 0;
   transition:
     color 80ms ease,
@@ -173,20 +170,20 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .avatar {
   width: 22px;
   height: 22px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #5e6ad2, #c084fc);
+  border-radius: var(--radius-full);
+  background: var(--surface-3);
   display: grid;
   place-items: center;
   font-size: 12px;
   font-weight: 600;
   flex-shrink: 0;
-  color: #fff;
+  color: var(--text-2);
 }
 
 .userMeta {
@@ -204,8 +201,8 @@
 }
 
 .userHandle {
-  color: var(--text-4);
-  font-size: 12px;
+  color: var(--text-3);
+  font-size: 13px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -213,7 +210,7 @@
 
 .signout {
   margin-left: auto;
-  color: var(--text-4);
+  color: var(--text-3);
   display: inline-flex;
   align-items: center;
 
@@ -229,16 +226,26 @@
   }
 
   .brand {
-    padding: 0 14px;
+    position: relative;
+    padding: 0;
     justify-content: center;
   }
 
-  .brandMark {
-    display: none;
+  // The way back to the wide menu lies over the logo, and shows when it's pointed at.
+  .brand:has(.collapseBtn:hover, .collapseBtn:focus-visible) .brandMark {
+    visibility: hidden;
   }
 
   .collapseBtn {
-    margin-left: 0;
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 32px;
+    height: 32px;
+
+    &:not(:hover, :focus-visible) svg {
+      visibility: hidden;
+    }
   }
 
   .navSection {
@@ -310,11 +317,11 @@
   top: 8px;
   left: 8px;
   z-index: 100;
-  padding: 8px 14px;
+  padding: 8px 16px;
   border-radius: var(--radius);
-  background: var(--accent);
-  color: #0a0a0b;
-  font-size: 13px;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-size: 14px;
   font-weight: 600;
   transform: translateY(-200%);
 
@@ -345,12 +352,12 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-2);
 }
 
 .crumbsSep {
-  color: var(--text-4);
+  color: var(--text-3);
 }
 
 .crumbsCur {
@@ -366,9 +373,8 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
-  font-family: var(--font-mono);
 }
 
 .live {
@@ -380,17 +386,16 @@
 .liveDot {
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   background: var(--pos);
-  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.15);
+  box-shadow: 0 0 0 3px var(--pos-bg);
 }
 
 .topbarBtn {
-  font-size: 12px;
-  font-family: var(--font-mono);
+  font-size: 13px;
   color: var(--text-2);
   padding: 4px 8px;
-  border-radius: 3px;
+  border-radius: var(--radius-full);
   border: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -422,7 +427,7 @@
   overscroll-behavior: contain;
 
   &::backdrop {
-    background: rgba(0, 0, 0, 0.55);
+    background: var(--scrim);
   }
 }
 .mMenuPanel {
@@ -434,7 +439,7 @@
   padding: 6px 12px calc(12px + env(safe-area-inset-bottom));
   background: var(--surface);
   border-top: 1px solid var(--border-strong);
-  border-radius: 14px 14px 0 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   animation: mMenuUp 180ms ease;
 
   @media (prefers-reduced-motion: reduce) {
@@ -459,9 +464,9 @@
 .mMenuLabel {
   margin: 0;
   padding: 10px 10px 2px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
-  color: var(--text-4);
+  color: var(--text-3);
 }
 .mMenuGrid {
   display: grid;
@@ -474,7 +479,7 @@
   gap: 10px;
   min-height: 44px;
   padding: 0 10px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   font-size: 14px;
   color: var(--text);
   text-decoration: none;
@@ -508,10 +513,10 @@
   align-items: center;
   gap: 6px;
   min-height: 40px;
-  padding: 0 14px;
+  padding: 0 16px;
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  font-size: 13px;
+  border-radius: var(--radius);
+  font-size: 14px;
   color: var(--text);
   text-decoration: none;
   white-space: nowrap;
@@ -523,7 +528,7 @@
     align-items: center;
     gap: 10px;
     height: var(--topbar-h);
-    padding: 0 14px;
+    padding: 0 16px;
     background: var(--bg);
     border-bottom: 1px solid var(--border);
     position: sticky;
@@ -537,24 +542,9 @@
     flex: 1;
     min-width: 0;
   }
-  .mBrandMark {
-    width: 30px;
-    height: 24px;
-    border-radius: 4px;
-    background: var(--accent);
-    color: #0a0a0b;
-    display: grid;
-    place-items: center;
-    font-family: var(--font-mono);
-    font-weight: 700;
-    font-size: 12px;
-    letter-spacing: -0.04em;
-    flex-shrink: 0;
-  }
   .mTitle {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
-    letter-spacing: -0.01em;
     color: var(--text);
     white-space: nowrap;
     overflow: hidden;
@@ -566,28 +556,23 @@
     gap: 6px;
     padding: 4px 9px;
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     background: var(--surface);
-    font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-2);
-    letter-spacing: 0.02em;
     flex-shrink: 0;
   }
   .mStatusDot {
     width: 6px;
     height: 6px;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     background: var(--pos);
-    box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.15);
-  }
-  .mStatusTxt {
-    font-variant-numeric: tabular-nums;
+    box-shadow: 0 0 0 2px var(--pos-bg);
   }
   .mIconBtn {
     width: 36px;
     height: 36px;
-    border-radius: 6px;
+    border-radius: var(--radius);
     display: grid;
     place-items: center;
     color: var(--text-2);
@@ -633,6 +618,6 @@
 
   /* The bar covers the end of the page, so the page ends above it. */
   .content {
-    padding: 16px 14px calc(var(--phone-bar-h) + env(safe-area-inset-bottom) + 24px);
+    padding: 16px 16px calc(var(--phone-bar-h) + env(safe-area-inset-bottom) + 24px);
   }
 }

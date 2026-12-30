@@ -16,7 +16,21 @@
   }
   .kpi:nth-child(1),
   .kpi:nth-child(2) {
-    border-bottom: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border);
+  }
+  // Net worth on a line of its own, and the month under it.
+  .kpi-grid--led {
+    grid-template-columns: repeat(3, 1fr);
+
+    .kpi:first-child {
+      grid-column: 1 / -1;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .kpi:nth-child(2) {
+      border-right: 1px solid var(--border);
+      border-bottom: none;
+    }
   }
 }
 
@@ -41,14 +55,23 @@
   .summary-bar .cell:nth-child(2) {
     border-bottom: 1px solid var(--border-subtle);
   }
-  .kpi-grid {
-    grid-template-columns: 1fr;
-  }
+  // Four figures stay two by two, so what matters next is still on the first screen.
   .kpi {
-    border-right: none;
-    border-bottom: 1px solid var(--border-subtle);
+    padding: 12px;
   }
-  .kpi:last-child {
-    border-bottom: none;
+  .kpi-grid--led .kpi {
+    padding: 14px;
+  }
+  // "Left over" is the third of three, so it takes the full width under the other two.
+  .kpi-grid--led {
+    grid-template-columns: repeat(2, 1fr);
+
+    .kpi:nth-child(3) {
+      border-right: none;
+    }
+    .kpi:nth-child(4) {
+      grid-column: 1 / -1;
+      border-top: 1px solid var(--border);
+    }
   }
 }

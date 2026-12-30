@@ -4,26 +4,26 @@ export type SortKey = "symbol" | "units" | "avgCost" | "price" | "mvCAD" | "plCA
 export type SortDir = "asc" | "desc";
 
 const SORT_NAMES: Record<SortKey, string> = {
-  symbol: "SYMBOL",
-  units: "UNITS",
-  avgCost: "AVG COST",
-  price: "PRICE",
-  mvCAD: "MARKET VALUE",
+  symbol: "symbol",
+  units: "units",
+  avgCost: "average cost",
+  price: "price",
+  mvCAD: "market value",
   plCAD: "P&L $",
   plPct: "P&L %",
 };
 
-/** "SORTED BY MARKET VALUE, HIGHEST FIRST" */
+/** "Sorted by market value, highest first" */
 export function sortedByLabel(key: SortKey, dir: SortDir): string {
   const order =
     key === "symbol"
       ? dir === "asc"
-        ? "A TO Z"
-        : "Z TO A"
+        ? "A to Z"
+        : "Z to A"
       : dir === "asc"
-        ? "LOWEST FIRST"
-        : "HIGHEST FIRST";
-  return `SORTED BY ${SORT_NAMES[key]}, ${order}`;
+        ? "lowest first"
+        : "highest first";
+  return `Sorted by ${SORT_NAMES[key]}, ${order}`;
 }
 export type ViewMode = "unified" | "by-account";
 

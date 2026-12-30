@@ -99,7 +99,7 @@ export function DataSection({
     await turnOffNotifications().catch(() => undefined);
     await requestApi("/api/settings/sessions", { method: "DELETE" });
     await clearOfflineSnapshots().catch(() => undefined);
-    window.location.assign("/signin");
+    window.location.replace("/signin");
   }
 
   return (

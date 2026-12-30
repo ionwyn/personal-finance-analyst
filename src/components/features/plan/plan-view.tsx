@@ -61,7 +61,7 @@ export function PlanView({
     <>
       <PageHeader
         title="Planning"
-        subtitle="ESTIMATES FROM YOUR OWN NUMBERS · NOT FINANCIAL ADVICE"
+        subtitle="Estimates from your own numbers · not financial advice"
         actions={
           <SegmentedControl<PlanTab>
             label="Plan section"

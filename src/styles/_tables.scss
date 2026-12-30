@@ -3,16 +3,14 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 14px;
 }
 .table th {
   text-align: left;
   font-weight: 500;
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-4);
-  padding: 8px 14px;
+  color: var(--text-3);
+  padding: 8px 16px;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
   position: sticky;
@@ -23,17 +21,14 @@
   text-align: right;
 }
 .table td {
-  padding: 9px 14px;
+  padding: 9px 16px;
   border-bottom: 1px solid var(--border-subtle);
   color: var(--text-2);
   vertical-align: middle;
 }
 .table td.num {
   text-align: right;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
   color: var(--text);
-  letter-spacing: -0.01em;
 }
 .table tbody tr:hover {
   background: var(--surface-2);
@@ -46,24 +41,75 @@
   color: var(--text);
   font-weight: 500;
 }
+// A long name goes on beside the picture, not under it.
+td.t-merchant:has(.cat-icon) {
+  position: relative;
+  padding-left: 50px;
+}
+.t-merchant .cat-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  translate: 0 -50%;
+}
 .t-date {
-  font-family: var(--font-mono);
   color: var(--text-3);
   white-space: nowrap;
 }
 .t-acct {
   color: var(--text-3);
-  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+// Money coming in. Going out is the everyday case and stays neutral: red is for problems.
+.table td.t-in {
+  color: var(--pos);
+}
+// Moving money between your own accounts, which no total counts.
+.table .t-quiet td {
+  color: var(--text-3);
+}
+.t-tag {
+  margin-left: 8px;
   font-size: 12px;
+  font-weight: 400;
+  color: var(--text-3);
+}
+.table .t-day {
+  &:hover {
+    background: none;
+  }
+  th,
+  td {
+    // Only the column headings stay in view.
+    position: static;
+    padding: 14px 16px 6px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  th {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  td.num {
+    font-size: 13px;
+    color: var(--text-3);
+  }
+}
+.table .t-none {
+  padding: 40px;
+  text-align: center;
+  color: var(--text-3);
 }
 
 /* What the bank said, under an amount converted to Canadian dollars */
 .orig-amt {
   display: block;
   margin-top: 2px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
-  color: var(--text-4);
+  color: var(--text-3);
   white-space: nowrap;
 }
 
@@ -73,15 +119,18 @@
   align-items: center;
   gap: 5px;
   padding: 1px 7px;
-  border-radius: 3px;
+  border-radius: var(--radius-full);
   font-size: 12px;
   background: var(--surface-3);
   color: var(--text-2);
   border: 1px solid var(--border);
   white-space: nowrap;
 }
-.chip .sw {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
+
+// A category's picture (components/shared/category-icon.tsx).
+.cat-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: var(--radius);
 }

@@ -11,11 +11,12 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
+  // Digits as wide as each other, so columns line up and figures don't jump when they change.
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-feature-settings: "ss01", "cv11";
 }
 
 // Smooth fade when flipping themes. Element-level selectors keep specificity
@@ -53,6 +54,14 @@ a {
   text-decoration: none;
 }
 
+// One typeface, also for code, keys and samples.
+code,
+kbd,
+pre,
+samp {
+  font-family: inherit;
+}
+
 button,
 input,
 select,
@@ -80,8 +89,8 @@ button:disabled {
 }
 
 ::selection {
-  background: var(--accent);
-  color: #0a0a0b;
+  background: var(--brand);
+  color: var(--on-brand);
 }
 
 ::-webkit-scrollbar {
@@ -93,21 +102,13 @@ button:disabled {
 }
 ::-webkit-scrollbar-thumb {
   background: var(--border-strong);
-  border-radius: 4px;
+  border-radius: var(--radius-full);
   border: 2px solid var(--bg);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--text-4);
+  background: var(--text-3);
 }
 
-.mono {
-  font-family: var(--font-mono);
-  font-feature-settings: "tnum", "zero";
-  letter-spacing: -0.01em;
-}
-.tabular {
-  font-variant-numeric: tabular-nums;
-}
 .pos {
   color: var(--pos);
 }

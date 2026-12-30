@@ -31,9 +31,7 @@
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
   padding: 4px;
-  box-shadow:
-    0 4px 20px rgba(0, 0, 0, 0.4),
-    0 0 0 1px rgba(255, 255, 255, 0.04);
+  box-shadow: var(--shadow);
   min-width: 160px;
   z-index: 50;
   outline: none;
@@ -48,8 +46,8 @@
   align-items: center;
   gap: 8px;
   padding: 7px 10px;
-  border-radius: calc(var(--radius-lg) - 4px);
-  font-size: 12px;
+  border-radius: var(--radius);
+  font-size: 14px;
   color: var(--text-2);
   cursor: pointer;
   outline: none;
@@ -76,7 +74,7 @@
 }
 
 .itemIcon {
-  color: var(--text-4);
+  color: var(--text-3);
   display: inline-flex;
   flex-shrink: 0;
 }

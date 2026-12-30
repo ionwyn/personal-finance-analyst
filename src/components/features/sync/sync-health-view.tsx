@@ -2,6 +2,7 @@ import Link from "next/link";
 import clsx from "clsx";
 import { AlertTriangle, CheckCircle2, Clock, MinusCircle, XCircle } from "lucide-react";
 
+import { LocalTime } from "@/components/shared/local-time";
 import { ItemActions } from "@/components/actions/item-actions";
 import { SnapTradeConnectionActions } from "@/components/actions/snaptrade-actions";
 import { SyncAllButton } from "@/components/actions/sync-all-button";
@@ -88,7 +89,7 @@ function Meter({ label, used, cap }: { label: string; used: number; cap: number 
     <div className={styles.meter}>
       <div className={styles.meterHead}>
         <span>{label}</span>
-        <span className={styles.mono}>
+        <span>
           {used} / {cap}
         </span>
       </div>
@@ -145,8 +146,8 @@ export function SyncHealthView({ health, isDemo }: { health: SyncHealth; isDemo:
         <div>
           <h1 className="page-title">Sync Health</h1>
           <div className="page-sub">
-            {connections.length} CONNECTIONS · LAST 14 DAYS · UPDATED{" "}
-            {formatDateTime(health.generatedAt)}
+            {connections.length} connections · last 14 days · updated{" "}
+            <LocalTime at={health.generatedAt} />
           </div>
         </div>
         {!isDemo ? (
@@ -185,7 +186,7 @@ export function SyncHealthView({ health, isDemo }: { health: SyncHealth; isDemo:
       </div>
 
       <div className={styles.stack}>
-        <Panel title="Connections" meta="14-DAY RUN HISTORY" flush>
+        <Panel title="Connections" meta="14-day run history" flush>
           {connections.length === 0 ? (
             <div className={styles.empty}>
               No connections yet. Link a bank or brokerage from{" "}
@@ -216,24 +217,21 @@ export function SyncHealthView({ health, isDemo }: { health: SyncHealth; isDemo:
                         <td>
                           <div className={styles.connName}>{c.name}</div>
                           <div className={styles.connSub}>
-                            {c.provider === "plaid" ? "BANK · PLAID" : "BROKERAGE · SNAPTRADE"} ·{" "}
+                            {c.provider === "plaid" ? "Bank · Plaid" : "Brokerage · SnapTrade"} ·{" "}
                             {c.accountCount} acct{c.accountCount === 1 ? "" : "s"}
                           </div>
                         </td>
                         <td>
                           <LevelPill level={c.level} />
                         </td>
-                        <td
-                          className="mono"
-                          title={c.lastSyncAt ? formatDateTime(c.lastSyncAt) : undefined}
-                        >
+                        <td title={c.lastSyncAt ? formatDateTime(c.lastSyncAt) : undefined}>
                           {c.lastSyncAt ? formatRelativeTime(c.lastSyncAt) : "Never"}
                         </td>
                         <td>
                           <DayStrip days={c.days} />
                         </td>
-                        <td className="num mono">{pct(c.stats.successRate)}</td>
-                        <td className="num mono">{duration(c.stats.avgDurationMs)}</td>
+                        <td className="num">{pct(c.stats.successRate)}</td>
+                        <td className="num">{duration(c.stats.avgDurationMs)}</td>
                         <td className={styles.notes}>
                           <div>{c.reason}</div>
                           {c.hasNewAccounts ? (
@@ -274,10 +272,7 @@ export function SyncHealthView({ health, isDemo }: { health: SyncHealth; isDemo:
         </Panel>
 
         <div className={styles.quotaGrid}>
-          <Panel
-            title="Vala-Fi quota"
-            meta={`${formatUtcDate(valafi.date).toUpperCase()} · UTC DAY`}
-          >
+          <Panel title="Vala-Fi quota" meta={`${formatUtcDate(valafi.date)} · UTC day`}>
             {valafi.source === "disabled" ? (
               <div className={styles.muted}>
                 Not configured — set VALAFI_API_KEY to enable supply-chain data.
@@ -288,7 +283,7 @@ export function SyncHealthView({ health, isDemo }: { health: SyncHealth; isDemo:
                 <Meter label="Unique tickers" used={valafi.uniqueTickers} cap={valafi.tickerCap} />
                 <div className={styles.historyHead}>
                   <span>Requests · last 14 days</span>
-                  <span className={styles.mono}>
+                  <span>
                     {valafi.remoteSyncedAt
                       ? `reconciled ${formatRelativeTime(valafi.remoteSyncedAt)}`
                       : "local count"}
@@ -315,7 +310,7 @@ export function SyncHealthView({ health, isDemo }: { health: SyncHealth; isDemo:
 
           <Panel
             title="Plaid Recurring"
-            meta={quotas.plaidRecurringEnabled ? "ENABLED · DAILY GATE" : "DISABLED"}
+            meta={quotas.plaidRecurringEnabled ? "Enabled · daily gate" : "Disabled"}
           >
             {!quotas.plaidRecurringEnabled ? (
               <div className={styles.muted}>
@@ -329,7 +324,7 @@ export function SyncHealthView({ health, isDemo }: { health: SyncHealth; isDemo:
                 {plaidItems.map((c) => (
                   <li key={c.id}>
                     <span>{c.name}</span>
-                    <span className={styles.mono}>
+                    <span>
                       {c.lastRecurringFetchAt
                         ? `fetched ${formatRelativeTime(c.lastRecurringFetchAt)}`
                         : "never fetched"}
@@ -344,7 +339,7 @@ export function SyncHealthView({ health, isDemo }: { health: SyncHealth; isDemo:
           </Panel>
         </div>
 
-        <Panel title="Recent runs" meta={`LATEST ${runs.length}`} flush>
+        <Panel title="Recent runs" meta={`Latest ${runs.length}`} flush>
           {runs.length === 0 ? (
             <div className={styles.empty}>No sync runs recorded yet.</div>
           ) : (
@@ -367,9 +362,11 @@ export function SyncHealthView({ health, isDemo }: { health: SyncHealth; isDemo:
                       key={`${r.provider}:${r.id}`}
                       className={r.status === "ERROR" ? styles.rowError : undefined}
                     >
-                      <td className="mono">{formatDateTime(r.startedAt)}</td>
+                      <td>
+                        <LocalTime at={r.startedAt} />
+                      </td>
                       <td>{r.connection}</td>
-                      <td className="mono">{r.source}</td>
+                      <td>{r.source}</td>
                       <td>
                         <span
                           className={clsx(
@@ -391,16 +388,13 @@ export function SyncHealthView({ health, isDemo }: { health: SyncHealth; isDemo:
                           {r.status}
                         </span>
                       </td>
-                      <td className="mono">{r.status === "SUCCESS" ? r.summary : "—"}</td>
-                      <td className="num mono">{duration(r.durationMs)}</td>
+                      <td>{r.status === "SUCCESS" ? r.summary : "—"}</td>
+                      <td className="num">{duration(r.durationMs)}</td>
                       <td
-                        className={clsx(
-                          "mono",
-                          r.errorCode || r.errorMessage ? styles.errCode : styles.muted
-                        )}
+                        className={r.errorCode || r.errorMessage ? styles.errCode : styles.muted}
                         title={r.errorMessage ?? undefined}
                       >
-                        {r.errorCode ?? (r.errorMessage ? "ERROR" : "—")}
+                        {r.errorCode ?? (r.errorMessage ? "Error" : "—")}
                       </td>
                     </tr>
                   ))}

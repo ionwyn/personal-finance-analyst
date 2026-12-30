@@ -5,6 +5,7 @@ import { cyclesBetween, type PayRule } from "@/lib/cycles/pay-rule";
 import {
   computeCycleReservation as reserveFor,
   countPayments,
+  matchPayments,
   stillNeeded,
   nextOccurrenceOnOrAfter,
   previousOccurrenceBefore,
@@ -227,8 +228,10 @@ describe("setting money aside on other pay schedules", () => {
     const bill = { ...rent(utc(2026, 6, 5)), amount: 50, frequency: "weekly" };
     const [cycle] = cyclesBetween(rule, utc(2026, 6, 1), utc(2026, 6, 1));
     const reservation = reserveFor(bill, cycle, rule);
-    const after = (payments: number) => {
-      const { amount, nextDue } = stillNeeded(reservation, payments);
+    const after = (count: number) => {
+      const payments = Array.from({ length: count }, () => ({ date: utc(2026, 6, 9), amount: 50 }));
+      const paid = matchPayments(bill, [{ ...cycle, payments, settled: null }]);
+      const { amount, nextDue } = stillNeeded(reservation, (due) => paid.has(due.getTime()));
       return [num(amount), nextDue?.getUTCDate()];
     };
     expect([0, 1, 3, 4, 9].map(after)).toEqual([
@@ -248,5 +251,100 @@ describe("setting money aside on other pay schedules", () => {
     ];
     expect(countPayments("rogers", seen)).toBe(2);
     expect(countPayments(null, seen)).toBe(0);
+  });
+});
+
+describe("which due date a payment was for", () => {
+  const biweekly: PayRule = { frequency: "biweekly", anchor: utc(2026, 12, 18) };
+  const monthly: PayRule = { frequency: "monthly", days: [1], weekend: "none" };
+  const iso = (date: Date) => date.toISOString().slice(0, 10);
+
+  /** "paid on" → "due on", for payments like ["2026-12-30", 1300]. */
+  function match(
+    rule: PayRule,
+    bill: { due: string; amount?: number; frequency?: string },
+    payments: [string, number?][],
+    settledOn: string[] = []
+  ) {
+    const amount = bill.amount ?? 1300;
+    const on = (date: string) => new Date(`${date}T00:00:00Z`);
+    const all = payments.map(([date, paid]) => ({ date: on(date), amount: paid ?? amount }));
+    const cycles = cyclesBetween(rule, utc(2026, 10, 1), utc(2027, 1, 14)).map((cycle) => {
+      const covers = ({ date }: { date: Date }) => date >= cycle.startDate && date <= cycle.endDate;
+      const settled = settledOn.map((date) => ({ date: on(date), amount })).find(covers) ?? null;
+      return { ...cycle, payments: all.filter(covers), settled };
+    });
+    const paid = matchPayments(
+      { amount, frequency: bill.frequency ?? "monthly", nextDueDate: on(bill.due) },
+      cycles
+    );
+    return [...paid].map(([due, payment]) => [iso(payment.date), iso(new Date(due))]);
+  }
+
+  it("is the one in its own cycle, however late it comes", () => {
+    expect(match(biweekly, { due: "2026-12-20" }, [["2026-12-31"]])).toEqual([
+      ["2026-12-31", "2026-12-20"],
+    ]);
+    // 23 days late, and only 8 days before the next one.
+    expect(match(monthly, { due: "2026-12-05" }, [["2026-12-28"]])).toEqual([
+      ["2026-12-28", "2026-12-05"],
+    ]);
+  });
+
+  it("is the nearest one when the bill isn't due in the cycle", () => {
+    expect(match(biweekly, { due: "2027-01-01" }, [["2026-12-20"]])).toEqual([
+      ["2026-12-20", "2027-01-01"],
+    ]);
+    expect(match(biweekly, { due: "2026-12-16" }, [["2026-12-19"]])).toEqual([
+      ["2026-12-19", "2026-12-16"],
+    ]);
+    // More than two weeks from either.
+    expect(match(biweekly, { due: "2026-12-05" }, [["2026-12-20"]])).toEqual([]);
+  });
+
+  it("is next month's rent when it's paid the day before, every month", () => {
+    const early: [string][] = [["2026-10-31"], ["2026-11-30"], ["2026-12-31"]];
+    expect(match(monthly, { due: "2027-01-01" }, early)).toEqual([
+      ["2026-10-31", "2026-11-01"],
+      ["2026-11-30", "2026-12-01"],
+      ["2026-12-31", "2027-01-01"],
+    ]);
+    // Still right after a month that was paid in a way nobody saw.
+    expect(match(monthly, { due: "2027-01-01" }, [["2026-10-31"], ["2026-12-31"]])).toEqual([
+      ["2026-10-31", "2026-11-01"],
+      ["2026-12-31", "2027-01-01"],
+    ]);
+  });
+
+  it("is the week before when it comes a few days late, and leaves this week unpaid", () => {
+    const weekly = { due: "2026-12-31", amount: 50, frequency: "weekly" };
+    const late: [string][] = [["2026-12-26"], ["2027-01-02"], ["2027-01-09"]];
+    expect(match(biweekly, weekly, late)).toEqual([
+      ["2026-12-26", "2026-12-24"],
+      ["2027-01-02", "2026-12-31"],
+      ["2027-01-09", "2027-01-07"],
+    ]);
+  });
+
+  it("is never one that's already paid", () => {
+    const twice: [string][] = [["2026-12-29"], ["2026-12-30"]];
+    expect(match(biweekly, { due: "2027-01-01" }, twice)).toEqual([["2026-12-29", "2027-01-01"]]);
+  });
+
+  it("is only in another cycle when it's about the same amount", () => {
+    const pays = (amount: number) =>
+      match(biweekly, { due: "2027-01-02", amount: 28 }, [["2026-12-30", amount]]).length;
+    expect([3, 13, 14, 28, 56, 57].map(pays)).toEqual([0, 0, 1, 1, 1, 0]);
+    // In its own cycle the amount can be anything, as bills vary.
+    expect(match(biweekly, { due: "2026-12-30", amount: 28 }, [["2026-12-30", 3]])).toHaveLength(1);
+  });
+
+  it("covers every week of a cycle that was marked as paid, and nothing after it", () => {
+    const weekly = { due: "2026-12-18", amount: 50, frequency: "weekly" };
+    // The bank's own row for it, arriving later, doesn't pay for another week.
+    expect(match(biweekly, weekly, [["2026-12-31"]], ["2026-12-29"])).toEqual([
+      ["2026-12-29", "2026-12-18"],
+      ["2026-12-29", "2026-12-25"],
+    ]);
   });
 });

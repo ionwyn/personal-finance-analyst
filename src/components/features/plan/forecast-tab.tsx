@@ -10,7 +10,7 @@ import { Panel, SegmentedControl } from "@/components/ui";
 import { addUtcDays, fromISODate, toISODate } from "@/lib/calendar/dates";
 import { PAY_FREQUENCY_WORDS } from "@/lib/cycles/pay-rule";
 import { formatCurrency, formatUtcDate } from "@/lib/format";
-import { forecastCash, judgeWhatIf } from "@/lib/planning/forecast";
+import { eventName, forecastCash, judgeWhatIf } from "@/lib/planning/forecast";
 import type { PlanData, PlanSettings } from "@/lib/planning/getPlanData";
 
 import { NumberField } from "./fields";
@@ -233,6 +233,7 @@ export function ForecastTab({
                 ? `Everyday spending of about ${formatCurrency(source.everyday.perDay)} a day, from the last ${source.everyday.weeksMeasured} weeks.`
                 : "No spending history yet, so everyday spending isn't included."}
             </li>
+            <li>Bills you&apos;ve already paid aren&apos;t taken off again.</li>
             <li>Card purchases count on the day you make them, not when you pay the card.</li>
             {source.cardDateAssumed ? (
               <li>
@@ -263,7 +264,7 @@ export function ForecastTab({
         </Panel>
       </div>
 
-      <Panel title="Coming up" meta={`${upcoming.length} IN ${days} DAYS`} flush>
+      <Panel title="Coming up" meta={`${upcoming.length} in ${days} days`} flush>
         {upcoming.length === 0 ? (
           <p className={styles.note} style={{ padding: 16 }}>
             No pay or bills on the calendar. Confirm your regular bills in{" "}
@@ -283,8 +284,8 @@ export function ForecastTab({
               <tbody>
                 {upcoming.map((event, index) => (
                   <tr key={`${event.date}-${event.label}-${index}`}>
-                    <td className="mono">{formatUtcDate(event.date)}</td>
-                    <td>{event.label}</td>
+                    <td>{formatUtcDate(event.date)}</td>
+                    <td>{eventName(event)}</td>
                     <td className={`num ${event.amount > 0 ? "pos" : ""}`}>
                       {event.amount > 0 ? "+" : "−"}
                       {formatCurrency(Math.abs(event.amount))}

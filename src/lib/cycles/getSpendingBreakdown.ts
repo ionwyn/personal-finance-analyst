@@ -7,6 +7,7 @@ import { SPENDING_FILTER } from "@/lib/spending/classify";
 
 export type SpendingBreakdownRow = {
   category: string;
+  categoryPrimary: string | null;
   color: string;
   amount: number;
   pct: number;
@@ -66,6 +67,7 @@ export async function getSpendingBreakdown(
     const previousAmount = previousMap.get(categoryPrimary) ?? 0;
     rows.push({
       category: name,
+      categoryPrimary,
       color: categoryColor(categoryPrimary),
       amount,
       pct: total > 0 ? (amount / total) * 100 : 0,

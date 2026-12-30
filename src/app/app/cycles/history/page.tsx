@@ -36,7 +36,7 @@ export default async function CycleHistoryPage() {
         <div>
           <h1 className="page-title">Cycle history</h1>
           <div className="page-sub">
-            {rows.length} {rows.length === 1 ? "CYCLE" : "CYCLES"} · MOST RECENT FIRST
+            {rows.length} {rows.length === 1 ? "cycle" : "cycles"} · most recent first
           </div>
         </div>
         <div className="page-actions">
@@ -49,7 +49,7 @@ export default async function CycleHistoryPage() {
       <div className="panel">
         <div className="panel-body flush" style={{ overflow: "auto" }}>
           {rows.length === 0 ? (
-            <div style={{ padding: 40, textAlign: "center", color: "var(--text-4)", fontSize: 12 }}>
+            <div style={{ padding: 40, textAlign: "center", color: "var(--text-3)", fontSize: 13 }}>
               No cycles yet. Say when you were last paid in{" "}
               <Link href={"/app/settings" as never}>Settings</Link> to start.
             </div>
@@ -72,18 +72,18 @@ export default async function CycleHistoryPage() {
                   const carry = row.carryover != null ? toNumber(row.carryover) : null;
                   return (
                     <tr key={row.id}>
-                      <td>
+                      <td style={{ whiteSpace: "nowrap" }}>
                         {formatUtcDate(row.startDate)} – {formatUtcDate(row.endDate)}
                       </td>
-                      <td style={{ fontSize: 12, color: "var(--text-3)" }}>
+                      <td style={{ fontSize: 13, color: "var(--text-3)" }}>
                         {ended ? "Ended" : "Now"}
                       </td>
-                      <td className="num mono">{formatMoney(toNumber(row.incomeReceived))}</td>
-                      <td className="num mono">{formatMoney(toNumber(row.fixedSavingsPull))}</td>
-                      <td className="num mono">{formatMoney(toNumber(row.sweptAmount))}</td>
-                      <td className="num mono">{formatMoney(toNumber(row.spent))}</td>
+                      <td className="num">{formatMoney(toNumber(row.incomeReceived))}</td>
+                      <td className="num">{formatMoney(toNumber(row.fixedSavingsPull))}</td>
+                      <td className="num">{formatMoney(toNumber(row.sweptAmount))}</td>
+                      <td className="num">{formatMoney(toNumber(row.spent))}</td>
                       <td
-                        className="num mono"
+                        className="num"
                         style={{
                           color:
                             !ended || carry == null

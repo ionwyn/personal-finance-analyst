@@ -30,9 +30,9 @@ export function InvestmentsView({
             <PortfolioTabs active="overview" />
           </div>
           <div className="page-sub">
-            {summary.accountCount} {summary.accountCount === 1 ? "ACCOUNT" : "ACCOUNTS"} ·{" "}
-            {summary.positionCount} POSITIONS · LAST SYNC{" "}
-            {formatRelativeTime(summary.lastSync).toUpperCase()} · SNAPTRADE · OK
+            {summary.accountCount} {summary.accountCount === 1 ? "account" : "accounts"} ·{" "}
+            {summary.positionCount} positions · last sync {formatRelativeTime(summary.lastSync)} ·
+            SnapTrade · OK
           </div>
         </div>
         <div className="page-actions">

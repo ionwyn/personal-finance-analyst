@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import clsx from "clsx";
 
 import { Input, Panel } from "@/components/ui";
 import { formatMoney, formatPlaidDate } from "@/lib/format";
@@ -32,8 +33,8 @@ export default async function SearchPage({
       : null;
 
   const sub = result
-    ? `${result.transactionTotal} TRANSACTIONS · ${result.merchants.length} MERCHANTS · ALL HISTORY`
-    : "TRANSACTIONS & MERCHANTS · ALL HISTORY";
+    ? `${result.transactionTotal} transactions · ${result.merchants.length} merchants · all history`
+    : "Transactions & merchants · all history";
 
   return (
     <>
@@ -82,19 +83,16 @@ export default async function SearchPage({
                           {m.name}
                         </Link>
                       </td>
-                      <td className={`num mono ${styles.countCell}`}>
+                      <td className={`num ${styles.countCell}`}>
                         {m.count}
                         <span className={styles.showSm}>
                           {m.count === 1 ? " transaction" : " transactions"}
                         </span>
                       </td>
-                      <td className={`num mono ${styles.lastSeenCell}`}>
+                      <td className={`num ${styles.lastSeenCell}`}>
                         {m.lastDate ? formatPlaidDate(m.lastDate) : "—"}
                       </td>
-                      <td
-                        className="num"
-                        style={{ color: m.net < 0 ? "var(--pos)" : "var(--neg)" }}
-                      >
+                      <td className={clsx("num", m.net < 0 && "t-in")}>
                         {formatMoney(-m.net, { sign: true })}
                       </td>
                     </tr>
@@ -108,7 +106,7 @@ export default async function SearchPage({
             title="Transactions"
             meta={
               result.transactionTotal > result.transactions.length
-                ? `SHOWING ${result.transactions.length} OF ${result.transactionTotal}`
+                ? `Showing ${result.transactions.length} OF ${result.transactionTotal}`
                 : `${result.transactionTotal}`
             }
             flush
@@ -135,10 +133,7 @@ export default async function SearchPage({
                       {t.pending ? <span className={styles.tag}>Pending</span> : null}
                     </td>
                     <td className={`t-acct ${styles.hideSm}`}>{t.account}</td>
-                    <td
-                      className="num"
-                      style={{ color: t.amount < 0 ? "var(--pos)" : "var(--neg)" }}
-                    >
+                    <td className={clsx("num", t.amount < 0 && "t-in")}>
                       {formatMoney(-t.amount, { sign: true })}
                     </td>
                   </tr>
@@ -146,7 +141,7 @@ export default async function SearchPage({
                 {result.transactions.length === 0 ? (
                   <tr>
                     <td colSpan={4} className={styles.emptyRow}>
-                      NO MATCHING TRANSACTIONS
+                      No matching transactions
                     </td>
                   </tr>
                 ) : null}

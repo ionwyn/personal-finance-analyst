@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { LocalTime } from "@/components/shared/local-time";
 import { MarketsTabs } from "@/components/features/markets/markets-tabs";
 import { WatchlistPanel } from "@/components/features/markets/markets-parts/watchlist-panel";
 import type { WatchlistRow } from "@/lib/investments/markets-loader";
@@ -22,18 +23,9 @@ const compact = (n: number): string => {
 const signed = (n: number, digits = 1): string =>
   (n >= 0 ? "+" : "−") + Math.abs(n).toFixed(digits);
 
-function asOfLabel(iso: string): string {
-  return new Date(iso).toLocaleString("en-US", {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
-}
-
 function earningsCell(r: MonitorRow): { text: string; soon: boolean } | null {
   if (r.daysToEarnings == null) return null;
-  if (r.daysToEarnings === 0) return { text: "TODAY", soon: true };
+  if (r.daysToEarnings === 0) return { text: "Today", soon: true };
   return { text: `${r.daysToEarnings}D`, soon: r.daysToEarnings <= 7 };
 }
 
@@ -44,7 +36,7 @@ function Row({ r }: { r: MonitorRow }) {
     <Link href={`/app/portfolio/${encodeURIComponent(r.symbol)}` as never} className="mon-row">
       <span className="sym">
         <b>{r.symbol}</b>
-        {r.held ? <em className="wt">{r.weight.toFixed(1)}%</em> : <em className="watch">WATCH</em>}
+        {r.held ? <em className="wt">{r.weight.toFixed(1)}%</em> : <em className="watch">Watch</em>}
       </span>
       <span className="num">{r.price != null ? r.price.toFixed(2) : "—"}</span>
       <span className={"num " + ((r.changePct ?? 0) >= 0 ? "pos" : "neg")}>
@@ -117,8 +109,8 @@ export function MonitorView({
             <MarketsTabs active="intel" />
           </div>
           <div className="page-sub">
-            POSITION INTELLIGENCE · AS OF {asOfLabel(data.asOf).toUpperCase()} · FINNHUB + YAHOO ·
-            THIRD-PARTY DATA — NOT ADVICE
+            Position intelligence · as of <LocalTime at={data.asOf} /> · Finnhub + Yahoo ·
+            third-party data — not advice
           </div>
         </div>
       </div>
@@ -127,7 +119,7 @@ export function MonitorView({
 
       <div className="mon-callouts">
         <div className="mon-callout">
-          <span className="lbl">REPORTING ≤ 14D</span>
+          <span className="lbl">Reporting ≤ 14D</span>
           <span className="val">
             {data.reportingSoon.length > 0 ? (
               data.reportingSoon.slice(0, 4).map((e) => (
@@ -141,15 +133,15 @@ export function MonitorView({
           </span>
         </div>
         <div className="mon-callout">
-          <span className="lbl">INSIDER FLOW · BOOK · 90D</span>
-          <span className={"val mono " + (data.bookInsiderNetUsd >= 0 ? "pos" : "neg")}>
+          <span className="lbl">Insider flow · book · 90D</span>
+          <span className={"val " + (data.bookInsiderNetUsd >= 0 ? "pos" : "neg")}>
             {(data.bookInsiderNetUsd >= 0 ? "+$" : "−$") +
               compact(Math.abs(data.bookInsiderNetUsd))}
           </span>
         </div>
         <div className="mon-callout">
-          <span className="lbl">BIGGEST REC SHIFT · 3M</span>
-          <span className="val mono">
+          <span className="lbl">Biggest rec shift · 3M</span>
+          <span className="val">
             {data.topRecShift ? (
               <>
                 {data.topRecShift.symbol}{" "}
@@ -163,8 +155,8 @@ export function MonitorView({
           </span>
         </div>
         <div className="mon-callout">
-          <span className="lbl">INTEL COVERAGE</span>
-          <span className="val mono">
+          <span className="lbl">Intel coverage</span>
+          <span className="val">
             {covered}/{held.length} <em className="none">held names</em>
           </span>
         </div>
@@ -174,21 +166,21 @@ export function MonitorView({
         <div className="panel-head">
           <div className="panel-title">Held positions</div>
           <div className="panel-meta">
-            LAST · DAY · 52W · NEXT EPS · SURPRISE · BEATS · BUY RECS · INSIDER 90D
+            Last · day · 52W · next EPS · surprise · beats · buy recs · insider 90D
           </div>
         </div>
         <div className="panel-body flush">
           <div className="mon-table">
             <div className="mon-row head">
-              <span>SYM</span>
-              <span className="num">LAST</span>
-              <span className="num">DAY</span>
-              <span className="range">52W RANGE</span>
-              <span className="num">NEXT EPS</span>
-              <span className="num">SURP</span>
-              <span className="num">BEATS</span>
-              <span className="num">RECS</span>
-              <span className="num">INSIDERS</span>
+              <span>Symbol</span>
+              <span className="num">Last</span>
+              <span className="num">Day</span>
+              <span className="range">52-week range</span>
+              <span className="num">Next EPS</span>
+              <span className="num">Surp</span>
+              <span className="num">Beats</span>
+              <span className="num">Recs</span>
+              <span className="num">Insiders</span>
             </div>
             {held.map((r) => (
               <Row key={r.symbol} r={r} />
@@ -201,7 +193,7 @@ export function MonitorView({
         <div className="panel mon-panel">
           <div className="panel-head">
             <div className="panel-title">Watch-only</div>
-            <div className="panel-meta">ON WATCHLIST · NOT HELD</div>
+            <div className="panel-meta">On watchlist · not held</div>
           </div>
           <div className="panel-body flush">
             <div className="mon-table">

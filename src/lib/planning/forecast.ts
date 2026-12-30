@@ -17,7 +17,12 @@ export type ForecastEvent = {
   /** Signed from the account's point of view: money in is positive. */
   amount: number;
   kind: ForecastEventKind;
+  /** Already paid, but the bank hasn't taken it from the balance yet. */
+  pending?: boolean;
 };
+
+export const eventName = (event: ForecastEvent) =>
+  event.pending ? `${event.label} (payment pending)` : event.label;
 
 export type EverydaySpending = {
   /** Average per day over the sample. */
