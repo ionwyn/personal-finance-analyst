@@ -19,7 +19,7 @@ export type CommittedRow = {
   status: CommittedStatus;
   settled: boolean;
   amount: number;
-  /** What's set aside for it now, or what it cost once it's paid. */
+  /** What's set aside for it now, or what it took from this cycle once it's paid. */
   setAside: number;
   dueDateMs: number | null;
   /** It was due and hasn't shown up. */

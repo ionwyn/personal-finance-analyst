@@ -233,7 +233,7 @@ export function ForecastTab({
                 ? `Everyday spending of about ${formatCurrency(source.everyday.perDay)} a day, from the last ${source.everyday.weeksMeasured} weeks.`
                 : "No spending history yet, so everyday spending isn't included."}
             </li>
-            <li>Bills you&apos;ve already paid this pay cycle aren&apos;t taken off again.</li>
+            <li>Bills you&apos;ve already paid aren&apos;t taken off again.</li>
             <li>Card purchases count on the day you make them, not when you pay the card.</li>
             {source.cardDateAssumed ? (
               <li>

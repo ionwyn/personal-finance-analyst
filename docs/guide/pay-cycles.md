@@ -32,7 +32,9 @@ If that comes out below zero, it shows zero and tells you how much you're short.
 
 **Not seen yet** means a bill was due and no payment with its words has arrived. If you paid it another way, settle it.
 
-[Planning](planning) goes by the same payments, so a bill that's paid here isn't subtracted from its forecast again.
+**Paying early or late:** a payment made just before or after payday counts for the due date it's closest to. So rent you pay on the 30th for the 1st isn't asked for again when the next cycle starts, and nothing is set aside for it. This needs a payment between half and double the bill's amount.
+
+[Planning](planning) and the [calculator](calculator) go by the same payments.
 
 ## What you can do
 

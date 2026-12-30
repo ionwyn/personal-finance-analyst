@@ -226,18 +226,17 @@ export async function getPlanData(tenantId: string, now: Date = new Date()): Pro
     }
   }
   for (const bill of confirmed) {
-    const payments = paymentsFor(bill);
+    const { paymentFor } = paymentsFor(bill);
     for (const due of occurrencesInRange(bill, addUtcDays(today, 1), horizon)) {
-      const date = toISODate(due);
-      const payment = payments.get(date);
+      const payment = paymentFor(due);
       // Already gone from the balance, so taking it off here would count it twice.
-      if (payment === "paid") continue;
+      if (payment && !payment.pending) continue;
       events.push({
-        date,
+        date: toISODate(due),
         label: bill.name,
         amount: -num(bill.amount),
         kind: "bill",
-        ...(payment === "pending" ? { pending: true } : {}),
+        ...(payment ? { pending: true } : {}),
       });
     }
   }

@@ -4,7 +4,8 @@ import { appToday } from "@/lib/app-day";
 import { prisma } from "@/lib/prisma";
 import { closeOverdueCycles } from "@/lib/cycles/close";
 import { computeSafeToSweep, type SafeToSweepResult } from "@/lib/cycles/safeToSweep";
-import { computeCycleReservation, countPayments, stillNeeded } from "@/lib/cycles/reservation";
+import { loadBillPayments } from "@/lib/cycles/paid-bills";
+import { computeCycleReservation, stillNeeded } from "@/lib/cycles/reservation";
 import { ensureCycleForDate } from "@/lib/cycles/generate";
 import { hasPayday, payRuleFrom } from "@/lib/cycles/pay-rule";
 import {
@@ -22,7 +23,10 @@ export type CommittedItem = {
   amount: Prisma.Decimal;
   /** What it comes to per cycle on average. Only shown, never used in the sums. */
   accrualPerCycle: Prisma.Decimal;
-  /** Set aside this cycle: a growing share, or all of it in the cycle it's due. */
+  /**
+   * Set aside this cycle: a growing share, or all of it in the cycle it's due. Nothing for what
+   * was already paid before the cycle started.
+   */
   reserved: Prisma.Decimal;
   /** The part of that still to be paid. Zero once it's settled. */
   outstanding: Prisma.Decimal;
@@ -128,7 +132,7 @@ export async function getCurrentCycleData(
     expenseAgg,
     pendingAgg,
     recurring,
-    cycleMatches,
+    paymentsIn,
     settlements,
     lastClosedCycle,
     previousCycleId,
@@ -161,18 +165,7 @@ export async function getCurrentCycleData(
         plaidStreamId: true,
       },
     }),
-    // Broader than SPENDING_FILTER: loan payments (e.g. Affirm BNPL) are excluded
-    // from spending stats but must still be matchable as committed expenses.
-    prisma.plaidTransaction.findMany({
-      where: {
-        removed: false,
-        supersededById: null,
-        tenantId,
-        cycleId: cycle.id,
-        amount: { gt: 0 },
-      },
-      select: { id: true, merchantName: true, name: true },
-    }),
+    loadBillPayments(tenantId, cycle.startDate, cycle.endDate),
     // Manual settlements recorded for this cycle (one per recurring expense).
     // A row means the user settled it: linked to a transaction or "Paid" (cash/cheque).
     prisma.committedSettlement.findMany({
@@ -232,6 +225,13 @@ export async function getCurrentCycleData(
 
   const committed: CommittedItem[] = recurring.map((rec) => {
     const reservation = computeCycleReservation(rec, cycle, rule);
+    const { paymentFor, inCycle, paidInCycle } = paymentsIn(rec, cycle, rule);
+    // Paid before this cycle started, with money from the last one.
+    const isPaidBefore = (due: Date) => {
+      const payment = paymentFor(due);
+      return payment !== null && payment.date < cycle.startDate;
+    };
+    const reserved = stillNeeded(reservation, isPaidBefore).amount;
     const hasPattern = Boolean(rec.merchantPattern);
     const manual = settlementByExpense.get(rec.id);
 
@@ -264,7 +264,7 @@ export async function getCurrentCycleData(
         name: rec.name,
         amount: rec.amount,
         accrualPerCycle: rec.accrualPerCycle,
-        reserved: reservation.reserved,
+        reserved,
         outstanding: new Prisma.Decimal(0),
         frequency: rec.frequency,
         status: "paid",
@@ -278,9 +278,9 @@ export async function getCurrentCycleData(
       };
     }
 
-    const matches = cycleMatches.filter((tx) => countPayments(rec.merchantPattern, [tx]) > 0);
-    const needed = stillNeeded(reservation, matches.length);
-    const paidUp = matches.length > 0 && needed.amount.isZero();
+    const needed = stillNeeded(reservation, (due) => paymentFor(due) !== null, paidInCycle);
+    const { paidUp } = needed;
+    const payment = (reservation.dueDate && paymentFor(reservation.dueDate)) ?? inCycle;
     const dueLater =
       reservation.dueDates.length > 0 && needed.nextDue !== null && needed.nextDue > today;
     const status: CommittedStatus = paidUp ? "debited" : dueLater ? "upcoming" : "accrued";
@@ -290,7 +290,7 @@ export async function getCurrentCycleData(
       name: rec.name,
       amount: rec.amount,
       accrualPerCycle: rec.accrualPerCycle,
-      reserved: reservation.reserved,
+      reserved,
       outstanding: needed.amount,
       frequency: rec.frequency,
       status,
@@ -302,7 +302,7 @@ export async function getCurrentCycleData(
         needed.nextDue < today,
       dueDate: needed.nextDue,
       settledMethod: null,
-      matchedTransactionId: matches[0]?.id ?? null,
+      matchedTransactionId: payment?.transactionId ?? null,
       hasPattern,
       ...(plaidSuggestion ? { plaidSuggestion } : {}),
     };

@@ -1,78 +1,134 @@
-import { addUtcDays, type ISODate, startOfUtcDay, toISODate } from "@/lib/calendar/dates";
-import { cycleContaining, payRuleFrom } from "@/lib/cycles/pay-rule";
-import { countPayments, matchPayments, occurrencesInRange } from "@/lib/cycles/reservation";
+import type { Prisma } from "@prisma/client";
+
+import { addUtcDays, startOfUtcDay } from "@/lib/calendar/dates";
+import { getPayRule } from "@/lib/cycles/generate";
+import { cycleContaining, cyclesBetween, type PayRule } from "@/lib/cycles/pay-rule";
+import {
+  countPayments,
+  isAboutTheBill,
+  matchPayments,
+  type Payment,
+  type ReservationExpense,
+} from "@/lib/cycles/reservation";
 import { prisma } from "@/lib/prisma";
 
-/** A pending payment has been made, but the bank hasn't taken it from the balance yet. */
-export type BillPayment = "paid" | "pending";
+// Which bills are paid. Payday, Planning, the calculator and what's left at the end of a cycle
+// all ask here, so they can't disagree.
 
-type Bill = {
-  id: string;
-  merchantPattern: string | null;
-  frequency: string;
-  nextDueDate: Date | null;
+export type BillPayment = Payment & {
+  /** Null when someone marked it as paid without picking a transaction. */
+  transactionId: string | null;
+  /** It has been made, but the bank hasn't taken it from the balance yet. */
+  pending: boolean;
 };
 
-/**
- * Which due dates are already paid, going by the same payments and settled bills as the Payday
- * page: those of the pay cycle `today` is in. It only reads, so it doesn't make a missing cycle.
- */
-export async function getBillPayments(
-  tenantId: string,
-  today: Date
-): Promise<(bill: Bill) => Map<ISODate, BillPayment>> {
-  const settings = await prisma.userSettings.findUnique({ where: { tenantId } });
-  const cycle = cycleContaining(payRuleFrom(settings), today);
+export type BillPayments = {
+  /** The payment that covers this due date, whichever cycle it was made in. */
+  paymentFor: (due: Date) => BillPayment | null;
+  /** The first payment seen in this cycle itself. */
+  inCycle: BillPayment | null;
+  /** True when a payment in this cycle settles a bill that isn't due in it. */
+  paidInCycle: boolean;
+};
+
+type Bill = Pick<ReservationExpense, "nextDueDate" | "frequency"> & {
+  id: string;
+  merchantPattern: string | null;
+  amount: Prisma.Decimal;
+};
+
+/** Enough earlier cycles to tell which of them a payment was for. */
+const EARLIER_DAYS = 45;
+/** The first of those cycles can have started this long before. */
+const LONGEST_CYCLE_DAYS = 40;
+
+/** Loads what was paid from `from` to `to`, to ask about any bill in any cycle between them. */
+export async function loadBillPayments(tenantId: string, from: Date, to: Date) {
+  const start = addUtcDays(from, -(EARLIER_DAYS + LONGEST_CYCLE_DAYS));
   const [transactions, settlements] = await Promise.all([
+    // Broader than SPENDING_FILTER: loan payments (e.g. Affirm BNPL) are excluded from
+    // spending stats but still count as paying a bill.
     prisma.plaidTransaction.findMany({
       where: {
         tenantId,
         removed: false,
         supersededById: null,
         amount: { gt: 0 },
-        date: { gte: cycle.startDate, lt: addUtcDays(cycle.endDate, 1) },
+        date: { gte: start, lt: addUtcDays(to, 1) },
       },
-      orderBy: { date: "asc" },
-      select: { date: true, name: true, merchantName: true, pending: true },
+      orderBy: [{ date: "asc" }, { pending: "asc" }, { id: "asc" }],
+      select: {
+        id: true,
+        date: true,
+        amount: true,
+        name: true,
+        merchantName: true,
+        pending: true,
+      },
     }),
     prisma.committedSettlement.findMany({
-      where: { tenantId, cycle: { startDate: { lte: today }, endDate: { gte: today } } },
+      where: { tenantId, cycle: { endDate: { gte: start }, startDate: { lte: to } } },
       select: {
         recurringExpenseId: true,
         createdAt: true,
-        transaction: { select: { date: true, pending: true, removed: true } },
+        cycle: { select: { startDate: true } },
+        transaction: { select: { id: true, date: true, pending: true, removed: true } },
       },
     }),
   ]);
-  const settled = new Map(settlements.map((row) => [row.recurringExpenseId, row]));
-  // Payments that have gone through come first, so the pending one is for the latest due date.
-  const seen = [
-    ...transactions.filter((t) => !t.pending),
-    ...transactions.filter((t) => t.pending),
-  ];
 
-  return (bill) => {
-    const settlement = settled.get(bill.id);
-    let payments: { date: Date; pending: boolean }[];
-    if (settlement) {
-      const { transaction, createdAt } = settlement;
-      const payment = {
-        date: startOfUtcDay(transaction?.date ?? createdAt),
-        // Banks replace a pending row with a new one, and the old one stays pending forever.
-        pending: transaction ? transaction.pending && !transaction.removed : false,
-      };
-      // Settling a bill covers every time it's due in the cycle.
-      const times = occurrencesInRange(bill, cycle.startDate, cycle.endDate).length;
-      payments = Array.from({ length: Math.max(1, times) }, () => payment);
-    } else {
-      payments = seen.filter((tx) => countPayments(bill.merchantPattern, [tx]) > 0);
-    }
-
-    const result = new Map<ISODate, BillPayment>();
-    for (const { due, payment } of matchPayments(bill, cycle, payments)) {
-      const date = toISODate(due);
-      if (!result.has(date)) result.set(date, payment.pending ? "pending" : "paid");
-    }
-    return result;
+  const seen = new Map<string, BillPayment[]>();
+  const paymentsOf = (bill: Bill) => {
+    const known = seen.get(bill.id);
+    if (known) return known;
+    const payments = transactions
+      .filter((tx) => countPayments(bill.merchantPattern, [tx]) > 0)
+      .map(({ id, date, amount, pending }) => ({ transactionId: id, date, amount, pending }));
+    seen.set(bill.id, payments);
+    return payments;
   };
+
+  return (bill: Bill, cycle: { startDate: Date; endDate: Date }, rule: PayRule): BillPayments => {
+    const cycles = cyclesBetween(
+      rule,
+      addUtcDays(cycle.startDate, -EARLIER_DAYS),
+      cycle.endDate
+    ).map((span) => {
+      const covers = (date: Date) => date >= span.startDate && date < addUtcDays(span.endDate, 1);
+      const settlement = settlements.find(
+        (row) => row.recurringExpenseId === bill.id && covers(row.cycle.startDate)
+      );
+      const tx = settlement?.transaction;
+      return {
+        ...span,
+        payments: paymentsOf(bill).filter((payment) => covers(payment.date)),
+        settled: settlement
+          ? {
+              transactionId: tx?.id ?? null,
+              date: startOfUtcDay(tx?.date ?? settlement.createdAt),
+              amount: bill.amount,
+              // Banks replace a pending row with a new one, and the old one stays pending forever.
+              pending: tx ? tx.pending && !tx.removed : false,
+            }
+          : null,
+      };
+    });
+    const paid = matchPayments(bill, cycles);
+    const { payments, settled } = cycles[cycles.length - 1];
+    return {
+      paymentFor: (due) => paid.get(due.getTime()) ?? null,
+      inCycle: settled ?? payments[0] ?? null,
+      paidInCycle:
+        settled !== null ||
+        payments.some((payment) => !bill.nextDueDate || isAboutTheBill(bill, payment)),
+    };
+  };
+}
+
+/** The same for the pay cycle that `today` is in. It only reads: it doesn't make that cycle. */
+export async function getBillPayments(tenantId: string, today: Date) {
+  const rule = await getPayRule(tenantId);
+  const cycle = cycleContaining(rule, today);
+  const payments = await loadBillPayments(tenantId, cycle.startDate, cycle.endDate);
+  return (bill: Bill) => payments(bill, cycle, rule);
 }
