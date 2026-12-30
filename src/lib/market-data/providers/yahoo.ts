@@ -14,9 +14,15 @@ import type {
   SymbolSearchResult,
 } from "../types";
 
+const TIMEOUT_MS = 6_000;
+
 // ─── Singleton client ─────────────────────────────────────────────────────
 // One instance shared across all calls in the Node process.
-const yf = new YahooFinance({ suppressNotices: ["yahooSurvey", "ripHistorical"] });
+const yf = new YahooFinance({
+  suppressNotices: ["yahooSurvey", "ripHistorical"],
+  // A page waits for these, so give up in time to show it with the prices that were saved.
+  fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) }),
+});
 const YAHOO_EXCHANGE_SUFFIXES = new Set(["V", "TO", "CN", "NE"]);
 
 // ─── Symbol convention ────────────────────────────────────────────────────
@@ -67,39 +73,38 @@ function toDateStr(d: Date | null | undefined): string | null {
 // ─── Provider implementation ───────────────────────────────────────────────
 
 export class YahooFinanceProvider implements MarketDataProvider {
-  async getQuote(symbol: string): Promise<MarketQuote | null> {
-    try {
-      const q = await yf.quote(toYahooSymbol(symbol));
-      if (!q) return null;
-      return {
-        symbol,
-        currency: (q as { currency?: string }).currency ?? "USD",
-        price: safeNum((q as { regularMarketPrice?: number }).regularMarketPrice) ?? 0,
-        change: safeNum((q as { regularMarketChange?: number }).regularMarketChange) ?? 0,
-        changePct:
-          safeNum((q as { regularMarketChangePercent?: number }).regularMarketChangePercent) ?? 0,
-        open: safeNum((q as { regularMarketOpen?: number }).regularMarketOpen),
-        prevClose: safeNum(
-          (q as { regularMarketPreviousClose?: number }).regularMarketPreviousClose
-        ),
-        dayHigh: safeNum((q as { regularMarketDayHigh?: number }).regularMarketDayHigh),
-        dayLow: safeNum((q as { regularMarketDayLow?: number }).regularMarketDayLow),
-        high52w: safeNum((q as { fiftyTwoWeekHigh?: number }).fiftyTwoWeekHigh),
-        low52w: safeNum((q as { fiftyTwoWeekLow?: number }).fiftyTwoWeekLow),
-        volume: safeNum((q as { regularMarketVolume?: number }).regularMarketVolume),
-        avgVolume: safeNum((q as { averageDailyVolume3Month?: number }).averageDailyVolume3Month),
-        marketCap: safeNum((q as { marketCap?: number }).marketCap),
-        fetchedAt: new Date().toISOString(),
-      };
-    } catch {
-      return null;
-    }
-  }
-
-  async getTimeSeries(symbol: string, days: number): Promise<PricePoint[]> {
-    const startDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-    const endDate = new Date().toISOString().slice(0, 10);
-    return this.getTimeSeriesRange(symbol, { startDate, endDate });
+  async getQuotes(symbols: string[]): Promise<MarketQuote[]> {
+    const names = new Map(symbols.map((symbol) => [toYahooSymbol(symbol), symbol]));
+    // One odd answer mustn't spoil the rest, so they're checked here and not by the library.
+    const answers = (await yf.quote([...names.keys()], {}, { validateResult: false })) as Record<
+      string,
+      unknown
+    >[];
+    const fetchedAt = new Date().toISOString();
+    return answers.flatMap((q) => {
+      const symbol = names.get(String(q.symbol).toUpperCase());
+      const price = safeNum(q.regularMarketPrice);
+      if (!symbol || !price) return [];
+      return [
+        {
+          symbol,
+          currency: typeof q.currency === "string" ? q.currency : "USD",
+          price,
+          change: safeNum(q.regularMarketChange) ?? 0,
+          changePct: safeNum(q.regularMarketChangePercent) ?? 0,
+          open: safeNum(q.regularMarketOpen),
+          prevClose: safeNum(q.regularMarketPreviousClose),
+          dayHigh: safeNum(q.regularMarketDayHigh),
+          dayLow: safeNum(q.regularMarketDayLow),
+          high52w: safeNum(q.fiftyTwoWeekHigh),
+          low52w: safeNum(q.fiftyTwoWeekLow),
+          volume: safeNum(q.regularMarketVolume),
+          avgVolume: safeNum(q.averageDailyVolume3Month),
+          marketCap: safeNum(q.marketCap),
+          fetchedAt,
+        },
+      ];
+    });
   }
 
   async getTimeSeriesRange(symbol: string, range: HistoricalDateRange): Promise<PricePoint[]> {
@@ -221,30 +226,25 @@ export class YahooFinanceProvider implements MarketDataProvider {
   }
 
   async getEvents(symbol: string): Promise<MarketEvents | null> {
-    try {
-      const s = await yf.quoteSummary(toYahooSymbol(symbol), { modules: ["calendarEvents"] });
-      const c = s.calendarEvents as
-        | {
-            earnings?: { earningsDate?: Date[] };
-            exDividendDate?: Date;
-            dividendDate?: Date;
-          }
-        | undefined;
-      if (!c) return null;
-      const earnings = c.earnings?.earningsDate?.[0];
-      const events: MarketEvents = {
-        symbol,
-        nextEarnings: toISO(earnings),
-        exDividend: toISO(c.exDividendDate),
-        dividendDate: toISO(c.dividendDate),
-        fetchedAt: new Date().toISOString(),
-      };
-      // Return null when the calendar is entirely empty (common for ETFs).
-      if (!events.nextEarnings && !events.exDividend && !events.dividendDate) return null;
-      return events;
-    } catch {
-      return null;
-    }
+    const s = await yf.quoteSummary(toYahooSymbol(symbol), { modules: ["calendarEvents"] });
+    const c = s.calendarEvents as
+      | {
+          earnings?: { earningsDate?: Date[] };
+          exDividendDate?: Date;
+          dividendDate?: Date;
+        }
+      | undefined;
+    if (!c) return null;
+    const events: MarketEvents = {
+      symbol,
+      nextEarnings: toISO(c.earnings?.earningsDate?.[0]),
+      exDividend: toISO(c.exDividendDate),
+      dividendDate: toISO(c.dividendDate),
+      fetchedAt: new Date().toISOString(),
+    };
+    // Return null when the calendar is entirely empty (common for ETFs).
+    if (!events.nextEarnings && !events.exDividend && !events.dividendDate) return null;
+    return events;
   }
 
   async getAnalyst(symbol: string): Promise<AnalystConsensus | null> {

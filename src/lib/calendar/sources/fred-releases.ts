@@ -29,7 +29,7 @@ async function fetchReleaseDates(releaseId: string): Promise<string[]> {
   url.searchParams.set("sort_order", "desc");
   url.searchParams.set("limit", "24");
 
-  const res = await fetch(url, { cache: "no-store" });
+  const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8_000) });
   if (!res.ok) throw new Error(`FRED returned HTTP ${res.status} for release ${releaseId}.`);
   const body = (await res.json()) as { release_dates?: { date: string }[] };
   return (body.release_dates ?? []).map((r) => r.date).filter(Boolean);

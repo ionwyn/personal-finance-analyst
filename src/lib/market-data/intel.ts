@@ -1,6 +1,7 @@
 import { logger, safeError } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 
+import { ASK_AGAIN_MS, askedRecently } from "./asked";
 import { fetchRecentFilings, type EdgarFiling } from "./providers/edgar";
 import {
   fetchEarningsSurprises,
@@ -42,12 +43,18 @@ async function isFresh(symbol: string, kind: IntelKind): Promise<boolean> {
   return row != null && Date.now() - row.fetchedAt.getTime() < TTL_MS[kind];
 }
 
-async function markFetched(symbol: string, kind: IntelKind) {
+async function markFetched(symbol: string, kind: IntelKind, fetchedAt = new Date()) {
   await prisma.marketIntelFetch.upsert({
     where: { symbol_kind: { symbol, kind } },
-    create: { symbol, kind },
-    update: { fetchedAt: new Date() },
+    create: { symbol, kind, fetchedAt },
+    update: { fetchedAt },
   });
+}
+
+/** Leaves a provider that failed alone for an hour, so pages don't wait for it at every visit. */
+async function markFailed(symbol: string, kind: IntelKind, error: unknown) {
+  logger.warn({ symbol, kind, error: safeError(error) }, "company research refresh failed");
+  await markFetched(symbol, kind, new Date(Date.now() - TTL_MS[kind] + ASK_AGAIN_MS));
 }
 
 function n(v: { toNumber(): number } | number | null | undefined): number | null {
@@ -103,7 +110,7 @@ export async function getEarningsHistory(symbol: string): Promise<EarningsQuarte
     ]);
     await markFetched(symbol, "earnings");
   } catch (error) {
-    logger.warn({ symbol, error: safeError(error) }, "earnings refresh failed");
+    await markFailed(symbol, "earnings", error);
   }
   return cached();
 }
@@ -146,7 +153,7 @@ export async function getRecTrends(symbol: string): Promise<RecTrendMonth[]> {
     }
     await markFetched(symbol, "recs");
   } catch (error) {
-    logger.warn({ symbol, error: safeError(error) }, "rec trends refresh failed");
+    await markFailed(symbol, "recs", error);
   }
   return cached();
 }
@@ -204,7 +211,7 @@ export async function getInsiderTxs(symbol: string): Promise<InsiderTx[]> {
     }
     await markFetched(symbol, "insiders");
   } catch (error) {
-    logger.warn({ symbol, error: safeError(error) }, "insider txs refresh failed");
+    await markFailed(symbol, "insiders", error);
   }
   return cached();
 }
@@ -224,7 +231,14 @@ export async function getPeers(symbol: string): Promise<string[]> {
     return fresh;
   } catch (error) {
     logger.warn({ symbol, error: safeError(error) }, "peers refresh failed");
-    return cached?.peers ?? [];
+    const peers = cached?.peers ?? [];
+    const fetchedAt = new Date(Date.now() - TTL_MS.peers + ASK_AGAIN_MS);
+    await prisma.marketPeers.upsert({
+      where: { symbol },
+      create: { symbol, peers, fetchedAt },
+      update: { fetchedAt },
+    });
+    return peers;
   }
 }
 
@@ -233,18 +247,26 @@ export async function getPeers(symbol: string): Promise<string[]> {
 export type SecFiling = EdgarFiling;
 
 export async function getFilings(symbol: string): Promise<SecFiling[]> {
-  const cached = () =>
-    prisma.marketFiling.findMany({ where: { symbol }, orderBy: { filedAt: "desc" } }).then((rows) =>
-      rows.map((r) => ({
-        accession: r.accession,
-        form: r.form,
-        filedAt: r.filedAt,
-        title: r.title,
-        url: r.url,
-      }))
-    );
+  return (await getFilingsForSymbols([symbol])).get(symbol) ?? [];
+}
 
-  if (await isFresh(symbol, "filings")) return cached();
+/** Each symbol's filings, newest first. What's saved is read in one go, however many there are. */
+export async function getFilingsForSymbols(symbols: string[]): Promise<Map<string, SecFiling[]>> {
+  const checked = await askedRecently("filings", symbols, TTL_MS.filings);
+  await Promise.all(symbols.filter((symbol) => !checked.has(symbol)).map(refreshFilings));
+
+  const rows = await prisma.marketFiling.findMany({
+    where: { symbol: { in: symbols } },
+    orderBy: { filedAt: "desc" },
+  });
+  const bySymbol = new Map<string, SecFiling[]>(symbols.map((symbol) => [symbol, []]));
+  for (const { symbol, accession, form, filedAt, title, url } of rows) {
+    bySymbol.get(symbol)?.push({ accession, form, filedAt, title, url });
+  }
+  return bySymbol;
+}
+
+async function refreshFilings(symbol: string) {
   try {
     const fresh = await fetchRecentFilings(symbol);
     // null → not an SEC registrant; record the attempt and stay empty.
@@ -259,9 +281,8 @@ export async function getFilings(symbol: string): Promise<SecFiling[]> {
     }
     await markFetched(symbol, "filings");
   } catch (error) {
-    logger.warn({ symbol, error: safeError(error) }, "filings refresh failed");
+    await markFailed(symbol, "filings", error);
   }
-  return cached();
 }
 
 // ── Annual financials ───────────────────────────────────────────────────────
@@ -308,7 +329,7 @@ export async function getFinancials(symbol: string): Promise<AnnualFinancials[]>
     }
     await markFetched(symbol, "financials");
   } catch (error) {
-    logger.warn({ symbol, error: safeError(error) }, "financials refresh failed");
+    await markFailed(symbol, "financials", error);
   }
   return cached();
 }

@@ -78,6 +78,7 @@ async function fetchStatcanVectors(defs: StatcanSeriesDef[]): Promise<Map<string
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(defs.map((d) => ({ vectorId: d.vectorId, latestN: d.latestN }))),
     cache: "no-store",
+    signal: AbortSignal.timeout(8_000),
   });
   if (!res.ok) throw new Error(`StatCan WDS returned HTTP ${res.status}.`);
   const body = (await res.json()) as WdsResponse;

@@ -13,7 +13,7 @@ async function fhFetch<T>(path: string, params: Record<string, string>): Promise
   const url = new URL(BASE + path);
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
   url.searchParams.set("token", key);
-  const res = await fetch(url, { cache: "no-store" });
+  const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8_000) });
   if (!res.ok) throw new Error(`Finnhub returned HTTP ${res.status} for ${path}.`);
   return (await res.json()) as T;
 }

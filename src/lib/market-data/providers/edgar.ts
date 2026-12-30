@@ -12,6 +12,7 @@ async function edgarFetch<T>(url: string): Promise<T> {
   const res = await fetch(url, {
     headers: { "User-Agent": getEdgarUserAgent(), Accept: "application/json" },
     cache: "no-store",
+    signal: AbortSignal.timeout(8_000),
   });
   if (!res.ok) throw new Error(`EDGAR returned HTTP ${res.status} for ${url}.`);
   return (await res.json()) as T;
@@ -19,19 +20,25 @@ async function edgarFetch<T>(url: string): Promise<T> {
 
 // ── Ticker → CIK map (one ~1 MB file, held in module memory) ───────────────
 
-let tickerMap: Map<string, { cik: number; title: string }> | null = null;
-let tickerMapFetchedAt = 0;
+type Company = { cik: number; title: string };
+let tickerMap: { companies: Promise<Map<string, Company>>; fetchedAt: number } | null = null;
 
-export async function lookupCik(symbol: string): Promise<{ cik: number; title: string } | null> {
-  if (!tickerMap || Date.now() - tickerMapFetchedAt > TICKER_MAP_TTL_MS) {
-    type Entry = { cik_str: number; ticker: string; title: string };
-    const body = await edgarFetch<Record<string, Entry>>(TICKER_MAP_URL);
-    tickerMap = new Map(
-      Object.values(body).map((e) => [e.ticker.toUpperCase(), { cik: e.cik_str, title: e.title }])
-    );
-    tickerMapFetchedAt = Date.now();
+export async function lookupCik(symbol: string): Promise<Company | null> {
+  if (!tickerMap || Date.now() - tickerMap.fetchedAt > TICKER_MAP_TTL_MS) {
+    // The promise is kept, not its result, so a page with many symbols downloads the file once.
+    const companies = fetchCompanies();
+    tickerMap = { companies, fetchedAt: Date.now() };
+    companies.catch(() => (tickerMap = null));
   }
-  return tickerMap.get(symbol.toUpperCase()) ?? null;
+  return (await tickerMap.companies).get(symbol.toUpperCase()) ?? null;
+}
+
+async function fetchCompanies(): Promise<Map<string, Company>> {
+  type Entry = { cik_str: number; ticker: string; title: string };
+  const body = await edgarFetch<Record<string, Entry>>(TICKER_MAP_URL);
+  return new Map(
+    Object.values(body).map((e) => [e.ticker.toUpperCase(), { cik: e.cik_str, title: e.title }])
+  );
 }
 
 // ── Recent filings (submissions feed) ───────────────────────────────────────

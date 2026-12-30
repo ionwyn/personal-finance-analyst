@@ -9,7 +9,7 @@ covers: src/app/app/markets/, src/components/features/markets/, src/components/f
 
 ## Overview
 
-Major indexes, the US dollar rate, oil, gold, bitcoin, the US Treasury yield curve and key Canadian figures. Sources: Yahoo Finance, FRED and Statistics Canada. Quotes are delayed and refreshed about every 15 minutes; economic series every 12 hours.
+Major indexes, the US dollar rate, oil, gold, bitcoin, the US Treasury yield curve and key Canadian figures. Sources: Yahoo Finance, FRED and Statistics Canada. Quotes are delayed and refreshed about every 15 minutes; economic series every 12 hours. When a source can't be reached, you see the last figures it gave.
 
 ## Watch & Intel
 

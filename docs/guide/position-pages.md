@@ -27,6 +27,6 @@ The **bull, base and bear cases** and **AI insights** sections are placeholders 
 
 Your figures come from SnapTrade. Company data comes from Yahoo Finance, Finnhub, Financial Modeling Prep and SEC EDGAR. Some of it exists only for US-listed companies, so Canadian listings and funds often show less.
 
-The price at the top is a **delayed market quote**. The holdings list uses the price from your last brokerage sync, so the two can differ.
+The price at the top is a **delayed market quote**. The holdings list uses the price from your last brokerage sync, so the two can differ. When a new quote can't be had, you see the last one.
 
 This is third-party information, not advice.
