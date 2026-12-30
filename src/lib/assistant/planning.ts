@@ -3,7 +3,7 @@ import { addUtcDays, fromISODate, toISODate } from "@/lib/calendar/dates";
 import { getInsights } from "@/lib/insights/getInsights";
 import type { Insight } from "@/lib/insights/rules";
 import { type PayoffResult, simulatePayoff } from "@/lib/planning/debt";
-import { type Forecast, forecastCash, judgeWhatIf } from "@/lib/planning/forecast";
+import { eventName, type Forecast, forecastCash, judgeWhatIf } from "@/lib/planning/forecast";
 import { getPlanData, type PlanData } from "@/lib/planning/getPlanData";
 
 // Evidence for questions about the future. The app does the arithmetic here; the
@@ -76,7 +76,9 @@ export function serializeCashForecast(e: CashForecastEvidence, currency: string)
   lines.push("", "EXPECTED IN AND OUT:");
   if (source.events.length === 0) lines.push("- (no pay or bills on the calendar)");
   for (const event of source.events.slice(0, 20)) {
-    lines.push(`- ${event.date}: ${event.label} ${event.amount > 0 ? "+" : ""}${$(event.amount)}`);
+    lines.push(
+      `- ${event.date}: ${eventName(event)} ${event.amount > 0 ? "+" : ""}${$(event.amount)}`
+    );
   }
   if (!source.pay) lines.push("NOTE: no regular pay was found, so none is included.");
   if (source.unconfirmedBills > 0) {

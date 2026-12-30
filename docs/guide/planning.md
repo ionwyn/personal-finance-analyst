@@ -19,6 +19,8 @@ A score out of 100 made of four simple checks: months of spending held in cash, 
 
 Where your chequing balance is heading over 30, 60 or 90 days. It starts with today's balance, adds paydays (as set under [Settings](settings), or worked out from past deposits), subtracts bills on their dates and spreads everyday spending across the days. Card purchases count on the day you make them. The shaded band shows how far it could drift if your spending varies as usual.
 
+A bill you've already paid this pay cycle isn't subtracted again. That goes by the same payments as **Bills this cycle** on [Pay Cycles](pay-cycles), so if a paid bill still shows up, settle it there. A bill marked **payment pending** is paid, but your bank hasn't taken the money from your balance yet.
+
 **Can I afford it?** Enter a price to see what it does to the forecast.
 
 ## Debt payoff

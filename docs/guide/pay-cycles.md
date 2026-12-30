@@ -32,6 +32,8 @@ If that comes out below zero, it shows zero and tells you how much you're short.
 
 **Not seen yet** means a bill was due and no payment with its words has arrived. If you paid it another way, settle it.
 
+[Planning](planning) goes by the same payments, so a bill that's paid here isn't subtracted from its forecast again.
+
 ## What you can do
 
 - **Note money you moved to savings.** From the day before your next payday, the page asks. The app can't move money, so do it in your bank's app first. When the transfer arrives from your bank, it replaces the note.

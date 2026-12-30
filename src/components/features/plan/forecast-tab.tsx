@@ -10,7 +10,7 @@ import { Panel, SegmentedControl } from "@/components/ui";
 import { addUtcDays, fromISODate, toISODate } from "@/lib/calendar/dates";
 import { PAY_FREQUENCY_WORDS } from "@/lib/cycles/pay-rule";
 import { formatCurrency, formatUtcDate } from "@/lib/format";
-import { forecastCash, judgeWhatIf } from "@/lib/planning/forecast";
+import { eventName, forecastCash, judgeWhatIf } from "@/lib/planning/forecast";
 import type { PlanData, PlanSettings } from "@/lib/planning/getPlanData";
 
 import { NumberField } from "./fields";
@@ -233,6 +233,7 @@ export function ForecastTab({
                 ? `Everyday spending of about ${formatCurrency(source.everyday.perDay)} a day, from the last ${source.everyday.weeksMeasured} weeks.`
                 : "No spending history yet, so everyday spending isn't included."}
             </li>
+            <li>Bills you&apos;ve already paid this pay cycle aren&apos;t taken off again.</li>
             <li>Card purchases count on the day you make them, not when you pay the card.</li>
             {source.cardDateAssumed ? (
               <li>
@@ -284,7 +285,7 @@ export function ForecastTab({
                 {upcoming.map((event, index) => (
                   <tr key={`${event.date}-${event.label}-${index}`}>
                     <td>{formatUtcDate(event.date)}</td>
-                    <td>{event.label}</td>
+                    <td>{eventName(event)}</td>
                     <td className={`num ${event.amount > 0 ? "pos" : ""}`}>
                       {event.amount > 0 ? "+" : "−"}
                       {formatCurrency(Math.abs(event.amount))}

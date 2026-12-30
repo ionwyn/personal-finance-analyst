@@ -1,7 +1,7 @@
 import { type PayCycle, Prisma } from "@prisma/client";
 
 import { appToday } from "@/lib/app-day";
-import { addUtcDays, startOfUtcDay } from "@/lib/calendar/dates";
+import { startOfUtcDay } from "@/lib/calendar/dates";
 import { computeAccrualPerCycle } from "@/lib/cycles/accrual";
 import {
   cycleContaining,
@@ -11,7 +11,7 @@ import {
   payRuleKey,
 } from "@/lib/cycles/pay-rule";
 import { recomputeCycleTotals } from "@/lib/cycles/recomputeTotals";
-import { occurrencesInRange } from "@/lib/cycles/reservation";
+import { nearestDueDate, occurrencesInRange } from "@/lib/cycles/reservation";
 import { seedCycleDefaultsForTenant } from "@/lib/cycles/seed";
 import { type Frequency, TX_SOURCE_MANUAL_SWEEP } from "@/lib/cycles/types";
 import { prisma } from "@/lib/prisma";
@@ -184,9 +184,6 @@ type Settled = {
   createdAt: Date;
 };
 
-/** A payment this close to a due date was for that one, even if it came early or late. */
-const EARLY_OR_LATE_DAYS = 14;
-
 /**
  * Which new cycles a bill was already paid in. That's where it was due and every payment due
  * there was marked as paid: a cycle that also has an unpaid one still needs money for it.
@@ -209,11 +206,7 @@ export function moveSettlements<C extends Span & { id: string }>(
     other.push({ ...settlement, day });
   }
   for (const settlement of other) {
-    const distance = (due: Date) => Math.abs(due.getTime() - settlement.day.getTime());
-    const [nearest] = dueIn({
-      startDate: addUtcDays(settlement.day, -EARLY_OR_LATE_DAYS),
-      endDate: addUtcDays(settlement.day, EARLY_OR_LATE_DAYS),
-    }).sort((a, b) => distance(a) - distance(b));
+    const nearest = nearestDueDate(bill, settlement.day);
     if (nearest && !paidFor.has(nearest.getTime())) paidFor.set(nearest.getTime(), settlement);
   }
 

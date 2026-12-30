@@ -132,6 +132,45 @@ export function occurrencesInRange(
   return out;
 }
 
+// ─── Which due dates are paid ────────────────────────────────────────────────
+
+/** A payment this close to a due date was for that one, even if it came early or late. */
+const EARLY_OR_LATE_DAYS = 14;
+
+/** The due date a payment on `day` was for, or null when none is close enough. */
+export function nearestDueDate(
+  bill: Pick<ReservationExpense, "nextDueDate" | "frequency">,
+  day: Date
+): Date | null {
+  const distance = (due: Date) => Math.abs(due.getTime() - day.getTime());
+  const [nearest] = occurrencesInRange(
+    bill,
+    addDays(day, -EARLY_OR_LATE_DAYS),
+    addDays(day, EARLY_OR_LATE_DAYS)
+  ).sort((a, b) => distance(a) - distance(b));
+  return nearest ?? null;
+}
+
+/**
+ * Pairs a cycle's payments with the due dates they were for. As `stillNeeded` does, they count
+ * for the cycle's own due dates, first ones first. A bill that isn't due in the cycle was paid
+ * early or late, so there each payment is for the due date nearest to it.
+ */
+export function matchPayments<P extends { date: Date }>(
+  bill: Pick<ReservationExpense, "nextDueDate" | "frequency">,
+  cycle: { startDate: Date; endDate: Date },
+  payments: P[]
+): { due: Date; payment: P }[] {
+  const dueDates = occurrencesInRange(bill, cycle.startDate, cycle.endDate);
+  if (dueDates.length > 0) {
+    return payments.slice(0, dueDates.length).map((payment, i) => ({ due: dueDates[i], payment }));
+  }
+  return payments.flatMap((payment) => {
+    const due = nearestDueDate(bill, payment.date);
+    return due ? [{ due, payment }] : [];
+  });
+}
+
 // ─── Setting money aside ──────────────────────────────────────────────
 
 export type CycleReservation = {
