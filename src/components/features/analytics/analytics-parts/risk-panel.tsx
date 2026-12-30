@@ -5,6 +5,7 @@ import type { RiskStats } from "@/lib/investments/analytics-loader";
 function fmtDay(d: { date: string; pct: number } | null): { v: string; sub: string } {
   if (!d) return { v: "—", sub: "" };
   const label = new Date(d.date + "T12:00:00Z").toLocaleDateString("en-US", {
+    timeZone: "UTC",
     month: "short",
     day: "numeric",
   });

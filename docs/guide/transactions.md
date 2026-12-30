@@ -16,7 +16,7 @@ The day is when the bank recorded the transaction. If you paid earlier, the row 
 ## What you can do
 
 - Filter by **dates**, **category**, **account** and, under **More filters**, **amount**. The list starts with the last 30 days. **Category** offers every category that the other filters match, on any page.
-- **Search** by merchant, category or account. Press **/** to go straight to the search box.
+- **Search** by merchant, category or account, as they're written on the page. Press **/** to go straight to the search box.
 - **Export CSV** of exactly what you've filtered to. `amount` is what your bank said, in its own currency, and `amount_cad` is what the app adds up. In your own workspace, this asks you to [confirm it's you](signing-in#confirming-its-you).
 - **Change a category** by pressing it. See below.
 

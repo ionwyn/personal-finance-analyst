@@ -13,7 +13,7 @@ import {
   YAxis,
 } from "recharts";
 
-import { formatMoney } from "@/lib/format";
+import { formatMoney, formatMonthDay } from "@/lib/format";
 import type { PositionMarketData, ReturnPeriod } from "@/lib/market-data";
 import type { PositionDetail } from "@/lib/investments/types";
 
@@ -175,10 +175,7 @@ export function PriceChart({
               axisLine={false}
               interval={Math.floor(data.length / 6)}
               tick={{ fontSize: 12, fill: "var(--text-3)" }}
-              tickFormatter={(v: string) => {
-                const d = new Date(v + "T12:00:00Z");
-                return d.toLocaleString("en-US", { month: "short", day: "numeric" });
-              }}
+              tickFormatter={(v: string) => formatMonthDay(v)}
             />
             <YAxis
               domain={[minPx - pad, maxPx + pad]}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { formatUtcDay } from "@/lib/app-day";
 import type { CalendarEntry } from "@/lib/investments/analytics-loader";
 
 // ─── Upcoming corporate calendar across the book ───────────────────────────
@@ -20,7 +21,7 @@ function dayLabel(iso: string): { d: string; soon: boolean } {
   const t = new Date(iso);
   const days = Math.round((t.getTime() - Date.now()) / (24 * 60 * 60 * 1000));
   return {
-    d: t.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }),
+    d: formatUtcDay(t, { weekday: "short", month: "short", day: "numeric" }),
     soon: days >= 0 && days <= 7,
   };
 }

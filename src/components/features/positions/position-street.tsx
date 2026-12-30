@@ -160,6 +160,7 @@ function computeDividendStats(dividends: { date: string; amount: number }[]) {
 
   const data = dividends.slice(-20).map((d) => ({
     label: new Date(d.date + "T12:00:00Z").toLocaleDateString("en-US", {
+      timeZone: "UTC",
       month: "short",
       year: "2-digit",
     }),

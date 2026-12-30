@@ -5,6 +5,8 @@ import {
   type PricePoint,
 } from "@/lib/market-data";
 import { Prisma } from "@prisma/client";
+import { appToday } from "@/lib/app-day";
+import { toISODate } from "@/lib/calendar/dates";
 import { prisma } from "@/lib/prisma";
 
 import {
@@ -197,7 +199,7 @@ function fxCoverageIssues(
 
 export async function loadHistoricalPerformance(
   tenantId: string,
-  endDate = new Date().toISOString().slice(0, 10)
+  endDate = toISODate(appToday())
 ): Promise<HistoricalPerformance | null> {
   const stored = await loadStoredHistoricalPerformance(tenantId, endDate);
   if (stored) return stored;
@@ -251,7 +253,7 @@ async function loadStoredHistoricalPerformance(
 
 export async function refreshHistoricalPerformance(
   tenantId: string,
-  endDate = new Date().toISOString().slice(0, 10)
+  endDate = toISODate(appToday())
 ): Promise<HistoricalPerformance | null> {
   const ledger = await prisma.brokerLedgerEntry.findMany({
     where: { tenantId },
@@ -299,7 +301,7 @@ export async function refreshHistoricalPerformance(
       startDate: addDays(spans[0]!.startDate, -COVERAGE_BUFFER_DAYS),
       endDate: addDays(spans.at(-1)!.endDate, COVERAGE_BUFFER_DAYS),
     };
-    const today = new Date().toISOString().slice(0, 10);
+    const today = toISODate(appToday());
     if (range.endDate > today) range.endDate = today;
     const points = await service
       .getTimeSeriesRange(security.marketSymbol, range)

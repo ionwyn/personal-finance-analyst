@@ -97,6 +97,10 @@ describe("insight rules", () => {
       budget: { spent: 320, cap: budgets[0].cap },
     });
     expect(kinds({ budgets: [{ ...budgets[0], spent: 180 }] })).toEqual([]);
+    const [nearEnd] = findInsights(
+      input({ budgets: [{ ...budgets[0], spent: 320 }], today: "2026-12-30" })
+    );
+    expect(nearEnd.detail).toContain("with 1 day left this month");
   });
 
   it("compares this month with the same days of earlier months", () => {

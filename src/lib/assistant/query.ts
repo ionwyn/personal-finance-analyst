@@ -19,6 +19,7 @@ import { numberValue } from "@/lib/analytics/dashboard-helpers";
 import { prisma } from "@/lib/prisma";
 import { categorizeForSpending } from "@/lib/spending/classify";
 import { formatCategoryName } from "@/lib/spending/category";
+import { betweenDays, matchesText, NOT_REPLACED } from "@/lib/transaction-filters";
 
 // ─── Constrained transaction-row lookup ────────────────────────────────────
 // For row-level questions the model does NOT get free DB access. It emits a
@@ -59,9 +60,9 @@ export function resolvePeriod(period: Period, now: Date): { from?: string; to?: 
       return { from: iso(startOfMonth(prev)), to: iso(endOfMonth(prev)) };
     }
     case "last_30_days":
-      return { from: iso(subDays(now, 30)), to: iso(now) };
+      return { from: iso(subDays(now, 29)), to: iso(now) };
     case "last_90_days":
-      return { from: iso(subDays(now, 90)), to: iso(now) };
+      return { from: iso(subDays(now, 89)), to: iso(now) };
     case "this_year":
       return { from: iso(startOfYear(now)), to: iso(now) };
     case "all_time":
@@ -457,23 +458,12 @@ async function fetchMatchingTransactionsForAggregation(
   const where: Prisma.PlaidTransactionWhereInput = {
     tenantId: tenant.id,
     removed: false,
+    ...NOT_REPLACED,
+    ...betweenDays(args.from, args.to),
     account: { is: { tracked: true } },
   };
 
-  if (args.q) {
-    where.OR = [
-      { name: { contains: args.q, mode: "insensitive" } },
-      { merchantName: { contains: args.q, mode: "insensitive" } },
-      { categoryPrimary: { contains: args.q, mode: "insensitive" } },
-    ];
-  }
-
-  if (args.from || args.to) {
-    where.date = {
-      gte: args.from ? new Date(`${args.from}T00:00:00.000Z`) : undefined,
-      lte: args.to ? new Date(`${args.to}T23:59:59.999Z`) : undefined,
-    };
-  }
+  if (args.q) where.AND = [matchesText(args.q)];
 
   if (args.category) where.categoryPrimary = args.category;
 

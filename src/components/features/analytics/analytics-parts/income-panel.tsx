@@ -8,7 +8,10 @@ import { IncomeChartDynamic } from "./income-panel-dynamic";
 
 export function IncomePanel({ income }: { income: IncomeStats }) {
   const data = income.months.map((m) => ({
-    label: new Date(m.month + "-15T12:00:00Z").toLocaleDateString("en-US", { month: "short" }),
+    label: new Date(m.month + "-15T12:00:00Z").toLocaleDateString("en-US", {
+      timeZone: "UTC",
+      month: "short",
+    }),
     amount: m.amountCad,
   }));
 

@@ -1,4 +1,5 @@
 import { Sparkline } from "@/components/shared/sparkline";
+import { formatMonthDay } from "@/lib/format";
 import type { MacroGroup, MacroIndicator } from "@/lib/market-data";
 
 // ─── Macro dashboard — FRED indicator cells with sparklines ────────────────
@@ -39,8 +40,7 @@ function fmtDelta(d: number | null, ind: MacroIndicator): string | null {
 
 function asOfLabel(iso: string | null): string {
   if (!iso) return "—";
-  const d = new Date(iso + "T12:00:00Z");
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return formatMonthDay(iso);
 }
 
 // Default order — the curve panel already shows the full term structure, so
