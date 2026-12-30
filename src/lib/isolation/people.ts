@@ -37,6 +37,8 @@ const ownValues = () => ({
   HabitEvent: { symbol: SYMBOL },
   DecisionNote: { symbol: SYMBOL, reviewedAt: null },
   TelemetryIdentity: { enabled: true, policyVersion: POLICY_VERSION, tipsOffAt: null },
+  // platform.integration.test.ts runs at the same time and sends every sent event again.
+  UsageEvent: { forwardedAt: null },
 });
 
 /** Someone with their own workspace. `rows` holds one row in every table that can be theirs. */
