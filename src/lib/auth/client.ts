@@ -93,5 +93,5 @@ export async function signOut() {
   await clearOfflineSnapshots().catch(() => undefined);
   const { error } = await library.signOut().catch(() => ({ error: true }));
   if (error) throw new ApiError("Couldn't sign out. Check your connection and try again.");
-  window.location.assign("/signin");
+  window.location.replace("/signin");
 }

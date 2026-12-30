@@ -22,7 +22,7 @@ export function RecoverForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code }),
       });
-      window.location.assign("/setup");
+      window.location.replace("/setup");
     } catch (cause) {
       setError((cause as Error).message);
       setBusy(false);

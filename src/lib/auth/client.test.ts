@@ -11,7 +11,7 @@ vi.mock("@/lib/notifications/browser", () => notifications);
 
 import { createPasskey, signInWithPasskey, signOut } from "./client";
 
-const assign = vi.fn();
+const replace = vi.fn();
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -20,7 +20,7 @@ beforeEach(() => {
   notifications.turnOffNotifications.mockResolvedValue(undefined);
   vi.stubGlobal("window", {
     PublicKeyCredential: class {},
-    location: { assign },
+    location: { replace },
     matchMedia: () => ({ matches: false }),
   });
 });
@@ -32,11 +32,11 @@ describe("offline copies", () => {
       throw new Error("offline");
     });
     await expect(signOut()).rejects.toThrow("Couldn't sign out");
-    expect(assign).not.toHaveBeenCalled();
+    expect(replace).not.toHaveBeenCalled();
 
     library.signOut.mockResolvedValue({ error: null });
     await signOut();
-    expect(assign).toHaveBeenCalledWith("/signin");
+    expect(replace).toHaveBeenCalledWith("/signin");
   });
 
   it("go to whoever signed in, and are left alone when nobody did", async () => {
@@ -62,7 +62,7 @@ describe("notifications", () => {
       return { error: null };
     });
     await signOut();
-    expect(assign).toHaveBeenCalledWith("/signin");
+    expect(replace).toHaveBeenCalledWith("/signin");
   });
 
   it("stop here when someone else signs in, whatever happens to the offline copies", async () => {
