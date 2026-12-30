@@ -16,7 +16,7 @@ import {
 import chartStyles from "@/components/shared/charts.module.scss";
 import { formatCurrency, formatMonthDay } from "@/lib/format";
 import type { PayoffResult, PayoffStrategy } from "@/lib/planning/debt";
-import type { ForecastPoint } from "@/lib/planning/forecast";
+import { eventName, type ForecastPoint } from "@/lib/planning/forecast";
 import type { LongTermResult } from "@/lib/planning/longterm";
 
 const AXIS_TICK = { fontSize: 12, fill: "var(--text-3)" } as const;
@@ -59,7 +59,7 @@ function ForecastTooltip({ active, payload }: TooltipProps<ForecastPoint>) {
       {point.events.map((event, index) => (
         <Row
           key={`${event.label}-${index}`}
-          name={event.label}
+          name={eventName(event)}
           value={`${event.amount > 0 ? "+" : "−"}${formatCurrency(Math.abs(event.amount))}`}
         />
       ))}

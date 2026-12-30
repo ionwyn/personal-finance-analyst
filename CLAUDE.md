@@ -401,6 +401,8 @@ never invents: the server is the source of truth.
 - When payday is, and which pay cycle a date falls in, comes from `lib/cycles/pay-rule.ts` only. `alignPayCycles()` redraws all
   cycles, deleting the old rows, when the paydays in Settings differ from `UserSettings.cyclesDrawnFor`. Don't keep a cycle's id
   around, and give anything new that hangs off a cycle a way to move by date in `lib/cycles/generate.ts`
+- Whether a bill is paid, and which due date a payment was for, comes from `lib/cycles/paid-bills.ts` only. Payday, Planning, the
+  calculator and what's left at the end of a cycle all ask there
 - What counts as spending or income is decided in `lib/spending/classify.ts`, in both its
   in-memory and SQL forms. `finance-totals.integration.test.ts` keeps them equal.
 - Bank amounts and balances are stored in Canadian dollars, converted by `lib/fx/cad.ts` when they're saved, so anything can add

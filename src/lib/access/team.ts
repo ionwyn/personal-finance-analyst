@@ -1,3 +1,5 @@
+import { setTimeout as wait } from "node:timers/promises";
+
 import { Prisma } from "@prisma/client";
 
 import {
@@ -41,6 +43,7 @@ const isConflict = (error: unknown) =>
 /**
  * Serializable, so two people changing the same grant can't both act on the old role. The
  * database then turns one of them away, sometimes over an unrelated change, so try again.
+ * After a short wait of random length, or those turned away together would collide again.
  */
 async function inTransaction(
   run: (tx: Prisma.TransactionClient) => Promise<TeamResult>
@@ -50,6 +53,7 @@ async function inTransaction(
       return await prisma.$transaction(run, { isolationLevel: "Serializable" });
     } catch (error) {
       if (!isConflict(error) || attempt === ATTEMPTS) throw error;
+      await wait(Math.random() * 25 * attempt);
     }
   }
 }

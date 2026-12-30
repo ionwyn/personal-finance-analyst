@@ -7,11 +7,13 @@ const databaseUrl = vi.hoisted(() => {
   return url;
 });
 
+import { getCalculatorData } from "@/lib/calculator/getCalculatorData";
 import { closeOverdueCycles } from "@/lib/cycles/close";
 import { alignPayCycles } from "@/lib/cycles/generate";
 import { getCurrentCycleData } from "@/lib/cycles/getCurrentCycle";
 import { reclassifyTenant } from "@/lib/cycles/reclassify";
 import { seedCycleDefaultsForTenant } from "@/lib/cycles/seed";
+import { getPlanData } from "@/lib/planning/getPlanData";
 import { prisma } from "@/lib/prisma";
 
 const day = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
@@ -234,6 +236,172 @@ describe.skipIf(!databaseUrl)("pay cycles against a real database", () => {
       expect(Number((await cycleOn("2026-06-01")).carryover)).toBe(3000);
       // Nothing is known about the balance before the first snapshot.
       expect((await cycleOn("2026-05-20")).carryover).toBeNull();
+    });
+  });
+
+  describe("bills paid just before payday and due after it", () => {
+    let account: { id: string; itemId: string };
+    let n = 0;
+
+    beforeEach(async () => {
+      account = await linkAccount("depository", 5000);
+      // Cycles start every second Friday: December 18, January 1, January 15.
+      await prisma.userSettings.create({
+        data: { tenantId, payFrequency: "biweekly", lastPaycheckDate: day("2026-12-18") },
+      });
+    });
+
+    const pay = (date: string, amount: number, name = "LANDLORD INC") =>
+      prisma.plaidTransaction.create({
+        data: {
+          tenantId,
+          itemId: account.itemId,
+          accountId: account.id,
+          plaidTransactionId: `${tenantId}-${(n += 1)}`,
+          name,
+          amount,
+          date: day(date),
+          raw: {},
+        },
+      });
+    const addBill = (due: string, amount = 1300, frequency = "monthly") =>
+      prisma.recurringExpense.create({
+        data: {
+          tenantId,
+          name: "Rent",
+          merchantPattern: "LANDLORD",
+          amount,
+          frequency,
+          nextDueDate: day(due),
+          accrualPerCycle: 0,
+          confirmed: true,
+          createdAt: day("2026-01-01"),
+        },
+      });
+    const onPayday = async (date: string) => {
+      const data = await getCurrentCycleData(tenantId, day(date));
+      const [row] = data!.committed;
+      return {
+        status: row.status,
+        outstanding: Number(row.outstanding),
+        safe: Number(data!.safeToSweep.amount),
+        // What this cycle's own pay has to cover.
+        reserved: Number(row.reserved),
+      };
+    };
+
+    it("doesn't ask for rent again once the next cycle starts", async () => {
+      await addBill("2027-01-01");
+      const paid = await pay("2026-12-30", 1300);
+      expect(await onPayday("2026-12-31")).toMatchObject({ status: "debited", outstanding: 0 });
+      // Before this was fixed: "accrued", 1300 still needed and 3600 safe to save.
+      expect(await onPayday("2027-01-01")).toEqual({
+        status: "debited",
+        outstanding: 0,
+        safe: 4900,
+        reserved: 0,
+      });
+      const data = await getCurrentCycleData(tenantId, day("2027-01-02"));
+      expect(data!.committed[0].matchedTransactionId).toBe(paid.id);
+      // February's still has to be saved for.
+      expect(await onPayday("2027-01-20")).toMatchObject({ status: "accrued", outstanding: 650 });
+    });
+
+    it("still asks for this week after last week was paid late", async () => {
+      await addBill("2026-12-31", 50, "weekly");
+      for (const date of ["2026-12-19", "2026-12-26", "2027-01-02"]) await pay(date, 50);
+      // January 2 was for December 31, so the 7th and the 14th are both to come.
+      expect(await onPayday("2027-01-03")).toMatchObject({ status: "upcoming", outstanding: 100 });
+    });
+
+    it("carries over a bill settled by hand too", async () => {
+      const bill = await addBill("2027-01-03");
+      await getCurrentCycleData(tenantId, day("2026-12-31"));
+      const cycle = await prisma.payCycle.findFirstOrThrow({
+        where: { tenantId, startDate: day("2026-12-18") },
+      });
+      await prisma.committedSettlement.create({
+        data: {
+          tenantId,
+          recurringExpenseId: bill.id,
+          cycleId: cycle.id,
+          method: "e-transfer",
+          createdAt: day("2026-12-31"),
+        },
+      });
+      expect(await onPayday("2027-01-01")).toMatchObject({ status: "debited", outstanding: 0 });
+    });
+
+    it("counts one early payment once, not for every week", async () => {
+      await addBill("2027-01-01", 50, "weekly");
+      // Due December 18 and 25 as well.
+      for (const date of ["2026-12-18", "2026-12-25", "2026-12-31"]) await pay(date, 50);
+      expect(await onPayday("2027-01-01")).toMatchObject({ status: "upcoming", outstanding: 50 });
+    });
+
+    it("doesn't take a small purchase at the same place for the bill", async () => {
+      await addBill("2027-01-02", 28);
+      await pay("2026-12-30", 3);
+      expect(await onPayday("2027-01-01")).toMatchObject({ status: "upcoming", outstanding: 28 });
+    });
+
+    it("works for someone paid once a month who always pays early", async () => {
+      await prisma.userSettings.update({
+        where: { tenantId },
+        data: { payFrequency: "monthly", payDays: [1], payWeekendRule: "none" },
+      });
+      await addBill("2027-01-01");
+      for (const date of ["2026-11-30", "2026-12-31"]) await pay(date, 1300);
+      expect(await onPayday("2026-12-15")).toMatchObject({ status: "debited", outstanding: 0 });
+      expect(await onPayday("2027-01-01")).toMatchObject({ status: "debited", outstanding: 0 });
+      expect(await onPayday("2027-02-01")).toMatchObject({ status: "accrued", outstanding: 1300 });
+    });
+
+    it("leaves it out of what was still unpaid when that cycle ended", async () => {
+      await addBill("2027-01-05");
+      await pay("2026-12-30", 1300);
+      await prisma.balanceSnapshot.create({
+        data: {
+          tenantId,
+          accountId: account.id,
+          currentBalance: 3000,
+          capturedAt: day("2027-01-14"),
+          raw: {},
+        },
+      });
+      await getCurrentCycleData(tenantId, day("2027-01-02"));
+      await closeOverdueCycles(tenantId, day("2027-01-20"));
+      const cycle = await prisma.payCycle.findFirstOrThrow({
+        where: { tenantId, startDate: day("2027-01-01") },
+      });
+      expect(Number(cycle.carryover)).toBe(3000);
+    });
+
+    it("agrees with Planning and the calculator", async () => {
+      await addBill("2027-01-04");
+      await pay("2026-12-30", 1300);
+      for (const date of ["2026-12-30", "2026-12-31", "2027-01-01", "2027-01-03"]) {
+        const now = new Date(`${date}T17:00:00Z`);
+        const { forecast } = await getPlanData(tenantId, now);
+        const bills = forecast.events.filter((e) => e.kind === "bill").map((e) => e.date);
+        expect([date, bills[0]]).toEqual([date, "2027-02-04"]);
+        const { variables } = await getCalculatorData(tenantId, now);
+        expect(variables.find((v) => v.id === "bills:next-30")?.value).toBe(0);
+        expect((await onPayday(date)).outstanding).toBe(0);
+      }
+    });
+
+    it("keeps a bill in the calculator until it's paid and gone from the balance", async () => {
+      const due30 = async () =>
+        (await getCalculatorData(tenantId, new Date("2026-12-28T17:00:00Z"))).variables.find(
+          (v) => v.id === "bills:next-30"
+        )?.value;
+      await addBill("2026-12-30");
+      expect(await due30()).toBe(1300);
+      const tx = await pay("2026-12-28", 1300);
+      expect(await due30()).toBe(0);
+      await prisma.plaidTransaction.update({ where: { id: tx.id }, data: { pending: true } });
+      expect(await due30()).toBe(1300);
     });
   });
 

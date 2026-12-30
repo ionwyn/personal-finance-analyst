@@ -83,7 +83,7 @@ export async function getInsights(tenantId: string, now: Date = new Date()): Pro
     })),
     forecast: forecast ? { ...forecast, cushion: settings.lowBalanceAlert } : null,
     billsNextWeek: source.events
-      .filter((e) => (e.kind === "bill" || e.kind === "card") && e.date <= weekEnd)
+      .filter((e) => (e.kind === "bill" || e.kind === "card") && !e.pending && e.date <= weekEnd)
       .map((e) => ({ label: e.label, amount: -e.amount })),
     unconfirmedBills: source.unconfirmedBills,
     budgets: budgetData.budgets.map((b) => ({

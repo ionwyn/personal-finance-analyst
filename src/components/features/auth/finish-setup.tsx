@@ -93,7 +93,7 @@ export function FinishSetup({ codeMadeOn, passkeys }: SignInMethods) {
           variant="primary"
           className={styles.wide}
           disabled={!saved}
-          onClick={() => window.location.assign("/app")}
+          onClick={() => window.location.replace("/app")}
         >
           Open the app
         </Button>

@@ -5,7 +5,8 @@ import { prisma } from "@/lib/prisma";
 import { alignPayCycles } from "@/lib/cycles/generate";
 import type { PayRule } from "@/lib/cycles/pay-rule";
 import { recomputeCycleTotals } from "@/lib/cycles/recomputeTotals";
-import { computeCycleReservation, countPayments, stillNeeded } from "@/lib/cycles/reservation";
+import { loadBillPayments } from "@/lib/cycles/paid-bills";
+import { computeCycleReservation, stillNeeded } from "@/lib/cycles/reservation";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -31,34 +32,21 @@ async function getBalancesAtCycleEnds(tenantId: string, cycleIds: string[]) {
   return new Map(rows.map((row) => [row.cycleId, row]));
 }
 
-/** What was still needed for bills when each cycle ended, worked out as on the Pay Cycles page. */
+/** What was still needed for bills when each cycle ended. `cycles` are oldest first. */
 async function getUnpaidBills(tenantId: string, cycles: CycleSpan[], rule: PayRule) {
-  const inCycles = { tenantId, cycleId: { in: cycles.map((cycle) => cycle.id) } };
-  const [bills, transactions, settlements] = await Promise.all([
+  const [bills, paymentsIn] = await Promise.all([
     prisma.recurringExpense.findMany({ where: { tenantId, active: true, confirmed: true } }),
-    prisma.plaidTransaction.findMany({
-      where: { ...inCycles, removed: false, supersededById: null, amount: { gt: 0 } },
-      select: { cycleId: true, name: true, merchantName: true },
-    }),
-    prisma.committedSettlement.findMany({
-      where: inCycles,
-      select: { cycleId: true, recurringExpenseId: true },
-    }),
+    loadBillPayments(tenantId, cycles[0].startDate, cycles[cycles.length - 1].endDate),
   ]);
 
-  return (cycle: CycleSpan) => {
-    const seen = transactions.filter((tx) => tx.cycleId === cycle.id);
-    const settled = settlements.filter((row) => row.cycleId === cycle.id);
-    return bills
-      .filter((bill) => !settled.some((row) => row.recurringExpenseId === bill.id))
-      .map((bill) =>
-        stillNeeded(
-          computeCycleReservation(bill, cycle, rule),
-          countPayments(bill.merchantPattern, seen)
-        )
-      )
-      .reduce((sum, bill) => sum.add(bill.amount), new Prisma.Decimal(0));
-  };
+  return (cycle: CycleSpan) =>
+    bills.reduce((sum, bill) => {
+      const { paymentFor, paidInCycle } = paymentsIn(bill, cycle, rule);
+      const reservation = computeCycleReservation(bill, cycle, rule);
+      return sum.add(
+        stillNeeded(reservation, (due) => paymentFor(due) !== null, paidInCycle).amount
+      );
+    }, new Prisma.Decimal(0));
 }
 
 /**
