@@ -54,7 +54,7 @@ export default async function CycleHistoryPage() {
               <Link href={"/app/settings" as never}>Settings</Link> to start.
             </div>
           ) : (
-            <table className="table" style={{ width: "100%" }}>
+            <table className="table stacks" style={{ width: "100%" }}>
               <thead>
                 <tr>
                   <th>Cycle</th>
@@ -75,15 +75,24 @@ export default async function CycleHistoryPage() {
                       <td style={{ whiteSpace: "nowrap" }}>
                         {formatUtcDate(row.startDate)} – {formatUtcDate(row.endDate)}
                       </td>
-                      <td style={{ fontSize: 13, color: "var(--text-3)" }}>
+                      <td data-label="Status" style={{ fontSize: 13, color: "var(--text-3)" }}>
                         {ended ? "Ended" : "Now"}
                       </td>
-                      <td className="num">{formatMoney(toNumber(row.incomeReceived))}</td>
-                      <td className="num">{formatMoney(toNumber(row.fixedSavingsPull))}</td>
-                      <td className="num">{formatMoney(toNumber(row.sweptAmount))}</td>
-                      <td className="num">{formatMoney(toNumber(row.spent))}</td>
+                      <td className="num" data-label="Income">
+                        {formatMoney(toNumber(row.incomeReceived))}
+                      </td>
+                      <td className="num" data-label="Automatic savings">
+                        {formatMoney(toNumber(row.fixedSavingsPull))}
+                      </td>
+                      <td className="num" data-label="Extra saved">
+                        {formatMoney(toNumber(row.sweptAmount))}
+                      </td>
+                      <td className="num" data-label="Spent">
+                        {formatMoney(toNumber(row.spent))}
+                      </td>
                       <td
                         className="num"
+                        data-label="Left at the end"
                         style={{
                           color:
                             !ended || carry == null

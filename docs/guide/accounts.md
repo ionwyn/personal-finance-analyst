@@ -17,7 +17,7 @@ An account in another currency shows its balance in Canadian dollars, with the b
 
 - **Link a bank** through Plaid's secure window. Your bank password goes to Plaid and never to this app.
 - **Add a brokerage** through SnapTrade. This works only in the owner's workspace, because the app has a single SnapTrade login.
-- **Sync** to fetch the latest transactions and balances now.
+- **Sync** to fetch the latest transactions and balances now. If a connection couldn't be synced, the page says so.
 - **Re-authenticate** when a bank asks you to sign in again. Banks sometimes announce this about a week ahead. The bank then shows the day it stops updating, and so does the [dashboard](dashboard). Do it before then and nothing is missed. The app can also [send you a message](notifications) then, and again if the bank stops.
 - **Reconnect** a brokerage that signed you out. Its figures stay as they were until you do. The accounts and their history carry on.
 - **Choose accounts** to change which of a bank's accounts the app can read. It says **Add accounts** when the bank reports new ones. An account you leave out stays visible, but no longer counts in your totals. If you share it again later, turn it back on with **Track**.

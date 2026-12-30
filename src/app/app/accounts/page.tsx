@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import clsx from "clsx";
 import { CreditCard, Landmark, TrendingUp } from "lucide-react";
 
 import { AccountRowMenu } from "@/components/actions/account-row-menu";
@@ -296,11 +297,7 @@ function BrokerageCard({
           const warnDuplicate =
             a.tracked && institutionKeyMatches(a.institution, duplicateInstitutionKeys);
           return (
-            <div
-              className={styles.acctRow}
-              key={a.id}
-              style={a.tracked ? undefined : { opacity: 0.8 }}
-            >
+            <div className={clsx(styles.acctRow, !a.tracked && styles.acctUncounted)} key={a.id}>
               <div
                 className={styles.acctIcon}
                 style={{ width: 28, height: 28, color: "var(--invest)" }}
@@ -340,7 +337,7 @@ function BrokerageCard({
               <div className={styles.acctBal}>{formatMoney(a.totalValue)}</div>
               <AccountRowMenu
                 accountName={a.name}
-                accountId={a.id}
+                accountId={isDemo ? undefined : a.id}
                 tracked={a.tracked}
                 source="snaptrade"
               />
@@ -447,9 +444,8 @@ function InstitutionCard({ institution, isDemo }: { institution: Institution; is
           const warnDuplicate = account.possibleDuplicate && account.tracked;
           return (
             <div
-              className={styles.acctRow}
+              className={clsx(styles.acctRow, !account.tracked && styles.acctUncounted)}
               key={account.id}
-              style={account.tracked ? undefined : { opacity: 0.8 }}
             >
               <div className={styles.acctIcon} style={{ width: 28, height: 28 }}>
                 <Icon size={14} />
@@ -498,7 +494,7 @@ function InstitutionCard({ institution, isDemo }: { institution: Institution; is
               </div>
               <AccountRowMenu
                 accountName={account.name}
-                accountId={account.id}
+                accountId={isDemo ? undefined : account.id}
                 tracked={account.tracked}
               />
             </div>

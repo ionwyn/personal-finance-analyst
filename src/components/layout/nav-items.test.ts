@@ -30,6 +30,12 @@ describe("the phone's menu", () => {
     expect(bar.map((e) => e.label)).toEqual(["Home", "Activity", "Payday", "Investing"]);
   });
 
+  it("leaves out of the demo what needs someone signed in", () => {
+    const pages = navEntriesFor({ mode: "demo" }).map((e) => e.key);
+    expect(pages).not.toContain("supply-chain");
+    expect(pages).not.toContain("habits");
+  });
+
   it("offers Admin only to staff", () => {
     const pages = (audience: NavAudience) =>
       phoneNavFor(audience).more.flatMap((section) => section.entries.map((e) => e.key));

@@ -13,7 +13,7 @@ export function CashBalancesPanel({
         <div className="panel-meta">{cashByCcy.length} currencies</div>
       </div>
       <div className="panel-body flush">
-        <table className="table">
+        <table className="table stacks">
           <thead>
             <tr>
               <th>Currency</th>
@@ -28,11 +28,15 @@ export function CashBalancesPanel({
                 <td>
                   <span className="ccy-tag">{c.currency}</span>
                 </td>
-                <td className="num">{formatMoney(c.value)}</td>
-                <td className="num" style={{ color: "var(--text-3)" }}>
+                <td className="num" data-label="Balance">
+                  {formatMoney(c.value)}
+                </td>
+                <td className="num" data-label="CAD-eq." style={{ color: "var(--text-3)" }}>
                   {formatMoney(c.valueCAD)}
                 </td>
-                <td className="num">{formatMoney(c.buyingPower)}</td>
+                <td className="num" data-label="Buying power">
+                  {formatMoney(c.buyingPower)}
+                </td>
               </tr>
             ))}
           </tbody>

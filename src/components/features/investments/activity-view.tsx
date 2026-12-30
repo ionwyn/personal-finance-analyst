@@ -188,6 +188,7 @@ export function ActivityView({
           <Search size={13} style={{ color: "var(--text-3)" }} />
           <input
             placeholder="Search symbol, description, type…"
+            aria-label="Search activity"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />

@@ -225,8 +225,15 @@
     flex-direction: column;
     align-items: center;
   }
-  .sector-legend-row .mv,
-  .sector-legend-row .pl {
-    display: none;
+  .sector-legend {
+    width: 100%;
+  }
+  .sector-legend-row {
+    grid-template-columns: 10px minmax(0, 1fr) auto auto;
+    gap: 12px;
+
+    .pl {
+      display: none;
+    }
   }
 }

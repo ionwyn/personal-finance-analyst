@@ -1,6 +1,9 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { recordMarketDataCache } from "./stats";
+import { appToday } from "@/lib/app-day";
+import { logger, safeError } from "@/lib/logger";
+import { ASK_AGAIN_FOR_PRICES_MS, askedRecently, noteAsked } from "./asked";
+import { recordMarketDataCache, type MarketDataCacheKind } from "./stats";
 import type {
   AnalystConsensus,
   DividendPayment,
@@ -32,6 +35,8 @@ const TTL = {
 /** How far back dividend history is fetched (5 years). */
 const DIVIDEND_LOOKBACK_DAYS = 5 * 365;
 const SERIES_EDGE_TOLERANCE_DAYS = 7;
+/** Days fetched again with the latest prices, to see whether the earlier ones still hold. */
+const SERIES_OVERLAP_DAYS = 10;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function isStale(fetchedAt: Date, ttlMs: number): boolean {
@@ -115,11 +120,11 @@ function computePeriods(series: PricePoint[]): ReturnPeriod[] {
     ];
 
   const current = series.at(-1)!.close;
-  const today = new Date();
-  const ytdStart = `${today.getFullYear()}-01-01`;
+  const today = appToday();
+  const ytdStart = `${today.getUTCFullYear()}-01-01`;
 
   const closestBefore = (daysAgo: number): number | null => {
-    const target = new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const target = new Date(today.getTime() - daysAgo * DAY_MS).toISOString().slice(0, 10);
     // find the last entry on or before target date
     const candidates = series.filter((p) => p.date <= target);
     return candidates.at(-1)?.close ?? null;
@@ -186,14 +191,15 @@ function rankNews(symbol: string, items: NewsItem[]): RankedNewsItem[] {
     if (relevance == null) continue; // filtered as irrelevant
     ranked.push({ ...item, tag: classifyTag(item.title), relevance });
   }
-  ranked.sort((a, b) => {
-    const w = RELEVANCE_WEIGHT[b.relevance] - RELEVANCE_WEIGHT[a.relevance];
-    if (w !== 0) return w;
-    const ta = a.publishedAt ? Date.parse(a.publishedAt) : 0;
-    const tb = b.publishedAt ? Date.parse(b.publishedAt) : 0;
-    return tb - ta;
-  });
-  return ranked;
+  return byRelevance(ranked);
+}
+
+/** Most relevant first, then newest. */
+function byRelevance(items: RankedNewsItem[]): RankedNewsItem[] {
+  const time = (item: RankedNewsItem) => (item.publishedAt ? Date.parse(item.publishedAt) : 0);
+  return items.sort(
+    (a, b) => RELEVANCE_WEIGHT[b.relevance] - RELEVANCE_WEIGHT[a.relevance] || time(b) - time(a)
+  );
 }
 
 // ─── Combined payload for the position page ───────────────────────────────
@@ -215,6 +221,34 @@ export type PositionMarketData = {
 
 export class MarketDataService {
   constructor(private readonly provider: MarketDataProvider) {}
+
+  /**
+   * Asks the provider about symbols whose saved answer is missing or old. When it can't say, the
+   * saved answer stays, and it's left alone for a while: an old price is better than none, and
+   * nobody should wait at every visit for something that isn't there.
+   */
+  private async refresh<T>(
+    kind: MarketDataCacheKind,
+    symbols: string[],
+    ask: (symbol: string) => Promise<T | null>,
+    saved: (symbol: string) => T | null
+  ): Promise<Map<string, T | null>> {
+    const answers = new Map(symbols.map((symbol) => [symbol, saved(symbol)]));
+    const waiting = await askedRecently(kind, symbols);
+    const unanswered: string[] = [];
+    await Promise.all(
+      symbols
+        .filter((symbol) => !waiting.has(symbol))
+        .map(async (symbol) => {
+          recordMarketDataCache(kind, "providerFetch");
+          const fresh = await ask(symbol).catch(() => null);
+          if (fresh) answers.set(symbol, fresh);
+          else unanswered.push(symbol);
+        })
+    );
+    await noteAsked(kind, unanswered);
+    return answers;
+  }
 
   // ── Quote ────────────────────────────────────────────────────────────
 
@@ -248,18 +282,28 @@ export class MarketDataService {
       }
     }
 
-    await Promise.all(
-      refresh.map(async (symbol) => {
-        try {
-          recordMarketDataCache("quote", "providerFetch");
-          const fresh = await this.provider.getQuote(symbol);
-          if (fresh) await this.saveQuote(fresh);
-          bySymbol.set(symbol, fresh);
-        } catch {
-          bySymbol.set(symbol, null);
-        }
-      })
+    const waiting = await askedRecently("quote", refresh, ASK_AGAIN_FOR_PRICES_MS);
+    const ask = refresh.filter((symbol) => !waiting.has(symbol));
+    let fresh: MarketQuote[] = [];
+    if (ask.length > 0) {
+      recordMarketDataCache("quote", "providerFetch");
+      fresh = await this.provider.getQuotes(ask).catch(() => []);
+      await this.saveQuotes(fresh).catch((error: unknown) =>
+        logger.warn({ error: safeError(error) }, "prices couldn't be saved")
+      );
+    }
+    const freshBySymbol = new Map(fresh.map((quote) => [quote.symbol, quote]));
+    await noteAsked(
+      "quote",
+      ask.filter((symbol) => !freshBySymbol.has(symbol))
     );
+    for (const symbol of refresh) {
+      const cached = cachedBySymbol.get(symbol);
+      bySymbol.set(
+        symbol,
+        freshBySymbol.get(symbol) ?? (cached ? this.quoteFromRow(symbol, cached) : null)
+      );
+    }
 
     return symbols.map((symbol) => bySymbol.get(symbol.trim()) ?? null);
   }
@@ -267,11 +311,14 @@ export class MarketDataService {
   private quoteFromRow(
     symbol: string,
     cached: NonNullable<Awaited<ReturnType<typeof prisma.marketQuote.findUnique>>>
-  ) {
+  ): MarketQuote | null {
+    // Nothing trades at zero. An unknown symbol used to be saved like that.
+    const price = n(cached.price);
+    if (!price) return null;
     return {
       symbol,
       currency: cached.currency ?? "USD",
-      price: n(cached.price) ?? 0,
+      price,
       change: n(cached.change) ?? 0,
       changePct: n(cached.changePct) ?? 0,
       open: n(cached.open),
@@ -287,28 +334,40 @@ export class MarketDataService {
     };
   }
 
-  private async saveQuote(q: MarketQuote) {
-    const data = {
-      currency: q.currency,
-      price: q.price,
-      change: q.change,
-      changePct: q.changePct,
-      open: q.open,
-      prevClose: q.prevClose,
-      dayHigh: q.dayHigh,
-      dayLow: q.dayLow,
-      high52w: q.high52w,
-      low52w: q.low52w,
-      volume: q.volume != null ? BigInt(Math.round(q.volume)) : null,
-      avgVolume: q.avgVolume != null ? BigInt(Math.round(q.avgVolume)) : null,
-      marketCap: q.marketCap,
-      fetchedAt: new Date(q.fetchedAt),
-    };
-    await prisma.marketQuote.upsert({
-      where: { symbol: q.symbol },
-      create: { symbol: q.symbol, ...data },
-      update: data,
-    });
+  private async saveQuotes(quotes: MarketQuote[]) {
+    if (quotes.length === 0) return;
+    const whole = (value: number | null) => (value == null ? null : BigInt(Math.round(value)));
+    const now = new Date();
+    const rows = [...quotes]
+      // Two visits at once save the same prices, so always in the same order.
+      .sort((a, b) => a.symbol.localeCompare(b.symbol))
+      .map(
+        (q) =>
+          Prisma.sql`(${q.symbol}, ${q.currency}, ${q.price}, ${q.change}, ${q.changePct}, ${q.open},
+            ${q.prevClose}, ${q.dayHigh}, ${q.dayLow}, ${q.high52w}, ${q.low52w}, ${whole(q.volume)},
+            ${whole(q.avgVolume)}, ${q.marketCap}, ${new Date(q.fetchedAt)}, ${now})`
+      );
+    await prisma.$executeRaw`
+      INSERT INTO "MarketQuote" ("symbol", "currency", "price", "change", "changePct", "open",
+        "prevClose", "dayHigh", "dayLow", "high52w", "low52w", "volume",
+        "avgVolume", "marketCap", "fetchedAt", "updatedAt")
+      VALUES ${Prisma.join(rows)}
+      ON CONFLICT ("symbol") DO UPDATE SET
+        "currency" = EXCLUDED."currency",
+        "price" = EXCLUDED."price",
+        "change" = EXCLUDED."change",
+        "changePct" = EXCLUDED."changePct",
+        "open" = EXCLUDED."open",
+        "prevClose" = EXCLUDED."prevClose",
+        "dayHigh" = EXCLUDED."dayHigh",
+        "dayLow" = EXCLUDED."dayLow",
+        "high52w" = EXCLUDED."high52w",
+        "low52w" = EXCLUDED."low52w",
+        "volume" = EXCLUDED."volume",
+        "avgVolume" = EXCLUDED."avgVolume",
+        "marketCap" = EXCLUDED."marketCap",
+        "fetchedAt" = EXCLUDED."fetchedAt",
+        "updatedAt" = EXCLUDED."updatedAt"`;
   }
 
   // ── Profile + Fundamentals (stored together in MarketProfile) ────────
@@ -339,20 +398,46 @@ export class MarketDataService {
       }
     }
 
-    await Promise.all(
-      refresh.map(async (symbol) => {
-        try {
-          recordMarketDataCache("profile", "providerFetch");
-          const fresh = await this.provider.getProfile(symbol);
-          if (fresh) await this.upsertProfile(symbol, { profile: fresh });
-          bySymbol.set(symbol, fresh);
-        } catch {
-          bySymbol.set(symbol, null);
-        }
-      })
+    const answers = await this.refresh<SecurityProfile>(
+      "profile",
+      refresh,
+      async (symbol) => {
+        const fresh = await this.provider.getProfile(symbol);
+        if (fresh) await this.upsertProfile(symbol, { profile: fresh });
+        return fresh;
+      },
+      (symbol) => {
+        const cached = cachedBySymbol.get(symbol);
+        return cached?.profileFetchedAt ? this.profileFromRow(symbol, cached) : null;
+      }
     );
+    for (const [symbol, answer] of answers) bySymbol.set(symbol, answer);
 
     return symbols.map((symbol) => bySymbol.get(symbol.trim()) ?? null);
+  }
+
+  /** What a symbol is called. Looked up once, and then kept. */
+  async getName(symbol: string): Promise<string | null> {
+    const cached = await prisma.marketProfile.findUnique({
+      where: { symbol },
+      select: { name: true },
+    });
+    if (cached?.name || (await askedRecently("name", [symbol])).has(symbol)) {
+      return cached?.name ?? null;
+    }
+    const letters = (value: string) => value.toUpperCase().replace(/[.\-]/g, "");
+    const results = await this.provider.searchSymbols(symbol, 3).catch(() => []);
+    const name = results.find((r) => letters(r.symbol) === letters(symbol))?.name ?? null;
+    if (name) {
+      await prisma.marketProfile.upsert({
+        where: { symbol },
+        create: { symbol, name, fetchedAt: new Date() },
+        update: { name },
+      });
+    } else {
+      await noteAsked("name", [symbol]);
+    }
+    return name;
   }
 
   async getFundamentals(symbol: string): Promise<SecurityFundamentals | null> {
@@ -381,18 +466,20 @@ export class MarketDataService {
       }
     }
 
-    await Promise.all(
-      refresh.map(async (symbol) => {
-        try {
-          recordMarketDataCache("fundamentals", "providerFetch");
-          const fresh = await this.provider.getFundamentals(symbol);
-          if (fresh) await this.upsertProfile(symbol, { fundamentals: fresh });
-          bySymbol.set(symbol, fresh);
-        } catch {
-          bySymbol.set(symbol, null);
-        }
-      })
+    const answers = await this.refresh<SecurityFundamentals>(
+      "fundamentals",
+      refresh,
+      async (symbol) => {
+        const fresh = await this.provider.getFundamentals(symbol);
+        if (fresh) await this.upsertProfile(symbol, { fundamentals: fresh });
+        return fresh;
+      },
+      (symbol) => {
+        const cached = cachedBySymbol.get(symbol);
+        return cached?.fundamentalsFetchedAt ? this.fundamentalsFromRow(symbol, cached) : null;
+      }
     );
+    for (const [symbol, answer] of answers) bySymbol.set(symbol, answer);
 
     return symbols.map((symbol) => bySymbol.get(symbol.trim()) ?? null);
   }
@@ -474,7 +561,8 @@ export class MarketDataService {
       },
       update: {
         ...(p != null && {
-          name: p.name,
+          // The provider's profile has no name, so keep one found by getName().
+          ...(p.name && { name: p.name }),
           sector: p.sector,
           industry: p.industry,
           country: p.country,
@@ -529,21 +617,32 @@ export class MarketDataService {
       });
     let rows = await loadRows();
 
-    const oldest = rows[0];
+    const covers = (points: { date: string }[]) => {
+      const [first, last] = [points[0], points.at(-1)];
+      return (
+        first != null &&
+        last != null &&
+        datesWithin(first.date, range.startDate, SERIES_EDGE_TOLERANCE_DAYS) &&
+        datesWithin(last.date, range.endDate, SERIES_EDGE_TOLERANCE_DAYS)
+      );
+    };
     const newest = rows.at(-1);
-    const coversStart =
-      oldest && datesWithin(oldest.date, range.startDate, SERIES_EDGE_TOLERANCE_DAYS);
-    const coversEnd = newest && datesWithin(newest.date, range.endDate, SERIES_EDGE_TOLERANCE_DAYS);
-    const needsRefresh =
-      !coversStart || !coversEnd || !newest || isStale(newest.fetchedAt, TTL.series);
-    if (needsRefresh) {
+    const isOld = !newest || isStale(newest.fetchedAt, TTL.series);
+    // Something listed last month has no older prices, and something no longer traded no newer
+    // ones. That's remembered per first month asked for: a longer period may still have more.
+    const kind = `series:${range.startDate.slice(0, 7)}`;
+    const complete = covers(rows);
+    if ((!complete || isOld) && !(await askedRecently(kind, [symbol])).has(symbol)) {
       recordMarketDataCache("series", rows.length > 0 ? "stale" : "miss");
       recordMarketDataCache("series", "providerFetch");
-      const fresh = await this.provider.getTimeSeriesRange(symbol, range);
+      const fresh =
+        (complete ? await this.latestPrices(symbol, range, rows) : null) ??
+        (await this.provider.getTimeSeriesRange(symbol, range).catch(() => []));
       if (fresh.length > 0) {
         await this.saveTimeSeries(symbol, fresh);
         rows = await loadRows();
       }
+      if (fresh.length === 0 || !covers(rows)) await noteAsked(kind, [symbol]);
     } else {
       recordMarketDataCache("series", "hit");
     }
@@ -556,6 +655,31 @@ export class MarketDataService {
       low: n(r.low),
       volume: r.volume != null ? Number(r.volume) : null,
     }));
+  }
+
+  /**
+   * The newest prices, when the ones already saved still hold. Null after a split, for example,
+   * because the provider then restates every earlier price and all of them have to be fetched.
+   */
+  private async latestPrices(
+    symbol: string,
+    range: HistoricalDateRange,
+    saved: { date: string; close: Prisma.Decimal }[]
+  ): Promise<PricePoint[] | null> {
+    const newest = saved.at(-1)!;
+    const startDate = new Date(historicalDateTime(newest.date) - SERIES_OVERLAP_DAYS * DAY_MS)
+      .toISOString()
+      .slice(0, 10);
+    if (startDate <= range.startDate) return null;
+    const latest = await this.provider
+      .getTimeSeriesRange(symbol, { startDate, endDate: range.endDate })
+      .catch(() => []);
+    const closes = new Map(latest.map((point) => [point.date, point.close]));
+    // The newest one may have been saved while the market was still open, so it can differ.
+    const same = saved
+      .filter((row) => row.date < newest.date && closes.has(row.date))
+      .map((row) => Math.abs(closes.get(row.date)! / n(row.close)! - 1) < 0.001);
+    return same.length > 0 && same.every(Boolean) ? latest : null;
   }
 
   private async saveTimeSeries(symbol: string, points: PricePoint[]) {
@@ -593,11 +717,9 @@ export class MarketDataService {
       where: { symbol },
       orderBy: { publishedAt: "desc" },
     });
-    const newest = cached[0];
-    if (newest && !isStale(newest.fetchedAt, TTL.news)) {
-      recordMarketDataCache("news", "hit");
-      // Stored rows are already filtered & classified — just re-rank and cap.
-      const items: RankedNewsItem[] = cached.map((c) => ({
+    // Saved rows are already filtered and classified.
+    const saved = byRelevance(
+      cached.map((c) => ({
         title: c.title,
         source: c.source,
         url: c.url,
@@ -606,22 +728,28 @@ export class MarketDataService {
         relatedTickers: [],
         tag: (c.tag as RankedNewsItem["tag"]) ?? "NEWS",
         relevance: (c.relevance as RankedNewsItem["relevance"]) ?? "low",
-      }));
-      const weight: Record<string, number> = { high: 3, med: 2, low: 1 };
-      items.sort((a, b) => {
-        const w = (weight[b.relevance] ?? 0) - (weight[a.relevance] ?? 0);
-        if (w !== 0) return w;
-        return Date.parse(b.publishedAt ?? "0") - Date.parse(a.publishedAt ?? "0");
-      });
-      return items.slice(0, count);
+      }))
+    ).slice(0, count);
+    const newest = cached[0];
+    if (newest && !isStale(newest.fetchedAt, TTL.news)) {
+      recordMarketDataCache("news", "hit");
+      return saved;
     }
-    recordMarketDataCache("news", cached.length > 0 ? "stale" : "miss");
-    recordMarketDataCache("news", "providerFetch");
-    // Fetch extra so relevance filtering still leaves a full set.
-    const fresh = await this.provider.getNews(symbol, count * 3);
-    const ranked = rankNews(symbol, fresh).slice(0, count);
-    if (ranked.length > 0) await this.saveNews(symbol, ranked);
-    return ranked;
+    recordMarketDataCache("news", newest ? "stale" : "miss");
+    const answers = await this.refresh<RankedNewsItem[]>(
+      "news",
+      [symbol],
+      async () => {
+        // Fetch extra so relevance filtering still leaves a full set.
+        const fresh = rankNews(symbol, await this.provider.getNews(symbol, count * 3));
+        const best = fresh.slice(0, count);
+        if (best.length === 0) return null;
+        await this.saveNews(symbol, best);
+        return best;
+      },
+      () => saved
+    );
+    return answers.get(symbol) ?? [];
   }
 
   private async saveNews(symbol: string, items: RankedNewsItem[]) {
@@ -672,19 +800,23 @@ export class MarketDataService {
       }
     }
 
-    await Promise.all(
-      refresh.map(async (symbol) => {
-        try {
-          recordMarketDataCache("events", "providerFetch");
-          const fresh = await this.provider.getEvents(symbol);
-          if (fresh) await this.saveEvents(fresh);
-          else await this.saveEmptyEvents(symbol);
-          bySymbol.set(symbol, fresh);
-        } catch {
-          bySymbol.set(symbol, null);
-        }
-      })
+    const answers = await this.refresh<MarketEvents>(
+      "events",
+      refresh,
+      // Null means there are none, which is an answer too: old dates must go.
+      async (symbol) => {
+        const none = { nextEarnings: null, exDividend: null, dividendDate: null };
+        const fetchedAt = new Date().toISOString();
+        const fresh = (await this.provider.getEvents(symbol)) ?? { symbol, ...none, fetchedAt };
+        await this.saveEvents(fresh);
+        return fresh;
+      },
+      (symbol) => {
+        const cached = cachedBySymbol.get(symbol);
+        return cached ? this.eventsFromRow(symbol, cached) : null;
+      }
     );
+    for (const [symbol, answer] of answers) bySymbol.set(symbol, answer);
 
     return symbols.map((symbol) => bySymbol.get(symbol.trim()) ?? null);
   }
@@ -721,73 +853,43 @@ export class MarketDataService {
     });
   }
 
-  private async saveEmptyEvents(symbol: string) {
-    const fetchedAt = new Date();
-    await prisma.marketEvents.upsert({
-      where: { symbol },
-      create: {
-        symbol,
-        nextEarnings: null,
-        exDividend: null,
-        dividendDate: null,
-        fetchedAt,
-      },
-      update: {
-        nextEarnings: null,
-        exDividend: null,
-        dividendDate: null,
-        fetchedAt,
-      },
-    });
-  }
-
   // ── Analyst consensus ─────────────────────────────────────────────────
 
   async getAnalyst(symbol: string): Promise<AnalystConsensus | null> {
     const cached = await prisma.marketAnalyst.findUnique({ where: { symbol } });
+    const saved = cached && {
+      symbol,
+      targetLow: n(cached.targetLow),
+      targetMean: n(cached.targetMean),
+      targetHigh: n(cached.targetHigh),
+      analystCount: cached.analystCount,
+      recKey: cached.recKey,
+      recMean: n(cached.recMean),
+      strongBuy: cached.strongBuy,
+      buy: cached.buy,
+      hold: cached.hold,
+      sell: cached.sell,
+      strongSell: cached.strongSell,
+      fetchedAt: cached.fetchedAt.toISOString(),
+    };
     if (cached && !isStale(cached.updatedAt, TTL.analyst)) {
       recordMarketDataCache("analyst", "hit");
-      return {
-        symbol,
-        targetLow: n(cached.targetLow),
-        targetMean: n(cached.targetMean),
-        targetHigh: n(cached.targetHigh),
-        analystCount: cached.analystCount,
-        recKey: cached.recKey,
-        recMean: n(cached.recMean),
-        strongBuy: cached.strongBuy,
-        buy: cached.buy,
-        hold: cached.hold,
-        sell: cached.sell,
-        strongSell: cached.strongSell,
-        fetchedAt: cached.fetchedAt.toISOString(),
-      };
+      return saved;
     }
     recordMarketDataCache("analyst", cached ? "stale" : "miss");
-    recordMarketDataCache("analyst", "providerFetch");
-    const fresh = await this.provider.getAnalyst(symbol);
-    if (fresh) {
-      const data = {
-        targetLow: fresh.targetLow,
-        targetMean: fresh.targetMean,
-        targetHigh: fresh.targetHigh,
-        analystCount: fresh.analystCount,
-        recKey: fresh.recKey,
-        recMean: fresh.recMean,
-        strongBuy: fresh.strongBuy,
-        buy: fresh.buy,
-        hold: fresh.hold,
-        sell: fresh.sell,
-        strongSell: fresh.strongSell,
-        fetchedAt: new Date(fresh.fetchedAt),
-      };
-      await prisma.marketAnalyst.upsert({
-        where: { symbol },
-        create: { symbol, ...data },
-        update: data,
-      });
-    }
-    return fresh;
+    const answers = await this.refresh<AnalystConsensus>(
+      "analyst",
+      [symbol],
+      async () => {
+        const fresh = await this.provider.getAnalyst(symbol);
+        if (!fresh) return null;
+        const data = { ...fresh, fetchedAt: new Date(fresh.fetchedAt) };
+        await prisma.marketAnalyst.upsert({ where: { symbol }, create: data, update: data });
+        return fresh;
+      },
+      () => saved
+    );
+    return answers.get(symbol) ?? null;
   }
 
   // ── Dividend history ──────────────────────────────────────────────────
@@ -797,25 +899,31 @@ export class MarketDataService {
       where: { symbol },
       orderBy: { date: "asc" },
     });
+    const saved = cached.map((d) => ({ date: d.date, amount: n(d.amount)! }));
     const newest = cached.at(-1);
     if (newest && !isStale(newest.fetchedAt, TTL.dividends)) {
       recordMarketDataCache("dividends", "hit");
-      return cached.map((d) => ({ date: d.date, amount: n(d.amount)! }));
+      return saved;
     }
-    recordMarketDataCache("dividends", cached.length > 0 ? "stale" : "miss");
-    recordMarketDataCache("dividends", "providerFetch");
-    const fresh = await this.provider.getDividends(symbol, DIVIDEND_LOOKBACK_DAYS);
-    if (fresh.length > 0) {
-      await prisma.$transaction([
-        prisma.marketDividend.deleteMany({ where: { symbol } }),
-        prisma.marketDividend.createMany({
-          data: fresh.map((d) => ({ symbol, date: d.date, amount: d.amount })),
-          skipDuplicates: true,
-        }),
-      ]);
-      return fresh;
-    }
-    return cached.map((d) => ({ date: d.date, amount: n(d.amount)! }));
+    recordMarketDataCache("dividends", newest ? "stale" : "miss");
+    const answers = await this.refresh<DividendPayment[]>(
+      "dividends",
+      [symbol],
+      async () => {
+        const fresh = await this.provider.getDividends(symbol, DIVIDEND_LOOKBACK_DAYS);
+        if (fresh.length === 0) return null;
+        await prisma.$transaction([
+          prisma.marketDividend.deleteMany({ where: { symbol } }),
+          prisma.marketDividend.createMany({
+            data: fresh.map((d) => ({ symbol, date: d.date, amount: d.amount })),
+            skipDuplicates: true,
+          }),
+        ]);
+        return fresh;
+      },
+      () => saved
+    );
+    return answers.get(symbol) ?? [];
   }
 
   // ── Symbol search (typeahead — no cache, user-initiated) ──────────────

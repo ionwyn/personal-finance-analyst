@@ -108,6 +108,9 @@ export function ImpactSimulator({
       {status === "blocked" && !needsConfirm ? (
         <Note tone="warn">Daily request budget reached — try again tomorrow.</Note>
       ) : null}
+      {status === "error" && !busy ? (
+        <Note tone="warn">That didn&apos;t load. Please try again.</Note>
+      ) : null}
       {status === "disabled" ? <Note>Set VALAFI_API_KEY to run simulations.</Note> : null}
 
       {impact && impacted.length > 0 ? (

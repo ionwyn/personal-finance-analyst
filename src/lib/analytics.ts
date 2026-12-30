@@ -53,6 +53,7 @@ import { UNCATEGORIZED } from "@/lib/spending/category";
 import { bankCategoryOf, isRefund } from "@/lib/spending/choices";
 import { bucketWhere, categorizeForSpending, isFilterableBucket } from "@/lib/spending/classify";
 import { categoryColor } from "@/lib/spending/color";
+import { betweenDays, matchesText, NOT_REPLACED } from "@/lib/transaction-filters";
 
 export type {
   AccountSummary,
@@ -117,14 +118,15 @@ function emptyDashboardData(slug: string, investments: InvestmentDashboardData) 
 
 function monthLabels(today: Date) {
   const label = (day: Date) => formatUtcDay(day, { month: "short" });
+  const windows = buildDateWindows(today);
   return {
     currentMonthLabel: label(today),
     comparedWithLabel: samePartOfLastMonth(today).label,
     today: toISODate(today),
     /** Where each period begins, for links to its transactions. */
     since: {
-      "7d": toISODate(addUtcDays(today, -7)),
-      "30d": toISODate(addUtcDays(today, -30)),
+      "7d": toISODate(windows.sevenDaysAgo),
+      "30d": toISODate(windows.thirtyDaysAgo),
       mtd: toISODate(startOfUtcMonth(today)),
     },
   };
@@ -138,9 +140,10 @@ function buildDateWindows(today: Date) {
   return {
     monthKeys: trailingMonthKeys(today, 6),
     sixMonthsAgo: addUtcMonths(currentMonthStart, -5),
-    ninetyDaysAgo: addUtcDays(today, -90),
-    thirtyDaysAgo: addUtcDays(today, -30),
-    sevenDaysAgo: addUtcDays(today, -7),
+    // Today counts as one of the days, as it does on the Transactions page.
+    ninetyDaysAgo: addUtcDays(today, -89),
+    thirtyDaysAgo: addUtcDays(today, -29),
+    sevenDaysAgo: addUtcDays(today, -6),
     currentMonthStart,
     currentMonthEnd: lastInstantBefore(addUtcMonths(currentMonthStart, 1)),
     prevMonthStart: lastMonth.start,
@@ -254,6 +257,7 @@ async function loadSpending(tenantId: string, today: Date, windows: DateWindows)
     where: {
       tenantId,
       removed: false,
+      ...NOT_REPLACED,
       date: { gte: windows.sixMonthsAgo },
       account: { is: { tracked: true } },
     },
@@ -503,12 +507,7 @@ function transactionWhere(
     amountCondition(parseAmount(input.amountMin), parseAmount(input.amountMax)),
   ];
 
-  if (input.q) {
-    const contains = { contains: input.q, mode: "insensitive" } as const;
-    conditions.push({
-      OR: [{ name: contains }, { merchantName: contains }, { categoryPrimary: contains }],
-    });
-  }
+  if (input.q) conditions.push(matchesText(input.q));
   if (input.bucket) {
     // An unknown bucket matches nothing rather than silently matching everything.
     conditions.push(isFilterableBucket(input.bucket) ? bucketWhere(input.bucket) : { id: "" });
@@ -525,14 +524,8 @@ function transactionWhere(
     account: { is: { tracked: true, ...(input.account ? { name: input.account } : {}) } },
     ...(input.pending === "true" ? { pending: true } : {}),
     ...(input.pending === "false" ? { pending: false } : {}),
-    ...(input.from || input.to
-      ? {
-          date: {
-            gte: input.from ? new Date(`${input.from}T00:00:00.000Z`) : undefined,
-            lte: input.to ? new Date(`${input.to}T23:59:59.999Z`) : undefined,
-          },
-        }
-      : {}),
+    ...NOT_REPLACED,
+    ...betweenDays(input.from, input.to),
     AND: conditions,
   };
 }

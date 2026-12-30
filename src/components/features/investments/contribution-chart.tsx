@@ -13,7 +13,7 @@ import {
 } from "recharts";
 
 import chartStyles from "@/components/shared/charts.module.scss";
-import { formatMoney } from "@/lib/format";
+import { formatAxisMoney, formatMoney } from "@/lib/format";
 import type { ContributionData } from "@/lib/investments/types";
 
 type ChartDatum = {
@@ -202,9 +202,7 @@ export function ContributionChart({ contributions }: { contributions: Contributi
                 tickLine={false}
                 axisLine={false}
                 tick={AXIS_TICK}
-                tickFormatter={(v: number) =>
-                  (v < 0 ? "−$" : "$") + (Math.abs(v) / 1000).toFixed(0) + "k"
-                }
+                tickFormatter={formatAxisMoney}
                 width={42}
                 domain={[-barRange * 1.25, barRange * 1.25]}
               />
@@ -214,7 +212,7 @@ export function ContributionChart({ contributions }: { contributions: Contributi
                 tickLine={false}
                 axisLine={false}
                 tick={AXIS_TICK}
-                tickFormatter={(v: number) => "$" + (v / 1000).toFixed(0) + "k"}
+                tickFormatter={formatAxisMoney}
                 width={52}
               />
               <Tooltip content={<ContribTooltip />} cursor={{ fill: "var(--surface-2)" }} />

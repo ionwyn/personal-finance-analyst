@@ -11,7 +11,7 @@ import {
 } from "@/lib/calendar/dates";
 import { getBillPayments } from "@/lib/cycles/paid-bills";
 import { hasPayday, payRuleFrom } from "@/lib/cycles/pay-rule";
-import { occurrencesInRange } from "@/lib/cycles/reservation";
+import { formatMonthDay } from "@/lib/format";
 import { getPortfolioHoldingsData } from "@/lib/investments/analytics";
 import { billMatcher } from "@/lib/planning/bills";
 import {
@@ -226,17 +226,15 @@ export async function getPlanData(tenantId: string, now: Date = new Date()): Pro
     }
   }
   for (const bill of confirmed) {
-    const { paymentFor } = paymentsFor(bill);
-    for (const due of occurrencesInRange(bill, addUtcDays(today, 1), horizon)) {
-      const payment = paymentFor(due);
-      // Already gone from the balance, so taking it off here would count it twice.
-      if (payment && !payment.pending) continue;
+    for (const { due, pending } of paymentsFor(bill).stillToLeave(horizon)) {
+      const isLate = due < today;
       events.push({
-        date: toISODate(due),
+        date: toISODate(due > today ? due : addUtcDays(today, 1)),
         label: bill.name,
         amount: -num(bill.amount),
         kind: "bill",
-        ...(payment ? { pending: true } : {}),
+        ...(pending ? { pending } : {}),
+        ...(due > today ? {} : { note: isLate ? `was due ${formatMonthDay(due)}` : "due today" }),
       });
     }
   }

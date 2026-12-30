@@ -102,6 +102,7 @@ export function CompanyExplorer({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search a US ticker (e.g. AAPL, NVDA, TSM)…"
+            aria-label="Company ticker"
             spellCheck={false}
             autoComplete="off"
           />
@@ -147,6 +148,9 @@ export function CompanyExplorer({
 
       {ticker && !busy && status === "empty" ? (
         <Note tone="warn">{message ?? `No supply-chain data found for ${ticker}.`}</Note>
+      ) : null}
+      {ticker && !busy && status === "error" ? (
+        <Note tone="warn">That didn&apos;t load. Please try again.</Note>
       ) : null}
       {ticker && status === "disabled" ? (
         <Note>Set VALAFI_API_KEY to load live supply-chain data.</Note>

@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { bankCategoryOf } from "@/lib/spending/choices";
 import { categorizeForSpending } from "@/lib/spending/classify";
+import { betweenDays, matchesText, NOT_REPLACED } from "@/lib/transaction-filters";
 
 export type TransactionExportFilters = {
   tenantSlug: string;
@@ -85,22 +86,10 @@ export function transactionExportWhere(
   const where: Prisma.PlaidTransactionWhereInput = {
     tenantId,
     removed: false,
+    ...(input.includeUntracked ? {} : NOT_REPLACED),
+    ...(input.q ? { AND: [matchesText(input.q)] } : {}),
+    ...betweenDays(input.from, input.to),
   };
-
-  if (input.q) {
-    where.OR = [
-      { name: { contains: input.q, mode: "insensitive" } },
-      { merchantName: { contains: input.q, mode: "insensitive" } },
-      { categoryPrimary: { contains: input.q, mode: "insensitive" } },
-    ];
-  }
-
-  if (input.from || input.to) {
-    where.date = {
-      gte: input.from ? new Date(`${input.from}T00:00:00.000Z`) : undefined,
-      lte: input.to ? new Date(`${input.to}T23:59:59.999Z`) : undefined,
-    };
-  }
 
   if (input.category) {
     where.categoryPrimary = input.category === "Uncategorized" ? null : input.category;

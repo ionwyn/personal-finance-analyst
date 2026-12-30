@@ -23,6 +23,12 @@ const OTHER_CATEGORIES: Record<string, string> = {
 };
 const BANK_CATEGORIES: Record<string, string> = { ...SPENDING_CATEGORIES, ...OTHER_CATEGORIES };
 
+/** The bank's categories whose name has these words in it. */
+export const bankCategoriesNamed = (words: string) =>
+  Object.keys(BANK_CATEGORIES).filter((code) =>
+    BANK_CATEGORIES[code].toLowerCase().includes(words.trim().toLowerCase())
+  );
+
 export const isBankCategory = (value: string) => Object.hasOwn(BANK_CATEGORIES, value);
 
 const inWords = (code: string) => {

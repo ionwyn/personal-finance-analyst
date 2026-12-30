@@ -64,6 +64,7 @@ export function PathView({ holdings }: { holdings: PickHolding[] }) {
             value={a}
             onChange={(e) => setA(e.target.value)}
             placeholder="From (e.g. AAPL)"
+            aria-label="From company"
             spellCheck={false}
             autoComplete="off"
           />
@@ -73,6 +74,7 @@ export function PathView({ holdings }: { holdings: PickHolding[] }) {
             value={b}
             onChange={(e) => setB(e.target.value)}
             placeholder="To (e.g. NVDA)"
+            aria-label="To company"
             spellCheck={false}
             autoComplete="off"
           />
@@ -107,6 +109,9 @@ export function PathView({ holdings }: { holdings: PickHolding[] }) {
 
       {status === "empty" && !needsConfirm ? (
         <Note tone="warn">{message ?? "No documented path between those companies."}</Note>
+      ) : null}
+      {status === "error" && !busy ? (
+        <Note tone="warn">That didn&apos;t load. Please try again.</Note>
       ) : null}
       {status === "disabled" ? <Note>Set VALAFI_API_KEY to trace paths.</Note> : null}
       {status === "blocked" && !needsConfirm ? (

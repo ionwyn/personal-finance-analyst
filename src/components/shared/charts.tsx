@@ -13,7 +13,7 @@ import {
   YAxis,
 } from "recharts";
 
-import { formatMoney } from "@/lib/format";
+import { formatAxisMoney, formatMoney } from "@/lib/format";
 
 import styles from "./charts.module.scss";
 
@@ -107,7 +107,7 @@ function MonthTick({
 export function CashflowChart({ data }: { data: CashflowDatum[] }) {
   return (
     <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 1, height: 1 }}>
-      <BarChart data={data} margin={{ top: 6, right: 6, bottom: 0, left: -8 }} barCategoryGap="22%">
+      <BarChart data={data} margin={{ top: 6, right: 6, bottom: 0, left: 0 }} barCategoryGap="22%">
         <CartesianGrid vertical={false} stroke="var(--border-subtle)" />
         <XAxis
           dataKey="month"
@@ -120,9 +120,9 @@ export function CashflowChart({ data }: { data: CashflowDatum[] }) {
         <YAxis
           tickLine={false}
           axisLine={false}
-          tickFormatter={(v: number) => "$" + (v / 1000).toFixed(0) + "k"}
+          tickFormatter={formatAxisMoney}
           tick={AXIS_TICK}
-          width={50}
+          width="auto"
         />
         <Tooltip content={<CashflowTooltip />} cursor={{ fill: "var(--surface-2)" }} />
         <Bar dataKey="income" fill="var(--pos)" radius={[4, 4, 0, 0]} />
@@ -141,15 +141,15 @@ export function BalanceChart({ data }: { data: BalanceDatum[] }) {
   const today = data[data.length - 1];
   return (
     <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 1, height: 1 }}>
-      <AreaChart data={data} margin={{ top: 6, right: 8, bottom: 0, left: -8 }}>
+      <AreaChart data={data} margin={{ top: 6, right: 8, bottom: 0, left: 0 }}>
         <CartesianGrid vertical={false} stroke="var(--border-subtle)" />
         <XAxis dataKey="date" tickLine={false} axisLine={false} tick={AXIS_TICK} />
         <YAxis
           tickLine={false}
           axisLine={false}
-          tickFormatter={(v: number) => "$" + (v / 1000).toFixed(0) + "k"}
+          tickFormatter={formatAxisMoney}
           tick={AXIS_TICK}
-          width={50}
+          width="auto"
           domain={[low, Math.max(...values) + MARGIN]}
         />
         <Tooltip

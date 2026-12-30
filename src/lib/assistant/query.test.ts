@@ -154,7 +154,7 @@ describe("resolvePeriod", () => {
   });
 
   it("maps rolling windows relative to now", () => {
-    expect(resolvePeriod("last_30_days", now)).toEqual({ from: "2026-05-01", to: "2026-05-31" });
+    expect(resolvePeriod("last_30_days", now)).toEqual({ from: "2026-05-02", to: "2026-05-31" });
     expect(resolvePeriod("this_year", now)).toEqual({ from: "2026-01-01", to: "2026-05-31" });
   });
 

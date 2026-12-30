@@ -138,6 +138,14 @@
   color: var(--text);
 }
 
+/* An account that isn't counted. */
+.acctUncounted {
+  .acctName,
+  .acctBal {
+    color: var(--text-3);
+  }
+}
+
 .acctMask {
   // Its own line when there's no room for all of it.
   display: inline-block;
@@ -211,18 +219,13 @@
 
 /* ── Mobile (≤760px) ──────────────────────────────────── */
 /* The account row keeps its grid (so the balance never collides with the
-   name) but tightens to 3 tracks: icon, a shrinkable name/type block, and the
-   right-aligned balance. The institution header already wraps at md. */
+   name) but tightens: icon, a shrinkable name/type block, the right-aligned
+   balance and the row's menu. The institution header already wraps at md. */
 @include respond-to("sm") {
   .acctRow {
-    grid-template-columns: 28px minmax(0, 1fr) auto;
-    column-gap: 12px;
-    padding: 12px 16px;
-  }
-  /* Bank rows carry a 4th child (the row menu); drop it so the row fits three
-     tracks. Investment rows only have three children, so this is a no-op. */
-  .acctRow > :nth-child(4) {
-    display: none;
+    grid-template-columns: 28px minmax(0, 1fr) auto auto;
+    column-gap: 10px;
+    padding: 12px 10px 12px 16px;
   }
   .acctRow > div {
     min-width: 0;

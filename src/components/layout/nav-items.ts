@@ -160,6 +160,8 @@ export const NAV_ENTRIES: NavEntry[] = [
     icon: Network,
     section: "Investing",
     goKey: "n",
+    // Every lookup counts against the owner's daily limit, so visitors can't make any.
+    privateOnly: true,
   },
   {
     key: "habits",

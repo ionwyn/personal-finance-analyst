@@ -1,9 +1,11 @@
+import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
 import { QuotaMeter } from "@/components/features/supply-chain/quota-meter";
 import { SubNav } from "@/components/features/supply-chain/sc-subnav";
 import styles from "@/components/features/supply-chain/splc.module.scss";
 import { SkeletonLine } from "@/components/shared/skeleton";
+import { getSessionTenant } from "@/lib/session";
 import { getUsage } from "@/lib/valafi/governor";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +14,10 @@ async function Quota() {
   return <QuotaMeter initial={await getUsage()} />;
 }
 
-export default function SupplyChainLayout({ children }: { children: ReactNode }) {
+export default async function SupplyChainLayout({ children }: { children: ReactNode }) {
+  // Lookups need someone signed in, so the demo leaves this part out.
+  if ((await getSessionTenant()).isDemo) notFound();
+
   return (
     <div className={styles.shell}>
       <header className={styles.shellHead}>

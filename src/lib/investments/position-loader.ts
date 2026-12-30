@@ -21,7 +21,7 @@ function sinceLabel(openedAt: string | null): string | null {
   if (!openedAt) return null;
   const d = new Date(openedAt);
   if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleString("en-US", { month: "short", year: "numeric" });
+  return d.toLocaleString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 }
 
 function canonicalDisplayType(entry: { activityType: string; activitySubType: string | null }) {

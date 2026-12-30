@@ -139,16 +139,10 @@ export type MarketEvents = {
 
 export interface MarketDataProvider {
   /**
-   * Current quote: price, day change, 52-week range.
-   * Returns null when the symbol is not found or the provider is unavailable.
+   * Current quotes: price, day change, 52-week range. Asked for together, in one request.
+   * Symbols that aren't found, or have no price, are left out. Throws when the provider fails.
    */
-  getQuote(symbol: string): Promise<MarketQuote | null>;
-
-  /**
-   * Daily OHLCV close history, newest-last, up to `days` calendar days back.
-   * Returns an empty array on failure — callers must treat [] as "no data".
-   */
-  getTimeSeries(symbol: string, days: number): Promise<PricePoint[]>;
+  getQuotes(symbols: string[]): Promise<MarketQuote[]>;
 
   /**
    * Daily OHLCV close history for an explicit inclusive calendar range.
@@ -176,7 +170,7 @@ export interface MarketDataProvider {
 
   /**
    * Upcoming corporate calendar (earnings, ex-dividend, dividend dates).
-   * Returns null when not available (ETFs, or provider failure).
+   * Returns null when there is none (ETFs). Throws when the provider fails.
    */
   getEvents(symbol: string): Promise<MarketEvents | null>;
 

@@ -62,7 +62,7 @@ export function IncomeSourcesSection({ sources }: { sources: SettingsData["incom
           None added. Only deposits marked as salary count.
         </div>
       ) : (
-        <table className="table" style={{ width: "100%" }}>
+        <table className="table stacks">
           <thead>
             <tr>
               <th>Name</th>
@@ -72,11 +72,11 @@ export function IncomeSourcesSection({ sources }: { sources: SettingsData["incom
           </thead>
           <tbody>
             {sources.map((s) => (
-              <tr key={s.id} style={s.active ? undefined : { opacity: 0.5 }}>
+              <tr key={s.id} className={s.active ? undefined : "t-quiet"}>
                 <td>{s.label}</td>
-                <td>{s.matchPattern}</td>
+                <td data-label="Words on your statement">{s.matchPattern}</td>
                 <td>
-                  <IconButton label="Delete" onClick={() => remove(s.id)}>
+                  <IconButton label={`Delete ${s.label}`} onClick={() => remove(s.id)}>
                     <Trash2 size={11} />
                   </IconButton>
                 </td>

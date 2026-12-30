@@ -5,11 +5,19 @@
 // in the UI) and an `asOf` note. Re-verify against the official calendars each
 // year and extend the base date lists. Keep all such dates in THIS file only.
 //
-//   FOMC:  https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
-//   BoC:   https://www.bankofcanada.ca/press/upcoming-events/
-//   StatCan release schedule: https://www150.statcan.gc.ca/n1/dai-quo/index-eng.htm
+//   FOMC:    https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+//   BoC:     https://www.bankofcanada.ca/press/upcoming-events/
+//   StatCan: https://www150.statcan.gc.ca/n1/dai-quo/cal1-eng.htm
 
-import { addUtcDays, fromISODate, nthWeekdayOfMonth, toISODate } from "@/lib/calendar/dates";
+import {
+  addUtcDays,
+  addUtcMonths,
+  fromISODate,
+  lastDayOfMonth,
+  nthWeekdayOfMonth,
+  toISODate,
+  utcDate,
+} from "@/lib/calendar/dates";
 import type { CalendarCategory, CalendarConfidence } from "@/lib/calendar/types";
 
 export type ScheduleEvent = {
@@ -35,10 +43,10 @@ export type FixedSchedule = {
 
 const plus = (iso: string, days: number) => toISODate(addUtcDays(fromISODate(iso), days));
 
-// ── US Federal Reserve / FOMC (2026) ────────────────────────────────────────
-// Decision day = second meeting day. SEP at Mar/Jun/Sep/Dec. Minutes land three
-// weeks after each meeting.
-const FOMC_2026: { date: string; sep: boolean }[] = [
+// ── US Federal Reserve / FOMC ───────────────────────────────────────────────
+// Decision day = second meeting day. Minutes land three weeks after each meeting.
+// The meeting of October 2027 is about strategy only and decides nothing, so it isn't here.
+const FOMC_MEETINGS: { date: string; sep: boolean }[] = [
   { date: "2026-01-28", sep: false },
   { date: "2026-03-18", sep: true },
   { date: "2026-04-29", sep: false },
@@ -47,6 +55,13 @@ const FOMC_2026: { date: string; sep: boolean }[] = [
   { date: "2026-09-16", sep: true },
   { date: "2026-10-28", sep: false },
   { date: "2026-12-09", sep: true },
+  { date: "2027-01-27", sep: false },
+  { date: "2027-03-17", sep: true },
+  { date: "2027-04-28", sep: false },
+  { date: "2027-06-09", sep: true },
+  { date: "2027-07-28", sep: false },
+  { date: "2027-09-15", sep: true },
+  { date: "2027-11-17", sep: true },
 ];
 
 export const FOMC_SCHEDULE: FixedSchedule = {
@@ -54,9 +69,9 @@ export const FOMC_SCHEDULE: FixedSchedule = {
   category: "macro-us",
   label: "Federal Reserve",
   attribution: "Federal Reserve (FOMC)",
-  confirmedThrough: "2026-12-31",
-  asOf: "2026-06-20",
-  events: FOMC_2026.flatMap((m) => {
+  confirmedThrough: "2027-12-31",
+  asOf: "2026-12-30",
+  events: FOMC_MEETINGS.flatMap((m) => {
     const events: ScheduleEvent[] = [
       {
         date: m.date,
@@ -91,18 +106,26 @@ export const FOMC_SCHEDULE: FixedSchedule = {
   ],
 };
 
-// ── Bank of Canada (2026) ───────────────────────────────────────────────────
-// Fixed announcement dates. MPR at Jan/Apr/Jul/Oct. Summary of Deliberations
-// ~two weeks after each decision.
-const BOC_2026: { date: string; mpr: boolean }[] = [
+// ── Bank of Canada ──────────────────────────────────────────────────────────
+// Fixed announcement dates. MPR at Jan/Apr/Jul/Oct. Summary of Deliberations two weeks
+// after each decision.
+const BOC_DECISIONS: { date: string; mpr: boolean }[] = [
   { date: "2026-01-28", mpr: true },
-  { date: "2026-03-11", mpr: false },
-  { date: "2026-04-15", mpr: true },
-  { date: "2026-06-03", mpr: false },
-  { date: "2026-07-29", mpr: true },
-  { date: "2026-09-16", mpr: false },
+  { date: "2026-03-18", mpr: false },
+  { date: "2026-04-29", mpr: true },
+  { date: "2026-06-10", mpr: false },
+  { date: "2026-07-15", mpr: true },
+  { date: "2026-09-02", mpr: false },
   { date: "2026-10-28", mpr: true },
   { date: "2026-12-09", mpr: false },
+  { date: "2027-01-27", mpr: true },
+  { date: "2027-03-03", mpr: false },
+  { date: "2027-04-28", mpr: true },
+  { date: "2027-06-02", mpr: false },
+  { date: "2027-07-21", mpr: true },
+  { date: "2027-09-08", mpr: false },
+  { date: "2027-10-27", mpr: true },
+  { date: "2027-12-08", mpr: false },
 ];
 
 export const BOC_SCHEDULE: FixedSchedule = {
@@ -110,9 +133,9 @@ export const BOC_SCHEDULE: FixedSchedule = {
   category: "macro-ca",
   label: "Bank of Canada",
   attribution: "Bank of Canada",
-  confirmedThrough: "2026-12-31",
-  asOf: "2026-06-20",
-  events: BOC_2026.flatMap((m) => {
+  confirmedThrough: "2027-12-31",
+  asOf: "2026-12-30",
+  events: BOC_DECISIONS.flatMap((m) => {
     const events: ScheduleEvent[] = [
       {
         date: m.date,
@@ -147,50 +170,77 @@ export const BOC_SCHEDULE: FixedSchedule = {
   ],
 };
 
-// ── Statistics Canada (2026, approximate) ───────────────────────────────────
-// StatCan has no free release-calendar API, so these follow documented rules of
-// thumb (LFS ≈ first Friday; CPI ≈ third Tuesday; GDP ≈ last business day) and
-// are flagged "estimated". Replace with the published schedule when verifying.
+// ── Statistics Canada ───────────────────────────────────────────────────────
+// Dates it has announced. GDP is the monthly one, by industry. Later months follow the usual
+// pattern (jobs on the first Friday that isn't the 1st to 3rd, prices on the third Monday, GDP
+// on the last weekday) and are marked as estimated.
+const STATCAN_RELEASES: { month: string; lfs: number; cpi: number; gdp: string }[] = [
+  { month: "2026-01", lfs: 9, cpi: 19, gdp: "2026-01-30" },
+  { month: "2026-02", lfs: 6, cpi: 17, gdp: "2026-02-27" },
+  { month: "2026-03", lfs: 13, cpi: 16, gdp: "2026-03-31" },
+  { month: "2026-04", lfs: 10, cpi: 20, gdp: "2026-04-30" },
+  { month: "2026-05", lfs: 8, cpi: 19, gdp: "2026-05-29" },
+  { month: "2026-06", lfs: 5, cpi: 22, gdp: "2026-06-30" },
+  { month: "2026-07", lfs: 10, cpi: 20, gdp: "2026-07-31" },
+  { month: "2026-08", lfs: 7, cpi: 17, gdp: "2026-08-28" },
+  { month: "2026-09", lfs: 4, cpi: 14, gdp: "2026-09-29" },
+  { month: "2026-10", lfs: 9, cpi: 19, gdp: "2026-10-30" },
+  { month: "2026-11", lfs: 6, cpi: 16, gdp: "2026-11-30" },
+  { month: "2026-12", lfs: 4, cpi: 14, gdp: "2026-12-23" },
+  { month: "2027-01", lfs: 8, cpi: 18, gdp: "2027-01-29" },
+  { month: "2027-02", lfs: 5, cpi: 16, gdp: "2027-03-01" },
+  { month: "2027-03", lfs: 12, cpi: 15, gdp: "2027-03-31" },
+];
+const ESTIMATED_UNTIL = "2027-12";
+
+/** Where releases usually fall in a month whose dates haven't been announced. */
+function usualReleases(month: string): { lfs: string; cpi: string; gdp: string } {
+  const first = fromISODate(`${month}-01`);
+  const [year, month0] = [first.getUTCFullYear(), first.getUTCMonth()];
+  const friday = nthWeekdayOfMonth(year, month0, 5, 1);
+  const last = utcDate(year, month0, lastDayOfMonth(year, month0));
+  const weekend = { 6: -1, 0: -2 }[last.getUTCDay()] ?? 0;
+  return {
+    lfs: toISODate(friday.getUTCDate() < 4 ? addUtcDays(friday, 7) : friday),
+    cpi: toISODate(nthWeekdayOfMonth(year, month0, 1, 3)),
+    gdp: toISODate(addUtcDays(last, weekend)),
+  };
+}
+
 function statcanEvents(): ScheduleEvent[] {
-  const events: ScheduleEvent[] = [];
-  for (let month = 0; month < 12; month += 1) {
-    const lfs = nthWeekdayOfMonth(2026, month, 5, 1); // first Friday
-    const cpi = nthWeekdayOfMonth(2026, month, 2, 3); // third Tuesday
-    const gdpDate = new Date(Date.UTC(2026, month + 1, 0)); // last day of month
-    events.push(
-      {
-        date: toISODate(lfs),
-        itemKey: "ca-lfs",
-        type: "ca-lfs",
-        title: "Canada Labour Force Survey",
-        confidence: "estimated",
-      },
-      {
-        date: toISODate(cpi),
-        itemKey: "ca-cpi",
-        type: "ca-cpi",
-        title: "Canada CPI release",
-        confidence: "estimated",
-      },
-      {
-        date: toISODate(gdpDate),
-        itemKey: "ca-gdp",
-        type: "ca-gdp",
-        title: "Canada GDP release",
-        confidence: "estimated",
-      }
-    );
+  const day = (month: string, date: number) => `${month}-${String(date).padStart(2, "0")}`;
+  const announced = STATCAN_RELEASES.map(({ month, lfs, cpi, gdp }) => ({
+    confidence: "scheduled" as const,
+    lfs: day(month, lfs),
+    cpi: day(month, cpi),
+    gdp,
+  }));
+  const usual = [];
+  let month = STATCAN_RELEASES.at(-1)!.month;
+  while (month < ESTIMATED_UNTIL) {
+    month = toISODate(addUtcMonths(fromISODate(`${month}-01`), 1)).slice(0, 7);
+    usual.push({ confidence: "estimated" as const, ...usualReleases(month) });
   }
-  return events;
+  return [...announced, ...usual].flatMap(({ confidence, lfs, cpi, gdp }) => [
+    {
+      date: lfs,
+      itemKey: "ca-lfs",
+      type: "ca-lfs",
+      title: "Canada Labour Force Survey",
+      confidence,
+    },
+    { date: cpi, itemKey: "ca-cpi", type: "ca-cpi", title: "Canada CPI release", confidence },
+    { date: gdp, itemKey: "ca-gdp", type: "ca-gdp", title: "Canada GDP release", confidence },
+  ]);
 }
 
 export const STATCAN_SCHEDULE: FixedSchedule = {
   id: "statcan",
   category: "macro-ca",
   label: "Statistics Canada",
-  attribution: "Statistics Canada (approx.)",
-  confirmedThrough: "2026-12-31",
-  asOf: "2026-06-20",
+  attribution: "Statistics Canada",
+  confirmedThrough: "2027-03-31",
+  asOf: "2026-12-30",
   events: statcanEvents(),
   items: [
     { key: "ca-cpi", label: "Canada CPI" },
@@ -199,8 +249,4 @@ export const STATCAN_SCHEDULE: FixedSchedule = {
   ],
 };
 
-export const FIXED_SCHEDULES: FixedSchedule[] = [
-  FOMC_SCHEDULE,
-  BOC_SCHEDULE,
-  STATCAN_SCHEDULE,
-];
+export const FIXED_SCHEDULES: FixedSchedule[] = [FOMC_SCHEDULE, BOC_SCHEDULE, STATCAN_SCHEDULE];

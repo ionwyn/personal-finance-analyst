@@ -15,11 +15,12 @@ import {
   TRANSACTIONS_PAGE_SIZE,
 } from "@/lib/analytics";
 import { addUtcDays, toISODate } from "@/lib/calendar/dates";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, formatMonthDay, formatUtcDate } from "@/lib/format";
 import { hasBankAccount } from "@/lib/linked";
 import { getSessionTenant } from "@/lib/session";
 import { categoryColor } from "@/lib/spending/color";
 import { listCategories } from "@/lib/spending/recategorize";
+import { validDay } from "@/lib/transaction-filters";
 import { visitorToday } from "@/lib/visitor-zone";
 
 export const dynamic = "force-dynamic";
@@ -57,8 +58,8 @@ export default async function TransactionsPage({ searchParams }: Props) {
   const defaultTo = toISODate(today);
   const defaultFrom = toISODate(addUtcDays(today, -29));
 
-  const from = params.from ?? defaultFrom;
-  const to = params.to ?? defaultTo;
+  const from = validDay(params.from) ?? defaultFrom;
+  const to = validDay(params.to) ?? defaultTo;
 
   const filters = {
     tenantSlug: slug,
@@ -95,7 +96,7 @@ export default async function TransactionsPage({ searchParams }: Props) {
   const subLine = [
     `${totalCount} rows`,
     excludedCount > 0 ? `${excludedCount} not counted` : null,
-    rangeLabel(from, to),
+    rangeLabel(from, to, today),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -215,12 +216,11 @@ function PageLink({
   );
 }
 
-function rangeLabel(from?: string, to?: string) {
-  if (!from && !to) return null;
-  const fmt = (s?: string) => {
-    if (!s) return "—";
-    const d = new Date(`${s}T00:00:00`);
-    return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  };
-  return `${fmt(from)} — ${fmt(to)}`;
+/** With the years, unless both days are in this one. */
+function rangeLabel(from: string, to: string, today: Date) {
+  const thisYear = String(today.getUTCFullYear());
+  const format = [from, to].every((day) => day.startsWith(thisYear))
+    ? formatMonthDay
+    : formatUtcDate;
+  return `${format(from)} – ${format(to)}`;
 }

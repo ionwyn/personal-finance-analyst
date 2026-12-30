@@ -25,4 +25,4 @@ On a computer, click a day to see its events in full. On a phone, dots in the mo
 | US and Canadian releases                 | FRED, plus published Federal Reserve, Bank of Canada and Statistics Canada schedules |
 | Tax                                      | Standard Canadian and US deadlines                                                   |
 
-Projected dates, such as your next payday, are estimates. The page says how far the published schedules are confirmed.
+Projected dates, such as your next payday, are estimates. The page says how far the published schedules are confirmed. Statistics Canada announces its dates a few months ahead; later ones are marked as estimated.

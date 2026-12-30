@@ -60,7 +60,8 @@ export function transactionHref(t: { name: string; date: Date }) {
 }
 
 export function merchantHref(name: string) {
-  const params = new URLSearchParams({ q: name, from: ALL_HISTORY_FROM, to: isoDay(new Date()) });
+  // Without a last day, the page goes up to today where the person is.
+  const params = new URLSearchParams({ q: name, from: ALL_HISTORY_FROM });
   return `/app/transactions?${params.toString()}`;
 }
 

@@ -7,6 +7,9 @@ import { loadSymbolIntel, type SymbolIntelBundle } from "./intel-loader";
 // Backs /app/portfolio/[symbol] when getPositionDetail finds no lots, so
 // any watchlist or searched ticker gets a research page.
 
+/** An address can hold anything. Only what could be a ticker is looked up. */
+const TICKER = /^[A-Z0-9^][A-Z0-9.^=-]{0,19}$/;
+
 export type SymbolDetail = {
   symbol: string;
   name: string | null;
@@ -22,7 +25,7 @@ export async function getSymbolDetail(
   rawSymbol: string
 ): Promise<SymbolDetail | null> {
   const symbol = decodeURIComponent(rawSymbol).trim().toUpperCase();
-  if (!symbol) return null;
+  if (!TICKER.test(symbol)) return null;
 
   const svc = getMarketDataService();
   const [marketData, watch] = await Promise.all([
@@ -37,13 +40,7 @@ export async function getSymbolDetail(
   // No quote at all → unknown ticker → let the page 404.
   if (!marketData?.quote) return null;
 
-  // Name: watchlist (captured at add time) → profile → typeahead lookup.
-  let name = watch?.name ?? marketData.profile?.name ?? null;
-  if (!name) {
-    const results = await svc.searchSymbols(symbol, 3).catch(() => []);
-    const norm = (s: string) => s.toUpperCase().replace(/[.\-]/g, "");
-    name = results.find((r) => norm(r.symbol) === norm(symbol))?.name ?? null;
-  }
+  const name = watch?.name ?? (await svc.getName(symbol));
 
   // Heuristic: funds report AUM / expense ratio but no sector profile.
   const f = marketData.fundamentals;

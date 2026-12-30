@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ChevronDown, ChevronUp, Download, Filter, Search } from "lucide-react";
 
@@ -11,21 +11,50 @@ import { formatCategoryName } from "@/lib/spending/category";
 
 const BUCKET_OPTIONS = ["spending", "income", "transfer", "savings", "settlement"];
 const PENDING_OPTIONS = ["pending", "posted"];
+const capitalized = (word: string) => word[0].toUpperCase() + word.slice(1);
 
-export function TransactionsToolbar({
-  initialQuery,
-  initialFrom,
-  initialTo,
-  initialCategory,
-  initialAccount,
-  initialBucket,
-  initialPending,
-  initialAmountMin,
-  initialAmountMax,
-  categoryOptions,
-  accountOptions,
-  categoryColors,
-}: {
+/** How long to wait after a key press, so a word being typed is searched for once. */
+const TYPING_MS = 300;
+
+/**
+ * The filters in the address. What's changed while the page still loads an earlier change is
+ * added to it: starting from the address alone would lose the earlier one.
+ */
+function useFilterAddress(onChangedElsewhere: () => void) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const address = useSearchParams().toString();
+  const [isLoading, startTransition] = useTransition();
+  const wanted = useRef(address);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => clearTimeout(timer.current ?? undefined), []);
+  useEffect(() => {
+    if (address !== wanted.current && !isLoading && !timer.current) onChangedElsewhere();
+  }, [address, isLoading, onChangedElsewhere]);
+
+  return function change(next: Record<string, string | null>, waitMs = 0) {
+    const params = new URLSearchParams(wanted.current);
+    // Changing a filter changes what page 3 means, so start over.
+    params.delete("page");
+    for (const [key, value] of Object.entries(next)) {
+      if (value) params.set(key, value);
+      else params.delete(key);
+    }
+    wanted.current = params.toString();
+
+    clearTimeout(timer.current ?? undefined);
+    timer.current = setTimeout(() => {
+      timer.current = null;
+      const query = wanted.current;
+      startTransition(() => {
+        router.replace(`${pathname}${query ? `?${query}` : ""}` as never, { scroll: false });
+      });
+    }, waitMs);
+  };
+}
+
+type ToolbarProps = {
   initialQuery?: string;
   initialFrom?: string;
   initialTo?: string;
@@ -38,11 +67,31 @@ export function TransactionsToolbar({
   categoryOptions: string[];
   accountOptions: string[];
   categoryColors: Record<string, string>;
-}) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const [, startTransition] = useTransition();
+};
+
+export function TransactionsToolbar(props: ToolbarProps) {
+  // Someone followed a link to this same page, so the boxes start over with its filters.
+  const [version, setVersion] = useState(0);
+  const startOver = useCallback(() => setVersion((v) => v + 1), []);
+  return <Toolbar key={version} {...props} onChangedElsewhere={startOver} />;
+}
+
+function Toolbar({
+  initialQuery,
+  initialFrom,
+  initialTo,
+  initialCategory,
+  initialAccount,
+  initialBucket,
+  initialPending,
+  initialAmountMin,
+  initialAmountMax,
+  categoryOptions,
+  accountOptions,
+  categoryColors,
+  onChangedElsewhere,
+}: ToolbarProps & { onChangedElsewhere: () => void }) {
+  const pushParams = useFilterAddress(onChangedElsewhere);
 
   const [query, setQuery] = useState(initialQuery ?? "");
   const [from, setFrom] = useState(initialFrom ?? "");
@@ -71,40 +120,15 @@ export function TransactionsToolbar({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const amountDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  function pushParams(next: Record<string, string | null>) {
-    const params = new URLSearchParams(searchParams?.toString() ?? "");
-    // Changing a filter changes what page 3 means, so start over.
-    params.delete("page");
-    for (const [k, v] of Object.entries(next)) {
-      if (v == null || v === "") params.delete(k);
-      else params.set(k, v);
-    }
-    const qs = params.toString();
-    startTransition(() => {
-      router.replace(`${pathname}${qs ? `?${qs}` : ""}` as never, { scroll: false });
-    });
-  }
-
   function onQueryChange(value: string) {
     setQuery(value);
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => pushParams({ q: value || null }), 250);
+    pushParams({ q: value || null }, TYPING_MS);
   }
 
   function onAmountChange(field: "amountMin" | "amountMax", value: string) {
     if (field === "amountMin") setAmountMin(value);
     else setAmountMax(value);
-    if (amountDebounceRef.current) clearTimeout(amountDebounceRef.current);
-    amountDebounceRef.current = setTimeout(
-      () =>
-        pushParams({
-          [field]: value || null,
-        }),
-      400
-    );
+    pushParams({ [field]: value || null }, TYPING_MS);
   }
 
   const extraFilterCount = [bucket, pending, amountMin || amountMax ? "amount" : null].filter(
@@ -197,6 +221,7 @@ export function TransactionsToolbar({
           style={{
             width: "100%",
             display: "flex",
+            flexWrap: "wrap",
             gap: 8,
             alignItems: "center",
             paddingTop: 8,
@@ -208,6 +233,7 @@ export function TransactionsToolbar({
             label="Type"
             value={bucket}
             options={BUCKET_OPTIONS}
+            labelFor={capitalized}
             onChange={(v) => {
               setBucket(v);
               pushParams({ bucket: v });
@@ -217,6 +243,7 @@ export function TransactionsToolbar({
             label="Status"
             value={pending}
             options={PENDING_OPTIONS}
+            labelFor={capitalized}
             onChange={(v) => {
               setPending(v);
               pushParams({ pending: v === "pending" ? "true" : v === "posted" ? "false" : null });
@@ -238,6 +265,7 @@ export function TransactionsToolbar({
             <input
               type="number"
               min={0}
+              aria-label="Smallest amount"
               placeholder="Min"
               value={amountMin}
               onChange={(e) => onAmountChange("amountMin", e.target.value)}
@@ -255,6 +283,7 @@ export function TransactionsToolbar({
             <input
               type="number"
               min={0}
+              aria-label="Largest amount"
               placeholder="Max"
               value={amountMax}
               onChange={(e) => onAmountChange("amountMax", e.target.value)}

@@ -262,6 +262,13 @@
 }
 
 // ─── Connection / runs tables ───
+.connName {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+  color: var(--text);
+}
 .connErr {
   font-size: 13px;
   color: var(--neg);
@@ -547,10 +554,15 @@
       display: none;
     }
   }
-  .railHead,
+  // The bar at the top says it already.
+  .railHead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
   .railNav {
     flex-direction: row;
     gap: 6px;
+    scrollbar-width: none;
   }
   .railItem {
     flex: 0 0 auto;

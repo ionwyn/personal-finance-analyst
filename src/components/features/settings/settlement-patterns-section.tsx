@@ -65,7 +65,7 @@ export function SettlementPatternsSection({
       {patterns.length === 0 ? (
         <div style={{ fontSize: 13, color: "var(--text-3)" }}>None added.</div>
       ) : (
-        <table className="table" style={{ width: "100%" }}>
+        <table className="table stacks">
           <thead>
             <tr>
               <th>Label</th>
@@ -77,9 +77,9 @@ export function SettlementPatternsSection({
             {patterns.map((p) => (
               <tr key={p.id}>
                 <td>{p.label}</td>
-                <td>{p.matchPattern}</td>
+                <td data-label="Words on your statement">{p.matchPattern}</td>
                 <td>
-                  <IconButton label="Delete" onClick={() => remove(p.id)}>
+                  <IconButton label={`Delete ${p.label}`} onClick={() => remove(p.id)}>
                     <Trash2 size={11} />
                   </IconButton>
                 </td>

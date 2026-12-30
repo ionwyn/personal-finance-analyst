@@ -178,6 +178,7 @@
   border-radius: var(--radius-full);
 }
 .alloc-row .nm {
+  min-width: 0;
   color: var(--text);
 }
 .alloc-row .pct {
@@ -435,5 +436,17 @@
 @include respond-to("lg") {
   .alloc-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@include respond-to("sm") {
+  .conn-row {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+
+    // When it synced goes below the name, and the link below the status.
+    > .meta {
+      grid-column: 2;
+      margin-top: 0;
+    }
   }
 }

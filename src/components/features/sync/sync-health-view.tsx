@@ -195,7 +195,7 @@ export function SyncHealthView({ health, isDemo }: { health: SyncHealth; isDemo:
           ) : (
             <>
               <div className={styles.tableWrap}>
-                <table className="table">
+                <table className="table stacks">
                   <thead>
                     <tr>
                       <th>Connection</th>
@@ -221,18 +221,25 @@ export function SyncHealthView({ health, isDemo }: { health: SyncHealth; isDemo:
                             {c.accountCount} acct{c.accountCount === 1 ? "" : "s"}
                           </div>
                         </td>
-                        <td>
+                        <td data-label="Health">
                           <LevelPill level={c.level} />
                         </td>
-                        <td title={c.lastSyncAt ? formatDateTime(c.lastSyncAt) : undefined}>
+                        <td
+                          data-label="Last sync"
+                          title={c.lastSyncAt ? formatDateTime(c.lastSyncAt) : undefined}
+                        >
                           {c.lastSyncAt ? formatRelativeTime(c.lastSyncAt) : "Never"}
                         </td>
-                        <td>
+                        <td data-label="Last 14 days">
                           <DayStrip days={c.days} />
                         </td>
-                        <td className="num">{pct(c.stats.successRate)}</td>
-                        <td className="num">{duration(c.stats.avgDurationMs)}</td>
-                        <td className={styles.notes}>
+                        <td className="num" data-label="Success">
+                          {pct(c.stats.successRate)}
+                        </td>
+                        <td className="num" data-label="Avg time">
+                          {duration(c.stats.avgDurationMs)}
+                        </td>
+                        <td className={styles.notes} data-label="Notes">
                           <div>{c.reason}</div>
                           {c.hasNewAccounts ? (
                             <div>Has accounts that aren&rsquo;t here yet</div>
@@ -344,7 +351,7 @@ export function SyncHealthView({ health, isDemo }: { health: SyncHealth; isDemo:
             <div className={styles.empty}>No sync runs recorded yet.</div>
           ) : (
             <div className={styles.tableWrap}>
-              <table className="table">
+              <table className="table stacks">
                 <thead>
                   <tr>
                     <th>Started</th>
@@ -362,12 +369,12 @@ export function SyncHealthView({ health, isDemo }: { health: SyncHealth; isDemo:
                       key={`${r.provider}:${r.id}`}
                       className={r.status === "ERROR" ? styles.rowError : undefined}
                     >
-                      <td>
+                      <td style={{ whiteSpace: "nowrap" }}>
                         <LocalTime at={r.startedAt} />
                       </td>
-                      <td>{r.connection}</td>
-                      <td>{r.source}</td>
-                      <td>
+                      <td data-label="Connection">{r.connection}</td>
+                      <td data-label="Source">{r.source}</td>
+                      <td data-label="Status">
                         <span
                           className={clsx(
                             styles.runStatus,
@@ -388,9 +395,12 @@ export function SyncHealthView({ health, isDemo }: { health: SyncHealth; isDemo:
                           {r.status}
                         </span>
                       </td>
-                      <td>{r.status === "SUCCESS" ? r.summary : "—"}</td>
-                      <td className="num">{duration(r.durationMs)}</td>
+                      <td data-label="Result">{r.status === "SUCCESS" ? r.summary : "—"}</td>
+                      <td className="num" data-label="Duration">
+                        {duration(r.durationMs)}
+                      </td>
                       <td
+                        data-label="Error"
                         className={r.errorCode || r.errorMessage ? styles.errCode : styles.muted}
                         title={r.errorMessage ?? undefined}
                       >

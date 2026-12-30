@@ -4,6 +4,7 @@ import { getDeploymentMode } from "@/lib/env";
 import { passkeyRequired } from "@/lib/http";
 import { getSession } from "@/lib/session";
 import { getTransactionExportRows, transactionRowsToCsv } from "@/lib/transaction-export";
+import { validDay } from "@/lib/transaction-filters";
 import { resolveSessionTenant } from "@/lib/tenant";
 import { visitorToday } from "@/lib/visitor-zone";
 
@@ -36,8 +37,8 @@ export async function GET(request: Request) {
   const rows = await getTransactionExportRows({
     tenantSlug,
     q: filterValue(params, "q"),
-    from: filterValue(params, "from") ?? defaults.from,
-    to: filterValue(params, "to") ?? defaults.to,
+    from: validDay(filterValue(params, "from")) ?? defaults.from,
+    to: validDay(filterValue(params, "to")) ?? defaults.to,
     category: filterValue(params, "category"),
     account: filterValue(params, "account"),
     bucket: filterValue(params, "bucket"),

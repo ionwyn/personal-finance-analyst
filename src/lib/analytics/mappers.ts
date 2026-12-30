@@ -52,8 +52,8 @@ export function mapInstitutionSummary(
   const accounts = item.accounts.map((a) => mapAccountSummary(a, duplicateIds));
   const total = accounts.reduce((s, a) => {
     if (!a.tracked) return s;
-    const sign = isLiabilityType(a.type) ? -1 : 1;
-    return s + sign * Math.abs(a.currentBalance);
+    // An overdrawn chequing account is negative as it is.
+    return s + (isLiabilityType(a.type) ? -Math.abs(a.currentBalance) : a.currentBalance);
   }, 0);
   return { ...basePlaidItemFields(item), total, accounts };
 }

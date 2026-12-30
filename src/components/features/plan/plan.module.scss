@@ -349,11 +349,58 @@
     }
   }
 
+  /* Two lines each: what and how much, then the date and what that leaves. */
+  .comingUp {
+    thead {
+      display: none;
+    }
+
+    tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 2px 14px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    tr:last-child {
+      border-bottom: none;
+    }
+
+    td {
+      height: auto;
+      padding: 0;
+      border: none;
+    }
+
+    td:nth-child(1),
+    td:nth-child(4) {
+      grid-row: 2;
+      font-size: 13px;
+    }
+
+    td:nth-child(2) {
+      color: var(--text);
+    }
+
+    td:nth-child(4):not(:global(.neg)) {
+      color: var(--text-3);
+    }
+
+    td[data-label]::before {
+      content: attr(data-label) " ";
+    }
+  }
+
   .debtRow {
     grid-template-columns: 1fr 1fr;
   }
 
   .debtName {
+    grid-column: 1 / -1;
+  }
+
+  .debtBalance {
     grid-column: 1 / -1;
   }
 

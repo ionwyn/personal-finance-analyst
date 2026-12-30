@@ -43,7 +43,7 @@ async function fetchRateFromTwelveData(sourceCurrency: string, targetCurrency: s
       url.searchParams.set("symbol", symbol);
       url.searchParams.set("apikey", getTwelveDataApiKey());
 
-      const response = await fetch(url, { cache: "no-store" });
+      const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8_000) });
       if (!response.ok) {
         throw new Error(`Twelve Data returned HTTP ${response.status} for ${symbol}.`);
       }

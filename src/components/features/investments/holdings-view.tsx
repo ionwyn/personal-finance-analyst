@@ -125,6 +125,7 @@ export function HoldingsView({ data }: { data: InvestmentDashboardData }) {
           <Search size={13} color="var(--text-3)" />
           <input
             placeholder="Search symbol, description, type…"
+            aria-label="Search holdings"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
