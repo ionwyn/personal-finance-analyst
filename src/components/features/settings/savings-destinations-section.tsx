@@ -66,7 +66,7 @@ export function SavingsDestinationsSection({
       {destinations.length === 0 ? (
         <div style={{ fontSize: 13, color: "var(--text-3)" }}>None added.</div>
       ) : (
-        <table className="table" style={{ width: "100%" }}>
+        <table className="table stacks">
           <thead>
             <tr>
               <th>Account</th>
@@ -79,10 +79,10 @@ export function SavingsDestinationsSection({
             {destinations.map((d) => (
               <tr key={d.id}>
                 <td>{d.accountName}</td>
-                <td>{d.matchPattern}</td>
-                <td>{d.label ?? "—"}</td>
+                <td data-label="Words on your statement">{d.matchPattern}</td>
+                <td data-label="Label">{d.label ?? "—"}</td>
                 <td>
-                  <IconButton label="Delete" onClick={() => remove(d.id)}>
+                  <IconButton label={`Delete ${d.accountName}`} onClick={() => remove(d.id)}>
                     <Trash2 size={11} />
                   </IconButton>
                 </td>

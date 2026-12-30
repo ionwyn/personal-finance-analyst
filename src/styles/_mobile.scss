@@ -61,6 +61,7 @@
   .pos-tf button,
   .pos-seg button,
   .pos-toggle,
+  .mkt-watch-add-btn,
   .tape-seg button,
   .filter-pill,
   .tf-chip {
@@ -174,7 +175,15 @@
       &:empty {
         display: none;
       }
+      > input {
+        flex: 1;
+        min-width: 0;
+        text-align: right;
+      }
     }
+  }
+  .panel-body:not(.flush) .table.stacks tbody tr {
+    padding-inline: 0;
   }
 
   // ── Transaction tables → 2-line rows (merchant/date · amount/category) ──

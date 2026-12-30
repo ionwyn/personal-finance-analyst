@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 
 import { PlaidLinkButton } from "@/components/actions/plaid-link-button";
 import { SyncAllButton } from "@/components/actions/sync-all-button";
+import { useShowPicked } from "@/components/shared/use-show-picked";
 import type { SecurityOverview } from "@/lib/auth/overview";
 import type { CalendarSettingsData } from "@/lib/calendar/get-calendar-settings";
 import type { SettingsData } from "@/lib/cycles/getSettings";
@@ -29,6 +30,7 @@ import { RecurringExpensesSection } from "./recurring-expenses-section";
 import { SavingsDestinationsSection } from "./savings-destinations-section";
 import { SecuritySection } from "./security-section";
 import { SettlementPatternsSection } from "./settlement-patterns-section";
+
 import { SETTINGS_SECTIONS, SETTINGS_SECTION_IDS, type SectionId } from "./sections";
 import styles from "./settings.module.scss";
 
@@ -109,6 +111,8 @@ export function SettingsShell({
   const requested = useSearchParams().get("s");
   const active = SETTINGS_SECTION_IDS.find((id) => id === requested) ?? "pay-cycle";
 
+  const menu = useShowPicked<HTMLElement>(active);
+
   function go(id: SectionId) {
     window.history.replaceState(null, "", `/app/settings?s=${id}`);
   }
@@ -119,12 +123,13 @@ export function SettingsShell({
         <div className={styles.railHead}>
           <h1 className={styles.railTitle}>Settings</h1>
         </div>
-        <nav className={styles.railNav}>
+        <nav ref={menu} className={styles.railNav} aria-label="Settings">
           {SETTINGS_SECTIONS.map((s) => (
             <button
               key={s.id}
               type="button"
               className={clsx(styles.railItem, active === s.id && styles.on)}
+              aria-current={active === s.id ? "page" : undefined}
               onClick={() => go(s.id)}
             >
               <span className={styles.railNum}>{s.num}</span>

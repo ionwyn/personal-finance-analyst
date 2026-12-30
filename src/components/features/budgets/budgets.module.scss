@@ -73,6 +73,9 @@
   &:hover {
     color: var(--text);
   }
+  @include respond-to("sm") {
+    min-height: 32px;
+  }
 }
 .capInput {
   width: 90px;
