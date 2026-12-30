@@ -39,6 +39,16 @@
   :root {
     --sidebar-w: 200px;
   }
+  .table th,
+  .table td {
+    padding-inline: 10px;
+  }
+  .table :is(th, td):first-child {
+    padding-left: 16px;
+  }
+  .table :is(th, td):last-child {
+    padding-right: 16px;
+  }
 }
 
 @include respond-to("sm") {

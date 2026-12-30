@@ -108,7 +108,7 @@ export function RecurringExpensesSection({
           for them each cycle.
         </div>
       ) : (
-        <table className={`table ${styles.bills}`} style={{ width: "100%" }}>
+        <table className={`table stacks ${styles.bills}`}>
           <thead>
             <tr>
               <th>Name</th>
@@ -132,7 +132,7 @@ export function RecurringExpensesSection({
               return (
                 <tr key={e.id}>
                   <td style={e.active ? undefined : { color: "var(--text-3)" }}>{e.name}</td>
-                  <td style={{ minWidth: 100 }}>
+                  <td data-label="Words on your statement" style={{ minWidth: 100 }}>
                     <input
                       style={focusedCell === cellKey("pattern") ? CELL_INPUT_FOCUS : CELL_INPUT}
                       value={edits[e.id]?.merchantPattern ?? ""}
@@ -151,7 +151,7 @@ export function RecurringExpensesSection({
                       }}
                     />
                   </td>
-                  <td style={{ width: 130 }}>
+                  <td data-label="Next due">
                     <input
                       type="date"
                       aria-label={`Next due date of ${e.name}`}
@@ -170,10 +170,16 @@ export function RecurringExpensesSection({
                       }}
                     />
                   </td>
-                  <td>{BILL_FREQUENCY_WORDS[e.frequency as Frequency] ?? e.frequency}</td>
-                  <td className="num">{formatMoney(e.amount)}</td>
-                  <td className="num">{formatMoney(e.accrualPerCycle)}</td>
-                  <td>
+                  <td data-label="Frequency">
+                    {BILL_FREQUENCY_WORDS[e.frequency as Frequency] ?? e.frequency}
+                  </td>
+                  <td className="num" data-label="Amount">
+                    {formatMoney(e.amount)}
+                  </td>
+                  <td className="num" data-label="Set aside each cycle">
+                    {formatMoney(e.accrualPerCycle)}
+                  </td>
+                  <td data-label="Status">
                     <Button
                       variant="ghost"
                       size="sm"

@@ -4,7 +4,6 @@ import type { MarketDataProvider, SecurityProfile } from "./types";
 
 const mocks = vi.hoisted(() => ({
   quoteFindMany: vi.fn(),
-  quoteUpsert: vi.fn(),
   profileFindUnique: vi.fn(),
   profileFindMany: vi.fn(),
   profileUpsert: vi.fn(),
@@ -16,7 +15,6 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     marketQuote: {
       findMany: mocks.quoteFindMany,
-      upsert: mocks.quoteUpsert,
     },
     marketProfile: {
       findUnique: mocks.profileFindUnique,
@@ -26,6 +24,7 @@ vi.mock("@/lib/prisma", () => ({
     marketPriceDay: {
       findMany: mocks.priceFindMany,
     },
+    marketIntelFetch: { findMany: async () => [] },
     $executeRaw: mocks.executeRaw,
   },
 }));
@@ -156,39 +155,34 @@ describe("MarketDataService quote cache", () => {
         updatedAt: stale,
       },
     ]);
-    mocks.quoteUpsert.mockResolvedValue({});
-
     const provider = {
-      getQuote: vi.fn(async (symbol: string) =>
-        symbol === "MSFT"
-          ? {
-              symbol,
-              currency: "USD",
-              price: 310,
-              change: 2,
-              changePct: 0.65,
-              open: null,
-              prevClose: null,
-              dayHigh: null,
-              dayLow: null,
-              high52w: null,
-              low52w: null,
-              volume: null,
-              avgVolume: null,
-              marketCap: null,
-              fetchedAt: now.toISOString(),
-            }
-          : null
-      ),
+      // It doesn't know GOOG.
+      getQuotes: vi.fn(async () => [
+        {
+          symbol: "MSFT",
+          currency: "USD",
+          price: 310,
+          change: 2,
+          changePct: 0.65,
+          open: null,
+          prevClose: null,
+          dayHigh: null,
+          dayLow: null,
+          high52w: null,
+          low52w: null,
+          volume: null,
+          avgVolume: null,
+          marketCap: null,
+          fetchedAt: now.toISOString(),
+        },
+      ]),
     } as unknown as MarketDataProvider;
 
     const service = new MarketDataService(provider);
     const result = await service.getQuotes(["AAPL", "MSFT", "AAPL", "GOOG"]);
 
     expect(mocks.quoteFindMany).toHaveBeenCalledOnce();
-    expect(provider.getQuote).toHaveBeenCalledTimes(2);
-    expect(provider.getQuote).toHaveBeenCalledWith("MSFT");
-    expect(provider.getQuote).toHaveBeenCalledWith("GOOG");
+    expect(vi.mocked(provider.getQuotes).mock.calls).toEqual([[["MSFT", "GOOG"]]]);
     expect(result.map((quote) => quote?.price ?? null)).toEqual([200, 310, 200, null]);
   });
 });

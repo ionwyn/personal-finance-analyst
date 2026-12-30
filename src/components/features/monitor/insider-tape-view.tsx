@@ -158,9 +158,13 @@ export function InsiderTapeView({ data }: { data: InsiderTape }) {
         </div>
         <div className="mon-callout">
           <span className="lbl">Net · held · {windowDays}D</span>
-          <span className={"val " + (summary.bookNetUsd >= 0 ? "pos" : "neg")}>
-            {(summary.bookNetUsd >= 0 ? "+$" : "−$") + compact(Math.abs(summary.bookNetUsd))}
-          </span>
+          {summary.bookNetUsd === 0 ? (
+            <span className="val">$0</span>
+          ) : (
+            <span className={"val " + (summary.bookNetUsd > 0 ? "pos" : "neg")}>
+              {(summary.bookNetUsd > 0 ? "+$" : "−$") + compact(Math.abs(summary.bookNetUsd))}
+            </span>
+          )}
         </div>
         <div className="mon-callout">
           <span className="lbl">Coverage</span>
@@ -222,12 +226,12 @@ export function InsiderTapeView({ data }: { data: InsiderTape }) {
             <div className="tape-row head">
               <span>Date</span>
               <span>Symbol</span>
-              <span>Insider</span>
+              <span className="who">Insider</span>
               <span className="code">P/S</span>
               <span className="num">Shares</span>
-              <span className="num">Price</span>
+              <span className="num px">Price</span>
               <span className="num">Value</span>
-              <span className="num">ΔOwn</span>
+              <span className="num own">ΔOwn</span>
             </div>
             {rows.length === 0 ? (
               <div className="tape-empty">

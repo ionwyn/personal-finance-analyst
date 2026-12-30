@@ -18,6 +18,11 @@
   border-right: 1px solid var(--border);
   cursor: pointer;
 }
+@include respond-to("sm") {
+  .segment {
+    min-height: 32px;
+  }
+}
 .segment:last-child {
   border-right: none;
 }

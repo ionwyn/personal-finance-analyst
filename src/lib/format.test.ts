@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  formatAxisMoney,
   formatCompactMoney,
   formatCurrency,
   formatDate,
   formatMoney,
+  formatMonthDay,
   formatPlaidDate,
+  formatYearMonth,
 } from "@/lib/format";
 
 describe("date formatting", () => {
@@ -18,6 +21,9 @@ describe("date formatting", () => {
 
       expect(formatDate(value)).toBe("May 7, 2026");
       expect(formatPlaidDate(value)).toBe("May 8, 2026");
+      expect(formatMonthDay(value)).toBe("May 8");
+      expect(formatMonthDay("2026-05-08")).toBe("May 8");
+      expect(formatYearMonth("2026-05-01")).toBe("2026-05");
     } finally {
       process.env.TZ = previousTimezone;
     }
@@ -25,6 +31,18 @@ describe("date formatting", () => {
 });
 
 describe("money formatting", () => {
+  it("tells the steps of a chart apart", () => {
+    expect([0, 0.25, 250, 2500, 10_000, -7500, 1_250_000].map(formatAxisMoney)).toEqual([
+      "$0",
+      "$0.25",
+      "$250",
+      "$2.5k",
+      "$10k",
+      "−$7.5k",
+      "$1.3M",
+    ]);
+  });
+
   it("puts the sign before the dollar sign", () => {
     expect(formatMoney(-39.38)).toBe("−$39.38");
     expect(formatMoney(28.75, { sign: true })).toBe("+$28.75");

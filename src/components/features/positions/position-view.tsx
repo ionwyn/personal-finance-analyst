@@ -29,10 +29,17 @@ import { Performance } from "./sections/performance";
 import { Rail } from "./sections/rail";
 import { Section } from "./sections/section";
 
-export function PositionView({ data: p }: { data: PositionDetail }) {
+export function PositionView({
+  data: p,
+  canLookUp,
+}: {
+  data: PositionDetail;
+  /** Whether this person may ask for supply chains. Demo visitors can't. */
+  canLookUp: boolean;
+}) {
   const [active, setActive] = useState("overview");
   const showIntel = p.intel != null && hasIntel(p.intel);
-  const showSupplyChain = isLikelyUsListed(p.symbol) && !p.isFund;
+  const showSupplyChain = canLookUp && isLikelyUsListed(p.symbol) && !p.isFund;
 
   const navExclude = [
     ...(showIntel ? [] : ["intel"]),
@@ -49,17 +56,16 @@ export function PositionView({ data: p }: { data: PositionDetail }) {
   };
 
   useEffect(() => {
-    const ids = SECTIONS.map(([k]) => k);
     const onScroll = () => {
-      for (const id of ids) {
-        const el = document.getElementById("pos-sec-" + id);
-        if (!el) continue;
-        const top = el.getBoundingClientRect().top;
-        if (top > 60 && top < 340) {
-          setActive(id);
-          return;
-        }
-      }
+      const sections = SECTIONS.flatMap(([id]) => {
+        const top = document.getElementById("pos-sec-" + id)?.getBoundingClientRect().top;
+        return top === undefined ? [] : [{ id, top }];
+      });
+      const page = document.documentElement;
+      const isAtEnd = page.scrollTop + page.clientHeight >= page.scrollHeight - 4;
+      // The last one that has reached the top of the screen. The final ones can be too short to.
+      const reached = isAtEnd ? sections : sections.filter(({ top }) => top < 340);
+      setActive((reached.at(-1) ?? sections[0]).id);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.scrollTo({ top: 0 });
@@ -76,7 +82,7 @@ export function PositionView({ data: p }: { data: PositionDetail }) {
         <div className="pos-main">
           <Section
             id="overview"
-            eyebrow="01 · Overview"
+            eyebrow="Overview"
             title="Price, my cost basis & trades"
             meta={
               p.marketData?.series.length
@@ -97,7 +103,7 @@ export function PositionView({ data: p }: { data: PositionDetail }) {
 
           <Section
             id="performance"
-            eyebrow="02 · Personal performance"
+            eyebrow="Personal performance"
             title="How this position has performed for me"
             meta="all amounts CAD"
           >
@@ -106,7 +112,7 @@ export function PositionView({ data: p }: { data: PositionDetail }) {
 
           <Section
             id="ownership"
-            eyebrow="03 · Ownership"
+            eyebrow="Ownership"
             title="Where I hold this position"
             meta={`${p.lots.length} ${p.lots.length > 1 ? "lots" : "lot"} across ${
               new Set(p.lots.map((l) => l.institution)).size
@@ -117,7 +123,7 @@ export function PositionView({ data: p }: { data: PositionDetail }) {
 
           <Section
             id="activity"
-            eyebrow="04 · Activity"
+            eyebrow="Activity"
             title="Trades, dividends & income"
             meta="filter by type or account"
           >
@@ -126,7 +132,7 @@ export function PositionView({ data: p }: { data: PositionDetail }) {
 
           <Section
             id="exposure"
-            eyebrow="05 · Exposure"
+            eyebrow="Exposure"
             title="Contribution to portfolio & classification"
           >
             <Exposure p={p} />
@@ -134,7 +140,7 @@ export function PositionView({ data: p }: { data: PositionDetail }) {
 
           <Section
             id="fundamentals"
-            eyebrow="06 · Fundamentals"
+            eyebrow="Fundamentals"
             title={p.isFund ? "Fund profile & costs" : "Business & valuation"}
           >
             <div className="pos-stack">
@@ -148,7 +154,7 @@ export function PositionView({ data: p }: { data: PositionDetail }) {
           {showIntel && p.intel && (
             <Section
               id="intel"
-              eyebrow="07 · Street intelligence"
+              eyebrow="Street intelligence"
               title="Earnings, analysts, insiders & filings"
               meta="third-party data — not advice"
             >
@@ -164,7 +170,7 @@ export function PositionView({ data: p }: { data: PositionDetail }) {
 
           <Section
             id="technicals"
-            eyebrow="08 · Technicals"
+            eyebrow="Technicals"
             title="Optional context"
             meta="secondary for long-hold investors"
           >
@@ -173,13 +179,13 @@ export function PositionView({ data: p }: { data: PositionDetail }) {
             </OnScroll>
           </Section>
 
-          <Section id="news" eyebrow="09 · News & events" title="Curated, relevance-weighted">
+          <Section id="news" eyebrow="News & events" title="Curated, relevance-weighted">
             <NewsList md={p.marketData} symbol={p.symbol} name={p.name} />
           </Section>
 
           <Section
             id="decision"
-            eyebrow="10 · Decision support"
+            eyebrow="Decision support"
             title="Cases & scenarios"
             meta="analysis — not financial advice"
           >
@@ -189,7 +195,7 @@ export function PositionView({ data: p }: { data: PositionDetail }) {
           {showSupplyChain && (
             <Section
               id="supply-chain"
-              eyebrow="11 · Supply chain"
+              eyebrow="Supply chain"
               title="Suppliers, customers & competitors"
               meta="Vala-Fi · extracted from SEC filings"
             >

@@ -1,5 +1,6 @@
 // Co-located styles for the FilterSelect primitive (react-aria Select).
 // Reproduces the filter-pill trigger look and styles the popover/listbox.
+@use "breakpoints" as *;
 
 .field {
   display: inline-flex;
@@ -31,6 +32,12 @@
   background: transparent;
   cursor: pointer;
   font-size: 14px;
+}
+@include respond-to("sm") {
+  .trigger,
+  .clear {
+    min-height: 32px;
+  }
 }
 .trigger[data-focus-visible] {
   outline: 1px solid var(--accent);

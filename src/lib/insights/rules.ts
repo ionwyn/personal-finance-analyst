@@ -1,6 +1,6 @@
 import { addUtcDays, fromISODate, type ISODate, toISODate } from "@/lib/calendar/dates";
 import { normalizeMerchant } from "@/lib/cycles/utils";
-import { formatCurrency, formatMonthDay, formatUtcDate } from "@/lib/format";
+import { formatCurrency, formatMonthDay, formatUtcDate, plural } from "@/lib/format";
 import { median } from "@/lib/planning/pay-schedule";
 
 // ─── "For you" rules ────────────────────────────────────────────────────────
@@ -213,7 +213,7 @@ export function budgetPace({ budgets, today }: InsightInput): Insight[] {
           kind: "budget_over",
           tone: "watch",
           title: `${budget.label} is ${money(budget.spent - budget.cap)} over budget`,
-          detail: `${money(budget.spent)} spent of ${money(budget.cap)}, with ${daysInMonth - day} days left this month.`,
+          detail: `${money(budget.spent)} spent of ${money(budget.cap)}, with ${plural(daysInMonth - day, "day")} left this month.`,
           href: "/app/budgets",
           action: "Open budgets",
           category: budget.category,

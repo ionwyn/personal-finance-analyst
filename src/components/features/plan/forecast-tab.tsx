@@ -272,7 +272,7 @@ export function ForecastTab({
           </p>
         ) : (
           <div className={styles.tableScroll}>
-            <table className="table" style={{ width: "100%" }}>
+            <table className={`table fits ${styles.comingUp}`}>
               <thead>
                 <tr>
                   <th>Date</th>
@@ -290,7 +290,10 @@ export function ForecastTab({
                       {event.amount > 0 ? "+" : "−"}
                       {formatCurrency(Math.abs(event.amount))}
                     </td>
-                    <td className={`num ${event.endOfDay < cushion ? "neg" : ""}`}>
+                    <td
+                      className={`num ${event.endOfDay < cushion ? "neg" : ""}`}
+                      data-label="Leaves"
+                    >
                       {formatCurrency(event.endOfDay)}
                     </td>
                   </tr>

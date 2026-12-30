@@ -39,7 +39,7 @@ export async function getRecapData(
       _sum: { amount: true },
     }),
     prisma.plaidTransaction.aggregate({
-      where: { tenantId, removed: false },
+      where: { tenantId, removed: false, account: { is: { tracked: true } } },
       _min: { date: true },
     }),
     prisma.recurringExpense.findMany({

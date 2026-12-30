@@ -56,11 +56,15 @@ function quarterLabel(e: EarningsQuarter): string {
 
 /** "2026-06-01" → "Jun" */
 function monthLabel(period: string): string {
-  return new Date(period + "T12:00:00Z").toLocaleDateString("en-US", { month: "short" });
+  return new Date(period + "T12:00:00Z").toLocaleDateString("en-US", {
+    timeZone: "UTC",
+    month: "short",
+  });
 }
 
 function filedLabel(date: string): string {
   return new Date(date + "T12:00:00Z").toLocaleDateString("en-US", {
+    timeZone: "UTC",
     month: "short",
     day: "2-digit",
     year: "numeric",

@@ -19,4 +19,4 @@ covers: src/app/app/supply-chain/, src/components/features/supply-chain/, src/li
 
 ## Daily limits
 
-The free plan allows 50 requests and **10 different companies a day**. A meter shows what's left, the app asks before you use the last few, and anything already looked up is reused for free. Without a Vala-Fi key, only previously saved results show.
+The free plan allows 50 requests and **10 different companies a day**. A meter shows what's left, the app asks before you use the last few, and anything already looked up is reused for free. Without a Vala-Fi key, only previously saved results show. The public demo leaves this page out, because every visitor would use up the same limit.

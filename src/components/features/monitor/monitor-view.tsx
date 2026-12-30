@@ -20,8 +20,15 @@ const compact = (n: number): string => {
   return n.toFixed(0);
 };
 
-const signed = (n: number, digits = 1): string =>
-  (n >= 0 ? "+" : "−") + Math.abs(n).toFixed(digits);
+/** With its sign, unless it rounds to zero, which is neither up nor down. */
+const signed = (n: number, digits = 1): string => {
+  const size = Math.abs(n).toFixed(digits);
+  return (Number(size) === 0 ? "" : n > 0 ? "+" : "−") + size;
+};
+const signedUsd = (n: number) => (n === 0 ? "$0" : (n > 0 ? "+$" : "−$") + compact(Math.abs(n)));
+/** The colour that goes with it. */
+const tone = (n: number | null, digits = 1) =>
+  n == null || Number(n.toFixed(digits)) === 0 ? "" : n > 0 ? "pos" : "neg";
 
 function earningsCell(r: MonitorRow): { text: string; soon: boolean } | null {
   if (r.daysToEarnings == null) return null;
@@ -39,7 +46,7 @@ function Row({ r }: { r: MonitorRow }) {
         {r.held ? <em className="wt">{r.weight.toFixed(1)}%</em> : <em className="watch">Watch</em>}
       </span>
       <span className="num">{r.price != null ? r.price.toFixed(2) : "—"}</span>
-      <span className={"num " + ((r.changePct ?? 0) >= 0 ? "pos" : "neg")}>
+      <span className={"num " + tone(r.changePct, 2)}>
         {r.changePct != null ? signed(r.changePct, 2) + "%" : "—"}
       </span>
       <span className="range">
@@ -48,11 +55,7 @@ function Row({ r }: { r: MonitorRow }) {
         </span>
       </span>
       <span className={"num earn" + (earn?.soon ? " soon" : "")}>{earn?.text ?? "—"}</span>
-      <span
-        className={
-          "num " + (r.lastSurprisePct == null ? "" : r.lastSurprisePct >= 0 ? "pos" : "neg")
-        }
-      >
+      <span className={"num surprise " + tone(r.lastSurprisePct)}>
         {r.lastSurprisePct != null ? signed(r.lastSurprisePct) + "%" : "—"}
       </span>
       <span className="num beats">
@@ -74,14 +77,14 @@ function Row({ r }: { r: MonitorRow }) {
         )}
       </span>
       <span
-        className={"num " + (net == null ? "" : net >= 0 ? "pos" : "neg")}
+        className={"num " + tone(net)}
         title={
           r.usCovered
             ? `${r.insiderBuys90d} buys · ${r.insiderSells90d} sells (90d, open market)`
             : undefined
         }
       >
-        {net != null ? (net >= 0 ? "+$" : "−$") + compact(Math.abs(net)) : "—"}
+        {net != null ? signedUsd(net) : "—"}
       </span>
     </Link>
   );
@@ -134,9 +137,8 @@ export function MonitorView({
         </div>
         <div className="mon-callout">
           <span className="lbl">Insider flow · book · 90D</span>
-          <span className={"val " + (data.bookInsiderNetUsd >= 0 ? "pos" : "neg")}>
-            {(data.bookInsiderNetUsd >= 0 ? "+$" : "−$") +
-              compact(Math.abs(data.bookInsiderNetUsd))}
+          <span className={"val " + tone(data.bookInsiderNetUsd)}>
+            {signedUsd(data.bookInsiderNetUsd)}
           </span>
         </div>
         <div className="mon-callout">
@@ -177,9 +179,9 @@ export function MonitorView({
               <span className="num">Day</span>
               <span className="range">52-week range</span>
               <span className="num">Next EPS</span>
-              <span className="num">Surp</span>
-              <span className="num">Beats</span>
-              <span className="num">Recs</span>
+              <span className="num surprise">Surp</span>
+              <span className="num beats">Beats</span>
+              <span className="num recs">Recs</span>
               <span className="num">Insiders</span>
             </div>
             {held.map((r) => (

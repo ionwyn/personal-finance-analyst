@@ -1,3 +1,4 @@
+import { appToday, trailingMonthKeys } from "@/lib/app-day";
 import { getMacroOverview, getMarketDataService } from "@/lib/market-data";
 import { prisma } from "@/lib/prisma";
 
@@ -280,11 +281,7 @@ export async function getPortfolioAnalytics(
     if (month) monthMap.set(month, (monthMap.get(month) ?? 0) + cad);
   }
   const months: IncomeMonth[] = [];
-  for (let i = 11; i >= 0; i--) {
-    const d = new Date();
-    d.setUTCDate(1);
-    d.setUTCMonth(d.getUTCMonth() - i);
-    const key = d.toISOString().slice(0, 7);
+  for (const key of trailingMonthKeys(appToday(), 12)) {
     months.push({ month: key, amountCad: monthMap.get(key) ?? 0 });
   }
 

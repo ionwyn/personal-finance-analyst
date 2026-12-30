@@ -43,4 +43,4 @@ After that, a card at the top asks whether the app may record how you use it. It
 
 ## The demo
 
-The public demo shows made-up accounts and can't be changed. Most buttons that would edit something are hidden there, and the rest do nothing.
+The public demo shows made-up accounts and can't be changed. Most buttons that would edit something are hidden there, and the rest do nothing. Habits and [Supply Chain](supply-chain) need someone signed in, so the demo leaves them out.

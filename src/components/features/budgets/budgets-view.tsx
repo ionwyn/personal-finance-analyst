@@ -71,8 +71,10 @@ function CapRow({
   onSave: (amount: number) => void;
   onRemove: () => void;
 }) {
-  const fillPct = Math.min(b.pct, 100);
-  const overPct = Math.min(Math.max(b.pct - 100, 0), 30);
+  // Over budget, the whole bar is what was spent, and the striped end is the part over it.
+  const scale = b.pct > 100 ? 100 / b.pct : 1;
+  const fillPct = Math.min(b.pct, 100) * scale;
+  const overPct = 100 - fillPct;
   const fillColor =
     b.status === "over" ? "var(--neg)" : b.status === "warn" ? "var(--warn)" : b.color;
 
@@ -107,13 +109,16 @@ function CapRow({
           className={styles.capBarFill}
           style={{ width: `${fillPct}%`, background: fillColor }}
         />
-        {overPct > 0 ? (
-          <div className={styles.capBarOver} style={{ width: `${overPct}%` }} />
+        {b.pct > 100 ? (
+          <div
+            className={styles.capBarOver}
+            style={{ left: `${fillPct}%`, width: `${overPct}%` }}
+          />
         ) : null}
         {warnPct > 0 && warnPct < 100 ? (
           <div
             className={styles.capBarMark}
-            style={{ left: `${warnPct}%` }}
+            style={{ left: `${warnPct * scale}%` }}
             title={`warn ${warnPct}%`}
           />
         ) : null}

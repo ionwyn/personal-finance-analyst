@@ -196,7 +196,9 @@ export function FutureTab({
                   <th className="num">Poor markets</th>
                   <th className="num">Middle</th>
                   <th className="num">Good markets</th>
-                  <th className="num">Chance of being work-optional</th>
+                  <th className="num" style={{ whiteSpace: "normal" }}>
+                    Chance of being work-optional
+                  </th>
                 </tr>
               </thead>
               <tbody>

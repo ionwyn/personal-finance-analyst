@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
+import { namedLike, NOT_REPLACED } from "@/lib/transaction-filters";
 
 import {
   MIN_QUERY_LENGTH,
@@ -27,13 +28,11 @@ export async function searchTenant(
   const base: Prisma.PlaidTransactionWhereInput = {
     tenantId,
     removed: false,
+    ...NOT_REPLACED,
     account: { is: { tracked: true } },
   };
 
-  const textMatch: Prisma.PlaidTransactionWhereInput[] = [
-    { name: { contains: query, mode: "insensitive" } },
-    { merchantName: { contains: query, mode: "insensitive" } },
-  ];
+  const textMatch = namedLike(query);
   const txWhere: Prisma.PlaidTransactionWhereInput = {
     ...base,
     OR: amount !== null ? [...textMatch, { amount: { in: [amount, -amount] } }] : textMatch,
@@ -59,7 +58,7 @@ export async function searchTenant(
       ? Promise.resolve([])
       : prisma.plaidTransaction.groupBy({
           by: ["merchantName"],
-          where: { ...base, merchantName: { contains: query, mode: "insensitive" } },
+          where: { ...base, ...namedLike(query)[1] },
           _count: { _all: true },
           _sum: { amount: true },
           _max: { date: true },

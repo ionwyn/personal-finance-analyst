@@ -32,6 +32,8 @@ describe("result hrefs", () => {
     const params = new URL(merchantHref("Tim Hortons & Co"), "http://x").searchParams;
     expect(params.get("q")).toBe("Tim Hortons & Co");
     expect(params.get("from")).toBe("2000-01-01");
+    // The page fills in today, in the person's own timezone.
+    expect(params.get("to")).toBeNull();
   });
 
   it("encodes the results-page query", () => {

@@ -75,10 +75,9 @@ export function ConnectionsSection({
             No linked banks yet.
           </div>
         ) : (
-          <table className="table" style={{ width: "100%" }}>
+          <table className="table stacks">
             <thead>
               <tr>
-                <th style={{ width: 36 }}></th>
                 <th>Bank</th>
                 <th className="num">Accounts</th>
                 <th>Last sync</th>
@@ -94,10 +93,10 @@ export function ConnectionsSection({
                     className={inst.status === "ERROR" ? styles.rowWarn : undefined}
                   >
                     <td>
-                      <InstitutionLogo name={inst.name} size={26} />
-                    </td>
-                    <td>
-                      <div className="t-merchant">{inst.name}</div>
+                      <div className={styles.connName}>
+                        <InstitutionLogo name={inst.name} size={26} />
+                        {inst.name}
+                      </div>
                       {inst.status === "ERROR" ? (
                         <div className={styles.connErr}>
                           The bank didn&rsquo;t answer. Sign in again if this goes on.
@@ -109,9 +108,13 @@ export function ConnectionsSection({
                         </div>
                       ) : null}
                     </td>
-                    <td className="num">{inst.accountCount}</td>
-                    <td>{inst.lastSyncAt ? formatRelativeTime(inst.lastSyncAt) : "never"}</td>
-                    <td>{statusPill(inst.status)}</td>
+                    <td className="num" data-label="Accounts">
+                      {inst.accountCount}
+                    </td>
+                    <td data-label="Last sync">
+                      {inst.lastSyncAt ? formatRelativeTime(inst.lastSyncAt) : "never"}
+                    </td>
+                    <td data-label="Status">{statusPill(inst.status)}</td>
                     {!isDemo ? (
                       <td style={{ textAlign: "right" }}>
                         <div style={{ display: "inline-flex", gap: 6 }}>
@@ -134,10 +137,9 @@ export function ConnectionsSection({
 
       {brokerages.length > 0 ? (
         <Panel title="Brokerages" meta={`${brokerages.length} linked`} flush>
-          <table className="table" style={{ width: "100%" }}>
+          <table className="table stacks">
             <thead>
               <tr>
-                <th style={{ width: 36 }}></th>
                 <th>Brokerage</th>
                 <th className="num">Accounts</th>
                 <th>Last sync</th>
@@ -155,16 +157,18 @@ export function ConnectionsSection({
                     }
                   >
                     <td>
-                      <InstitutionLogo name={brokerage.name} size={26} />
+                      <div className={styles.connName}>
+                        <InstitutionLogo name={brokerage.name} size={26} />
+                        {brokerage.name}
+                      </div>
                     </td>
-                    <td>
-                      <div className="t-merchant">{brokerage.name}</div>
+                    <td className="num" data-label="Accounts">
+                      {brokerage.accountCount}
                     </td>
-                    <td className="num">{brokerage.accountCount}</td>
-                    <td>
+                    <td data-label="Last sync">
                       {brokerage.lastSyncAt ? formatRelativeTime(brokerage.lastSyncAt) : "never"}
                     </td>
-                    <td>
+                    <td data-label="Status">
                       {brokerage.status === "ERROR" ? (
                         <span className="status error">
                           <i className="pulse" />
@@ -204,7 +208,7 @@ export function ConnectionsSection({
         {syncRuns.length === 0 ? (
           <div style={{ padding: 16, fontSize: 13, color: "var(--text-3)" }}>No updates yet.</div>
         ) : (
-          <table className="table" style={{ width: "100%" }}>
+          <table className="table stacks">
             <thead>
               <tr>
                 <th>Started</th>
@@ -220,8 +224,8 @@ export function ConnectionsSection({
                   <td>
                     <LocalTime at={r.startedAt} />
                   </td>
-                  <td>{r.institution}</td>
-                  <td>
+                  <td data-label="Bank">{r.institution}</td>
+                  <td data-label="Status">
                     <span
                       className={`${styles.runDot} ${r.status === "SUCCESS" ? styles.pos : r.status === "ERROR" ? styles.neg : styles.inf}`}
                     >
@@ -229,8 +233,12 @@ export function ConnectionsSection({
                     </span>
                     {RUN_LABELS[r.status] ?? "Running"}
                   </td>
-                  <td className="num">{r.added || "—"}</td>
-                  <td className="num">{r.modified || "—"}</td>
+                  <td className="num" data-label="New">
+                    {r.added || "—"}
+                  </td>
+                  <td className="num" data-label="Changed">
+                    {r.modified || "—"}
+                  </td>
                 </tr>
               ))}
             </tbody>

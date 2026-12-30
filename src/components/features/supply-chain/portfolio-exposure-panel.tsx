@@ -120,6 +120,9 @@ export function PortfolioExposurePanel({ registered: initialRegistered }: { regi
     >
       {enableNote ? <Note>{enableNote}</Note> : null}
       {loading && !exposure ? <div className={styles.loading}>Loading exposure…</div> : null}
+      {status === "error" && !loading ? (
+        <Note tone="warn">That didn&apos;t load. Please try again.</Note>
+      ) : null}
       {status === "disabled" ? <Note>Set VALAFI_API_KEY to load exposure.</Note> : null}
       {status === "blocked" && !exposure ? (
         <Note tone="warn">Daily budget reached — exposure unavailable right now.</Note>

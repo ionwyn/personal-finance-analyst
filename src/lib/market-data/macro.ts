@@ -1,12 +1,11 @@
 import { getFredApiKey } from "@/lib/env";
 import { logger, safeError } from "@/lib/logger";
-import { prisma } from "@/lib/prisma";
+
+import { loadPoints, type Obs } from "./macro-points";
 
 // ─── FRED-backed macro series, cached in MacroPoint ────────────────────────
 // FRED's free tier allows 120 req/min; with a 12-hour TTL and ~20 series the
 // app stays orders of magnitude under the limit.
-
-const MACRO_TTL_MS = 12 * 60 * 60 * 1000;
 
 export type MacroGroup = "policy" | "yields" | "inflation" | "labor" | "growth" | "fx";
 
@@ -154,8 +153,6 @@ const ALL_DEFS = [...MACRO_SERIES, ...CURVE_ONLY_DEFS];
 
 // ─── FRED fetch + cache ─────────────────────────────────────────────────────
 
-type Obs = { date: string; value: number };
-
 async function fetchFredObservations(def: MacroSeriesDef): Promise<Obs[]> {
   const start = new Date(Date.now() - def.historyDays * 24 * 60 * 60 * 1000)
     .toISOString()
@@ -167,7 +164,7 @@ async function fetchFredObservations(def: MacroSeriesDef): Promise<Obs[]> {
   url.searchParams.set("observation_start", start);
   if (def.fredUnits) url.searchParams.set("units", def.fredUnits);
 
-  const res = await fetch(url, { cache: "no-store" });
+  const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8_000) });
   if (!res.ok) throw new Error(`FRED returned HTTP ${res.status} for ${def.fredId}.`);
   const body = (await res.json()) as { observations?: { date: string; value: string }[] };
   return (body.observations ?? [])
@@ -176,35 +173,19 @@ async function fetchFredObservations(def: MacroSeriesDef): Promise<Obs[]> {
     .filter((o) => Number.isFinite(o.value));
 }
 
-/** Cached points for one series (date asc), refreshing from FRED when stale. */
-async function ensureSeries(def: MacroSeriesDef): Promise<Obs[]> {
-  const rows = await prisma.macroPoint.findMany({
-    where: { seriesId: def.id },
-    orderBy: { date: "asc" },
-  });
-  const newest = rows.at(-1);
-  const fresh = newest && Date.now() - newest.fetchedAt.getTime() < MACRO_TTL_MS;
-  if (fresh) return rows.map((r) => ({ date: r.date, value: r.value.toNumber() }));
-
-  try {
-    const obs = await fetchFredObservations(def);
-    if (obs.length > 0) {
-      const windowStart = obs[0].date;
-      // Replace the fetch window wholesale — FRED revises recent observations.
-      await prisma.$transaction([
-        prisma.macroPoint.deleteMany({ where: { seriesId: def.id, date: { gte: windowStart } } }),
-        prisma.macroPoint.createMany({
-          data: obs.map((o) => ({ seriesId: def.id, date: o.date, value: o.value })),
-          skipDuplicates: true,
-        }),
-      ]);
-      return obs;
-    }
-  } catch (error) {
-    logger.warn({ seriesId: def.id, error: safeError(error) }, "macro series refresh failed");
-  }
-  // Fall back to whatever is cached (possibly empty).
-  return rows.map((r) => ({ date: r.date, value: r.value.toNumber() }));
+/** Each series on its own, so one that fails doesn't take the others with it. */
+async function fetchSeries(defs: MacroSeriesDef[]): Promise<Map<string, Obs[]>> {
+  const points = new Map<string, Obs[]>();
+  await Promise.all(
+    defs.map(async (def) => {
+      try {
+        points.set(def.id, await fetchFredObservations(def));
+      } catch (error) {
+        logger.warn({ seriesId: def.id, error: safeError(error) }, "macro series refresh failed");
+      }
+    })
+  );
+  return points;
 }
 
 // ─── Public: macro indicator strip ──────────────────────────────────────────
@@ -233,7 +214,7 @@ function valueOnOrBefore(obs: Obs[], date: string): number | null {
 }
 
 export async function getMacroOverview(): Promise<MacroIndicator[]> {
-  const series = await Promise.all(MACRO_SERIES.map((def) => ensureSeries(def)));
+  const series = await loadPoints(MACRO_SERIES, fetchSeries);
   const yearAgo = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
   return MACRO_SERIES.map((def, i) => {
@@ -276,7 +257,7 @@ export async function getYieldCurve(): Promise<YieldCurveData> {
   const defs = YIELD_TENORS.map(
     (t) => ALL_DEFS.find((d) => d.fredId === t.fredId && !d.fredUnits)!
   );
-  const series = await Promise.all(defs.map((def) => ensureSeries(def)));
+  const series = await loadPoints(defs, fetchSeries);
 
   const monthAgoDate = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
   const yearAgoDate = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);

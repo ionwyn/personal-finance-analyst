@@ -3,7 +3,6 @@ import type { Prisma } from "@prisma/client";
 import { appToday, startOfUtcMonth } from "@/lib/app-day";
 import { addUtcDays } from "@/lib/calendar/dates";
 import { getBillPayments } from "@/lib/cycles/paid-bills";
-import { occurrencesInRange } from "@/lib/cycles/reservation";
 import { prisma } from "@/lib/prisma";
 import { formatCategoryName } from "@/lib/spending/category";
 import { spendingWhere } from "@/lib/spending/classify";
@@ -85,14 +84,9 @@ export async function getCalculatorData(
     0
   );
   // Count every occurrence: a weekly bill is due four or five times in 30 days,
-  // and a stored due date that has passed still recurs. What's paid is left out once it's gone
-  // from the balance, so "cash balance − bills due" doesn't take it off twice.
+  // and a stored due date that has passed still recurs.
   const billsNext30 = recurringExpenses.reduce((total, bill) => {
-    const { paymentFor } = paymentsFor(bill);
-    const unpaid = occurrencesInRange(bill, today, upcomingEnd).filter(
-      (due) => paymentFor(due)?.pending ?? true
-    );
-    return total + number(bill.amount) * unpaid.length;
+    return total + number(bill.amount) * paymentsFor(bill).stillToLeave(upcomingEnd).length;
   }, 0);
 
   const variables: CalculationVariable[] = [
@@ -132,7 +126,7 @@ export async function getCalculatorData(
       id: "bills:next-30",
       label: "Bills due in 30 days",
       value: billsNext30,
-      description: "Confirmed bills due in the next 30 days, without those already paid",
+      description: "Confirmed bills due in the next 30 days or late, without those already paid",
       group: "bills",
       source: "projected",
     },

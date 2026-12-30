@@ -11,7 +11,7 @@ covers: src/app/app/calculator/, src/components/features/calculator/, src/lib/ca
 
 Drag or click a **live value** (a balance, your known bills, this month's spending in a category) into a formula, add your own numbers, and combine them. Multiplication and division happen before addition and subtraction.
 
-**Bills due in 30 days** leaves out bills you've already paid, once the money has left your balance.
+**Bills due in 30 days** counts late bills too. It leaves out bills you've already paid, once the money has left your balance.
 
 Save a formula to reuse it. It picks up the latest values each time.
 
