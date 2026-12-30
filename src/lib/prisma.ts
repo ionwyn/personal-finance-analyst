@@ -1,13 +1,15 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
 
+import { checkedConnection } from "./database-url";
+
 const globalForPrisma = globalThis as unknown as {
   prisma?: PrismaClient;
 };
 
 function makePrisma() {
   const adapter = new PrismaPg({
-    connectionString: process.env.DATABASE_URL,
+    connectionString: checkedConnection(process.env.DATABASE_URL),
     max: process.env.NODE_ENV === "development" ? 5 : 10,
   });
   return new PrismaClient({
